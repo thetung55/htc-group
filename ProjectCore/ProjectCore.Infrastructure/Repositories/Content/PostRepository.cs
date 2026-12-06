@@ -1,0 +1,70 @@
+using Microsoft.EntityFrameworkCore;
+using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Interfaces.Content;
+using ProjectCore.Domain.ValueObjects.Content;
+using ProjectCore.Infrastructure.Persistence;
+
+namespace ProjectCore.Infrastructure.Repositories.Content;
+
+public sealed class PostRepository(ApplicationDbContext context) : IPostRepository
+{
+    private IQueryable<Post> Full => context.Posts
+        .Include(x => x.CoverMedia)
+        .Include(x => x.Categories).ThenInclude(c => c.Category)
+        .AsSplitQuery();
+
+    public Task<Post?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => Full.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public Task<Post?> GetBySlugAsync(Slug slug, bool publishedOnly, CancellationToken cancellationToken = default)
+        => (publishedOnly ? Full.WherePublished() : Full).FirstOrDefaultAsync(x => x.Slug == slug, cancellationToken);
+
+    public Task<Post?> GetByLegacyIdAsync(int legacyId, CancellationToken cancellationToken = default)
+        => context.Posts.FirstOrDefaultAsync(x => x.LegacyId == legacyId, cancellationToken);
+
+    public Task<bool> ExistsBySlugAsync(Slug slug, Guid? excludeId = null, CancellationToken cancellationToken = default)
+        => context.Posts.AnyAsync(x => x.Slug == slug && (excludeId == null || x.Id != excludeId), cancellationToken);
+
+    public async Task<(IEnumerable<Post> Data, int TotalCount)> GetDataAsync(PostSearch search, CancellationToken cancellationToken = default)
+    {
+        var query = Full.AsNoTracking().ApplyPublishFilters(search);
+        if (search.Type is { } type) query = query.Where(x => x.Type == type);
+        if (search.AuthorId is { } authorId) query = query.Where(x => x.AuthorId == authorId);
+        if (search.CategoryId is { } categoryId) query = query.Where(x => x.Categories.Any(c => c.CategoryId == categoryId));
+        if (!string.IsNullOrWhiteSpace(search.CategorySlug))
+        {
+            var slug = QueryExtensions.TryParseSlug(search.CategorySlug);
+            if (slug is null) return ([], 0);
+            query = query.Where(x => x.Categories.Any(c => c.Category!.Slug == slug));
+        }
+        if (!string.IsNullOrWhiteSpace(search.Keyword))
+        {
+            var k = search.Keyword.Trim();
+            query = query.Where(x => x.Title.Contains(k)
+                                     || (x.Excerpt != null && x.Excerpt.Contains(k))
+                                     || (x.ContentHtml != null && x.ContentHtml.Contains(k)));
+        }
+
+        IQueryable<Post> sorted = search.SortBy == "Title"
+            ? (search.SortDescending ? query.OrderByDescending(x => x.Title) : query.OrderBy(x => x.Title)).ThenBy(x => x.Id)
+            : query.SortPublishable(search);
+        var (data, total) = await sorted.PageAsync(search, cancellationToken);
+        return (data, total);
+    }
+
+    public async Task<(Post? Previous, Post? Next)> GetAdjacentAsync(Post post, CancellationToken cancellationToken = default)
+    {
+        if (post.PublishedAt is not { } at) return (null, null);
+        var published = context.Posts.AsNoTracking().WherePublished().Where(x => x.Id != post.Id);
+        var previous = await published.Where(x => x.PublishedAt < at)
+            .OrderByDescending(x => x.PublishedAt).ThenBy(x => x.Id).FirstOrDefaultAsync(cancellationToken);
+        var next = await published.Where(x => x.PublishedAt > at)
+            .OrderBy(x => x.PublishedAt).ThenBy(x => x.Id).FirstOrDefaultAsync(cancellationToken);
+        return (previous, next);
+    }
+
+    public async Task AddAsync(Post post, CancellationToken cancellationToken = default)
+        => await context.Posts.AddAsync(post, cancellationToken);
+
+    public void Remove(Post post) => context.Posts.Remove(post);
+}

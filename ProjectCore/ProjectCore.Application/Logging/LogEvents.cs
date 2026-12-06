@@ -15,6 +15,9 @@ namespace ProjectCore.Application.Logging;
 ///   4000–4099  Permissions
 ///   5000–5099  System bootstrap / seed
 ///   6000–6099  MediatR pipeline
+///   7000–7099  Content (CMS) commands
+///   7100–7199  Public counters / contact form
+///   7200–7299  Legacy import
 ///   9000–9099  Errors / exceptions
 /// </summary>
 public static class LogEvents
@@ -54,6 +57,23 @@ public static class LogEvents
     public static readonly EventId RequestStarted     = new(6001, "REQUEST_STARTED");
     public static readonly EventId RequestCompleted   = new(6002, "REQUEST_COMPLETED");
     public static readonly EventId RequestFailed      = new(6003, "REQUEST_FAILED");
+
+    // ── Content Commands ──────────────────────────────────────── 7000-7099 ──
+    public static readonly EventId ContentCreated     = new(7001, "CONTENT_CREATED");
+    public static readonly EventId ContentUpdated     = new(7002, "CONTENT_UPDATED");
+    public static readonly EventId ContentDeleted     = new(7003, "CONTENT_DELETED");
+    public static readonly EventId MediaUploaded      = new(7010, "MEDIA_UPLOADED");
+    public static readonly EventId MediaRejected      = new(7011, "MEDIA_REJECTED");
+    public static readonly EventId MediaDeleted       = new(7012, "MEDIA_DELETED");
+
+    // ── Public counters / contact ─────────────────────────────── 7100-7199 ──
+    public static readonly EventId ContactSubmitted   = new(7101, "CONTACT_SUBMITTED");
+    public static readonly EventId DownloadRegistered = new(7102, "DOWNLOAD_REGISTERED");
+
+    // ── Legacy import ─────────────────────────────────────────── 7200-7299 ──
+    public static readonly EventId ImportStarted      = new(7201, "IMPORT_STARTED");
+    public static readonly EventId ImportCompleted    = new(7202, "IMPORT_COMPLETED");
+    public static readonly EventId ImportWarning      = new(7203, "IMPORT_WARNING");
 
     // ── Errors / Exceptions ───────────────────────────────────── 9000-9099 ──
     public static readonly EventId UnhandledException = new(9001, "UNHANDLED_EXCEPTION");

@@ -1,0 +1,9 @@
+using MediatR;
+using ProjectCore.Application.Dtos.Content;
+
+namespace ProjectCore.Application.UseCases.Content.HomeMedia.Queries.GetVideos;
+
+public sealed class GetVideosQuery : IRequest<IReadOnlyList<VideoDto>>
+{
+    public bool ActiveOnly { get; init; }
+}

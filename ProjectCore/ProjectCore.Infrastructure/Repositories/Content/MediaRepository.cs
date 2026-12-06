@@ -1,0 +1,54 @@
+using Microsoft.EntityFrameworkCore;
+using ProjectCore.Application.Common.Content;
+using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Interfaces.Content;
+using ProjectCore.Infrastructure.Persistence;
+
+namespace ProjectCore.Infrastructure.Repositories.Content;
+
+public sealed class MediaRepository(ApplicationDbContext context) : IMediaRepository
+{
+    public Task<Media?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => context.Media.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<Media>> GetByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        var list = ids.Distinct().ToList();
+        return await context.Media.Where(x => list.Contains(x.Id)).ToListAsync(cancellationToken);
+    }
+
+    public Task<Media?> GetBySourceUrlAsync(string sourceUrl, CancellationToken cancellationToken = default)
+        => context.Media.FirstOrDefaultAsync(x => x.SourceUrl == sourceUrl, cancellationToken);
+
+    public Task<bool> ExistsByStoragePathAsync(string storagePath, CancellationToken cancellationToken = default)
+        => context.Media.AnyAsync(x => x.StoragePath == storagePath, cancellationToken);
+
+    public async Task<bool> IsInUseAsync(Media media, CancellationToken cancellationToken = default)
+    {
+        var id = media.Id;
+        var url = MediaRules.ToPublicUrl(media.StoragePath);
+        return await context.Products.AnyAsync(x => x.CoverMediaId == id || (x.ContentHtml != null && x.ContentHtml.Contains(url)), cancellationToken)
+            || await context.ProductImages.AnyAsync(x => x.MediaId == id, cancellationToken)
+            || await context.ProductCategories.AnyAsync(x => x.ImageMediaId == id, cancellationToken)
+            || await context.Posts.AnyAsync(x => x.CoverMediaId == id || (x.ContentHtml != null && x.ContentHtml.Contains(url)), cancellationToken)
+            || await context.DownloadFiles.AnyAsync(x => x.CoverMediaId == id || x.FileMediaId == id, cancellationToken)
+            || await context.Banners.AnyAsync(x => x.MediaId == id, cancellationToken)
+            || await context.Videos.AnyAsync(x => x.VideoMediaId == id || x.ThumbnailMediaId == id, cancellationToken);
+    }
+
+    public async Task AddAsync(Media media, CancellationToken cancellationToken = default)
+        => await context.Media.AddAsync(media, cancellationToken);
+
+    public void Remove(Media media) => context.Media.Remove(media);
+
+    public async Task<(IEnumerable<Media> Data, int TotalCount)> GetDataAsync(MediaSearch search, CancellationToken cancellationToken = default)
+    {
+        var query = context.Media.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(search.Keyword))
+            query = query.Where(x => x.FileName.Contains(search.Keyword) || (x.AltText != null && x.AltText.Contains(search.Keyword)));
+        if (!string.IsNullOrWhiteSpace(search.MimeTypePrefix))
+            query = query.Where(x => x.MimeType.StartsWith(search.MimeTypePrefix));
+        var (data, total) = await query.OrderByDescending(x => x.CreatedDate).ThenBy(x => x.Id).PageAsync(search, cancellationToken);
+        return (data, total);
+    }
+}

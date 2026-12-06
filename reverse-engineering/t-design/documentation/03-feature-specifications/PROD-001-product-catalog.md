@@ -55,5 +55,5 @@ Public.
 EV-0104, EV-0105, EV-0217, EV-0218, EV-0304
 
 ## Open Questions
-- Q-006 Tổng 58 theo danh mục so với 62 URL sản phẩm: có sản phẩm không thuộc danh mục / bản nháp?
+- Q-006 (đã đóng): 58 sản phẩm = 58 URL sitemap = 58 trong admin (đính chính 2026-12-06: trước đây ghi 62 do đếm nhầm 4 URL `/danh-muc-san-pham/`).
 - Q-015 Thứ tự sắp xếp sản phẩm, có cần lọc/sắp xếp nâng cao không.

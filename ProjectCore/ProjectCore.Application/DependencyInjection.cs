@@ -19,6 +19,15 @@ public static class DependencyInjection
             cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         });
 
+        // Content (CMS) helpers shared by several handlers
+        services.AddScoped<Common.Content.CategoryRepositories>();
+        services.AddScoped<UseCases.Content.Products.ProductWriter>();
+        services.AddScoped<UseCases.Content.Posts.PostWriter>();
+        services.AddScoped<UseCases.Content.Downloads.DownloadFileWriter>();
+
+        // Startup seed (resolved explicitly in Program.cs)
+        services.AddScoped<UseCases.SeedData.SeedDataHandler>();
+
         return services;
     }
 }

@@ -14,7 +14,7 @@
 | Trang mẫu WordPress | `/sample-page` | 1 | PUBLIC | PAGE-021 | Nội dung mặc định của WordPress còn sót |
 | Bài viết (post) | `/{slug}` | 46 | PUBLIC | PAGE-009 (dự án), PAGE-010 (tin tức), PAGE-011/022 (chính sách) | 3 nhóm danh mục; có slug trùng nội dung (`-2`) |
 | Danh mục bài viết | `/category/{slug}` (+ `/page/{n}`) | 4 (+2) | PUBLIC | PAGE-007, PAGE-008 | du-an, du-an-thiet-ke, tin-tuc, chinh-sach-va-bao-mat |
-| Sản phẩm | `/san-pham/{slug}` | 62 | PUBLIC | PAGE-006 | Custom post type `sanpham` |
+| Sản phẩm | `/san-pham/{slug}` | 58 | PUBLIC | PAGE-006 | Custom post type `sanpham` |
 | Danh sách sản phẩm | `/san-pham` (+ `/page/{n}`) | 1 (+3) | PUBLIC | PAGE-004 | 4 trang, 16 sp/trang |
 | Danh mục sản phẩm | `/danh-muc-san-pham/{slug}` (+ `/page/{n}`) | 5 (+2) | PUBLIC | PAGE-005 | Taxonomy `danh-muc-san-pham` |
 | File download | `/download-file/{slug}` | 10 | PUBLIC | PAGE-014 | Custom post type `download-file` |
@@ -37,4 +37,4 @@
 - 3 cặp bài dự án trùng tiêu đề: `las-vegas-beer-club-da-lat` / `-2`, `xinh-lounge-ha-noi` / `-2`, `chill-beer-club-ha-noi` / `-2`.
 - Slug không mô tả nội dung: `bai-viet-tin-tuc-3` ("Vũ Trường NEW SKY"), `bai-viet-tin-tuc-4` ("KARAOKE T BẢO BÌNH"), `file-download-{n}`.
 - Slug sai chính tả trong taxonomy: `libraly`, `user-manuga`.
-- Tổng số sản phẩm theo danh mục (8 + 24 + 0 + 21 + 5 = 58) khác số URL sản phẩm trong sitemap (62) — Q-006.
+- Tổng số sản phẩm theo danh mục (8 + 24 + 0 + 21 + 5 = 58) **khớp** số URL sản phẩm trong sitemap (58) (đính chính 2026-12-06: trước đây ghi 62 do đếm nhầm 4 URL `/danh-muc-san-pham/`).

@@ -5,13 +5,16 @@ using Microsoft.Extensions.DependencyInjection;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
 using ProjectCore.Domain.Interfaces.UserRepository;
 using ProjectCore.Domain.Interfaces.RoleRepository;
 using ProjectCore.Infrastructure.Configuration;
 using ProjectCore.Infrastructure.Persistence;
 using ProjectCore.Infrastructure.Repositories;
+using ProjectCore.Infrastructure.Repositories.Content;
 using ProjectCore.Infrastructure.Security;
+using ProjectCore.Infrastructure.Services;
 
 namespace ProjectCore.Infrastructure
 {
@@ -19,7 +22,8 @@ namespace ProjectCore.Infrastructure
     {
         public static IServiceCollection AddInfrastructure(
             this IServiceCollection services,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            string? contentRootPath = null)
         {
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(
@@ -33,6 +37,34 @@ namespace ProjectCore.Infrastructure
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IPermissionQueryRepository, PermissionQueryRepository>();
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
+
+            // ===== Content (CMS) =====
+            services.AddScoped<IMediaRepository, MediaRepository>();
+            services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
+            services.AddScoped<IPostCategoryRepository, PostCategoryRepository>();
+            services.AddScoped<IDownloadCategoryRepository, DownloadCategoryRepository>();
+            services.AddScoped<IProductRepository, ProductRepository>();
+            services.AddScoped<IPostRepository, PostRepository>();
+            services.AddScoped<IDownloadFileRepository, DownloadFileRepository>();
+            services.AddScoped<IBannerRepository, BannerRepository>();
+            services.AddScoped<IVideoRepository, VideoRepository>();
+            services.AddScoped<IContactMessageRepository, ContactMessageRepository>();
+
+            services.AddMemoryCache();
+            services.AddSingleton<IRecentActionGuard, MemoryRecentActionGuard>();
+            services.AddSingleton<ProjectCore.Application.Interfaces.IHtmlSanitizer, GanssHtmlSanitizer>();
+
+            // Uploads folder: Storage:UploadsPath (absolute, or relative to the content root). Default: "<content root>/uploads".
+            var uploadsPath = configuration["Storage:UploadsPath"];
+            if (string.IsNullOrWhiteSpace(uploadsPath)) uploadsPath = "uploads";
+            if (!Path.IsPathRooted(uploadsPath))
+                uploadsPath = Path.Combine(contentRootPath ?? Directory.GetCurrentDirectory(), uploadsPath);
+            var fileStorage = new LocalFileStorage(uploadsPath);
+            services.AddSingleton(fileStorage);
+            services.AddSingleton<IFileStorage>(fileStorage);
+
+            var maxUploadMb = long.TryParse(configuration["Storage:MaxUploadSizeMB"], out var mb) && mb > 0 ? mb : 100;
+            services.AddSingleton<IMediaUploadConfig>(new MediaUploadConfig { MaxFileSizeBytes = maxUploadMb * 1024 * 1024 });
             // Đăng ký configuration từ appsettings/.env
             // Đọc từ environment variables (ưu tiên) hoặc appsettings
             services.AddSingleton<IAdminSeedConfig>(sp =>

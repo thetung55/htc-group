@@ -75,5 +75,7 @@ erDiagram
 ## 5. Assumptions
 - Một sản phẩm có thể thuộc nhiều danh mục (VERIFIED — BR-037); danh mục chính dùng cho breadcrumb là đề xuất mới.
 - Chính sách lưu như `Post` loại Policy (giữ cấu trúc gốc) hoặc trang tĩnh (Q-005).
-- Không có thực thể Order/Cart/Customer vì không quan sát thấy thương mại điện tử (BR-012, Q-004).
+- Không có Cart/Order/Customer ở phase hiện tại (Q-004: chỉ xem sản phẩm); shop để phase sau.
+- Vai trò: Admin, Người đăng tin (Q-026) — seed trên bảng Role/Permission có sẵn.
+- ViewCount/DownloadCount chỉ hệ thống cập nhật (Q-028).
 - Đếm lượt xem/lượt tải ở mức đơn giản; chống đếm trùng là yêu cầu mới (Q-024).

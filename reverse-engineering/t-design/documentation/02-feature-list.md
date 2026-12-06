@@ -70,7 +70,7 @@ Actor chính: **Khách truy cập (Visitor)** — website không có vai trò ng
 | CONTACT-005 | Bản đồ Google Maps nhúng | CONTACT | Visitor | PUBLIC | PAGE-003, footer | P2 | VERIFIED (hiển thị khi vào viewport) | High | EV-0305 | [spec](03-feature-specifications/CONTACT-002-contact-form.md) |
 | STAT-001 | Bộ đếm "Lượt xem" bài viết/dự án | STAT | Hệ thống | PUBLIC | PAGE-009…011, 014, 022 | P3 | OBSERVED | High | EV-0225 | [spec](03-feature-specifications/STAT-counters.md) |
 | STAT-002 | Bộ đếm truy cập footer (Hôm nay/Tháng này/Tổng) | STAT | Hệ thống | PUBLIC | tất cả | P3 | OBSERVED | High | EV-0302 | [spec](03-feature-specifications/STAT-counters.md) |
-| SHOP-001 | Trang cửa hàng / giỏ hàng / thanh toán / tài khoản | SHOP | Visitor | PUBLIC | PAGE-015…018 | — | OBSERVED (rỗng) → NOT_APPLICABLE cho rebuild cho tới khi xác nhận | Medium | EV-0115…0118 | — (Q-004) |
+| SHOP-001 | Trang cửa hàng / giỏ hàng / thanh toán / tài khoản | SHOP | Visitor | PUBLIC | PAGE-015…018 | Backlog (phase sau) | OBSERVED (rỗng trên site gốc) → NOT_APPLICABLE cho phase hiện tại (Q-004) | Medium | EV-0115…0118 | — (Q-004) |
 | SYS-001 | Trang 404 tùy biến | SYS | Visitor | PUBLIC | PAGE-020 | P2 | OBSERVED | High | EV-0120 | [spec](03-feature-specifications/SYS-system.md) |
 | SYS-002 | SEO cơ bản: title "{trang} – {tên công ty}", canonical, lang vi, sitemap XML, robots | SYS | Search engine | PUBLIC | tất cả | P1 | OBSERVED | High | EV-0002, EV-0003, EV-0101 | [spec](03-feature-specifications/SYS-system.md) |
 | CMS-001 | Quản lý sản phẩm: tiêu đề, nội dung/thông số (HTML), mô tả ngắn, ảnh đại diện, album ảnh, danh mục (nhiều), trạng thái, đường dẫn | CMS | Admin | PROTECTED | /wp-admin | P0 (rebuild) | VERIFIED | High | EV-0402, EV-0404 | [spec](03-feature-specifications/CMS-001-content-management.md) |
@@ -96,6 +96,6 @@ Actor chính: **Khách truy cập (Visitor)** — website không có vai trò ng
 | OBSERVED | 31 (CMS-010; CONTACT-002: validation phía client VERIFIED, xử lý sau gửi UNKNOWN) |
 | INFERRED | 1 (DL-003) |
 | NOT_ACCESSIBLE | 1 (AUTH-001) |
-| NOT_APPLICABLE | 2 (SHOP-001; CMS-012 không có trên site gốc) |
+| NOT_APPLICABLE | 2 (SHOP-001 trên site gốc — yêu cầu mới cho rebuild; CMS-012 không có trên site gốc) |
 
 Tổng: **61 feature** trong 14 module (cập nhật sau khảo sát admin 2026-12-06). Các chi tiết UNKNOWN nằm trong từng spec và [reports/open-questions.md](../reports/open-questions.md).

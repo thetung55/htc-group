@@ -10,7 +10,7 @@ flowchart LR
   HOME[PAGE-001 Trang chủ /] --> ABOUT[PAGE-002 Về chúng tôi /ve-chung-toi]
   HOME --> PRODS[PAGE-004 Sản phẩm /san-pham]
   PRODS --> PCAT[PAGE-005 Danh mục SP /danh-muc-san-pham/slug ×5]
-  PRODS --> PDET[PAGE-006 Chi tiết SP /san-pham/slug ×62]
+  PRODS --> PDET[PAGE-006 Chi tiết SP /san-pham/slug ×58]
   PCAT --> PDET
   HOME --> PROJ[PAGE-007 Thi công /category/du-an]
   HOME --> DES[PAGE-007 Thiết kế /category/du-an-thiet-ke]
@@ -41,7 +41,7 @@ flowchart LR
 | PAGE-003 | Liên hệ | /lien-he | PAGE-001 | CONTACT | PUBLIC | page-contact | sitemap, nav | INSPECTED | EV-0103 | Form liên hệ |
 | PAGE-004 | Sản phẩm | /san-pham, /san-pham/page/{n} | PAGE-001 | PROD | PUBLIC | archive-sanpham | nav, link | INSPECTED | EV-0104 | 4 trang |
 | PAGE-005 | Danh mục sản phẩm | /danh-muc-san-pham/{slug} | PAGE-004 | PROD | PUBLIC | taxonomy | sitemap, nav | INSPECTED | EV-0105 | effect-light, laser-light, moving-head-light, ktv, moving-head-wash-light |
-| PAGE-006 | Chi tiết sản phẩm | /san-pham/{slug} | PAGE-005 | PROD | PUBLIC | single-sanpham | sitemap | INSPECTED (mẫu) | EV-0106 | 62 URL |
+| PAGE-006 | Chi tiết sản phẩm | /san-pham/{slug} | PAGE-005 | PROD | PUBLIC | single-sanpham | sitemap | INSPECTED (mẫu) | EV-0106 | 58 URL |
 | PAGE-007 | Danh mục dự án | /category/du-an, /category/du-an-thiet-ke | PAGE-001 | PROJ | PUBLIC | category-grid | sitemap, nav | INSPECTED | EV-0107 | du-an: 3 trang |
 | PAGE-008 | Danh mục tin tức / chính sách | /category/tin-tuc, /category/chinh-sach-va-bao-mat | PAGE-001 | NEWS | PUBLIC | category-list | sitemap, nav | INSPECTED | EV-0108 | |
 | PAGE-009 | Chi tiết dự án | /{slug} | PAGE-007 | PROJ | PUBLIC | single-post | sitemap | INSPECTED (mẫu) | EV-0109 | |
@@ -96,4 +96,4 @@ Ghi chú: danh mục "Moving Head Wash Light" có ở footer nhưng **không** c
 | /wp-admin/*, trang đăng nhập WordPress | Robots Disallow; khu quản trị, không có quyền | NOT_ACCESSIBLE |
 | /wp-admin/admin-ajax.php (download, form?) | Endpoint AJAX, chỉ gọi khi có hành động side-effect | NOT_ACCESSIBLE (không gọi) |
 | File thực tế (PDF/MP4) sau nút "Tải xuống" | Bấm tải sẽ tăng bộ đếm lượt tải | Không thực hiện |
-| 61/62 trang sản phẩm, 44/46 bài viết | Đã kiểm tra HTTP/tiêu đề bằng discover; inspect chi tiết chỉ 1 mẫu mỗi template | INSPECTED (mức discovery) |
+| Trang sản phẩm (58) và 44/46 bài viết (đính chính 2026-12-06: trước đây ghi 62 do đếm nhầm 4 URL `/danh-muc-san-pham/`) | Đã kiểm tra HTTP/tiêu đề bằng discover; inspect chi tiết chỉ 1 mẫu mỗi template | INSPECTED (mức discovery) |

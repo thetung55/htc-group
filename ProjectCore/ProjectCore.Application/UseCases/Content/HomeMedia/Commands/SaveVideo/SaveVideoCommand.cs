@@ -1,0 +1,15 @@
+using MediatR;
+
+namespace ProjectCore.Application.UseCases.Content.HomeMedia.Commands.SaveVideo;
+
+/// <summary>Create (Id = null) or update a home-page video ("Thư viện video"). Returns the video id.</summary>
+public sealed class SaveVideoCommand : IRequest<Guid>
+{
+    public Guid? Id { get; init; }
+    public string Title { get; init; } = default!;
+    public Guid VideoMediaId { get; init; }
+    public Guid? ThumbnailMediaId { get; init; }
+    public int SortOrder { get; init; }
+    public bool IsActive { get; init; } = true;
+    public Guid UserId { get; init; }
+}

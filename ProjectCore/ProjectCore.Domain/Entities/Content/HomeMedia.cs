@@ -1,0 +1,70 @@
+namespace ProjectCore.Domain.Entities.Content;
+
+/// <summary>Home-page hero banner (the original stores only an ordered list of images).</summary>
+public class Banner : DomainEntity<Guid>
+{
+    public Guid MediaId { get; private set; }
+    public Media? Media { get; private set; }
+    public string? Title { get; private set; }
+    public string? LinkUrl { get; private set; }
+    public int SortOrder { get; private set; }
+    public bool IsActive { get; private set; } = true;
+
+    protected Banner() { }
+
+    public Banner(Guid id, Guid mediaId, int sortOrder, Guid createdBy) : base(id, createdBy)
+    {
+        MediaId = mediaId;
+        SortOrder = sortOrder;
+    }
+
+    public void Update(Guid mediaId, string? title, string? linkUrl, int sortOrder, bool isActive, Guid updatedBy)
+    {
+        if (!string.IsNullOrWhiteSpace(linkUrl) && !Uri.TryCreate(linkUrl, UriKind.RelativeOrAbsolute, out _))
+            throw new ArgumentException("Invalid banner link.");
+        MediaId = mediaId;
+        Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+        LinkUrl = string.IsNullOrWhiteSpace(linkUrl) ? null : linkUrl.Trim();
+        SortOrder = sortOrder;
+        IsActive = isActive;
+        MarkUpdated(updatedBy);
+    }
+}
+
+/// <summary>Home-page video library item: an uploaded MP4 + title.</summary>
+public class Video : DomainEntity<Guid>
+{
+    public string Title { get; private set; } = default!;
+    public Guid VideoMediaId { get; private set; }
+    public Media? VideoMedia { get; private set; }
+    public Guid? ThumbnailMediaId { get; private set; }
+    public Media? ThumbnailMedia { get; private set; }
+    public int SortOrder { get; private set; }
+    public bool IsActive { get; private set; } = true;
+
+    protected Video() { }
+
+    public Video(Guid id, string title, Guid videoMediaId, int sortOrder, Guid createdBy) : base(id, createdBy)
+    {
+        SetTitle(title);
+        VideoMediaId = videoMediaId;
+        SortOrder = sortOrder;
+    }
+
+    public void Update(string title, Guid videoMediaId, Guid? thumbnailMediaId, int sortOrder, bool isActive, Guid updatedBy)
+    {
+        SetTitle(title);
+        VideoMediaId = videoMediaId;
+        ThumbnailMediaId = thumbnailMediaId;
+        SortOrder = sortOrder;
+        IsActive = isActive;
+        MarkUpdated(updatedBy);
+    }
+
+    private void SetTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("Video title is required.");
+        if (title.Trim().Length > 255) throw new ArgumentException("Video title must be at most 255 characters.");
+        Title = title.Trim();
+    }
+}

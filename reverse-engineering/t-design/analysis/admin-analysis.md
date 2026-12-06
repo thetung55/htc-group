@@ -35,7 +35,7 @@ Ngày: 2026-12-06 · Tài khoản: vai trò "Quản lý" do người dùng tự 
 5. **Không có màn hình quản lý tin nhắn liên hệ** trong admin. Kết hợp với form `action=""` → nơi lưu tin nhắn trên site gốc vẫn UNKNOWN. Bản rebuild: lưu DB (theo người dùng, Q-002).
 6. **Nội dung trang chủ, giới thiệu, footer, thông tin liên hệ, chỉ số không có màn hình cấu hình** — trang chủ là HTML lớn trong trang, footer/liên hệ/chỉ số không thấy trong Customizer → INFERRED: gắn cứng trong theme hoặc trong HTML trang.
 7. Danh mục có trường "Danh mục cha" nhưng tất cả danh mục hiện là cấp 1.
-8. Sản phẩm: 58 trong admin = 58 trên trang danh sách; sitemap có 62 URL → 4 URL sitemap không khớp (Q-006 vẫn mở).
+8. Sản phẩm: 58 trong admin = 58 trên trang danh sách = 58 URL sitemap (đính chính 2026-12-06: trước đây ghi 62 do đếm nhầm 4 URL `/danh-muc-san-pham/`).
 9. Plugin hỗ trợ nghiệp vụ: viết nội dung bằng AI (`wio-ai`), tối ưu ảnh WebP, Rank Math (meta SEO còn lưu trên trang), Advanced Editor Tools.
 10. WooCommerce đã từng được cài (vai trò Shop manager/Customer, 4 trang shop) nhưng không có menu Sản phẩm WooCommerce → không dùng (BR-031).
 

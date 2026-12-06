@@ -1,0 +1,20 @@
+using MediatR;
+using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.Interfaces.Content;
+
+namespace ProjectCore.Application.UseCases.Content.ContactMessages.Commands.UpdateContactMessageStatus;
+
+public sealed class UpdateContactMessageStatusHandler(IContactMessageRepository repository, IUnitOfWork unitOfWork)
+    : IRequestHandler<UpdateContactMessageStatusCommand, Unit>
+{
+    public async Task<Unit> Handle(UpdateContactMessageStatusCommand command, CancellationToken cancellationToken)
+    {
+        if (!Enum.IsDefined(command.MessageStatus)) throw new ArgumentException("Invalid message status.");
+        var message = await repository.GetByIdAsync(command.Id, cancellationToken)
+                      ?? throw new ContentNotFoundException("Contact message", command.Id);
+        message.ChangeStatus(command.MessageStatus, command.UpdatedBy);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Unit.Value;
+    }
+}

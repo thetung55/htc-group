@@ -4,6 +4,11 @@ using ProjectCore.Application.UseCases.Permissions.Scan;
 
 namespace ProjectCore.Presentation.API.Permissions;
 
+/// <summary>
+/// Lists one permission per controller action that requires a permission
+/// (see <see cref="PermissionAuthorizationFilter.RequiresPermission"/>): anonymous and
+/// [SkipPermissionCheck] actions are left out. Inherited actions (shared base controllers) are included.
+/// </summary>
 public sealed class ApiPermissionScanner : IPermissionScanner
 {
     private readonly ILogger<ApiPermissionScanner> _logger;
@@ -31,11 +36,19 @@ public sealed class ApiPermissionScanner : IPermissionScanner
 
         foreach (var controller in controllerTypes)
         {
-            var module = controller.Name.Replace("Controller", "");
+            var module = PermissionAuthorizationFilter.ModuleName(controller);
 
             var actions = controller
-                .GetMethods(BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.Public)
-                .Where(m => !m.IsDefined(typeof(NonActionAttribute)))
+                .GetMethods(BindingFlags.Instance | BindingFlags.Public)
+                .Where(m =>
+                    m.DeclaringType is not null &&
+                    m.DeclaringType != typeof(ControllerBase) &&
+                    m.DeclaringType != typeof(Controller) &&
+                    typeof(ControllerBase).IsAssignableFrom(m.DeclaringType) &&
+                    !m.IsSpecialName &&
+                    !m.IsDefined(typeof(NonActionAttribute)) &&
+                    PermissionAuthorizationFilter.RequiresPermission(controller, m))
+                .DistinctBy(m => m.Name) // overloads share one permission
                 .ToList();
 
             _logger.LogInformation("  {Module}Controller -> {Count} action(s): {Actions}",

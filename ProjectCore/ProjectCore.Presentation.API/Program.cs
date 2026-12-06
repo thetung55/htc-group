@@ -1,17 +1,24 @@
 using System.Text;
+using System.Threading.RateLimiting;
 using DotNetEnv;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using ProjectCore.Application;
+using ProjectCore.Application.UseCases.Content.Import.Commands.ImportLegacyContent;
 using ProjectCore.Application.UseCases.Permissions.Scan;
 using ProjectCore.Application.UseCases.SeedData;
 using ProjectCore.Infrastructure;
+using ProjectCore.Infrastructure.Services;
 using ProjectCore.Presentation.API.Authentication;
 using ProjectCore.Presentation.API.Middleware;
 using ProjectCore.Presentation.API.Permissions;
+using ProjectCore.Presentation.API.Security;
 using Prometheus;
 using Serilog;
 using Serilog.Sinks.Grafana.Loki;
@@ -26,7 +33,22 @@ Log.Logger = new LoggerConfiguration()
 
 Log.Information("Starting up application...");
 
-var builder = WebApplication.CreateBuilder(args);
+// ========== CLI mode: import the legacy WordPress export ==========
+//   dotnet run --project ProjectCore.Presentation.API -- import-legacy --source <path to data-export>
+var importMode = args.Length > 0 && args[0] == "import-legacy";
+string? importSource = null;
+if (importMode)
+{
+    var i = Array.IndexOf(args, "--source");
+    importSource = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    if (importSource is null)
+    {
+        Console.Error.WriteLine("Usage: import-legacy --source <path to data-export folder>");
+        return 1;
+    }
+}
+
+var builder = WebApplication.CreateBuilder(importMode ? [] : args);
 
 // ========== Serilog (full config: Console + File + Loki) ==========
 builder.Host.UseSerilog((context, services, cfg) =>
@@ -52,7 +74,13 @@ builder.Host.UseSerilog((context, services, cfg) =>
 });
 
 // ========== Controllers ==========
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        // Every [Authorize] action also requires the permission CONTROLLER.ACTION (see Permissions/).
+        options.Filters.Add<PermissionAuthorizationFilter>();
+    })
+    // Enums as names in JSON ("Published", "News"); numbers are still accepted on input.
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()))
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = context =>
@@ -173,14 +201,58 @@ builder.Services.AddOpenTelemetry()
     });
 
 // ========== Application & Infrastructure DI ==========
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
 builder.Services.AddApplication();
 
 // ========== API-specific services ==========
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IPermissionScanner, ApiPermissionScanner>();
 
+// ========== Rate limiting (public write endpoints, per client IP) ==========
+ClientFingerprint.Configure(secretKey);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsync(
+            "{\"success\":false,\"message\":\"Too many requests. Please try again later.\",\"errors\":[]}", ct);
+    };
+    options.AddPolicy(RateLimitPolicies.ContactForm, http => RateLimitPartition.GetFixedWindowLimiter(
+        ClientFingerprint.ClientIp(http),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+    options.AddPolicy(RateLimitPolicies.Counter, http => RateLimitPartition.GetFixedWindowLimiter(
+        ClientFingerprint.ClientIp(http),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
+
 var app = builder.Build();
+
+if (importMode)
+{
+    using var scope = app.Services.CreateScope();
+    var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+    ImportLegacyContentResult result;
+    try
+    {
+        result = await mediator.Send(new ImportLegacyContentCommand { SourceDirectory = Path.GetFullPath(importSource!, Environment.CurrentDirectory) });
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine("Legacy import FAILED: " + ex.Message);
+        Log.Error(ex, "Legacy import failed");
+        await Log.CloseAndFlushAsync();
+        return 1;
+    }
+    Console.WriteLine("Legacy import finished (created / skipped):");
+    foreach (var (section, (created, skipped)) in result.Counts)
+        Console.WriteLine($"  {section,-22} {created,5} / {skipped,5}");
+    Console.WriteLine($"Warnings: {result.Warnings.Count}");
+    foreach (var warning in result.Warnings) Console.WriteLine("  - " + warning);
+    await Log.CloseAndFlushAsync();
+    return 0;
+}
 
 // ========== Seed Data ==========
 using (var scope = app.Services.CreateScope())
@@ -227,9 +299,23 @@ app.UseMiddleware<ExceptionMiddleware>();
 // CORS before HttpsRedirection — preflight OPTIONS must receive CORS headers,
 // not a 307 redirect, or the browser will reject the response.
 app.UseCors("NextJs");
+
+// ========== Uploaded media: /uploads/... ==========
+var uploadsRoot = app.Services.GetRequiredService<LocalFileStorage>().RootPath;
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsRoot),
+    RequestPath = "/uploads",
+    OnPrepareResponse = ctx =>
+    {
+        ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        ctx.Context.Response.Headers.CacheControl = "public, max-age=2592000";
+    },
+});
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 // ========== Prometheus metrics endpoint ==========
 // Exposes /metrics for Prometheus scraping.
@@ -240,3 +326,4 @@ app.MapMetrics();          // GET /metrics
 app.MapControllers();
 
 app.Run();
+return 0;

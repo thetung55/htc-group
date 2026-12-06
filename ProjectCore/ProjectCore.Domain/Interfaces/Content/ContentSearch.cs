@@ -1,0 +1,39 @@
+using ProjectCore.Domain.Enums;
+
+namespace ProjectCore.Domain.Interfaces.Content;
+
+/// <summary>Filters shared by publishable content lists.</summary>
+public abstract class PublishableSearch : SearchBase
+{
+    public PublishStatus? PublishStatus { get; set; }
+    /// <summary>Public listings: published and PublishedAt &lt;= now.</summary>
+    public bool PublishedOnly { get; set; }
+    public Guid? CategoryId { get; set; }
+    public string? CategorySlug { get; set; }
+}
+
+public sealed class ProductSearch : PublishableSearch
+{
+    public bool? ShowOnHome { get; set; }
+}
+
+public sealed class PostSearch : PublishableSearch
+{
+    public PostType? Type { get; set; }
+    public Guid? AuthorId { get; set; }
+}
+
+public sealed class DownloadFileSearch : PublishableSearch
+{
+}
+
+public sealed class MediaSearch : SearchBase
+{
+    /// <summary>e.g. "image/", "video/", "application/pdf".</summary>
+    public string? MimeTypePrefix { get; set; }
+}
+
+public sealed class ContactMessageSearch : SearchBase
+{
+    public ContactMessageStatus? MessageStatus { get; set; }
+}

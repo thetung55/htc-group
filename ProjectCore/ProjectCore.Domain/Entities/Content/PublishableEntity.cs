@@ -1,0 +1,61 @@
+using ProjectCore.Domain.Enums;
+using ProjectCore.Domain.ValueObjects.Content;
+
+namespace ProjectCore.Domain.Entities.Content;
+
+/// <summary>Shared state for content that has a slug and a draft/published lifecycle.</summary>
+public abstract class PublishableEntity : DomainEntity<Guid>
+{
+    public Slug Slug { get; protected set; } = default!;
+    public PublishStatus PublishStatus { get; private set; } = PublishStatus.Draft;
+    public DateTime? PublishedAt { get; private set; }
+    public string? SeoTitle { get; private set; }
+    public string? SeoDescription { get; private set; }
+    /// <summary>Post ID on the legacy WordPress site (set by the importer).</summary>
+    public int? LegacyId { get; protected set; }
+
+    protected PublishableEntity() { }
+
+    protected PublishableEntity(Guid id, Slug slug, Guid createdBy) : base(id, createdBy)
+    {
+        Slug = slug ?? throw new ArgumentNullException(nameof(slug));
+    }
+
+    public bool IsPublished => PublishStatus == PublishStatus.Published;
+
+    /// <summary>Publish now, or at the given time (keeps the original date when re-publishing).</summary>
+    public void Publish(DateTime? publishedAtUtc, Guid updatedBy)
+    {
+        PublishStatus = PublishStatus.Published;
+        PublishedAt = publishedAtUtc ?? PublishedAt ?? DateTime.UtcNow;
+        MarkUpdated(updatedBy);
+    }
+
+    public void Unpublish(Guid updatedBy)
+    {
+        PublishStatus = PublishStatus.Draft;
+        MarkUpdated(updatedBy);
+    }
+
+    public void SetSeo(string? seoTitle, string? seoDescription)
+    {
+        SeoTitle = Clean(seoTitle, 255);
+        SeoDescription = Clean(seoDescription, 500);
+    }
+
+    protected static string? Clean(string? value, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var v = value.Trim();
+        if (v.Length > maxLength) throw new ArgumentException($"Value must be at most {maxLength} characters.");
+        return v;
+    }
+
+    protected static string Required(string? value, string field, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException($"{field} is required.");
+        var v = value.Trim();
+        if (v.Length > maxLength) throw new ArgumentException($"{field} must be at most {maxLength} characters.");
+        return v;
+    }
+}

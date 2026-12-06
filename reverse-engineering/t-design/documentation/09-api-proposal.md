@@ -54,6 +54,8 @@ Quản trị gốc dùng màn hình WordPress chuẩn (`edit.php`, `post.php`, `
 | API-109 | GET/POST/PUT/DELETE | /api/admin/redirects | Quản lý redirect | FR-071 | SEO.* | High |
 | — | — | /api/auth/*, /api/users, /api/roles, /api/permissions | Dùng lại module có sẵn | CMS-001 | có sẵn | High |
 
+Phân quyền (Q-026): **Người đăng tin** chỉ được API-101 (sản phẩm), API-103 (bài viết), API-106 (upload media); các API admin khác chỉ **Admin**. Không có API cửa hàng ở phase hiện tại (Q-004).
+
 ## 4. Quy ước chung (PROPOSED)
 - Lỗi theo RFC 7807 (ProblemDetails), validation trả lỗi theo trường (FluentValidation).
 - Public GET cho phép cache (ETag, `Cache-Control`), Next.js ISR revalidate khi admin cập nhật.

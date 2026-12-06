@@ -295,3 +295,11 @@ Phiên do **người dùng tự đăng nhập** (`npm run session -- --wait-url`
 | EV-0416 | Tài khoản | navigate (cột cá nhân làm mờ) | 2 tài khoản, cả 2 vai trò "Quản lý" (Administrator); vai trò có sẵn: Shop manager, Customer (WooCommerce), Thành viên đăng ký, Cộng tác viên, Tác giả, Biên tập viên, Quản lý | VERIFIED | [json](browser-observations/admin/A-060-users.json) · [png](screenshots/authenticated/A-060-users.png) |
 | EV-0417 | Customizer | navigate (không lưu) | Chỉ có mục lõi WP: Nhận diện, Màu sắc, Menu (2 menu: id 22 có 12 mục, id 57), Trang chủ tĩnh, CSS bổ sung; tên giao diện hiển thị "MinimalHand - SanPham Migrator" (thư mục `htclight`). **Không có tùy chọn cho footer/thông tin liên hệ/chỉ số** | VERIFIED | [json](browser-observations/admin/A-043-customizer.json) · [png](screenshots/authenticated/A-043-customizer.png) |
 | EV-0418 | Guard | đếm | Tổng 8 request không phải GET bị chặn trong các màn hình admin (heartbeat/AJAX nền); 0 điều hướng nguy hiểm | OBSERVED | — |
+
+## Data export evidence — 2026-12-06
+
+| Evidence | Nguồn | Hành động | Kết quả | Status | File |
+|---|---|---|---|---|---|
+| EV-0501 | REST API `/wp-json/wp/v2` (public) | GET phân trang | Công khai: sanpham 58, posts 46, download-file 10, pages 9, 3 taxonomy, media 1 217. Không trả custom field (album, mh_featured_home, download_*, mh_post_views) | VERIFIED | data-export/raw/api/ (git-ignore) |
+| EV-0502 | HTML trang chủ, /download/, 58 trang sản phẩm | GET | Album (`data-full`), 24 sản phẩm hiển thị trang chủ, 2 banner, 4 video, thông tin 10 file download | VERIFIED | data-export/export-report.md |
+| EV-0503 | Media | GET 692 file | 7 ảnh gốc đã bị xóa trên server (dùng bản 1536px); `LOGO-CHINH.pdf` của "File download 1" trả 404 trên site thật | VERIFIED | data-export/normalized/media-manifest.json |

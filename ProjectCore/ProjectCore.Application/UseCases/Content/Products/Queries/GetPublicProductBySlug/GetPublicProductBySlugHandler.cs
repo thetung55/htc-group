@@ -1,0 +1,20 @@
+using MediatR;
+using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Mappings;
+using ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.Interfaces.Content;
+using ProjectCore.Application.Common.Content;
+
+namespace ProjectCore.Application.UseCases.Content.Products.Queries.GetPublicProductBySlug;
+
+public sealed class GetPublicProductBySlugHandler(IProductRepository productRepository)
+    : IRequestHandler<GetPublicProductBySlugQuery, ProductDetailDto>
+{
+    public async Task<ProductDetailDto> Handle(GetPublicProductBySlugQuery query, CancellationToken cancellationToken)
+    {
+        var product = await PublicSlug.FindAsync(query.Slug,
+                          slug => productRepository.GetBySlugAsync(slug, publishedOnly: true, cancellationToken))
+                      ?? throw new ContentNotFoundException("Product", query.Slug);
+        return product.ToDetail();
+    }
+}

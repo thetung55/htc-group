@@ -1,0 +1,64 @@
+using ProjectCore.Domain.Enums;
+
+namespace ProjectCore.Application.Dtos.Content;
+
+public sealed record MediaDto(Guid Id, string FileName, string Url, string MimeType, long SizeBytes, string? AltText, DateTime CreatedDate);
+
+public sealed record CategoryRefDto(Guid Id, string Name, string Slug);
+
+public sealed record CategoryDto(
+    Guid Id, string Name, string Slug, string? Description, Guid? ParentId, int SortOrder,
+    Guid? ImageMediaId, string? ImageUrl, int ItemCount);
+
+public sealed record ImageDto(Guid MediaId, string Url, int SortOrder);
+
+public sealed record SpecDto(string? Label, string Value);
+
+public sealed record ProductListItemDto(
+    Guid Id, string Name, string Slug, string? CoverUrl, bool ShowOnHome,
+    PublishStatus PublishStatus, DateTime? PublishedAt, DateTime? UpdatedDate,
+    IReadOnlyList<CategoryRefDto> Categories);
+
+public sealed record ProductDetailDto(
+    Guid Id, string Name, string Slug, string? ShortDescription, string? ContentHtml,
+    Guid? CoverMediaId, string? CoverUrl, bool ShowOnHome, int SortOrder,
+    PublishStatus PublishStatus, DateTime? PublishedAt, string? SeoTitle, string? SeoDescription,
+    IReadOnlyList<CategoryRefDto> Categories, IReadOnlyList<ImageDto> Images, IReadOnlyList<SpecDto> Specs,
+    DateTime CreatedDate, DateTime? UpdatedDate);
+
+public sealed record PostListItemDto(
+    Guid Id, string Title, string Slug, PostType Type, string? Excerpt, string? CoverUrl, bool IsSticky,
+    long ViewCount, PublishStatus PublishStatus, DateTime? PublishedAt, DateTime? UpdatedDate,
+    IReadOnlyList<CategoryRefDto> Categories);
+
+public sealed record PostLinkDto(string Title, string Slug);
+
+public sealed record PostDetailDto(
+    Guid Id, string Title, string Slug, PostType Type, string? Excerpt, string? ContentHtml,
+    Guid? CoverMediaId, string? CoverUrl, bool IsSticky, long ViewCount, Guid? AuthorId,
+    PublishStatus PublishStatus, DateTime? PublishedAt, string? SeoTitle, string? SeoDescription,
+    IReadOnlyList<CategoryRefDto> Categories, DateTime CreatedDate, DateTime? UpdatedDate,
+    PostLinkDto? Previous = null, PostLinkDto? Next = null);
+
+public sealed record DownloadFileDto(
+    Guid Id, string Title, string Slug, Guid? CoverMediaId, string? CoverUrl,
+    Guid? FileMediaId, string? ExternalUrl, string? FileUrl, DownloadFileType FileType, long? FileSizeBytes,
+    long DownloadCount, int SortOrder, PublishStatus PublishStatus, DateTime? PublishedAt,
+    IReadOnlyList<CategoryRefDto> Categories);
+
+/// <summary>Public list item: the file URL is only returned by the "download" call, which counts the download.</summary>
+public sealed record PublicDownloadFileDto(
+    Guid Id, string Title, string Slug, string? CoverUrl, DownloadFileType FileType, long? FileSizeBytes,
+    long DownloadCount, bool HasFile, IReadOnlyList<CategoryRefDto> Categories);
+
+public sealed record DownloadLinkDto(string Url, long DownloadCount);
+
+public sealed record BannerDto(Guid Id, Guid MediaId, string? ImageUrl, string? Title, string? LinkUrl, int SortOrder, bool IsActive);
+
+public sealed record VideoDto(Guid Id, string Title, Guid VideoMediaId, string? VideoUrl, Guid? ThumbnailMediaId, string? ThumbnailUrl, int SortOrder, bool IsActive);
+
+public sealed record ContactMessageDto(
+    Guid Id, string FullName, string Email, string? Phone, string? Company, string? Message,
+    ContactMessageStatus MessageStatus, string? SourcePage, DateTime CreatedDate, DateTime? UpdatedDate, Guid? UpdatedBy);
+
+public sealed record SearchResultItemDto(string Type, string Title, string Slug, string? Excerpt, string? CoverUrl, DateTime? PublishedAt);

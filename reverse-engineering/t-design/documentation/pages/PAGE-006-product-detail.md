@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| URL pattern | /san-pham/{slug} (62 URL) |
+| URL pattern | /san-pham/{slug} (58 URL) |
 | Sample URLs | /san-pham/12x40w-led-moving-head-light-with-zoom |
 | Access level | PUBLIC |
 | Template | single-sanpham |

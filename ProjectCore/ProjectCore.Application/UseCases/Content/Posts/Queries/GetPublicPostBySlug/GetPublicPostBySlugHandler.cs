@@ -1,0 +1,21 @@
+using MediatR;
+using ProjectCore.Application.Common.Content;
+using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Mappings;
+using ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.Interfaces.Content;
+
+namespace ProjectCore.Application.UseCases.Content.Posts.Queries.GetPublicPostBySlug;
+
+public sealed class GetPublicPostBySlugHandler(IPostRepository postRepository)
+    : IRequestHandler<GetPublicPostBySlugQuery, PostDetailDto>
+{
+    public async Task<PostDetailDto> Handle(GetPublicPostBySlugQuery query, CancellationToken cancellationToken)
+    {
+        var post = await PublicSlug.FindAsync(query.Slug,
+                       slug => postRepository.GetBySlugAsync(slug, publishedOnly: true, cancellationToken))
+                   ?? throw new ContentNotFoundException("Post", query.Slug);
+        var (previous, next) = await postRepository.GetAdjacentAsync(post, cancellationToken);
+        return post.ToDetail(previous, next);
+    }
+}

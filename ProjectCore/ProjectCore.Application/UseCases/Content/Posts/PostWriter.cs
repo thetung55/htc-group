@@ -1,0 +1,33 @@
+using ProjectCore.Application.Common.Content;
+using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.Interfaces.Content;
+
+namespace ProjectCore.Application.UseCases.Content.Posts;
+
+public sealed class PostWriter(
+    IPostRepository postRepository,
+    IPostCategoryRepository categoryRepository,
+    IMediaRepository mediaRepository,
+    IHtmlSanitizer htmlSanitizer)
+{
+    public async Task ApplyAsync(Post post, PostInput input, Guid userId, CancellationToken cancellationToken)
+    {
+        if (!Enum.IsDefined(input.Type)) throw new ArgumentException("Invalid post type.");
+        var slug = ContentSlugs.Resolve(input.Slug, input.Title);
+        if (ContentSlugs.ReservedPostSlugs.Contains(slug.Value))
+            throw new ArgumentException($"Slug '{slug.Value}' is reserved by a page of the website.");
+        if (await postRepository.ExistsBySlugAsync(slug, post.Id, cancellationToken))
+            throw new SlugAlreadyExistsException("Post", slug.Value);
+
+        await mediaRepository.EnsureMediaExistAsync([input.CoverMediaId], cancellationToken, imagesOnly: true);
+        await categoryRepository.EnsureCategoriesExistAsync(input.CategoryIds.Distinct().ToList(), cancellationToken);
+
+        post.UpdateDetails(input.Title, slug, input.Type, input.Excerpt, htmlSanitizer.Sanitize(input.ContentHtml), input.IsSticky, userId);
+        post.SetCover(input.CoverMediaId);
+        post.SetCategories(input.CategoryIds);
+        post.SetSeo(input.SeoTitle, input.SeoDescription);
+        post.ApplyPublishing(input.Publish, input.PublishedAt, userId);
+    }
+}

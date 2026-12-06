@@ -38,15 +38,19 @@ public sealed class ExceptionMiddleware
             // Domain: Not Found (404)
             UserNotFoundException       => (HttpStatusCode.NotFound,              exception.Message),
             RoleNotFoundException       => (HttpStatusCode.NotFound,              exception.Message),
+            ContentNotFoundException    => (HttpStatusCode.NotFound,              exception.Message),
 
             // Domain: Conflict (409)
             UserEmailAlreadyExistsException  => (HttpStatusCode.Conflict,         exception.Message),
             UserNameAlreadyExistsException   => (HttpStatusCode.Conflict,         exception.Message),
             RoleNameAlreadyExistsException   => (HttpStatusCode.Conflict,         exception.Message),
+            SlugAlreadyExistsException       => (HttpStatusCode.Conflict,         exception.Message),
 
             // Domain: Bad Request (400)
             RoleInUseException               => (HttpStatusCode.BadRequest,       exception.Message),
             CannotDeleteAdminRoleException   => (HttpStatusCode.BadRequest,       exception.Message),
+            ContentInUseException            => (HttpStatusCode.BadRequest,       exception.Message),
+            InvalidMediaException            => (HttpStatusCode.BadRequest,       exception.Message),
             InvalidRoleOperationException    => (HttpStatusCode.BadRequest,       exception.Message),
             UserAlreadyHasRoleException      => (HttpStatusCode.BadRequest,       exception.Message),
             UserDoesNotHaveRoleException     => (HttpStatusCode.BadRequest,       exception.Message),

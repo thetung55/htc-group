@@ -1,0 +1,64 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using ProjectCore.Application.Common.Configuration;
+using ProjectCore.Application.Common.Content;
+using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
+using ProjectCore.Application.Logging;
+using ProjectCore.Application.Mappings;
+using ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.Interfaces.Content;
+using MediaEntity = ProjectCore.Domain.Entities.Content.Media;
+
+namespace ProjectCore.Application.UseCases.Content.Media.Commands.UploadMedia;
+
+public sealed class UploadMediaHandler(
+    IMediaRepository mediaRepository,
+    IFileStorage fileStorage,
+    IMediaUploadConfig uploadConfig,
+    IUnitOfWork unitOfWork,
+    ILogger<UploadMediaHandler> logger) : IRequestHandler<UploadMediaCommand, MediaDto>
+{
+    public async Task<MediaDto> Handle(UploadMediaCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command.Content);
+        var mimeType = MediaRules.GetMimeType(command.FileName);
+        if (mimeType is null)
+            Reject(command, $"File type not allowed. Allowed: {string.Join(", ", MediaRules.Extensions)}.");
+        if (command.Length <= 0)
+            Reject(command, "File is empty.");
+        if (command.Length > uploadConfig.MaxFileSizeBytes)
+            Reject(command, $"File is larger than {uploadConfig.MaxFileSizeBytes / 1024 / 1024} MB.");
+        if (!await FileSignature.MatchesAsync(command.Content, mimeType!, cancellationToken))
+            Reject(command, "File content does not match its extension.");
+
+        var now = DateTime.UtcNow;
+        var relativePath = $"{now:yyyy}/{now:MM}/{MediaRules.SanitizeFileName(command.FileName)}";
+        var storedPath = await fileStorage.SaveAsync(command.Content, relativePath, cancellationToken);
+
+        try
+        {
+            var media = new MediaEntity(Guid.NewGuid(), Path.GetFileName(command.FileName), storedPath, mimeType!, command.Length, command.CreatedBy);
+            if (!string.IsNullOrWhiteSpace(command.AltText)) media.UpdateAltText(command.AltText, command.CreatedBy);
+            await mediaRepository.AddAsync(media, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation(LogEvents.MediaUploaded,
+                "Media uploaded. MediaId={MediaId} Path={Path} Size={Size} By={UserId}",
+                media.Id, storedPath, command.Length, command.CreatedBy);
+            return media.ToDto();
+        }
+        catch
+        {
+            await fileStorage.DeleteAsync(storedPath, CancellationToken.None);
+            throw;
+        }
+    }
+
+    private void Reject(UploadMediaCommand command, string reason)
+    {
+        logger.LogWarning(LogEvents.MediaRejected, "Upload rejected. FileName={FileName} Reason={Reason} By={UserId}",
+            command.FileName, reason, command.CreatedBy);
+        throw new InvalidMediaException(reason);
+    }
+}

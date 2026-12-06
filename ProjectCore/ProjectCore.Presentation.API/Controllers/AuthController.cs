@@ -8,11 +8,13 @@ using ProjectCore.Application.UseCases.Users.Commands.Login;
 using ProjectCore.Presentation.API.Authentication;
 using ProjectCore.Presentation.API.Models.Requests;
 using ProjectCore.Presentation.API.Models.Responses;
+using ProjectCore.Presentation.API.Permissions;
 
 namespace ProjectCore.Presentation.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[SkipPermissionCheck] // login/refresh are anonymous; me/logout only need a valid token
 public class AuthController : ControllerBase
 {
     private readonly IMediator _mediator;

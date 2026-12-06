@@ -15,7 +15,8 @@
 
 ### 1.2 Phạm vi
 - Trong phạm vi: site public (giới thiệu, sản phẩm, dự án, tin tức, chính sách, download, liên hệ, tìm kiếm), khu vực quản trị nội dung (mới, thay thế WordPress admin), SEO và chuyển hướng URL cũ.
-- Ngoài phạm vi (chờ Q-003, Q-004): tài khoản khách hàng, giỏ hàng, thanh toán.
+- **Cửa hàng online: NGOÀI phạm vi phase hiện tại** (Q-004, cập nhật 2026-12-06) — chỉ xem thông tin sản phẩm; tài khoản khách hàng, giỏ hàng, thanh toán để phase sau (mục 3.9 giữ làm backlog).
+- Thương hiệu: "Công Ty TNHH Thiết Bị và Công Nghệ HTC Group" (Q-014). Giữ nguyên toàn bộ URL hiện tại (Q-025).
 
 ### 1.3 Thuật ngữ
 | Thuật ngữ | Nghĩa |
@@ -89,21 +90,34 @@
 | FR-040 | Hiển thị và tăng "Lượt xem" bài viết | STAT-001 | OBSERVED | Should |
 | FR-041 | Bộ đếm truy cập footer — giữ hoặc thay bằng analytics (Q-024) | STAT-002 | OBSERVED | Could |
 | FR-070 | Trang 404 tùy biến có liên kết về trang chủ | SYS-001 | VERIFIED | Must |
-| FR-071 | (mới) Chuyển hướng 301 cho URL cũ không còn dùng và sửa link hỏng `/du-an`, `/ve-htc-light`, "Learn More → #" | SYS-002 | OBSERVED (link hỏng EV-0219) | Must |
+| FR-071 | Giữ nguyên toàn bộ URL hiện tại (Q-025). URL không còn nội dung (vd trang mẫu, trang WooCommerce khi không làm shop) trả 404. Link hỏng `/du-an`, `/ve-htc-light`, "Learn More" → trang 404 Not Found (Q-007) | SYS-002 | OBSERVED (EV-0219) | Must |
 | FR-072 | Title "{trang} – {tên công ty}", canonical, sitemap XML, robots.txt | SYS-002 | OBSERVED | Must |
 
 ### 3.8 Quản trị (dựa trên khảo sát WP admin — EV-0401…0418)
 | ID | Yêu cầu | Ưu tiên |
 |---|---|---|
-| FR-080 | Admin đăng nhập bằng module JWT/RBAC có sẵn; phân quyền theo permission (site gốc: chỉ vai trò Administrator — BR-042) | Must |
+| FR-080 | Đăng nhập quản trị bằng module JWT/RBAC có sẵn. 2 vai trò (Q-026): **Admin** — toàn quyền; **Người đăng tin** — quản lý sản phẩm, tin bài và danh mục của chúng, được tự xuất bản (CMS-001…005) | Must |
 | FR-081 | CRUD sản phẩm: tên, đường dẫn, mô tả ngắn, nội dung/thông số, ảnh đại diện, album nhiều ảnh, nhiều danh mục, trạng thái (nháp/chờ duyệt/xuất bản), ngày xuất bản; CRUD danh mục sản phẩm (tên, đường dẫn, cha, miêu tả, ảnh) — CMS-001, CMS-003 | Must |
 | FR-082 | CRUD bài viết (dự án, thiết kế, tin tức, chính sách): tiêu đề, nội dung HTML, mô tả ngắn, ảnh đại diện, nhiều danh mục, ghim; CRUD danh mục bài viết — CMS-004, CMS-005 | Must |
 | FR-083 | CRUD file download: tiêu đề, ảnh, file (upload hoặc URL), loại file (13 giá trị), dung lượng (tự tính khi upload), nhiều danh mục; lượt tải chỉ đọc; CRUD danh mục download — CMS-006, CMS-007, BR-040 | Must |
-| FR-084 | Quản lý banner trang chủ (danh sách ảnh, sắp xếp), thư viện video (file + tiêu đề) — CMS-008, CMS-009; (mới) khối trang chủ, chỉ số, menu, thông tin liên hệ/footer, nút nổi — trên site gốc là HTML/theme gắn cứng | Should |
+| FR-084 | Quản lý banner trang chủ (danh sách ảnh, sắp xếp) và thư viện video (file + tiêu đề) — CMS-008, CMS-009 (Admin). Footer, thông tin liên hệ, chỉ số, khối trang chủ **cố định trong code, không có màn hình quản trị** (Q-027) | Should |
 | FR-085 | (mới) Xem danh sách/chi tiết tin nhắn liên hệ, đánh dấu đã xử lý — CMS-012 | Must |
 | FR-086 | Quản lý redirect | Should |
 | FR-087 | Bật/tắt "Hiển thị trên trang chủ" cho sản phẩm từ form sửa và danh sách; trang chủ chỉ hiện sản phẩm được bật — CMS-002, BR-036 | Must |
-| FR-088 | Lượt xem/lượt tải do hệ thống tăng; nếu cho phép chỉnh tay thì ghi audit log (site gốc cho sửa tay — BR-038, BR-039) | Should |
+| FR-088 | Lượt xem/lượt tải chỉ do hệ thống tăng; **không cho sửa tay** (Q-028) | Must |
+
+### 3.9 Cửa hàng online — BACKLOG phase sau (không làm ở phase hiện tại)
+> Không có dữ liệu quan sát. Các dòng dưới chỉ là khung yêu cầu; nội dung chi tiết **chưa được xác nhận** và chờ Q-003, Q-030…Q-040. Không triển khai trước khi chốt.
+
+| ID | Khung yêu cầu | Phụ thuộc | Status |
+|---|---|---|---|
+| FR-090 | Hiển thị giá và trạng thái còn hàng trên danh sách/chi tiết sản phẩm | Q-030, Q-031, Q-032 | Hoãn |
+| FR-091 | Giỏ hàng: thêm, sửa số lượng, xóa | Q-030 | Hoãn |
+| FR-092 | Thanh toán (checkout): thông tin nhận hàng, vận chuyển, phương thức thanh toán | Q-003, Q-033, Q-034, Q-036 | Hoãn |
+| FR-093 | Tài khoản khách hàng / mua không cần tài khoản | Q-003 | Hoãn |
+| FR-094 | Quản lý đơn hàng (admin): danh sách, trạng thái, xử lý | Q-035, Q-039 | Hoãn |
+| FR-095 | Thông báo đơn hàng | Q-038 | Hoãn |
+| FR-096 | Khuyến mãi / mã giảm giá | Q-037 | Hoãn |
 
 ## 4. Yêu cầu phi chức năng
 | ID | Yêu cầu | Căn cứ |
@@ -127,7 +141,8 @@
 | AC-006 | FR-030 | Given trang download, When chọn tab danh mục X, Then chỉ hiện file thuộc X và URL có `?category=x` |
 | AC-007 | FR-050 | Given từ khóa không có kết quả, When tìm, Then hiện thông báo rỗng và ô tìm kiếm |
 | AC-008 | FR-002 | Given viewport 390px, When bấm "Xem thêm", Then menu overlay mở; bấm ✕ thì đóng; nút nổi không che menu |
-| AC-009 | FR-071 | Given URL cũ `/du-an`, When truy cập, Then 301 tới trang đích được xác nhận (Q-007) |
+| AC-016 | FR-071 | Given toàn bộ 139 URL trong sitemap cũ, When truy cập trên hệ thống mới, Then mọi URL nội dung còn tồn tại trả 200 cùng đường dẫn; URL không còn nội dung trả 404 |
+| AC-009 | FR-071 | Given link `/du-an` hoặc `/ve-htc-light`, When truy cập, Then hiển thị trang 404 Not Found (HTTP 404) |
 | AC-010 | FR-009 | Given thẻ video, When bấm (hoặc Enter), Then modal mở và phát video; "Đóng" dừng video và đóng modal |
 | AC-011 | FR-021 | Given bài viết giữa danh sách, Then hiện liên kết bài trước và bài tiếp đúng thứ tự |
 | AC-012 | NFR-003 | Mỗi template có đúng 1 H1 (kiểm bằng axe/Lighthouse) |
@@ -149,4 +164,4 @@
 | STAT-001/002 | FR-040, FR-041 | API-008 | ENT-006, ENT-021 | TASK-034 |
 | SYS-001/002 | FR-070…072 | API-017, API-018 | ENT-020 | TASK-050, TASK-051 |
 | CMS-001…012, AUTH-002 | FR-080…088 | API-101…109 | tất cả | TASK-001…003, TASK-024, TASK-052 |
-| SHOP-001, AUTH-001 | — (ngoài phạm vi) | — | — | chờ Q-003, Q-004 |
+| SHOP-001, AUTH-001 | FR-090…096 (backlog, hoãn) | — | — | TASK-060…066 (hoãn) |

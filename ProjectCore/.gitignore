@@ -61,3 +61,6 @@ Thumbs.db
 # Misc
 *.pem
 *.pfx
+
+# Uploaded media (Storage:UploadsPath) — user content, never commit
+ProjectCore.Presentation.API/uploads/

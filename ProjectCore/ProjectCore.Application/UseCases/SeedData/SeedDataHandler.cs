@@ -83,6 +83,9 @@ public sealed class SeedDataHandler
             // 4. Ensure admin user
             await EnsureAdminUserAsync(adminRole.Id, systemUserId, cancellationToken);
 
+            // 5. Ensure the "Người đăng tin" (EDITOR) role and its content permissions
+            await EnsureEditorRoleAsync(systemUserId, cancellationToken);
+
             _logger.LogInformation("Committing transaction...");
             await _unitOfWork.CommitAsync(cancellationToken);
 
@@ -189,6 +192,47 @@ public sealed class SeedDataHandler
         // EF change tracker auto-detects the new RolePermissions on SaveChanges.
         _logger.LogInformation("[Step 3/4] Done. {AddedCount} new permission(s) assigned, {SkippedCount} already assigned.",
             addedCount, permissionList.Count - addedCount);
+    }
+
+    // ========================== EDITOR ROLE ==========================
+
+    /// <summary>Role for content editors (Q-026): products, posts and their categories, plus media upload.</summary>
+    public const string EditorRoleName = "EDITOR";
+    private const string EditorRoleDescription = "Người đăng tin";
+
+    /// <summary>Controllers (permission modules) whose actions are all granted to editors.</summary>
+    private static readonly string[] EditorModules = ["Products", "ProductCategories", "Posts", "PostCategories"];
+
+    /// <summary>Media actions granted to editors (deleting media stays admin-only).</summary>
+    private static readonly string[] EditorMediaActions = ["GetAll", "Upload", "Update"];
+
+    /// <summary>Creates the role when missing and adds any missing editor permission. Never removes permissions.</summary>
+    private async Task EnsureEditorRoleAsync(Guid systemUserId, CancellationToken ct)
+    {
+        _logger.LogInformation("[Step 5/5] Ensuring editor role '{RoleName}'...", EditorRoleName);
+
+        var roleName = new RoleName(EditorRoleName);
+        var role = await _roleRepository.GetByNameAsync(roleName, ct);
+        if (role is null)
+        {
+            role = new Role(Guid.NewGuid(), roleName, EditorRoleDescription, systemUserId);
+            await _roleRepository.AddAsync(role, ct);
+            await _unitOfWork.SaveChangesAsync(ct);
+            _logger.LogInformation("  + Created role '{RoleName}' (Id={RoleId}).", EditorRoleName, role.Id);
+        }
+
+        var permissions = (await _permissionRepository.GetAllAsync(ct))
+            .Where(p => EditorModules.Contains(p.Module, StringComparer.OrdinalIgnoreCase)
+                        || (string.Equals(p.Module, "Media", StringComparison.OrdinalIgnoreCase)
+                            && EditorMediaActions.Contains(p.Action, StringComparer.OrdinalIgnoreCase)))
+            .ToList();
+
+        var before = role.RolePermissions.Count;
+        foreach (var p in permissions)
+            role.AddPermission(p.Id, systemUserId);
+        // Tracked entity: no Update() call (see step 3).
+        _logger.LogInformation("[Step 5/5] Done. {Added} permission(s) added to '{RoleName}' ({Total} editor permission(s) found).",
+            role.RolePermissions.Count - before, EditorRoleName, permissions.Count);
     }
 
     // ========================== USER ==========================

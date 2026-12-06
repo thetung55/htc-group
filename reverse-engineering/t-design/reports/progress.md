@@ -15,4 +15,4 @@
 | 10 SRS & roadmap | Done | 11-srs, 12-roadmap | |
 | 11 QA & coverage | Done | coverage-report (PARTIAL), open-questions | |
 
-**Bước tiếp theo:** đổi mật khẩu tài khoản quản trị đã gửi qua chat; trả lời các câu hỏi mở còn chặn (Q-004, Q-014, Q-025, Q-026).
+**Bước tiếp theo (2026-12-06):** chốt cách lấy dữ liệu để migrate (REST API public + HTML public — xem trả lời trong chat), rồi bắt đầu Giai đoạn 1. Shop hoãn. Nhắc: đổi mật khẩu quản trị.
