@@ -1,0 +1,35 @@
+[
+  {
+    "id": "I-110",
+    "page": "PAGE-001",
+    "element": "Mobile search icon #searchBtn",
+    "action": "click",
+    "result": {
+      "display": "flex",
+      "hasInput": true
+    },
+    "screenshot": "raw/screenshots/public/interactions/mobile-search-popup.png"
+  },
+  {
+    "id": "I-004",
+    "page": "PAGE-001",
+    "element": "Video card",
+    "action": "click",
+    "result": {
+      "clicked": "Phát video: Bar Phi thuyền 250m",
+      "modal": {
+        "display": "flex",
+        "classes": "",
+        "player": "VIDEO https://t-design.vn/wp-content/uploads/2025/09/[REDACTED_PHONE].mp4"
+      }
+    },
+    "screenshot": "raw/screenshots/public/interactions/home-video-modal.png"
+  },
+  {
+    "id": "I-SAFETY-3",
+    "result": {
+      "blockedNonGetRequests": 1,
+      "blockedNavigations": []
+    }
+  }
+]

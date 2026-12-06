@@ -1,0 +1,49 @@
+{
+  "url": "/wp-admin/admin.php?page=banner-settings",
+  "status": 200,
+  "title": "Banner Settings ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Banner Settings",
+  "pageTitleAction": [],
+  "views": [],
+  "filters": [],
+  "bulkActions": [],
+  "totalItems": "",
+  "columns": [],
+  "rowCount": 0,
+  "rowActions": [],
+  "sampleRowCells": [],
+  "forms": [
+    {
+      "id": "",
+      "method": "post",
+      "action": "options.php",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "submit",
+          "id": "submit",
+          "label": "",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "option_page",
+        "action",
+        "banner_gallery[]",
+        "banner_gallery[]"
+      ]
+    }
+  ],
+  "sections": [
+    "Upload Banners"
+  ],
+  "buttons": [
+    "x",
+    "x",
+    "Thêm ảnh",
+    "Lưu thay đổi"
+  ],
+  "images": 2,
+  "notices": []
+}

@@ -23,6 +23,9 @@ in this terminal. The session is saved as a Playwright storage state file.
 Options:
   --url <url>              Login page (absolute http/https)
   --state-out <file>       Where to save the session (default: <scripts>/.auth/session.json)
+  --wait-url <regex>       Save automatically once the page URL matches (e.g. "/wp-admin/") instead of
+                           waiting for Enter — use when the terminal is not interactive
+  --timeout-min <n>        Give up after n minutes in --wait-url mode (default 10)
   -h, --help               Show this help
 
 Security:
@@ -35,6 +38,8 @@ async function main(): Promise<void> {
     options: {
       url: { type: 'string' },
       'state-out': { type: 'string' },
+      'wait-url': { type: 'string' },
+      'timeout-min': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
     strict: true,
@@ -60,9 +65,17 @@ async function main(): Promise<void> {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     console.log(`Browser opened at ${redactUrl(url)}.`);
     console.log('Log in manually in the browser window (this script does not read what you type).');
-    const rl = createInterface({ input: process.stdin, output: process.stdout });
-    await rl.question('When you see the logged-in page, press Enter here to save the session... ');
-    rl.close();
+    if (values['wait-url']) {
+      const re = new RegExp(values['wait-url']);
+      const minutes = Number(values['timeout-min'] ?? '10');
+      console.log(`Waiting up to ${minutes} min for a URL matching ${re} ...`);
+      await page.waitForURL((u) => re.test(u.toString()), { timeout: minutes * 60_000, waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(2000);
+    } else {
+      const rl = createInterface({ input: process.stdin, output: process.stdout });
+      await rl.question('When you see the logged-in page, press Enter here to save the session... ');
+      rl.close();
+    }
     await context.storageState({ path: stateOut });
     console.log(`Session saved to ${stateOut}`);
     console.log('Pass it with --storage-state to discover/inspect/screenshots. Delete it when finished.');

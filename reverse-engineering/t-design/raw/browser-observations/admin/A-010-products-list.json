@@ -1,0 +1,957 @@
+{
+  "url": "/wp-admin/edit.php?post_type=sanpham",
+  "status": 200,
+  "title": "Sản phẩm ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Sản phẩm",
+  "pageTitleAction": [
+    "Thêm sản phẩm mới"
+  ],
+  "views": [
+    "Tất cả (58)",
+    "Của tôi (22)",
+    "Đã xuất bản (58)"
+  ],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Chỉnh sửa hàng loạt",
+        "Bỏ vào thùng rác"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "m",
+      "id": "filter-by-date",
+      "label": "Lọc theo ngày",
+      "required": null,
+      "options": [
+        "Tất cả các ngày",
+        "Tháng 12 2025",
+        "Tháng 9 2025"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action2",
+      "id": "bulk-action-selector-bottom",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Chỉnh sửa hàng loạt",
+        "Bỏ vào thùng rác"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Chỉnh sửa hàng loạt",
+    "Bỏ vào thùng rác"
+  ],
+  "totalItems": "58 mục",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "title",
+      "label": "Tiêu đề Sắp xếp tăng dần."
+    },
+    {
+      "id": "mh_featured",
+      "label": "Ẩn/hiện ngoài trang chủ"
+    },
+    {
+      "id": "date",
+      "label": "Thời gian"
+    }
+  ],
+  "rowCount": 58,
+  "rowActions": [
+    "edit",
+    "inline",
+    "trash",
+    "view"
+  ],
+  "sampleRowCells": [
+    {
+      "hasImg": false,
+      "text": "Chọn 20W White Strobe+2W RGB Animation Laser"
+    },
+    {
+      "col": "column-mh_featured",
+      "hasImg": false,
+      "text": "Ẩn"
+    },
+    {
+      "col": "column-date",
+      "hasImg": false,
+      "text": "Đã xuất bản 21/12/2025 lúc 11:53 chiều"
+    }
+  ],
+  "forms": [
+    {
+      "id": "posts-filter",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "s",
+          "id": "post-search-input",
+          "label": "Tìm các bài viết:",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": null,
+          "id": "search-submit",
+          "label": "Tìm các bài viết:",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Chỉnh sửa hàng loạt",
+            "Bỏ vào thùng rác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Chỉnh sửa hàng loạt Bỏ vào thùng",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "m",
+          "id": "filter-by-date",
+          "label": "Lọc theo ngày",
+          "required": null,
+          "options": [
+            "Tất cả các ngày",
+            "Tháng 12 2025",
+            "Tháng 9 2025"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "filter_action",
+          "id": "post-query-submit",
+          "label": "Lọc theo ngày Tất cả các ngày Tháng 12 2025 Tháng 9 2025",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "paged",
+          "id": "current-page-selector",
+          "label": "Trang hiện tại",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4355",
+          "label": "Chọn 20W White Strobe+2W RGB Animation Laser",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4349",
+          "label": "Chọn Double Arms Moving Head Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4347",
+          "label": "Chọn 6 Heads RGB Laser Moving Head Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4342",
+          "label": "Chọn 6W RGB Full Color Animation Laser Light(with bluetooth)",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4340",
+          "label": "Chọn Double Head 5W RGB Animation Laser Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4336",
+          "label": "Chọn 3W 8-in-1 RGB Animation Laser Light with Bluetooth Control",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4331",
+          "label": "Chọn 3W Starry Sky RGB Animation Laser Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4326",
+          "label": "Chọn 2W/3W RGB Animation Laser Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4318",
+          "label": "Chọn LED Gobo Beam Laser 3-in-1 Effect Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4314",
+          "label": "Chọn 150W LED Moving Head Wash Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4309",
+          "label": "Chọn 180W LED Bee-eye Moving Head Light with Laser",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4304",
+          "label": "Chọn W150 7x15W RGBW 4in1 LED Zoom Wash Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4298",
+          "label": "Chọn X150 150W LED Beam Moving Head Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4295",
+          "label": "Chọn Dual-Arm Moving Head Effect Light with Blue-Green Laser",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4289",
+          "label": "Chọn H100 7x40W LED Bee-eye Beam Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4283",
+          "label": "Chọn H300 200W LED Beam Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4281",
+          "label": "Chọn S720 7x20W LED Zoom Wash(2 appearances)",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4279",
+          "label": "Chọn S440L 4x40W LED Bee-eye with Blue Laser(2 appearances)",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4275",
+          "label": "Chọn S160 Wash Gobo Pentaprism Moving Head(2 appearances)",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4271",
+          "label": "Chọn S180 Wash Gobo Pentaprism Moving Head(2 appearances)",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4267",
+          "label": "Chọn S260 LED Beam Moving Head(2 appearances)",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4264",
+          "label": "Chọn S280 LED Beam Moving Head",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4260",
+          "label": "Chọn S320BW Beam Wash LED Beam Moving Head",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4256",
+          "label": "Chọn S260C LED Beam Moving Head",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4249",
+          "label": "Chọn Y720 7x20W LED Zoom Wash",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4244",
+          "label": "Chọn Y440L 4x40W LED Bee-eye with Blue Laser",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4237",
+          "label": "Chọn Y160 Wash Gobo Moving Head",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4230",
+          "label": "Chọn Y180 Wash Gobo Pentaprism Moving Head",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4225",
+          "label": "Chọn Y260 LED Beam Moving Head with led strips",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4219",
+          "label": "Chọn Y260 LED Beam Moving Head",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4213",
+          "label": "Chọn Y280 LED Beam Moving Head",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4209",
+          "label": "Chọn 112-Segment Pixel Control LED Strobe",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4205",
+          "label": "Chọn 6x40W Doube sided induction light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4203",
+          "label": "Chọn Doube sided 12x10W RGBW 4in1 LED Strobe Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4200",
+          "label": "Chọn Double sided Infinity 4-in-1 Laser Lattice Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4194",
+          "label": "Chọn Doube sided 12x10W RGBW 4in1 LED Strobe Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3974",
+          "label": "Chọn Magic Eye",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3973",
+          "label": "Chọn Goddess of Mercy with a thousand hands",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3972",
+          "label": "Chọn Golden Triangle",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3971",
+          "label": "Chọn 5060 thousand-handed Guanyin",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3970",
+          "label": "Chọn Tornado",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3969",
+          "label": "Chọn 37x40W LED Moving Head Light With Zoom",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3968",
+          "label": "Chọn 19x40W Waterproof LED B-EYE",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3967",
+          "label": "Chọn 19x40W LED B-EYE",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3966",
+          "label": "Chọn 12x40W LED Moving Head Light With Zoom",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3975",
+          "label": "Chọn Sky Cannon",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3976",
+          "label": "Chọn LED Pixel Ball",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3977",
+          "label": "Chọn 12x40W Rattlesnake",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3986",
+          "label": "Chọn Cheetah Beam Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3985",
+          "label": "Chọn Swift Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3984",
+          "label": "Chọn Star Rain Pattern Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3983",
+          "label": "Chọn 280 Beam Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3982",
+          "label": "Chọn 380 Beam Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3981",
+          "label": "Chọn 420 Beam Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3980",
+          "label": "Chọn 380 3 in 1",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3979",
+          "label": "Chọn North Star-H8",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3978",
+          "label": "Chọn Waterproof Beam Lamp",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3965",
+          "label": "Chọn 7x60W LED B-EYE",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action2",
+          "id": "bulk-action-selector-bottom",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Chỉnh sửa hàng loạt",
+            "Bỏ vào thùng rác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction2",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Chỉnh sửa hàng loạt Bỏ vào thùng",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "post_status",
+        "post_type"
+      ]
+    },
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_title",
+          "id": null,
+          "label": "Tiêu đề",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_name",
+          "id": null,
+          "label": "Đường dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "mm",
+          "id": null,
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "options": [
+            "01-Th1",
+            "02-Th2",
+            "03-Th3",
+            "04-Th4",
+            "05-Th5",
+            "06-Th6",
+            "07-Th7",
+            "08-Th8",
+            "09-Th9",
+            "10-Th10",
+            "11-Th11",
+            "12-Th12"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "jj",
+          "id": null,
+          "label": "Ban ngày",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "aa",
+          "id": null,
+          "label": "Năm",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "hh",
+          "id": null,
+          "label": "Giờ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "mn",
+          "id": null,
+          "label": "Phút",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_password",
+          "id": null,
+          "label": "Mật khẩu",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "keep_private",
+          "id": null,
+          "label": "Riêng tư",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-77-2",
+          "label": "Effect Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-85-2",
+          "label": "KTV",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-86-2",
+          "label": "Laser Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-78-2",
+          "label": "Moving Head Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-88-2",
+          "label": "Moving Head Wash Light",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "_status",
+          "id": null,
+          "label": "Trạng thái Đã xuất bản Đã lên lịch Chờ duyệt Bản nháp",
+          "required": null,
+          "options": [
+            "Đã xuất bản",
+            "Đã lên lịch",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "bulk-edit-in-danh-muc-san-pham-77-2",
+          "label": "Effect Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "bulk-edit-in-danh-muc-san-pham-85-2",
+          "label": "KTV",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "bulk-edit-in-danh-muc-san-pham-86-2",
+          "label": "Laser Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "bulk-edit-in-danh-muc-san-pham-78-2",
+          "label": "Moving Head Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "bulk-edit-in-danh-muc-san-pham-88-2",
+          "label": "Moving Head Wash Light",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "_status",
+          "id": null,
+          "label": "Trạng thái — Không đổi — Đã xuất bản Riêng tư Chờ duyệt Bản nháp",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Đã xuất bản",
+            "Riêng tư",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_edit",
+          "id": "bulk_edit",
+          "label": "Hủy",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "ss",
+        "tax_input[danh-muc-san-pham][]",
+        "_inline_edit",
+        "post_view",
+        "screen",
+        "post_author",
+        "tax_input[danh-muc-san-pham][]",
+        "post_view",
+        "screen"
+      ]
+    }
+  ],
+  "sections": [
+    "Lọc danh sách bài viết",
+    "Danh sách bài viết",
+    "Chỉnh sửa nhanh",
+    "Thời gian",
+    "Chỉnh sửa hàng loạt"
+  ],
+  "buttons": [
+    "Tìm các bài viết",
+    "Áp dụng",
+    "Lọc",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Ẩn",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Ẩn",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Ẩn",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Hiện",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Hiện",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Ẩn",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Ẩn",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Hiện",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Hiện",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Hiện",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Ẩn",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Ẩn",
+    "Sửa nhanh"
+  ],
+  "images": 0,
+  "notices": [
+    "",
+    ""
+  ]
+}

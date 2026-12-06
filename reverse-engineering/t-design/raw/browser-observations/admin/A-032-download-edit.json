@@ -1,0 +1,587 @@
+{
+  "url": "/wp-admin/post.php?post={id}&action=edit",
+  "status": 200,
+  "title": "Sửa Download File “File download 10” ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "editor": "classic-tinymce",
+  "postTitle": "File download 10",
+  "blockTypes": [],
+  "sidebarPanels": [],
+  "metaboxes": [
+    {
+      "id": "submitdiv",
+      "title": "Xuất bản",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "save",
+          "id": "save",
+          "label": "",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 12,
+          "valueSample": "Lưu thay đổi"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_status",
+          "id": "post_status",
+          "label": "Thiết lập trạng thái",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 7,
+          "valueSample": "publish",
+          "options": [
+            "Đã xuất bản",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-public",
+          "label": "Công khai",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 6,
+          "valueSample": "public"
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-password",
+          "label": "Bảo vệ bằng mật khẩu",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 8,
+          "valueSample": "password"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_password",
+          "id": "post_password",
+          "label": "Mật khẩu:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-private",
+          "label": "Riêng tư",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 7,
+          "valueSample": "private"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "mm",
+          "id": "mm",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "10",
+          "options": [
+            "01-Th1",
+            "02-Th2",
+            "03-Th3",
+            "04-Th4",
+            "05-Th5",
+            "06-Th6",
+            "07-Th7",
+            "08-Th8",
+            "09-Th9",
+            "10-Th10",
+            "11-Th11",
+            "12-Th12"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "jj",
+          "id": "jj",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "02"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "aa",
+          "id": "aa",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 4,
+          "valueSample": "2025"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "hh",
+          "id": "hh",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "20"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "mn",
+          "id": "mn",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "33"
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "save",
+          "id": "publish",
+          "label": "",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 8,
+          "valueSample": "Cập nhật"
+        }
+      ],
+      "hidden": [
+        "wp-preview",
+        "hidden_post_status",
+        "hidden_post_password",
+        "hidden_post_visibility",
+        "ss",
+        "hidden_mm",
+        "cur_mm",
+        "hidden_jj",
+        "cur_jj",
+        "hidden_aa",
+        "cur_aa",
+        "hidden_hh",
+        "cur_hh",
+        "hidden_mn",
+        "cur_mn",
+        "original_publish"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Lưu thay đổi",
+        "Xem trước (mở trong cửa sổ mới)",
+        "Đồng ý",
+        "Đồng ý",
+        "Đồng ý",
+        "Cập nhật"
+      ],
+      "images": 0
+    },
+    {
+      "id": "danh-muc-downloaddiv",
+      "title": "Danh Mục Download",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-download-80",
+          "label": "DMX Channel Product Catalog Colors And Gobo Libraly User Manuga Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "80"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-download-82",
+          "label": "DMX Channel Product Catalog Colors And Gobo Libraly User Manuga Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "82"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-download-79",
+          "label": "DMX Channel Product Catalog Colors And Gobo Libraly User Manuga Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "79"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-download-81",
+          "label": "DMX Channel Product Catalog Colors And Gobo Libraly User Manuga Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "81"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-download-83",
+          "label": "DMX Channel Product Catalog Colors And Gobo Libraly User Manuga Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "83"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-download-84",
+          "label": "DMX Channel Product Catalog Colors And Gobo Libraly User Manuga Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "84"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-80-2",
+          "label": "DMX Channel Libraly Product Catalog User Manuga Colors And Gobo Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "80"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-81-2",
+          "label": "DMX Channel Libraly Product Catalog User Manuga Colors And Gobo Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "81"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-82-2",
+          "label": "DMX Channel Libraly Product Catalog User Manuga Colors And Gobo Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "82"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-83-2",
+          "label": "DMX Channel Libraly Product Catalog User Manuga Colors And Gobo Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "83"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-79-2",
+          "label": "DMX Channel Libraly Product Catalog User Manuga Colors And Gobo Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "79"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-84-2",
+          "label": "DMX Channel Libraly Product Catalog User Manuga Colors And Gobo Video hướng dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "84"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "newdanh-muc-download",
+          "id": "newdanh-muc-download",
+          "label": "Thêm Danh Mục Mới",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 16,
+          "valueSample": "Tên Danh Mục Mới"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "newdanh-muc-download_parent",
+          "id": "newdanh-muc-download_parent",
+          "label": "Danh Mục Cha:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "-1",
+          "options": [
+            "— Danh Mục Cha —",
+            "Colors And Gobo",
+            "DMX Channel",
+            "Libraly",
+            "Product Catalog",
+            "User Manuga",
+            "Video hướng dẫn"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": null,
+          "id": "danh-muc-download-add-submit",
+          "label": "Thêm Danh Mục Mới Danh Mục Cha: — Danh Mục Cha — Colors And Gobo DMX Channel Lib",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 17,
+          "valueSample": "Thêm Danh Mục Mới"
+        }
+      ],
+      "hidden": [
+        "tax_input[danh-muc-download][]"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Thêm Danh Mục Mới"
+      ],
+      "images": 0
+    },
+    {
+      "id": "postimagediv",
+      "title": "Ảnh đại diện",
+      "fields": [],
+      "hidden": [
+        "_thumbnail_id"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    },
+    {
+      "id": "download_file_info",
+      "title": "Thông Tin File Download",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "url",
+          "name": "download_file_url",
+          "id": "download_file_url",
+          "label": "File URL:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "download_file_size",
+          "id": "download_file_size",
+          "label": "Kích Thước File:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "download_file_type",
+          "id": "download_file_type",
+          "label": "Loại File:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 3,
+          "valueSample": "pdf",
+          "options": [
+            "PDF",
+            "DOC",
+            "DOCX",
+            "XLS",
+            "XLSX",
+            "PPT",
+            "PPTX",
+            "ZIP",
+            "RAR",
+            "EXE",
+            "MP4",
+            "AVI",
+            "Khác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "name": "download_count",
+          "id": "download_count",
+          "label": "Số Lượt Download:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 1,
+          "valueSample": "0"
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Chọn File"
+      ],
+      "images": 0
+    },
+    {
+      "id": "slugdiv",
+      "title": "Đường dẫn",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_name",
+          "id": "post_name",
+          "label": "Đường dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 16,
+          "valueSample": "file-download-10"
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    }
+  ],
+  "formTables": [
+    {
+      "label": "File URL:",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "url",
+          "name": "download_file_url",
+          "id": "download_file_url",
+          "label": "File URL:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        }
+      ]
+    },
+    {
+      "label": "Kích Thước File:",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "download_file_size",
+          "id": "download_file_size",
+          "label": "Kích Thước File:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        }
+      ]
+    },
+    {
+      "label": "Loại File:",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "download_file_type",
+          "id": "download_file_type",
+          "label": "Loại File:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 3,
+          "valueSample": "pdf",
+          "options": [
+            "PDF",
+            "DOC",
+            "DOCX",
+            "XLS",
+            "XLSX",
+            "PPT",
+            "PPTX",
+            "ZIP",
+            "RAR",
+            "EXE",
+            "MP4",
+            "AVI",
+            "Khác"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Số Lượt Download:",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "number",
+          "name": "download_count",
+          "id": "download_count",
+          "label": "Số Lượt Download:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 1,
+          "valueSample": "0"
+        }
+      ]
+    }
+  ],
+  "taxonomyBoxes": [
+    "taxonomy-danh-muc-download"
+  ],
+  "notices": [
+    "Mất kết nối. Việc lưu đã bị tắt cho đến khi bạn được kết nối lại. Bài viết này đang được sao lưu trong trình duyệt của bạn, chỉ để phòng trường hợp.",
+    "Bản lưu bạn đang xem trên trình duyệt của bài viết này khác với phiên bản phía dưới.Khôi phục bản sao lưuViệc này sẽ thay thế nội dung hiện tại với bản sao lưu "
+  ]
+}

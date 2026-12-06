@@ -1,0 +1,85 @@
+{
+  "url": "/wp-admin/admin.php?page=video-settings",
+  "status": 200,
+  "title": "Video Settings ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Video Settings",
+  "pageTitleAction": [],
+  "views": [],
+  "filters": [],
+  "bulkActions": [],
+  "totalItems": "",
+  "columns": [],
+  "rowCount": 0,
+  "rowActions": [],
+  "sampleRowCells": [],
+  "forms": [
+    {
+      "id": "",
+      "method": "post",
+      "action": "options.php",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "htc_video_library[0][title]",
+          "id": null,
+          "label": "Chọn video",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "htc_video_library[1][title]",
+          "id": null,
+          "label": "Chọn video",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "htc_video_library[2][title]",
+          "id": null,
+          "label": "Chọn video",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "htc_video_library[3][title]",
+          "id": null,
+          "label": "Chọn video",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "submit",
+          "id": "submit",
+          "label": "",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "option_page",
+        "action",
+        "htc_video_library[0][id]",
+        "htc_video_library[1][id]",
+        "htc_video_library[2][id]",
+        "htc_video_library[3][id]"
+      ]
+    }
+  ],
+  "sections": [
+    "Upload Videos"
+  ],
+  "buttons": [
+    "x",
+    "x",
+    "x",
+    "x",
+    "Thêm video",
+    "Lưu thay đổi"
+  ],
+  "images": 4,
+  "notices": []
+}

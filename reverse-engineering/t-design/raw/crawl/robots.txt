@@ -1,0 +1,7 @@
+# Fetched with curl on 2026-12-06T12:22Z (HTTP 200). discover.ts' Node fetch failed to retrieve it; see coverage report.
+
+User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+Sitemap: https://t-design.vn/wp-sitemap.xml

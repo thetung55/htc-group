@@ -1,0 +1,576 @@
+{
+  "url": "/wp-admin/edit.php?post_type=download-file",
+  "status": 200,
+  "title": "Download Files ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Download Files",
+  "pageTitleAction": [
+    "Thêm Download File Mới"
+  ],
+  "views": [
+    "Tất cả (10)",
+    "Đã xuất bản (10)"
+  ],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Chỉnh sửa hàng loạt",
+        "Bỏ vào thùng rác"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "m",
+      "id": "filter-by-date",
+      "label": "Lọc theo ngày",
+      "required": null,
+      "options": [
+        "Tất cả các ngày",
+        "Tháng 10 2025",
+        "Tháng 9 2025"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action2",
+      "id": "bulk-action-selector-bottom",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Chỉnh sửa hàng loạt",
+        "Bỏ vào thùng rác"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Chỉnh sửa hàng loạt",
+    "Bỏ vào thùng rác"
+  ],
+  "totalItems": "10 mục",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "title",
+      "label": "Tiêu đề Sắp xếp tăng dần."
+    },
+    {
+      "id": "taxonomy-danh-muc-download",
+      "label": "Danh Mục Download"
+    },
+    {
+      "id": "date",
+      "label": "Thời gian"
+    }
+  ],
+  "rowCount": 10,
+  "rowActions": [
+    "edit",
+    "inline",
+    "trash",
+    "view"
+  ],
+  "sampleRowCells": [
+    {
+      "hasImg": false,
+      "text": "Chọn File download 10"
+    },
+    {
+      "col": "column-taxonomy-danh-muc-download",
+      "hasImg": false,
+      "text": "DMX Channel, Libraly, Product Catalog, User Manuga"
+    },
+    {
+      "col": "column-date",
+      "hasImg": false,
+      "text": "Đã xuất bản 02/10/2025 lúc 8:33 chiều"
+    }
+  ],
+  "forms": [
+    {
+      "id": "posts-filter",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "s",
+          "id": "post-search-input",
+          "label": "Tìm Download Files:",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": null,
+          "id": "search-submit",
+          "label": "Tìm Download Files:",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Chỉnh sửa hàng loạt",
+            "Bỏ vào thùng rác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Chỉnh sửa hàng loạt Bỏ vào thùng",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "m",
+          "id": "filter-by-date",
+          "label": "Lọc theo ngày",
+          "required": null,
+          "options": [
+            "Tất cả các ngày",
+            "Tháng 10 2025",
+            "Tháng 9 2025"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "filter_action",
+          "id": "post-query-submit",
+          "label": "Lọc theo ngày Tất cả các ngày Tháng 10 2025 Tháng 9 2025",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "paged",
+          "id": "current-page-selector",
+          "label": "Trang hiện tại",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4054",
+          "label": "Chọn File download 10",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4053",
+          "label": "Chọn File download 9",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4052",
+          "label": "Chọn File download 8",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4051",
+          "label": "Chọn File download 7",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4050",
+          "label": "Chọn File download 6",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4049",
+          "label": "Chọn File download 5",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4047",
+          "label": "Chọn File download 3",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4046",
+          "label": "Chọn File download 2",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4017",
+          "label": "Chọn File download 1",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4016",
+          "label": "Chọn Video hướng dẫn lắp đặt",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action2",
+          "id": "bulk-action-selector-bottom",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Chỉnh sửa hàng loạt",
+            "Bỏ vào thùng rác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction2",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Chỉnh sửa hàng loạt Bỏ vào thùng",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "post_status",
+        "post_type"
+      ]
+    },
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_title",
+          "id": null,
+          "label": "Tiêu đề",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_name",
+          "id": null,
+          "label": "Đường dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "mm",
+          "id": null,
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "options": [
+            "01-Th1",
+            "02-Th2",
+            "03-Th3",
+            "04-Th4",
+            "05-Th5",
+            "06-Th6",
+            "07-Th7",
+            "08-Th8",
+            "09-Th9",
+            "10-Th10",
+            "11-Th11",
+            "12-Th12"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "jj",
+          "id": null,
+          "label": "Ban ngày",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "aa",
+          "id": null,
+          "label": "Năm",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "hh",
+          "id": null,
+          "label": "Giờ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "mn",
+          "id": null,
+          "label": "Phút",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_password",
+          "id": null,
+          "label": "Mật khẩu",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "keep_private",
+          "id": null,
+          "label": "Riêng tư",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-79-2",
+          "label": "Colors And Gobo",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-80-2",
+          "label": "DMX Channel",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-81-2",
+          "label": "Libraly",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-82-2",
+          "label": "Product Catalog",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-83-2",
+          "label": "User Manuga",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "in-danh-muc-download-84-2",
+          "label": "Video hướng dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "_status",
+          "id": null,
+          "label": "Trạng thái Đã xuất bản Đã lên lịch Chờ duyệt Bản nháp",
+          "required": null,
+          "options": [
+            "Đã xuất bản",
+            "Đã lên lịch",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "bulk-edit-in-danh-muc-download-79-2",
+          "label": "Colors And Gobo",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "bulk-edit-in-danh-muc-download-80-2",
+          "label": "DMX Channel",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "bulk-edit-in-danh-muc-download-81-2",
+          "label": "Libraly",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "bulk-edit-in-danh-muc-download-82-2",
+          "label": "Product Catalog",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "bulk-edit-in-danh-muc-download-83-2",
+          "label": "User Manuga",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-download][]",
+          "id": "bulk-edit-in-danh-muc-download-84-2",
+          "label": "Video hướng dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "_status",
+          "id": null,
+          "label": "Trạng thái — Không đổi — Đã xuất bản Riêng tư Chờ duyệt Bản nháp",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Đã xuất bản",
+            "Riêng tư",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_edit",
+          "id": "bulk_edit",
+          "label": "Hủy",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "ss",
+        "tax_input[danh-muc-download][]",
+        "_inline_edit",
+        "post_view",
+        "screen",
+        "post_author",
+        "tax_input[danh-muc-download][]",
+        "post_view",
+        "screen"
+      ]
+    }
+  ],
+  "sections": [
+    "Lọc danh sách bài viết",
+    "Danh sách bài viết",
+    "Chỉnh sửa nhanh",
+    "Thời gian",
+    "Chỉnh sửa hàng loạt"
+  ],
+  "buttons": [
+    "Tìm Download Files",
+    "Áp dụng",
+    "Lọc",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Áp dụng",
+    "Cập nhật",
+    "Hủy",
+    "Cập nhật",
+    "Hủy"
+  ],
+  "images": 0,
+  "notices": [
+    "",
+    ""
+  ]
+}

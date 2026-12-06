@@ -73,6 +73,8 @@ npm --prefix $S run discover    -- --url https://site.example --out $OUT --max-p
 npm --prefix $S run inspect     -- --url https://site.example/about --out $OUT --page-id PAGE-002 --evidence-id EV-0005
 npm --prefix $S run screenshots -- --url-file $OUT/raw/crawl/urls-to-capture.txt --out $OUT
 npm --prefix $S run session     -- --url https://site.example/login     # user logs in manually; saves .auth/session.json
+# non-interactive terminal: save automatically once the user reaches the logged-in area
+npm --prefix $S run session     -- --url https://site.example/login --wait-url "site\.example/admin/" --timeout-min 20
 ```
 
 All scripts: `--help` for options; restricted to allowed origins; abort every non-GET request (forms can't submit);

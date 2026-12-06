@@ -1,0 +1,2625 @@
+{
+  "tool": "website-reverse-engineering/discover",
+  "version": "1.0.0",
+  "target": "https://t-design.vn/",
+  "startedAt": "2026-12-06T11:57:44.356Z",
+  "updatedAt": "2026-12-06T12:08:52.174Z",
+  "config": {
+    "maxPages": 50,
+    "maxDepth": 3,
+    "delayMs": 1000,
+    "concurrency": 1,
+    "timeoutMs": 30000,
+    "retries": 1,
+    "norm": {
+      "stripQuery": false,
+      "keepHashRoutes": false
+    },
+    "origins": [
+      "https://t-design.vn"
+    ],
+    "pathPrefixes": [],
+    "usingSession": false,
+    "respectRobots": true
+  },
+  "stoppedReason": null,
+  "blockedNonGetRequests": 14,
+  "blockedNavigations": [],
+  "records": [
+    {
+      "url": "https://t-design.vn/",
+      "sources": [
+        "seed",
+        "sitemap",
+        "link"
+      ],
+      "depth": 0,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/",
+      "redirected": false,
+      "title": "Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:01.917Z",
+      "linksFound": 235
+    },
+    {
+      "url": "https://t-design.vn/bai-viet-tin-tuc-3",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/bai-viet-tin-tuc-3",
+      "redirected": false,
+      "title": "Vũ Trường NEW SKY – tp Hà Tĩnh – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:05.765Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/bai-viet-tin-tuc-4",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/bai-viet-tin-tuc-4",
+      "redirected": false,
+      "title": "KARAOKE T BẢO BÌNH – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:09.268Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/chinh-sach-bao-mat",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/chinh-sach-bao-mat",
+      "redirected": false,
+      "title": "Chính sách bảo mật – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:13.315Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/chinh-sach-mua-hang",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/chinh-sach-mua-hang",
+      "redirected": false,
+      "title": "Chính sách mua hàng – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:16.930Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/chinh-sach-van-chuyen-hang",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/chinh-sach-van-chuyen-hang",
+      "redirected": false,
+      "title": "Chính sách vận chuyển hàng – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:20.550Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/chinh-sach-hoan-tien",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/chinh-sach-hoan-tien",
+      "redirected": false,
+      "title": "Chính sách hoàn tiền – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:24.761Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/huong-dan-mua-hang",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/huong-dan-mua-hang",
+      "redirected": false,
+      "title": "Hướng dẫn mua hàng – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:28.134Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/quan-bar-h2-club-ninh-binh",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/quan-bar-h2-club-ninh-binh",
+      "redirected": false,
+      "title": "H2 CLUB – Ninh Bình – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:33.640Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/xinh-lounge-hoan-kiem-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/xinh-lounge-hoan-kiem-ha-noi",
+      "redirected": false,
+      "title": "Xính Lounge – Hoàn Kiếm – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:38.140Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/lotus-club-yen-dinh-thanh-hoa",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/lotus-club-yen-dinh-thanh-hoa",
+      "redirected": false,
+      "title": "Lotus Club – Yên Định – Thanh Hóa – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:45.560Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/h2-beer-garden-thanh-hoa",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/h2-beer-garden-thanh-hoa",
+      "redirected": false,
+      "title": "H2 Beer Garden – Hải Tiến – Thanh Hóa – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:49.390Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/quiri-club-ha-giang",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/quiri-club-ha-giang",
+      "redirected": false,
+      "title": "Quiri Club – Hà Giang – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:53.687Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/ktv-venus-ii-ba-vi-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/ktv-venus-ii-ba-vi-ha-noi",
+      "redirected": false,
+      "title": "KTV VENUS II – Ba Vì – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:58:58.806Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/big-bang-club-lang-son",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/big-bang-club-lang-son",
+      "redirected": false,
+      "title": "Big Bang Club – Lạng Sơn – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:03.852Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/sapa-night-club-lao-cai",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/sapa-night-club-lao-cai",
+      "redirected": false,
+      "title": "Sapa Night Club – Lào Cai – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:07.581Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/h2-lounge-thanh-hoa",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/h2-lounge-thanh-hoa",
+      "redirected": false,
+      "title": "H2 Lounge – Thanh Hóa – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:12.154Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/storm-lounge-thanh-xuan-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/storm-lounge-thanh-xuan-ha-noi",
+      "redirected": false,
+      "title": "Storm Lounge – Thanh Xuân – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:16.357Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/rome-ktv-thanh-hoa",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/rome-ktv-thanh-hoa",
+      "redirected": false,
+      "title": "ROME KTV – Thanh Hóa – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:19.889Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/in-the-lounge-long-bien-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/in-the-lounge-long-bien-ha-noi",
+      "redirected": false,
+      "title": "In The Lounge – Long Biên – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:24.245Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/red-sky-club-cat-ba-hai-phong",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/red-sky-club-cat-ba-hai-phong",
+      "redirected": false,
+      "title": "Red Sky Club – Cát Bà – Hải Phòng – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:29.344Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/xinh-lounge-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/xinh-lounge-ha-noi",
+      "redirected": false,
+      "title": "Xính Lounge – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:33.345Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/vu-truong-victory-quang-tri",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/vu-truong-victory-quang-tri",
+      "redirected": false,
+      "title": "Vũ Trường Victory – Quảng Trị – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:37.956Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/hybra-on-top-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/hybra-on-top-ha-noi",
+      "redirected": false,
+      "title": "HYBRA On Top – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:41.894Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/hl-club-thanh-hoa",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/hl-club-thanh-hoa",
+      "redirected": false,
+      "title": "HL Club – Thanh Hóa – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:45.495Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/new-phoenix-club-bac-ninh",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/new-phoenix-club-bac-ninh",
+      "redirected": false,
+      "title": "New Phoenix Club – Bắc Ninh – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:49.049Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/las-vegas-beer-club-da-lat",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/las-vegas-beer-club-da-lat",
+      "redirected": false,
+      "title": "Las Vegas Beer Club – Đà Lạt – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:52.734Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/new-tpt-club-phu-tho",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/new-tpt-club-phu-tho",
+      "redirected": false,
+      "title": "New TPT Club – Phú Thọ – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T11:59:56.197Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/new-icon-club-quang-ninh",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/new-icon-club-quang-ninh",
+      "redirected": false,
+      "title": "New Icon Club – Quảng Ninh – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:01.247Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/7-buoc-trong-quy-trinh-thiet-ke-cua-htc-group",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/7-buoc-trong-quy-trinh-thiet-ke-cua-htc-group",
+      "redirected": false,
+      "title": "7 BƯỚC TRONG QUY TRÌNH THIẾT KẾ CỦA HTC GROUP – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:06.061Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/quy-trinh-thi-cong-he-thong-anh-sang-chuyen-nghiep-cua-htc-group",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/quy-trinh-thi-cong-he-thong-anh-sang-chuyen-nghiep-cua-htc-group",
+      "redirected": false,
+      "title": "QUY TRÌNH THI CÔNG HỆ THỐNG ÁNH SÁNG CHUYÊN NGHIỆP CỦA HTC GROUP – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:10.218Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/icarus-club-thai-binh",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/icarus-club-thai-binh",
+      "redirected": false,
+      "title": "ICarus Club – Thái Bình – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:13.860Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/cach-chon-man-hinh-led-phu-hop-cho-bar-beer-club",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/cach-chon-man-hinh-led-phu-hop-cho-bar-beer-club",
+      "redirected": false,
+      "title": "CÁCH CHỌN MÀN HÌNH LED PHÙ HỢP CHO BAR/BEER/CLUB – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:17.577Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/thi-cong-anh-sang-cho-hoi-truong-hoi-nghi-nhung-dieu-can-biet",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/thi-cong-anh-sang-cho-hoi-truong-hoi-nghi-nhung-dieu-can-biet",
+      "redirected": false,
+      "title": "THI CÔNG ÁNH SÁNG CHO HỘI TRƯỜNG, HỘI NGHỊ – NHỮNG ĐIỀU CẦN BIẾT – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:21.271Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/next-top-hai-phong",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/next-top-hai-phong",
+      "redirected": false,
+      "title": "Next Top – Hải Phòng – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:25.972Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/cocktail-lounge-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/cocktail-lounge-ha-noi",
+      "redirected": false,
+      "title": "Cocktail Lounge – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:30.852Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/happy-beer-garden",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/happy-beer-garden",
+      "redirected": false,
+      "title": "Happy Beer Garden – Hải Phòng – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:34.581Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/las-vegas-beer-club-da-lat-2",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/las-vegas-beer-club-da-lat-2",
+      "redirected": false,
+      "title": "Las Vegas Beer Club – Đà Lạt – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:38.162Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/gas-lounge-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/gas-lounge-ha-noi",
+      "redirected": false,
+      "title": "Gas Lounge – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:41.645Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/quan-bar-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/quan-bar-ha-noi",
+      "redirected": false,
+      "title": "Quán Bar – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:45.041Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/xinh-lounge-ha-noi-2",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/xinh-lounge-ha-noi-2",
+      "redirected": false,
+      "title": "Xính Lounge – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:48.938Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/chill-beer-club-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/chill-beer-club-ha-noi",
+      "redirected": false,
+      "title": "Chill Beer Club – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:00:57.701Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/london-lounge-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/london-lounge-ha-noi",
+      "redirected": false,
+      "title": "London Lounge – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:01:01.631Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/angel-club-bac-ninh",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/angel-club-bac-ninh",
+      "redirected": false,
+      "title": "Angel Club – Bắc Ninh – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:01:08.912Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/volume-club-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/volume-club-ha-noi",
+      "redirected": false,
+      "title": "Volume Club – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:01:15.539Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/chill-beer-club-ha-noi-2",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/chill-beer-club-ha-noi-2",
+      "redirected": false,
+      "title": "Chill Beer Club – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:01:23.839Z",
+      "linksFound": 61
+    },
+    {
+      "url": "https://t-design.vn/canalis-beer-club-ha-noi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/canalis-beer-club-ha-noi",
+      "redirected": false,
+      "title": "Canalis Beer Club – Hà Nội – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:01:27.745Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/sample-page",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/sample-page",
+      "redirected": false,
+      "title": "Sample Page – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:01:31.287Z",
+      "linksFound": 57
+    },
+    {
+      "url": "https://t-design.vn/cua-hang",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/cua-hang",
+      "redirected": false,
+      "title": "Cửa hàng – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:01:37.252Z",
+      "linksFound": 57
+    },
+    {
+      "url": "https://t-design.vn/gio-hang",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/gio-hang",
+      "redirected": false,
+      "title": "Giỏ hàng – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:01:41.140Z",
+      "linksFound": 57
+    },
+    {
+      "url": "https://t-design.vn/thanh-toan",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/thanh-toan",
+      "redirected": false,
+      "title": "Thanh toán – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:00.480Z",
+      "linksFound": 57
+    },
+    {
+      "url": "https://t-design.vn/tai-khoan",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/tai-khoan",
+      "redirected": false,
+      "title": "Tài khoản – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:04.447Z",
+      "linksFound": 57
+    },
+    {
+      "url": "https://t-design.vn/ve-chung-toi",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/ve-chung-toi",
+      "redirected": false,
+      "title": "Về chúng tôi – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:07.813Z",
+      "linksFound": 57
+    },
+    {
+      "url": "https://t-design.vn/download",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download",
+      "redirected": false,
+      "title": "Download – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:12.112Z",
+      "linksFound": 56
+    },
+    {
+      "url": "https://t-design.vn/lien-he",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/lien-he",
+      "redirected": false,
+      "title": "Liên hệ – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:15.559Z",
+      "linksFound": 56
+    },
+    {
+      "url": "https://t-design.vn/san-pham/7x60w-led-b-eye",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/7x60w-led-b-eye",
+      "redirected": false,
+      "title": "7x60W LED B-EYE – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:20.303Z",
+      "linksFound": 67
+    },
+    {
+      "url": "https://t-design.vn/san-pham/12x40w-led-moving-head-light-with-zoom",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/12x40w-led-moving-head-light-with-zoom",
+      "redirected": false,
+      "title": "12x40W LED Moving Head Light With Zoom – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:24.037Z",
+      "linksFound": 67
+    },
+    {
+      "url": "https://t-design.vn/san-pham/19x40w-led-b-eye",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/19x40w-led-b-eye",
+      "redirected": false,
+      "title": "19x40W LED B-EYE – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:27.656Z",
+      "linksFound": 67
+    },
+    {
+      "url": "https://t-design.vn/san-pham/19x40w-waterproof-led-b-eye",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/19x40w-waterproof-led-b-eye",
+      "redirected": false,
+      "title": "19x40W Waterproof LED B-EYE – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:31.116Z",
+      "linksFound": 67
+    },
+    {
+      "url": "https://t-design.vn/san-pham/37x40w-led-moving-head-light-with-zoom",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/37x40w-led-moving-head-light-with-zoom",
+      "redirected": false,
+      "title": "37x40W LED Moving Head Light With Zoom – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:34.849Z",
+      "linksFound": 67
+    },
+    {
+      "url": "https://t-design.vn/san-pham/tornado",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/tornado",
+      "redirected": false,
+      "title": "Tornado – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:38.646Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/san-pham/5060-thousand-handed-guanyin",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/5060-thousand-handed-guanyin",
+      "redirected": false,
+      "title": "5060 thousand-handed Guanyin – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:42.870Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/san-pham/golden-triangle",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/golden-triangle",
+      "redirected": false,
+      "title": "Golden Triangle – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:46.366Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/san-pham/goddess-of-mercy-with-a-thousand-hands",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/goddess-of-mercy-with-a-thousand-hands",
+      "redirected": false,
+      "title": "Goddess of Mercy with a thousand hands – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:51.169Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/san-pham/magic-eye",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/magic-eye",
+      "redirected": false,
+      "title": "Magic Eye – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:02:54.565Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/san-pham/sky-cannon",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/sky-cannon",
+      "redirected": false,
+      "title": "Sky Cannon – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:00.371Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/san-pham/led-pixel-ball",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/led-pixel-ball",
+      "redirected": false,
+      "title": "LED Pixel Ball – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:03.733Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/san-pham/12x40w-rattlesnake",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/12x40w-rattlesnake",
+      "redirected": false,
+      "title": "12x40W Rattlesnake – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:07.419Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/san-pham/waterproof-beam-lamp",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/waterproof-beam-lamp",
+      "redirected": false,
+      "title": "Waterproof Beam Lamp – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:11.522Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/north-star-h8",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/north-star-h8",
+      "redirected": false,
+      "title": "North Star-H8 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:15.539Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/380-3-in-1",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/380-3-in-1",
+      "redirected": false,
+      "title": "380 3 in 1 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:18.881Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/420-beam-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/420-beam-light",
+      "redirected": false,
+      "title": "420 Beam Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:22.366Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/380-beam-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/380-beam-light",
+      "redirected": false,
+      "title": "380 Beam Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:26.364Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/280-beam-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/280-beam-light",
+      "redirected": false,
+      "title": "280 Beam Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:30.948Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/star-rain-pattern-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/star-rain-pattern-light",
+      "redirected": false,
+      "title": "Star Rain Pattern Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:35.141Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/swift-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/swift-light",
+      "redirected": false,
+      "title": "Swift Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:38.935Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/cheetah-beam-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/cheetah-beam-light",
+      "redirected": false,
+      "title": "Cheetah Beam Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:42.620Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/doube-sided-12x10w-rgbw-4in1-led-strobe-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/doube-sided-12x10w-rgbw-4in1-led-strobe-light",
+      "redirected": false,
+      "title": "Doube sided 12x10W RGBW 4in1 LED Strobe Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:46.424Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/double-sided-infinity-4-in-1-laser-lattice-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/double-sided-infinity-4-in-1-laser-lattice-light",
+      "redirected": false,
+      "title": "Double sided Infinity 4-in-1 Laser Lattice Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:50.162Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/doube-sided-12x10w-rgbw-4in1-led-strobe-light-2",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/doube-sided-12x10w-rgbw-4in1-led-strobe-light-2",
+      "redirected": false,
+      "title": "Doube sided 12x10W RGBW 4in1 LED Strobe Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:53.819Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/6x40w-doube-sided-induction-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/6x40w-doube-sided-induction-light",
+      "redirected": false,
+      "title": "6x40W Doube sided induction light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:03:57.755Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/112-segment-pixel-control-led-strobe",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/112-segment-pixel-control-led-strobe",
+      "redirected": false,
+      "title": "112-Segment Pixel Control LED Strobe – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:01.577Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/y280-led-beam-moving-head",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/y280-led-beam-moving-head",
+      "redirected": false,
+      "title": "Y280 LED Beam Moving Head – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:05.923Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/y260-led-beam-moving-head",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/y260-led-beam-moving-head",
+      "redirected": false,
+      "title": "Y260 LED Beam Moving Head – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:09.617Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/y260-led-beam-moving-head-with-led-strips",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/y260-led-beam-moving-head-with-led-strips",
+      "redirected": false,
+      "title": "Y260 LED Beam Moving Head with led strips – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:14.180Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/y180-wash-gobo-pentaprism-moving-head",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/y180-wash-gobo-pentaprism-moving-head",
+      "redirected": false,
+      "title": "Y180 Wash Gobo Pentaprism Moving Head – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:17.587Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/y160-wash-gobo-moving-head",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/y160-wash-gobo-moving-head",
+      "redirected": false,
+      "title": "Y160 Wash Gobo Moving Head – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:22.141Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/y440l-4x40w-led-bee-eye-with-blue-laser",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/y440l-4x40w-led-bee-eye-with-blue-laser",
+      "redirected": false,
+      "title": "Y440L 4x40W LED Bee-eye with Blue Laser – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:25.622Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/y720-7x20w-led-zoom-wash",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/y720-7x20w-led-zoom-wash",
+      "redirected": false,
+      "title": "Y720 7x20W LED Zoom Wash – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:29.508Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/s260c-led-beam-moving-head",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/s260c-led-beam-moving-head",
+      "redirected": false,
+      "title": "S260C LED Beam Moving Head – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:33.478Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/s320bw-beam-wash-led-beam-moving-head",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/s320bw-beam-wash-led-beam-moving-head",
+      "redirected": false,
+      "title": "S320BW Beam Wash LED Beam Moving Head – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:37.274Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/s280-led-beam-moving-head",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/s280-led-beam-moving-head",
+      "redirected": false,
+      "title": "S280 LED Beam Moving Head – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:40.924Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/s260-led-beam-moving-head2-appearances",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/s260-led-beam-moving-head2-appearances",
+      "redirected": false,
+      "title": "S260 LED Beam Moving Head(2 appearances) – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:44.551Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/s180-wash-gobo-pentaprism-moving-head2-appearances",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/s180-wash-gobo-pentaprism-moving-head2-appearances",
+      "redirected": false,
+      "title": "S180 Wash Gobo Pentaprism Moving Head(2 appearances) – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:49.362Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/s160-wash-gobo-pentaprism-moving-head2-appearances",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/s160-wash-gobo-pentaprism-moving-head2-appearances",
+      "redirected": false,
+      "title": "S160 Wash Gobo Pentaprism Moving Head(2 appearances) – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:53.327Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/s440l-4x40w-led-bee-eye-with-blue-laser2-appearances",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/s440l-4x40w-led-bee-eye-with-blue-laser2-appearances",
+      "redirected": false,
+      "title": "S440L 4x40W LED Bee-eye with Blue Laser(2 appearances) – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:04:58.394Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/s720-7x20w-led-zoom-wash2-appearances",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/s720-7x20w-led-zoom-wash2-appearances",
+      "redirected": false,
+      "title": "S720 7x20W LED Zoom Wash(2 appearances) – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:02.260Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/h300-200w-led-beam-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/h300-200w-led-beam-light",
+      "redirected": false,
+      "title": "H300 200W LED Beam Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:06.157Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/h100-7x40w-led-bee-eye-beam-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/h100-7x40w-led-bee-eye-beam-light",
+      "redirected": false,
+      "title": "H100 7x40W LED Bee-eye Beam Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:09.645Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/dual-arm-moving-head-effect-light-with-blue-green-laser",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/dual-arm-moving-head-effect-light-with-blue-green-laser",
+      "redirected": false,
+      "title": "Dual-Arm Moving Head Effect Light with Blue-Green Laser – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:13.430Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/x150-150w-led-beam-moving-head-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/x150-150w-led-beam-moving-head-light",
+      "redirected": false,
+      "title": "X150 150W LED Beam Moving Head Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:17.873Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/w150-7x15w-rgbw-4in1-led-zoom-wash-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/w150-7x15w-rgbw-4in1-led-zoom-wash-light",
+      "redirected": false,
+      "title": "W150 7x15W RGBW 4in1 LED Zoom Wash Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:22.886Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/180w-led-bee-eye-moving-head-light-with-laser",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/180w-led-bee-eye-moving-head-light-with-laser",
+      "redirected": false,
+      "title": "180W LED Bee-eye Moving Head Light with Laser – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:26.830Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/150w-led-moving-head-wash-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/150w-led-moving-head-wash-light",
+      "redirected": false,
+      "title": "150W LED Moving Head Wash Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:31.337Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/led-gobo-beam-laser-3-in-1-effect-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/led-gobo-beam-laser-3-in-1-effect-light",
+      "redirected": false,
+      "title": "LED Gobo Beam Laser 3-in-1 Effect Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:34.850Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/2w-3w-rgb-animation-laser-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/2w-3w-rgb-animation-laser-light",
+      "redirected": false,
+      "title": "2W/3W RGB Animation Laser Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:38.449Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/3w-starry-sky-rgb-animation-laser-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/3w-starry-sky-rgb-animation-laser-light",
+      "redirected": false,
+      "title": "3W Starry Sky RGB Animation Laser Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:42.054Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/3w-8-in-1-rgb-animation-laser-light-with-bluetooth-control",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/3w-8-in-1-rgb-animation-laser-light-with-bluetooth-control",
+      "redirected": false,
+      "title": "3W 8-in-1 RGB Animation Laser Light with Bluetooth Control – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:45.522Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/double-head-5w-rgb-animation-laser-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/double-head-5w-rgb-animation-laser-light",
+      "redirected": false,
+      "title": "Double Head 5W RGB Animation Laser Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:50.238Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/6w-rgb-full-color-animation-laser-lightwith-bluetooth",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/6w-rgb-full-color-animation-laser-lightwith-bluetooth",
+      "redirected": false,
+      "title": "6W RGB Full Color Animation Laser Light(with bluetooth) – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:53.691Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/6-heads-rgb-laser-moving-head-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/6-heads-rgb-laser-moving-head-light",
+      "redirected": false,
+      "title": "6 Heads RGB Laser Moving Head Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:05:58.629Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/double-arms-moving-head-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/double-arms-moving-head-light",
+      "redirected": false,
+      "title": "Double Arms Moving Head Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:03.156Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/san-pham/20w-white-strobe2w-rgb-animation-laser",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/20w-white-strobe2w-rgb-animation-laser",
+      "redirected": false,
+      "title": "20W White Strobe+2W RGB Animation Laser – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:06.942Z",
+      "linksFound": 83
+    },
+    {
+      "url": "https://t-design.vn/download-file/video-huong-dan-lap-dat",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/video-huong-dan-lap-dat",
+      "redirected": false,
+      "title": "Video hướng dẫn lắp đặt – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:10.495Z",
+      "linksFound": 59
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-1",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-1",
+      "redirected": false,
+      "title": "File download 1 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:14.270Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-2",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-2",
+      "redirected": false,
+      "title": "File download 2 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:20.725Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-3",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-3",
+      "redirected": false,
+      "title": "File download 3 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:24.712Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-5",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-5",
+      "redirected": false,
+      "title": "File download 5 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:28.426Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-6",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-6",
+      "redirected": false,
+      "title": "File download 6 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:31.767Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-7",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-7",
+      "redirected": false,
+      "title": "File download 7 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:35.817Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-8",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-8",
+      "redirected": false,
+      "title": "File download 8 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:40.307Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-9",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-9",
+      "redirected": false,
+      "title": "File download 9 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:43.638Z",
+      "linksFound": 60
+    },
+    {
+      "url": "https://t-design.vn/download-file/file-download-10",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/download-file/file-download-10",
+      "redirected": false,
+      "title": "File download 10 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:46.958Z",
+      "linksFound": 59
+    },
+    {
+      "url": "https://t-design.vn/category/tin-tuc",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/category/tin-tuc",
+      "redirected": false,
+      "title": "Tin tức – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:50.448Z",
+      "linksFound": 68
+    },
+    {
+      "url": "https://t-design.vn/category/du-an",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/category/du-an",
+      "redirected": false,
+      "title": "Dự án – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:54.019Z",
+      "linksFound": 84
+    },
+    {
+      "url": "https://t-design.vn/category/chinh-sach-va-bao-mat",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/category/chinh-sach-va-bao-mat",
+      "redirected": false,
+      "title": "Chính sách và bảo mật – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:06:57.652Z",
+      "linksFound": 70
+    },
+    {
+      "url": "https://t-design.vn/category/du-an-thiet-ke",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/category/du-an-thiet-ke",
+      "redirected": false,
+      "title": "Dự án thiết kế – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:02.156Z",
+      "linksFound": 73
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-san-pham/effect-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-san-pham/effect-light",
+      "redirected": false,
+      "title": "Effect Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:06.125Z",
+      "linksFound": 80
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-san-pham/moving-head-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-san-pham/moving-head-light",
+      "redirected": false,
+      "title": "Moving Head Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:10.141Z",
+      "linksFound": 98
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-san-pham/ktv",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-san-pham/ktv",
+      "redirected": false,
+      "title": "KTV – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:13.792Z",
+      "linksFound": 98
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-san-pham/moving-head-wash-light",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-san-pham/moving-head-wash-light",
+      "redirected": false,
+      "title": "Moving Head Wash Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:17.777Z",
+      "linksFound": 74
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-download/colors-and-gobo",
+      "sources": [
+        "sitemap"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-download/colors-and-gobo",
+      "redirected": false,
+      "title": "Colors And Gobo – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:22.583Z",
+      "linksFound": 74
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-download/dmx-channel",
+      "sources": [
+        "sitemap"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-download/dmx-channel",
+      "redirected": false,
+      "title": "DMX Channel – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:27.547Z",
+      "linksFound": 76
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-download/libraly",
+      "sources": [
+        "sitemap"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-download/libraly",
+      "redirected": false,
+      "title": "Libraly – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:32.132Z",
+      "linksFound": 74
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-download/product-catalog",
+      "sources": [
+        "sitemap"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-download/product-catalog",
+      "redirected": false,
+      "title": "Product Catalog – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:36.605Z",
+      "linksFound": 76
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-download/user-manuga",
+      "sources": [
+        "sitemap"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-download/user-manuga",
+      "redirected": false,
+      "title": "User Manuga – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:42.579Z",
+      "linksFound": 72
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-download/video-huong-dan",
+      "sources": [
+        "sitemap"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-download/video-huong-dan",
+      "redirected": false,
+      "title": "Video hướng dẫn – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:46.078Z",
+      "linksFound": 72
+    },
+    {
+      "url": "https://t-design.vn/author/admintruong",
+      "sources": [
+        "sitemap"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/author/admintruong",
+      "redirected": false,
+      "title": "admintruong – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:49.674Z",
+      "linksFound": 70
+    },
+    {
+      "url": "https://t-design.vn/author/diep",
+      "sources": [
+        "sitemap",
+        "link"
+      ],
+      "depth": 1,
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/author/diep",
+      "redirected": false,
+      "title": "Diep – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:53.065Z",
+      "linksFound": 74
+    },
+    {
+      "url": "https://t-design.vn/san-pham",
+      "sources": [
+        "link"
+      ],
+      "depth": 1,
+      "parent": "https://t-design.vn/",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham",
+      "redirected": false,
+      "title": "Sản phẩm – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:07:56.742Z",
+      "linksFound": 99
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-san-pham/laser-light",
+      "sources": [
+        "link"
+      ],
+      "depth": 1,
+      "parent": "https://t-design.vn/",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-san-pham/laser-light",
+      "redirected": false,
+      "title": "Laser Light – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:00.331Z",
+      "linksFound": 65
+    },
+    {
+      "url": "https://t-design.vn/du-an",
+      "sources": [
+        "link"
+      ],
+      "depth": 1,
+      "parent": "https://t-design.vn/",
+      "inspection": "INSPECTED",
+      "classification": "ERROR",
+      "status": 404,
+      "finalUrl": "https://t-design.vn/du-an",
+      "redirected": false,
+      "title": "Không tìm thấy trang này – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:03.366Z",
+      "linksFound": 56
+    },
+    {
+      "url": "https://t-design.vn/ve-htc-light",
+      "sources": [
+        "link"
+      ],
+      "depth": 1,
+      "parent": "https://t-design.vn/",
+      "inspection": "INSPECTED",
+      "classification": "ERROR",
+      "status": 404,
+      "finalUrl": "https://t-design.vn/ve-htc-light",
+      "redirected": false,
+      "title": "Không tìm thấy trang này – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:07.178Z",
+      "linksFound": 56
+    },
+    {
+      "url": "https://t-design.vn/category/du-an/page/2",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/category/du-an",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/category/du-an/page/2",
+      "redirected": false,
+      "title": "Dự án – Trang 2 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:15.536Z",
+      "linksFound": 85
+    },
+    {
+      "url": "https://t-design.vn/category/du-an/page/3",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/category/du-an",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/category/du-an/page/3",
+      "redirected": false,
+      "title": "Dự án – Trang 3 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:18.833Z",
+      "linksFound": 70
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-san-pham/moving-head-light/page/2",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/danh-muc-san-pham/moving-head-light",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-san-pham/moving-head-light/page/2",
+      "redirected": false,
+      "title": "Moving Head Light – Trang 2 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:22.491Z",
+      "linksFound": 76
+    },
+    {
+      "url": "https://t-design.vn/danh-muc-san-pham/ktv/page/2",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/danh-muc-san-pham/ktv",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/danh-muc-san-pham/ktv/page/2",
+      "redirected": false,
+      "title": "KTV – Trang 2 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:26.704Z",
+      "linksFound": 82
+    },
+    {
+      "url": "https://t-design.vn/author/diep/page/2",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/author/diep",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/author/diep/page/2",
+      "redirected": false,
+      "title": "Diep – Trang 2 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:30.584Z",
+      "linksFound": 79
+    },
+    {
+      "url": "https://t-design.vn/author/diep/page/3",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/author/diep",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/author/diep/page/3",
+      "redirected": false,
+      "title": "Diep – Trang 3 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:34.192Z",
+      "linksFound": 65
+    },
+    {
+      "url": "https://t-design.vn/author/diep/page/4",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/author/diep",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/author/diep/page/4",
+      "redirected": false,
+      "title": "Diep – Trang 4 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:37.576Z",
+      "linksFound": 64
+    },
+    {
+      "url": "https://t-design.vn/san-pham/page/2",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/san-pham",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/page/2",
+      "redirected": false,
+      "title": "Sản phẩm – Trang 2 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:44.123Z",
+      "linksFound": 100
+    },
+    {
+      "url": "https://t-design.vn/san-pham/page/3",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/san-pham",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/page/3",
+      "redirected": false,
+      "title": "Sản phẩm – Trang 3 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:47.467Z",
+      "linksFound": 100
+    },
+    {
+      "url": "https://t-design.vn/san-pham/page/4",
+      "sources": [
+        "link"
+      ],
+      "depth": 2,
+      "parent": "https://t-design.vn/san-pham",
+      "inspection": "INSPECTED",
+      "classification": "PUBLIC",
+      "status": 200,
+      "finalUrl": "https://t-design.vn/san-pham/page/4",
+      "redirected": false,
+      "title": "Sản phẩm – Trang 4 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "hasPasswordField": false,
+      "inspectedAt": "2026-12-06T12:08:51.038Z",
+      "linksFound": 87
+    }
+  ]
+}

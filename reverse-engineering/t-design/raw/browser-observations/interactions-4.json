@@ -1,0 +1,28 @@
+[
+  {
+    "id": "I-112",
+    "page": "PAGE-002",
+    "element": "Timeline \"Tầm nhìn doanh nghiệp\"",
+    "action": "click",
+    "result": {
+      "before": [
+        "Khái niệm R&D của chúng tôi là tập trung vào việc phát triển các sản phẩm đặc trưng, ​​​​có giá trị và sáng tạo để đảm bảo chất lượng cao và tính ổn định của sả",
+        "Lựa chọn nghiêm ngặt nhà cung cấp và kiểm tra nguyên liệu, quản lý sản xuất tiên tiến là sự đảm bảo giá tốt nhất cho khách hàng của chúng tôi.",
+        "Đội ngũ bán hàng và dịch vụ hiệu quả cao có thể cung cấp cho bạn dịch vụ nhanh chóng và chính xác trước và sau khi bán hàng."
+      ],
+      "after": [
+        "Khái niệm R&D của chúng tôi là tập trung vào việc phát triển các sản phẩm đặc trưng, ​​​​có giá trị và sáng tạo để đảm bảo chất lượng cao và tính ổn định của sả",
+        "Lựa chọn nghiêm ngặt nhà cung cấp và kiểm tra nguyên liệu, quản lý sản xuất tiên tiến là sự đảm bảo giá tốt nhất cho khách hàng của chúng tôi.",
+        "Đội ngũ bán hàng và dịch vụ hiệu quả cao có thể cung cấp cho bạn dịch vụ nhanh chóng và chính xác trước và sau khi bán hàng."
+      ],
+      "changed": false
+    },
+    "screenshot": "raw/screenshots/public/interactions/about-timeline-vision.png"
+  },
+  {
+    "id": "I-SAFETY-4",
+    "result": {
+      "blockedNonGetRequests": 1
+    }
+  }
+]

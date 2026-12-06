@@ -1,0 +1,86 @@
+{
+  "url": "/wp-admin/term.php?taxonomy=danh-muc-download&tag_ID={id}&post_type=download-file",
+  "status": 200,
+  "title": "Sửa Danh Mục ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "editor": "other",
+  "postTitle": "",
+  "blockTypes": [],
+  "sidebarPanels": [],
+  "metaboxes": [],
+  "formTables": [
+    {
+      "label": "Tên",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "name",
+          "id": "name",
+          "label": "Tên",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 15,
+          "valueSample": "Colors And Gobo"
+        }
+      ]
+    },
+    {
+      "label": "Đường dẫn",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "slug",
+          "id": "slug",
+          "label": "Đường dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 15,
+          "valueSample": "colors-and-gobo"
+        }
+      ]
+    },
+    {
+      "label": "Danh Mục Cha",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "parent",
+          "id": "parent",
+          "label": "Danh Mục Cha",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "-1",
+          "options": [
+            "Không có",
+            "DMX Channel",
+            "Libraly",
+            "Product Catalog",
+            "User Manuga",
+            "Video hướng dẫn"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Miêu tả",
+      "fields": [
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "description",
+          "id": "description",
+          "label": "Miêu tả",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        }
+      ]
+    }
+  ],
+  "taxonomyBoxes": [],
+  "notices": []
+}

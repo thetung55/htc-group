@@ -1,0 +1,299 @@
+[
+  {
+    "id": "I-101",
+    "page": "PAGE-001/009/006",
+    "element": "Background requests",
+    "action": "load pages, record non-GET requests (all aborted by guard)",
+    "result": {
+      "nonGet": [],
+      "viewScripts": []
+    },
+    "at": "2026-12-06T12:19:30.824Z"
+  },
+  {
+    "id": "I-102",
+    "page": "PAGE-006",
+    "element": "Gallery thumbnail #2",
+    "action": "click",
+    "result": {
+      "thumbInfo": [
+        {
+          "cls": "attachment-thumbnail size-thumbnail",
+          "parent": "thumb active",
+          "w": 78
+        },
+        {
+          "cls": "attachment-thumbnail size-thumbnail",
+          "parent": "thumb",
+          "w": 78
+        },
+        {
+          "cls": "attachment-thumbnail size-thumbnail",
+          "parent": "thumb",
+          "w": 78
+        },
+        {
+          "cls": "attachment-thumbnail size-thumbnail",
+          "parent": "thumb",
+          "w": 78
+        },
+        {
+          "cls": "attachment-thumbnail size-thumbnail",
+          "parent": "thumb",
+          "w": 78
+        }
+      ],
+      "mainBefore": [
+        "2025/08/san-pham-1536x400.webp",
+        "2025/08/[REDACTED_TOKEN].webp"
+      ],
+      "mainAfter": [
+        "2025/08/san-pham-1536x400.webp",
+        "2025/08/[REDACTED_TOKEN].webp"
+      ],
+      "changed": true
+    },
+    "screenshot": "raw/screenshots/public/interactions/product-gallery-thumb2.png",
+    "at": "2026-12-06T12:19:31.787Z"
+  },
+  {
+    "id": "I-103",
+    "page": "PAGE-006",
+    "element": "Share buttons",
+    "action": "inspect",
+    "result": [
+      {
+        "tag": "A",
+        "cls": "share-btn",
+        "href": "https://www.facebook.com/sharer/sharer.php?%E2%80%A6",
+        "target": "_blank"
+      },
+      {
+        "tag": "A",
+        "cls": "share-btn",
+        "href": "https://twitter.com/intent/tweet?%E2%80%A6",
+        "target": "_blank"
+      },
+      {
+        "tag": "A",
+        "cls": "share-btn",
+        "href": "https://www.linkedin.com/sharing/share-offsite/?%E2%80%A6",
+        "target": "_blank"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "share-btn share-copy",
+        "href": null
+      },
+      {
+        "tag": "DIV",
+        "cls": "copy-right",
+        "href": null
+      }
+    ],
+    "at": "2026-12-06T12:19:31.787Z"
+  },
+  {
+    "id": "I-104",
+    "page": "PAGE-005",
+    "element": "Empty category Laser Light (0)",
+    "action": "navigate",
+    "result": {
+      "status": 200,
+      "text": "Trang chủ / Sản phẩm / Laser Light\nDanh Mục Sản Phẩm\nTất cả sản phẩm\nEffect Light (8)\nKTV (24)\nLaser Light (0)\nMoving Head Light (21)\nMoving Head Wash Light (5)\nKhông có sản phẩm nào trong danh mục này\n\nVui lòng quay lại sau hoặc xem các danh mục khác.\n\nXem tất cả sản phẩm"
+    },
+    "screenshot": "raw/screenshots/public/interactions/category-laser-empty.png",
+    "at": "2026-12-06T12:19:35.048Z"
+  },
+  {
+    "id": "I-105",
+    "page": "PAGE-004",
+    "element": "Pagination page 2",
+    "action": "navigate /san-pham/page/2/",
+    "result": {
+      "status": 200,
+      "title": "Sản phẩm – Trang 2 – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "nav": "Điều hướng trang\n← Trước 1 2 3 4 Sau →",
+      "items": 16
+    },
+    "at": "2026-12-06T12:19:40.821Z"
+  },
+  {
+    "id": "I-106",
+    "page": "PAGE-001",
+    "element": "\"Xem tất cả\" / \"Tìm hiểu thêm\" links",
+    "action": "inspect targets",
+    "result": [
+      {
+        "text": "Xem tất cả",
+        "href": "https://t-design.vn/du-an"
+      },
+      {
+        "text": "Xem tất cả",
+        "href": "https://t-design.vn/san-pham"
+      },
+      {
+        "text": "Tìm hiểu thêm",
+        "href": "https://t-design.vn/ve-htc-light"
+      },
+      {
+        "text": "Learn More",
+        "href": "https://t-design.vn/#"
+      },
+      {
+        "text": "Learn More",
+        "href": "https://t-design.vn/#"
+      },
+      {
+        "text": "Learn More",
+        "href": "https://t-design.vn/#"
+      },
+      {
+        "text": "Learn More",
+        "href": "https://t-design.vn/#"
+      }
+    ],
+    "at": "2026-12-06T12:19:45.151Z"
+  },
+  {
+    "id": "I-107",
+    "page": "PAGE-009",
+    "element": "Project post detail",
+    "action": "inspect",
+    "result": {
+      "breadcrumb": "Trang chủ / Tin tức / Dự án / H2 CLUB – Ninh Bình",
+      "views": "Lượt xem:\n441",
+      "prevNext": [
+        {
+          "text": "Bài trước Hướng dẫn mua hàng",
+          "href": "https://t-design.vn/huong-dan-mua-hang/"
+        },
+        {
+          "text": "Bài tiếp Xính Lounge – Hoàn Kiếm – Hà Nội",
+          "href": "https://t-design.vn/xinh-lounge-hoan-kiem-ha-noi/"
+        }
+      ],
+      "images": 10,
+      "date": null,
+      "author": null
+    },
+    "screenshot": "raw/screenshots/public/interactions/post-detail.png",
+    "at": "2026-12-06T12:19:49.373Z"
+  },
+  {
+    "id": "I-108",
+    "page": "PAGE-001",
+    "element": "Mobile header elements",
+    "action": "inspect",
+    "result": [
+      {
+        "tag": "HEADER",
+        "id": "site-header-pc",
+        "cls": "",
+        "text": "Trang chủ\nVề chúng tôi\nSản phẩ"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "header-mobile",
+        "text": "Home\n              \n          "
+      },
+      {
+        "tag": "DIV",
+        "id": "searchBtn",
+        "cls": "header-mb-top-right-item",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "id": "",
+        "cls": "dashicons dashicons-search",
+        "text": ""
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "header-mb-bottom",
+        "text": "Home\n              \n          "
+      },
+      {
+        "tag": "DIV",
+        "id": "mobileMenuBtn",
+        "cls": "header-mb-bottom-item",
+        "text": "Xem thêm"
+      },
+      {
+        "tag": "SPAN",
+        "id": "",
+        "cls": "dashicons dashicons-menu",
+        "text": ""
+      }
+    ],
+    "at": "2026-12-06T12:19:55.988Z"
+  },
+  {
+    "id": "I-109",
+    "page": "PAGE-001",
+    "element": "Mobile \"Xem thêm ☰\"",
+    "action": "click",
+    "result": [
+      {
+        "id": "mobileMenuPopup",
+        "cls": "mobile-menu-overlay",
+        "links": [
+          "Trang chủ",
+          "Về chúng tôi",
+          "Sản phẩm",
+          "Effect Light",
+          "Laser Light",
+          "Moving Head Light",
+          "KTV",
+          "Thi công",
+          "Thiết kế",
+          "Tin tức",
+          "Download",
+          "Liên hệ"
+        ]
+      }
+    ],
+    "screenshot": "raw/screenshots/public/interactions/mobile-menu-open.png",
+    "at": "2026-12-06T12:19:57.116Z"
+  },
+  {
+    "id": "I-110",
+    "page": "PAGE-001",
+    "element": "Mobile search icon",
+    "action": "locate (not found)",
+    "result": {
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1"
+    },
+    "screenshot": "raw/screenshots/public/interactions/mobile-search-popup.png",
+    "at": "2026-12-06T12:19:59.910Z"
+  },
+  {
+    "id": "I-111",
+    "page": "PAGE-001",
+    "element": "Tablet header (768)",
+    "action": "inspect",
+    "result": {
+      "navVisible": "none",
+      "headerH": 148
+    },
+    "screenshot": "raw/screenshots/public/interactions/tablet-home-top.png",
+    "at": "2026-12-06T12:20:02.092Z"
+  },
+  {
+    "id": "I-SAFETY-2",
+    "page": "-",
+    "element": "-",
+    "action": "guard",
+    "result": {
+      "blockedNonGetRequests": 0,
+      "blockedNavigations": [],
+      "nonGetAttempts": []
+    },
+    "at": "2026-12-06T12:20:02.092Z"
+  }
+]

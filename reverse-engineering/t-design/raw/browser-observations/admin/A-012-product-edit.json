@@ -1,0 +1,463 @@
+{
+  "url": "/wp-admin/post.php?post={id}&action=edit",
+  "status": 200,
+  "title": "Sửa sản phẩm “20W White Strobe+2W RGB Animation Laser” ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "editor": "classic-tinymce",
+  "postTitle": "20W White Strobe+2W RGB Animation Laser",
+  "blockTypes": [],
+  "sidebarPanels": [],
+  "metaboxes": [
+    {
+      "id": "mh_featured_home",
+      "title": "Hiển thị trên trang chủ",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "mh_featured_home",
+          "id": "mh_featured_home",
+          "label": "Tích để hiển thị sản phẩm này trên trang chủ",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 1,
+          "valueSample": "1"
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    },
+    {
+      "id": "submitdiv",
+      "title": "Xuất bản",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "save",
+          "id": "save",
+          "label": "",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 12,
+          "valueSample": "Lưu thay đổi"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_status",
+          "id": "post_status",
+          "label": "Thiết lập trạng thái",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 7,
+          "valueSample": "publish",
+          "options": [
+            "Đã xuất bản",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-public",
+          "label": "Công khai",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 6,
+          "valueSample": "public"
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-password",
+          "label": "Bảo vệ bằng mật khẩu",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 8,
+          "valueSample": "password"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_password",
+          "id": "post_password",
+          "label": "Mật khẩu:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-private",
+          "label": "Riêng tư",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 7,
+          "valueSample": "private"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "mm",
+          "id": "mm",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "12",
+          "options": [
+            "01-Th1",
+            "02-Th2",
+            "03-Th3",
+            "04-Th4",
+            "05-Th5",
+            "06-Th6",
+            "07-Th7",
+            "08-Th8",
+            "09-Th9",
+            "10-Th10",
+            "11-Th11",
+            "12-Th12"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "jj",
+          "id": "jj",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "21"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "aa",
+          "id": "aa",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 4,
+          "valueSample": "2025"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "hh",
+          "id": "hh",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "23"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "mn",
+          "id": "mn",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "53"
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "save",
+          "id": "publish",
+          "label": "",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 8,
+          "valueSample": "Cập nhật"
+        }
+      ],
+      "hidden": [
+        "wp-preview",
+        "hidden_post_status",
+        "hidden_post_password",
+        "hidden_post_visibility",
+        "ss",
+        "hidden_mm",
+        "cur_mm",
+        "hidden_jj",
+        "cur_jj",
+        "hidden_aa",
+        "cur_aa",
+        "hidden_hh",
+        "cur_hh",
+        "hidden_mn",
+        "cur_mn",
+        "original_publish"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Lưu thay đổi",
+        "Xem trước (mở trong cửa sổ mới)",
+        "Đồng ý",
+        "Đồng ý",
+        "Đồng ý",
+        "Cập nhật"
+      ],
+      "images": 0
+    },
+    {
+      "id": "danh-muc-san-phamdiv",
+      "title": "Danh mục sản phẩm",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-san-pham-85",
+          "label": "KTV Moving Head Light Effect Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "85"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-san-pham-78",
+          "label": "KTV Moving Head Light Effect Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "78"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-san-pham-77",
+          "label": "KTV Moving Head Light Effect Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "77"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-danh-muc-san-pham-88",
+          "label": "KTV Moving Head Light Effect Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "88"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-85-2",
+          "label": "KTV Effect Light Laser Light Moving Head Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "85"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-77-2",
+          "label": "KTV Effect Light Laser Light Moving Head Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "77"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-86-2",
+          "label": "KTV Effect Light Laser Light Moving Head Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "86"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-78-2",
+          "label": "KTV Effect Light Laser Light Moving Head Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "78"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "tax_input[danh-muc-san-pham][]",
+          "id": "in-danh-muc-san-pham-88-2",
+          "label": "KTV Effect Light Laser Light Moving Head Light Moving Head Wash Light",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "88"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "newdanh-muc-san-pham",
+          "id": "newdanh-muc-san-pham",
+          "label": "Thêm Danh Mục",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 16,
+          "valueSample": "Tên danh mục mới"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "newdanh-muc-san-pham_parent",
+          "id": "newdanh-muc-san-pham_parent",
+          "label": "Danh mục cha:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "-1",
+          "options": [
+            "— Danh mục cha —",
+            "Effect Light",
+            "KTV",
+            "Laser Light",
+            "Moving Head Light",
+            "Moving Head Wash Light"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": null,
+          "id": "danh-muc-san-pham-add-submit",
+          "label": "Thêm Danh Mục Danh mục cha: — Danh mục cha — Effect Light KTV Laser Light Moving",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 13,
+          "valueSample": "Thêm Danh Mục"
+        }
+      ],
+      "hidden": [
+        "tax_input[danh-muc-san-pham][]"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Thêm Danh Mục"
+      ],
+      "images": 0
+    },
+    {
+      "id": "postimagediv",
+      "title": "Ảnh đại diện",
+      "fields": [],
+      "hidden": [
+        "_thumbnail_id"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 1
+    },
+    {
+      "id": "mh_album",
+      "title": "Album ảnh sản phẩm",
+      "fields": [],
+      "hidden": [
+        "album_sanpham"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Thêm ảnh"
+      ],
+      "images": 6
+    },
+    {
+      "id": "postexcerpt",
+      "title": "Mô tả ngắn",
+      "fields": [
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "excerpt",
+          "id": "excerpt",
+          "label": "Mô tả ngắn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    },
+    {
+      "id": "slugdiv",
+      "title": "Đường dẫn",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_name",
+          "id": "post_name",
+          "label": "Đường dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 38,
+          "valueSample": "20w-white-strobe2w-rgb-animation-laser"
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    }
+  ],
+  "formTables": [],
+  "taxonomyBoxes": [
+    "taxonomy-danh-muc-san-pham"
+  ],
+  "notices": [
+    "Mất kết nối. Việc lưu đã bị tắt cho đến khi bạn được kết nối lại. Bài viết này đang được sao lưu trong trình duyệt của bạn, chỉ để phòng trường hợp.",
+    "Bản lưu bạn đang xem trên trình duyệt của bài viết này khác với phiên bản phía dưới.Khôi phục bản sao lưuViệc này sẽ thay thế nội dung hiện tại với bản sao lưu "
+  ]
+}

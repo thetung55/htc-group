@@ -1,0 +1,328 @@
+{
+  "url": "/wp-admin/edit-tags.php?taxonomy=danh-muc-san-pham&post_type=sanpham",
+  "status": 200,
+  "title": "Danh mục sản phẩm ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Danh mục sản phẩm",
+  "pageTitleAction": [],
+  "views": [],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Xóa"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action2",
+      "id": "bulk-action-selector-bottom",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Xóa"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Xóa"
+  ],
+  "totalItems": "5 mục",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "image",
+      "label": "Ảnh"
+    },
+    {
+      "id": "name",
+      "label": "Tên"
+    },
+    {
+      "id": "description",
+      "label": "Miêu tả Sắp xếp tăng dần."
+    },
+    {
+      "id": "slug",
+      "label": "Đường dẫn Sắp xếp tăng dần."
+    },
+    {
+      "id": "posts",
+      "label": "Lượt Sắp xếp tăng dần."
+    }
+  ],
+  "rowCount": 5,
+  "rowActions": [
+    "edit",
+    "inline",
+    "delete",
+    "view"
+  ],
+  "sampleRowCells": [
+    {
+      "hasImg": false,
+      "text": "Chọn Effect Light"
+    },
+    {
+      "col": "column-image",
+      "hasImg": true,
+      "text": ""
+    },
+    {
+      "col": "column-description",
+      "hasImg": false,
+      "text": "— Không có mô tả"
+    },
+    {
+      "col": "column-slug",
+      "hasImg": false,
+      "text": "effect-light"
+    },
+    {
+      "col": "column-posts",
+      "hasImg": false,
+      "text": "8"
+    }
+  ],
+  "forms": [
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "s",
+          "id": "tag-search-input",
+          "label": "Tìm kiếm danh mục:",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": null,
+          "id": "search-submit",
+          "label": "Tìm kiếm danh mục:",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "taxonomy",
+        "post_type"
+      ]
+    },
+    {
+      "id": "addtag",
+      "method": "post",
+      "action": "edit-tags.php",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "tag-name",
+          "id": "tag-name",
+          "label": "Tên",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "slug",
+          "id": "tag-slug",
+          "label": "Đường dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "parent",
+          "id": "parent",
+          "label": "Danh mục cha",
+          "required": null,
+          "options": [
+            "Không có",
+            "Effect Light",
+            "KTV",
+            "Laser Light",
+            "Moving Head Light",
+            "Moving Head Wash Light"
+          ]
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "description",
+          "id": "tag-description",
+          "label": "Miêu tả",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "submit",
+          "id": "submit",
+          "label": "",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "action",
+        "screen",
+        "taxonomy",
+        "post_type",
+        "term_image_id"
+      ]
+    },
+    {
+      "id": "posts-filter",
+      "method": "post",
+      "action": "",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "paged",
+          "id": "current-page-selector",
+          "label": "Trang hiện tại",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-77",
+          "label": "Chọn Effect Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-85",
+          "label": "Chọn KTV",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-86",
+          "label": "Chọn Laser Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-78",
+          "label": "Chọn Moving Head Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-88",
+          "label": "Chọn Moving Head Wash Light",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action2",
+          "id": "bulk-action-selector-bottom",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction2",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "taxonomy",
+        "post_type"
+      ]
+    }
+  ],
+  "sections": [
+    "Thêm Danh Mục",
+    "Danh sách danh mục"
+  ],
+  "buttons": [
+    "Tìm kiếm danh mục",
+    "Chọn ảnh",
+    "Xóa ảnh",
+    "Thêm Danh Mục",
+    "Áp dụng",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Áp dụng"
+  ],
+  "images": 4,
+  "notices": []
+}

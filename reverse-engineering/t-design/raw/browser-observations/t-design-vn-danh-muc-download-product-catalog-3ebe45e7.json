@@ -1,0 +1,1172 @@
+{
+  "tool": "website-reverse-engineering/inspect-page",
+  "version": "1.0.0",
+  "pageId": "PAGE-013",
+  "evidenceId": "EV-0113",
+  "inspectedAt": "2026-12-06T12:11:06.603Z",
+  "requestedUrl": "https://t-design.vn/danh-muc-download/product-catalog",
+  "finalUrl": "https://t-design.vn/danh-muc-download/product-catalog",
+  "redirectChain": [
+    "https://t-design.vn/danh-muc-download/product-catalog"
+  ],
+  "httpStatus": 200,
+  "access": "public",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "loadMs": 3909,
+  "blockedOrChallengePage": false,
+  "screenshots": {
+    "fullPage": "raw/screenshots/public/t-design-vn-danh-muc-download-product-catalog-3ebe45e7__1440x900__full.png",
+    "viewport": "raw/screenshots/public/t-design-vn-danh-muc-download-product-catalog-3ebe45e7__1440x900__viewport.png"
+  },
+  "safety": {
+    "blockedNonGetRequests": 1,
+    "blockedNavigations": [],
+    "maskedSelectors": [
+      "input[type=password]"
+    ],
+    "note": "Read-only inspection. No input values, cookies, storage or headers collected. Text redacted for e-mails, phones and tokens."
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  ],
+  "pageErrors": [
+    "Unexpected identifier 'admin'"
+  ],
+  "network": [
+    {
+      "method": "GET",
+      "url": "https://maps.googleapis.com/maps/api/mapsjs/gen_204?csp_test=true",
+      "status": 200,
+      "resourceType": "xhr",
+      "contentType": "application/json"
+    }
+  ],
+  "extraction": {
+    "meta": {
+      "title": "Product Catalog – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "lang": "vi",
+      "viewport": "width=device-width, initial-scale=1.0",
+      "generator": "WordPress 7.1.5",
+      "robots": "max-image-preview:large",
+      "favicon": "https://t-design.vn/wp-content/uploads/2025/09/Untitled-1-100x100.webp"
+    },
+    "headings": [
+      {
+        "level": 2,
+        "text": "Product Catalog",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "File download 10",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "File download 9",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "File download 8",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "File download 7",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "File download 6",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "File download 2",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "File download 1",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "Video hướng dẫn lắp đặt",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "Chính sách và bảo mật",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "Danh mục sản phẩm",
+        "visible": true
+      },
+      {
+        "level": 2,
+        "text": "Liên hệ với chúng tôi",
+        "visible": true
+      }
+    ],
+    "landmarks": {
+      "header": 1,
+      "nav": 2,
+      "main": 1,
+      "footer": 1,
+      "aside": 0,
+      "section": 0,
+      "article": 8,
+      "form": 2,
+      "dialog": 0,
+      "[role=banner]": 0,
+      "[role=navigation]": 0,
+      "[role=main]": 0,
+      "[role=contentinfo]": 0,
+      "[role=search]": 2
+    },
+    "navigation": [
+      {
+        "label": "",
+        "selector": "header#site-header-pc > div.header-inner > nav.main-navigation",
+        "links": [
+          {
+            "text": "Trang chủ",
+            "href": "https://t-design.vn/"
+          },
+          {
+            "text": "Về chúng tôi",
+            "href": "https://t-design.vn/ve-chung-toi/"
+          },
+          {
+            "text": "Sản phẩm",
+            "href": "https://t-design.vn/san-pham"
+          },
+          {
+            "text": "Effect Light",
+            "href": "https://t-design.vn/danh-muc-san-pham/effect-light/"
+          },
+          {
+            "text": "Laser Light",
+            "href": "https://t-design.vn/danh-muc-san-pham/laser-light/"
+          },
+          {
+            "text": "Moving Head Light",
+            "href": "https://t-design.vn/danh-muc-san-pham/moving-head-light/"
+          },
+          {
+            "text": "KTV",
+            "href": "https://t-design.vn/danh-muc-san-pham/ktv/"
+          },
+          {
+            "text": "Thi công",
+            "href": "https://t-design.vn/category/du-an/"
+          },
+          {
+            "text": "Thiết kế",
+            "href": "https://t-design.vn/category/du-an-thiet-ke/"
+          },
+          {
+            "text": "Tin tức",
+            "href": "https://t-design.vn/category/tin-tuc/"
+          },
+          {
+            "text": "Download",
+            "href": "https://t-design.vn/download/"
+          },
+          {
+            "text": "Liên hệ",
+            "href": "https://t-design.vn/lien-he/"
+          }
+        ]
+      },
+      {
+        "label": "",
+        "selector": "main.site-main.container > div.archive-posts-container > div.container-archive > nav.breadcrumb",
+        "links": [
+          {
+            "text": "Trang chủ",
+            "href": "https://t-design.vn/"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "Trang chủ",
+        "href": "https://t-design.vn/",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "Về chúng tôi",
+        "href": "https://t-design.vn/ve-chung-toi/",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "Sản phẩm",
+        "href": "https://t-design.vn/san-pham",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "Effect Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/effect-light/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "Laser Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/laser-light/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "Moving Head Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/moving-head-light/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "KTV",
+        "href": "https://t-design.vn/danh-muc-san-pham/ktv/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "Thi công",
+        "href": "https://t-design.vn/category/du-an/",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "Thiết kế",
+        "href": "https://t-design.vn/category/du-an-thiet-ke/",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "Tin tức",
+        "href": "https://t-design.vn/category/tin-tuc/",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "Download",
+        "href": "https://t-design.vn/download/",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "Liên hệ",
+        "href": "https://t-design.vn/lien-he/",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "HOTLINE [REDACTED_PHONE]",
+        "href": "tel:[REDACTED_PHONE]",
+        "region": "header",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "Home",
+        "href": "https://t-design.vn/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "Về chúng tôi",
+        "href": "https://t-design.vn/ve-chung-toi/",
+        "region": "header",
+        "visible": false
+      },
+      {
+        "text": "Trang chủ",
+        "href": "https://t-design.vn/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Về chúng tôi",
+        "href": "https://t-design.vn/ve-chung-toi/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Sản phẩm",
+        "href": "https://t-design.vn/san-pham",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Effect Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/effect-light/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Laser Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/laser-light/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Moving Head Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/moving-head-light/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "KTV",
+        "href": "https://t-design.vn/danh-muc-san-pham/ktv/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Thi công",
+        "href": "https://t-design.vn/category/du-an/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Thiết kế",
+        "href": "https://t-design.vn/category/du-an-thiet-ke/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Tin tức",
+        "href": "https://t-design.vn/category/tin-tuc/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Download",
+        "href": "https://t-design.vn/download/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Liên hệ",
+        "href": "https://t-design.vn/lien-he/",
+        "region": "other",
+        "visible": false
+      },
+      {
+        "text": "Trang chủ",
+        "href": "https://t-design.vn/",
+        "region": "nav",
+        "visible": true
+      },
+      {
+        "text": "Chính sách và bảo mật (5)",
+        "href": "https://t-design.vn/category/chinh-sach-va-bao-mat/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Dự án thiết kế (8)",
+        "href": "https://t-design.vn/category/du-an-thiet-ke/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Tin tức (4)",
+        "href": "https://t-design.vn/category/tin-tuc/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Không có ảnh",
+        "href": "https://t-design.vn/download-file/file-download-10/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "File download 10",
+        "href": "https://t-design.vn/download-file/file-download-10/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Không có ảnh",
+        "href": "https://t-design.vn/download-file/file-download-9/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "File download 9",
+        "href": "https://t-design.vn/download-file/file-download-9/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Không có ảnh",
+        "href": "https://t-design.vn/download-file/file-download-8/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "File download 8",
+        "href": "https://t-design.vn/download-file/file-download-8/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Không có ảnh",
+        "href": "https://t-design.vn/download-file/file-download-7/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "File download 7",
+        "href": "https://t-design.vn/download-file/file-download-7/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Không có ảnh",
+        "href": "https://t-design.vn/download-file/file-download-6/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "File download 6",
+        "href": "https://t-design.vn/download-file/file-download-6/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Không có ảnh",
+        "href": "https://t-design.vn/download-file/file-download-2/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "File download 2",
+        "href": "https://t-design.vn/download-file/file-download-2/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Không có ảnh",
+        "href": "https://t-design.vn/download-file/file-download-1/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "File download 1",
+        "href": "https://t-design.vn/download-file/file-download-1/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Không có ảnh",
+        "href": "https://t-design.vn/download-file/video-huong-dan-lap-dat/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Video hướng dẫn lắp đặt",
+        "href": "https://t-design.vn/download-file/video-huong-dan-lap-dat/",
+        "region": "main",
+        "visible": true
+      },
+      {
+        "text": "Hướng dẫn mua hàng",
+        "href": "https://t-design.vn/huong-dan-mua-hang/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Chính sách hoàn tiền",
+        "href": "https://t-design.vn/chinh-sach-hoan-tien/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Chính sách vận chuyển hàng",
+        "href": "https://t-design.vn/chinh-sach-van-chuyen-hang/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Chính sách mua hàng",
+        "href": "https://t-design.vn/chinh-sach-mua-hang/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Chính sách bảo mật",
+        "href": "https://t-design.vn/chinh-sach-bao-mat/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Effect Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/effect-light/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "KTV",
+        "href": "https://t-design.vn/danh-muc-san-pham/ktv/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Moving Head Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/moving-head-light/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Moving Head Wash Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/moving-head-wash-light/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "footer",
+        "visible": false
+      },
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://www.facebook.com/thietkequanruou",
+        "region": "footer",
+        "target": "_blank",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "footer",
+        "target": "_blank",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://www.youtube.com/channel/UCi5h33h3h3h3h3h3h3h3h3",
+        "region": "footer",
+        "target": "_blank",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "footer",
+        "target": "_blank",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://t-design.vn/",
+        "region": "footer",
+        "target": "_blank",
+        "visible": true
+      },
+      {
+        "text": "Trang chủ",
+        "href": "https://t-design.vn/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Về chúng tôi",
+        "href": "https://t-design.vn/ve-chung-toi/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Sản phẩm",
+        "href": "https://t-design.vn/san-pham",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Effect Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/effect-light/",
+        "region": "footer",
+        "visible": false
+      },
+      {
+        "text": "Laser Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/laser-light/",
+        "region": "footer",
+        "visible": false
+      },
+      {
+        "text": "Moving Head Light",
+        "href": "https://t-design.vn/danh-muc-san-pham/moving-head-light/",
+        "region": "footer",
+        "visible": false
+      },
+      {
+        "text": "KTV",
+        "href": "https://t-design.vn/danh-muc-san-pham/ktv/",
+        "region": "footer",
+        "visible": false
+      },
+      {
+        "text": "Thi công",
+        "href": "https://t-design.vn/category/du-an/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Thiết kế",
+        "href": "https://t-design.vn/category/du-an-thiet-ke/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Tin tức",
+        "href": "https://t-design.vn/category/tin-tuc/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Download",
+        "href": "https://t-design.vn/download/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "Liên hệ",
+        "href": "https://t-design.vn/lien-he/",
+        "region": "footer",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://www.facebook.com/thietkequanruou",
+        "region": "other",
+        "target": "_blank",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "https://zalo.me/[REDACTED_PHONE]",
+        "region": "other",
+        "target": "_blank",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "tel:[REDACTED_PHONE]",
+        "region": "other",
+        "target": "_blank",
+        "visible": true
+      },
+      {
+        "text": "",
+        "href": "mailto:[REDACTED_EMAIL]",
+        "region": "other",
+        "target": "_blank",
+        "visible": true
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Tìm kiếm",
+        "tag": "input",
+        "type": "submit",
+        "disabled": false,
+        "inForm": true,
+        "selector": "div.header-pc-right > div.header-search > form.search-form > input.search-submit",
+        "visible": false
+      },
+      {
+        "text": "Tìm kiếm",
+        "tag": "input",
+        "type": "submit",
+        "disabled": false,
+        "inForm": true,
+        "selector": "div.mobile-menu-content > div.header-search > form.search-form > input.search-submit",
+        "visible": false
+      }
+    ],
+    "forms": [
+      {
+        "index": 0,
+        "action": "https://t-design.vn/",
+        "method": "get",
+        "selector": "div.header-inner > div.header-pc-right > div.header-search > form.search-form",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "name": "s",
+            "label": "Tìm kiếm cho:",
+            "placeholder": "Tìm kiếm …"
+          },
+          {
+            "tag": "input",
+            "type": "submit",
+            "label": "Tìm kiếm"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "action": "https://t-design.vn/",
+        "method": "get",
+        "selector": "div#searchPopup > div.mobile-menu-content > div.header-search > form.search-form",
+        "fields": [
+          {
+            "tag": "input",
+            "type": "search",
+            "name": "s",
+            "label": "Tìm kiếm cho:",
+            "placeholder": "Tìm kiếm …"
+          },
+          {
+            "tag": "input",
+            "type": "submit",
+            "label": "Tìm kiếm"
+          }
+        ]
+      }
+    ],
+    "fieldsOutsideForms": [],
+    "widgets": [],
+    "tables": [],
+    "images": {
+      "total": 5,
+      "missingAlt": 0
+    },
+    "iframes": [
+      "https://maps.google.com/maps?q=S%E1%BB%91%209%2C%20Ng%C3%B5%2045%20B%C3%B9i%20Huy%20B%C3%ADch%2C%20Ph%C6%B0%E1%BB%9Dng%20Ho%C3%A0ng%20Mai%2C%20Th%C3%A0nh%20Ph%E1%BB%91%20H%C3%A0%20N%E1%BB%99i&t=m&z=10&output=embed&iwloc=near"
+    ],
+    "styles": [
+      {
+        "selector": "body",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(0, 0, 0)",
+        "backgroundColor": "rgb(5, 5, 5)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 1440,
+        "height": 2462
+      },
+      {
+        "selector": "header",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 1440,
+        "height": 109
+      },
+      {
+        "selector": "nav",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 594,
+        "height": 47
+      },
+      {
+        "selector": "main",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 1440,
+        "height": 1479
+      },
+      {
+        "selector": "footer",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 1440,
+        "height": 874
+      },
+      {
+        "selector": "h2",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "30px",
+        "fontWeight": "700",
+        "lineHeight": "normal",
+        "color": "rgb(255, 183, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(255, 183, 0)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px 0px 10px",
+        "maxWidth": "none",
+        "width": 257,
+        "height": 37
+      },
+      {
+        "selector": "p",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(207, 207, 207)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(207, 207, 207)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 1200,
+        "height": 17
+      },
+      {
+        "selector": "a",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(0, 0, 238)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(0, 0, 238)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 0,
+        "height": 19
+      },
+      {
+        "selector": ".container",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 1440,
+        "height": 1479
+      },
+      {
+        "selector": "[class*=container]",
+        "fontFamily": "Roboto, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "color": "rgb(0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "border": "0px none rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "padding": "0px",
+        "margin": "0px",
+        "maxWidth": "none",
+        "width": 0,
+        "height": 0
+      }
+    ],
+    "palette": {
+      "colors": [
+        [
+          "rgb(0, 0, 0)",
+          99
+        ],
+        [
+          "rgb(207, 207, 207)",
+          77
+        ],
+        [
+          "rgb(255, 255, 255)",
+          28
+        ],
+        [
+          "rgb(0, 0, 238)",
+          17
+        ],
+        [
+          "rgb(108, 117, 125)",
+          17
+        ],
+        [
+          "rgb(73, 80, 87)",
+          1
+        ],
+        [
+          "rgb(255, 183, 0)",
+          1
+        ]
+      ],
+      "backgrounds": [
+        [
+          "rgb(17, 17, 17)",
+          8
+        ],
+        [
+          "rgb(233, 236, 239)",
+          8
+        ],
+        [
+          "rgb(255, 183, 0)",
+          5
+        ],
+        [
+          "rgba(255, 255, 255, 0.2)",
+          3
+        ],
+        [
+          "rgb(255, 180, 0)",
+          1
+        ],
+        [
+          "rgb(0, 2, 158)",
+          1
+        ],
+        [
+          "rgb(43, 140, 255)",
+          1
+        ],
+        [
+          "rgb(219, 37, 37)",
+          1
+        ],
+        [
+          "rgb(221, 140, 0)",
+          1
+        ]
+      ],
+      "fonts": [
+        [
+          "Roboto, sans-serif",
+          225
+        ],
+        [
+          "dashicons",
+          14
+        ],
+        [
+          "Arial",
+          1
+        ]
+      ],
+      "fontSizes": [
+        [
+          "16px",
+          128
+        ],
+        [
+          "14px",
+          56
+        ],
+        [
+          "15px",
+          16
+        ],
+        [
+          "13px",
+          14
+        ],
+        [
+          "20px",
+          11
+        ],
+        [
+          "18px",
+          7
+        ],
+        [
+          "12px",
+          3
+        ],
+        [
+          "26px",
+          3
+        ],
+        [
+          "13.3333px",
+          1
+        ],
+        [
+          "30px",
+          1
+        ]
+      ]
+    },
+    "cssVariables": {
+      "--wp-block-synced-color": "#7a00df",
+      "--wp-block-synced-color--rgb": "122,0,223",
+      "--wp-bound-block-color": "var(--wp-block-synced-color)",
+      "--wp-editor-canvas-background": "#ddd",
+      "--wp-admin-theme-color": "#007cba",
+      "--wp-admin-theme-color--rgb": "0,124,186",
+      "--wp-admin-theme-color-darker-10": "#006ba1",
+      "--wp-admin-theme-color-darker-10--rgb": "0,107,160.5",
+      "--wp-admin-theme-color-darker-20": "#005a87",
+      "--wp-admin-theme-color-darker-20--rgb": "0,90,135",
+      "--wp-admin-border-width-focus": "2px",
+      "--wp--preset--font-size--normal": "16px",
+      "--wp--preset--font-size--huge": "42px",
+      "--wp--preset--aspect-ratio--square": "1",
+      "--wp--preset--aspect-ratio--4-3": "4/3",
+      "--wp--preset--aspect-ratio--3-4": "3/4",
+      "--wp--preset--aspect-ratio--3-2": "3/2",
+      "--wp--preset--aspect-ratio--2-3": "2/3",
+      "--wp--preset--aspect-ratio--16-9": "16/9",
+      "--wp--preset--aspect-ratio--9-16": "9/16",
+      "--wp--preset--color--black": "#000000",
+      "--wp--preset--color--cyan-bluish-gray": "#abb8c3",
+      "--wp--preset--color--white": "#ffffff",
+      "--wp--preset--color--pale-pink": "#f78da7",
+      "--wp--preset--color--vivid-red": "#cf2e2e",
+      "--wp--preset--color--luminous-vivid-orange": "#ff6900",
+      "--wp--preset--color--luminous-vivid-amber": "#fcb900",
+      "--wp--preset--color--light-green-cyan": "#7bdcb5",
+      "--wp--preset--color--vivid-green-cyan": "#00d084",
+      "--wp--preset--color--pale-cyan-blue": "#8ed1fc",
+      "--wp--preset--color--vivid-cyan-blue": "#0693e3",
+      "--wp--preset--color--vivid-purple": "#9b51e0",
+      "--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple": "linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)",
+      "--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan": "linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%)",
+      "--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange": "linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%)",
+      "--wp--preset--gradient--luminous-vivid-orange-to-vivid-red": "linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%)",
+      "--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray": "linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%)",
+      "--wp--preset--gradient--cool-to-warm-spectrum": "linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%)",
+      "--wp--preset--gradient--blush-light-purple": "linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%)",
+      "--wp--preset--gradient--blush-bordeaux": "linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%)",
+      "--wp--preset--gradient--luminous-dusk": "linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%)",
+      "--wp--preset--gradient--pale-ocean": "linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%)",
+      "--wp--preset--gradient--electric-grass": "linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%)",
+      "--wp--preset--gradient--midnight": "linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%)",
+      "--wp--preset--font-size--small": "13px",
+      "--wp--preset--font-size--medium": "20px",
+      "--wp--preset--font-size--large": "36px",
+      "--wp--preset--font-size--x-large": "42px",
+      "--wp--preset--spacing--20": "0.44rem",
+      "--wp--preset--spacing--30": "0.67rem",
+      "--wp--preset--spacing--40": "1rem",
+      "--wp--preset--spacing--50": "1.5rem",
+      "--wp--preset--spacing--60": "2.25rem",
+      "--wp--preset--spacing--70": "3.38rem",
+      "--wp--preset--spacing--80": "5.06rem",
+      "--wp--preset--shadow--natural": "6px 6px 9px rgba(0, 0, 0, 0.2)",
+      "--wp--preset--shadow--deep": "12px 12px 50px rgba(0, 0, 0, 0.4)",
+      "--wp--preset--shadow--sharp": "6px 6px 0px rgba(0, 0, 0, 0.2)",
+      "--wp--preset--shadow--outlined": "6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0)",
+      "--wp--preset--shadow--crisp": "6px 6px 0px rgb(0, 0, 0)",
+      "--mau-nen": "#050505",
+      "--nen-phu": "#111111",
+      "--text-trang": "#ffffff",
+      "--text-phu": "#cfcfcf",
+      "--mau-vang": "#ffb700",
+      "--mau-nut": "#ffab2d",
+      "--mau-hover": "rgb(255, 27, 27)",
+      "--max-width": "1200px"
+    },
+    "mediaQueries": [
+      "(min-resolution: 192dpi)",
+      "screen and (max-width: 600px)",
+      "(max-width: 1024px)",
+      "(max-width: 992px)",
+      "(max-width: 767px)",
+      "(max-width: 768px)",
+      "(max-width: 480px)"
+    ],
+    "mainTextExcerpt": "Trang chủ / Product Catalog Product Catalog Chính sách và bảo mật (5) Dự án thiết kế (8) Tin tức (4) Không có ảnh File download 10 Không có ảnh File download 9 Không có ảnh File download 8 Không có ảnh File download 7 Không có ảnh File download 6 Không có ảnh File download 2 Không có ảnh File download 1 Không có ảnh Video hướng dẫn lắp đặt",
+    "documentSize": {
+      "width": 1440,
+      "height": 2462
+    }
+  }
+}

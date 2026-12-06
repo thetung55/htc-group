@@ -1,0 +1,327 @@
+{
+  "url": "/wp-admin/edit-tags.php?taxonomy=danh-muc-download&post_type=download-file",
+  "status": 200,
+  "title": "Danh Mục Download ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Danh Mục Download",
+  "pageTitleAction": [],
+  "views": [],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Xóa"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action2",
+      "id": "bulk-action-selector-bottom",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Xóa"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Xóa"
+  ],
+  "totalItems": "6 mục",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "name",
+      "label": "Tên"
+    },
+    {
+      "id": "description",
+      "label": "Miêu tả Sắp xếp tăng dần."
+    },
+    {
+      "id": "slug",
+      "label": "Đường dẫn Sắp xếp tăng dần."
+    },
+    {
+      "id": "posts",
+      "label": "Lượt Sắp xếp tăng dần."
+    }
+  ],
+  "rowCount": 6,
+  "rowActions": [
+    "edit",
+    "inline",
+    "delete",
+    "view"
+  ],
+  "sampleRowCells": [
+    {
+      "hasImg": false,
+      "text": "Chọn Colors And Gobo"
+    },
+    {
+      "col": "column-description",
+      "hasImg": false,
+      "text": "— Không có mô tả"
+    },
+    {
+      "col": "column-slug",
+      "hasImg": false,
+      "text": "colors-and-gobo"
+    },
+    {
+      "col": "column-posts",
+      "hasImg": false,
+      "text": "7"
+    }
+  ],
+  "forms": [
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "s",
+          "id": "tag-search-input",
+          "label": "Tìm Danh Mục:",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": null,
+          "id": "search-submit",
+          "label": "Tìm Danh Mục:",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "taxonomy",
+        "post_type"
+      ]
+    },
+    {
+      "id": "addtag",
+      "method": "post",
+      "action": "edit-tags.php",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "tag-name",
+          "id": "tag-name",
+          "label": "Tên",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "slug",
+          "id": "tag-slug",
+          "label": "Đường dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "parent",
+          "id": "parent",
+          "label": "Danh Mục Cha",
+          "required": null,
+          "options": [
+            "Không có",
+            "Colors And Gobo",
+            "DMX Channel",
+            "Libraly",
+            "Product Catalog",
+            "User Manuga",
+            "Video hướng dẫn"
+          ]
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "description",
+          "id": "tag-description",
+          "label": "Miêu tả",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "submit",
+          "id": "submit",
+          "label": "",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "action",
+        "screen",
+        "taxonomy",
+        "post_type"
+      ]
+    },
+    {
+      "id": "posts-filter",
+      "method": "post",
+      "action": "",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "paged",
+          "id": "current-page-selector",
+          "label": "Trang hiện tại",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-79",
+          "label": "Chọn Colors And Gobo",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-80",
+          "label": "Chọn DMX Channel",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-81",
+          "label": "Chọn Libraly",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-82",
+          "label": "Chọn Product Catalog",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-83",
+          "label": "Chọn User Manuga",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-84",
+          "label": "Chọn Video hướng dẫn",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action2",
+          "id": "bulk-action-selector-bottom",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction2",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "taxonomy",
+        "post_type"
+      ]
+    }
+  ],
+  "sections": [
+    "Thêm Danh Mục Mới",
+    "Danh sách danh mục"
+  ],
+  "buttons": [
+    "Tìm Danh Mục",
+    "Thêm Danh Mục Mới",
+    "Áp dụng",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Áp dụng"
+  ],
+  "images": 0,
+  "notices": []
+}

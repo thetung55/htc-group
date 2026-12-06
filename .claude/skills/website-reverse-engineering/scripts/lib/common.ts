@@ -94,6 +94,8 @@ export function redactUrl(raw: string): string {
     if (SENSITIVE_PARAM.test(key)) u.searchParams.set(key, 'REDACTED');
   }
   if (u.hash && /(access_token|id_token|token|code)=/i.test(u.hash)) u.hash = '#REDACTED';
+  // Phone numbers embedded in path segments (e.g. zalo.me/0912345678, wa.me/84912345678).
+  u.pathname = u.pathname.replace(/(^|\/)\+?\d{9,15}(?=\/|$)/g, '$1REDACTED_PHONE');
   return u.toString();
 }
 

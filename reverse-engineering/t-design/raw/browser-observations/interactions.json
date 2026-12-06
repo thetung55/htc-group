@@ -1,0 +1,419 @@
+[
+  {
+    "id": "I-001",
+    "page": "PAGE-001",
+    "element": "Hero banner carousel \"❯\"",
+    "action": "click",
+    "result": {
+      "transformBefore": "matrix(1, 0, 0, 1, -1440, 0)",
+      "transformAfter": "matrix(1, 0, 0, 1, -2880, 0)",
+      "changed": true
+    },
+    "screenshot": "raw/screenshots/public/interactions/home-banner-after-next.png",
+    "at": "2026-12-06T12:14:05.398Z"
+  },
+  {
+    "id": "I-002",
+    "page": "PAGE-001",
+    "element": "Projects carousel",
+    "action": "wait 6 s without interaction (autoplay check)",
+    "result": {
+      "before": "matrix(1, 0, 0, 1, -1200, 0)",
+      "after": "matrix(1, 0, 0, 1, -2400, 0)",
+      "autoplayObserved": true
+    },
+    "at": "2026-12-06T12:14:11.417Z"
+  },
+  {
+    "id": "I-003",
+    "page": "PAGE-001",
+    "element": "Home sections",
+    "action": "enumerate",
+    "result": [
+      {
+        "cls": "banner-home",
+        "h": 647
+      },
+      {
+        "cls": "du-an-home",
+        "h": 1124,
+        "title": "Dự án đã thi công"
+      },
+      {
+        "cls": "category-home",
+        "h": 503,
+        "title": "Danh mục sản phẩm"
+      },
+      {
+        "cls": "product-home",
+        "h": 1051,
+        "title": "Sản phẩm nổi bật"
+      },
+      {
+        "cls": "about-htc-section",
+        "h": 415,
+        "title": "Về HTC Light"
+      },
+      {
+        "cls": "htc-vs-section",
+        "h": 547,
+        "title": "TƯ VẤN GIẢI PHÁP PHÙ HỢP"
+      },
+      {
+        "cls": "bd-home",
+        "h": 120
+      },
+      {
+        "cls": "container-hsct-home",
+        "h": 561,
+        "title": "Hoạt động của chúng tôi"
+      },
+      {
+        "cls": "hdct-home",
+        "h": 501,
+        "title": "Hoạt động của chúng tôi"
+      },
+      {
+        "cls": "htc-video-section",
+        "h": 371,
+        "title": "Video HTC Light"
+      },
+      {
+        "cls": "",
+        "h": 0
+      }
+    ],
+    "at": "2026-12-06T12:14:11.420Z"
+  },
+  {
+    "id": "I-ERR",
+    "page": "PAGE-001",
+    "element": "video card",
+    "action": "click",
+    "result": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.htc-video-card').first()\u001b[22m\n\u001b[2m    - locator resolved to <div tabindex=\"0\" role=\"button\" class=\"htc-vid",
+    "at": "2026-12-06T12:14:16.506Z"
+  },
+  {
+    "id": "I-004",
+    "page": "PAGE-001",
+    "element": "Video card \"Bar Phi thuyền 250m\"",
+    "action": "click",
+    "result": {
+      "display": "none",
+      "visible": false,
+      "player": null
+    },
+    "screenshot": "raw/screenshots/public/interactions/home-video-modal.png",
+    "at": "2026-12-06T12:14:18.214Z"
+  },
+  {
+    "id": "I-005",
+    "page": "PAGE-001",
+    "element": "Video modal \"Đóng\"",
+    "action": "click",
+    "result": {
+      "displayAfterClose": "none"
+    },
+    "at": "2026-12-06T12:14:21.740Z"
+  },
+  {
+    "id": "I-006",
+    "page": "PAGE-001",
+    "element": "Header",
+    "action": "scroll to y=2500",
+    "result": {
+      "position": "fixed",
+      "top": 0,
+      "height": 119,
+      "className": "scrolled"
+    },
+    "screenshot": "raw/screenshots/public/interactions/home-scrolled-header.png",
+    "at": "2026-12-06T12:14:22.736Z"
+  },
+  {
+    "id": "I-007",
+    "page": "PAGE-001",
+    "element": "Fixed/floating contact buttons",
+    "action": "inspect",
+    "result": [
+      "tel:[REDACTED]",
+      "https://www.facebook.com/thietkequanruou",
+      "https://zalo.me/[REDACTED]",
+      "tel:[REDACTED]",
+      "mailto:[REDACTED_EMAIL]"
+    ],
+    "at": "2026-12-06T12:14:22.739Z"
+  },
+  {
+    "id": "I-008",
+    "page": "PAGE-001",
+    "element": "Header search block",
+    "action": "inspect",
+    "result": {
+      "visible": "flex",
+      "html": "<div class=\"header-search\">\n            <form role=\"search\" method=\"get\" class=\"search-form\" action=\"https://t-design.vn/\">\n\t\t\t\t<label>\n\t\t\t\t\t<span class=\"screen-reader-text\">Tìm kiếm cho:</span>\n\t\t\t\t\t<input type=\"search\" class=\"search-field\" placeholder=\"Tìm kiếm …\" value=\"\" name=\"s\">\n\t\t\t\t</label>\n\t\t\t\t<input type=\"submit\" class=\"search-submit\" value=\"Tìm kiếm\">\n\t\t\t</form>          </div>"
+    },
+    "at": "2026-12-06T12:14:25.834Z"
+  },
+  {
+    "id": "I-009",
+    "page": "PAGE-023",
+    "element": "Search \"moving head\"",
+    "action": "GET /?s=moving+head",
+    "result": {
+      "title": "Kết quả tìm kiếm cho “moving head” – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "h": [
+        "Kết quả tìm kiếm cho: \"moving head\"",
+        "Double Arms Moving Head Light",
+        "6 Heads RGB Laser Moving Head Light",
+        "150W LED Moving Head Wash Light",
+        "180W LED Bee-eye Moving Head Light with Laser",
+        "X150 150W LED Beam Moving Head Light",
+        "Dual-Arm Moving Head Effect Light with Blue-Green Laser",
+        "S160 Wash Gobo Pentaprism Moving Head(2 appearances)",
+        "S180 Wash Gobo Pentaprism Moving Head(2 appearances)",
+        "S260 LED Beam Moving Head(2 appearances)",
+        "S280 LED Beam Moving Head",
+        "Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+        "Chính sách và bảo mật",
+        "Danh mục sản phẩm",
+        "Liên hệ với chúng tôi"
+      ],
+      "items": 10,
+      "text": "Trang chủ / Tìm kiếm\nTìm kiếm cho:\nKết quả tìm kiếm cho: \"moving head\"\n\nCó 35 kết quả\n\nDouble Arms Moving Head Light\n\nTên sản phẩm: Double Arms Moving Head Light Điện áp hoạt động: AC100–250V / 50–60Hz Công suất định mức: 300W…\n\nXem chi tiết\n6 Heads RGB Laser Moving Head Light\n\nTên sản phẩm: 6 Heads RGB Laser Moving Head Light Điện áp hoạt động: AC100–240V / 50–60Hz Công suất định…\n\nXem chi tiết\n150W LED Moving Head Wash Light\n\nTên sản phẩm: 150W LED Moving Head Wash Light Điện áp: AC100–250V / 50–60Hz Công suất: 150W Nguồn sáng: LED…\n\nXem chi tiết\n180W LED Bee-eye Moving Head Light with Laser"
+    },
+    "screenshot": "raw/screenshots/public/interactions/search-moving-head.png",
+    "at": "2026-12-06T12:14:28.399Z"
+  },
+  {
+    "id": "I-010",
+    "page": "PAGE-023",
+    "element": "Search with no results",
+    "action": "GET /?s=zzzxxyy-no-result",
+    "result": {
+      "title": "Kết quả tìm kiếm cho “zzzxxyy-no-result” – Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
+      "text": "Trang chủ / Tìm kiếm\nTìm kiếm cho:\nKết quả tìm kiếm cho: \"zzzxxyy-no-result\"\n\nCó 0 kết quả\n\nKhông tìm thấy kết quả phù hợp\n\nHãy thử lại với từ khóa khác hoặc quay về trang chủ.\n\nTìm kiếm cho:\n \nVề trang chủ"
+    },
+    "screenshot": "raw/screenshots/public/interactions/search-empty.png",
+    "at": "2026-12-06T12:14:32.324Z"
+  },
+  {
+    "id": "I-011",
+    "page": "PAGE-012",
+    "element": "Download tabs & items",
+    "action": "inspect",
+    "result": {
+      "tabs": [
+        {
+          "text": "Tất cả",
+          "parentHtml": "<div class=\"category-card active\" data-category=\"all\">\n                    <div class=\"category-icon\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n                           "
+        },
+        {
+          "text": "Colors And Gobo",
+          "parentHtml": "<div class=\"category-card\" data-category=\"colors-and-gobo\">\n                    <div class=\"category-icon\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9 12H15M9 16H"
+        },
+        {
+          "text": "DMX Channel",
+          "parentHtml": "<div class=\"category-card\" data-category=\"dmx-channel\">\n                    <div class=\"category-icon\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9 12H15M9 16H15M1"
+        },
+        {
+          "text": "Libraly",
+          "parentHtml": "<div class=\"category-card\" data-category=\"libraly\">\n                    <div class=\"category-icon\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9 12H15M9 16H15M17 21"
+        },
+        {
+          "text": "Product Catalog",
+          "parentHtml": "<div class=\"category-card\" data-category=\"product-catalog\">\n                    <div class=\"category-icon\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9 12H15M9 16H"
+        },
+        {
+          "text": "User Manuga",
+          "parentHtml": "<div class=\"category-card\" data-category=\"user-manuga\">\n                    <div class=\"category-icon\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9 12H15M9 16H15M1"
+        },
+        {
+          "text": "Video hướng dẫn",
+          "parentHtml": "<div class=\"category-card\" data-category=\"video-huong-dan\">\n                    <div class=\"category-icon\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9 12H15M9 16H"
+        }
+      ],
+      "buttonAttrs": [
+        "class=download-btn",
+        "data-file-url=",
+        "data-post-id=4054"
+      ],
+      "itemHtml": "<div class=\"download-item\" data-category=\"dmx-channel libraly product-catalog user-manuga\"> <div class=\"download-icon\"> <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M14 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.[REDACTED_PHONE]H18C19.[REDACTED_PHONE].1046 20 20V8L14 2Z\" stroke=\"#FF6B35\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> <path d=\"M14 2V8H20\" stroke=\"#FF6B35\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> <path d=\"M16 13H8\" stroke=\"#FF6B35\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> <path d=\"M16 17H8\" stroke=\"#FF6B35\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> <path d=\"M10 9H9H8\" stroke=\"#FF6B35\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> </svg> </div> <div class=\"download-info\"> <h3 clas",
+      "visibleItems": 10
+    },
+    "screenshot": "raw/screenshots/public/interactions/download-default.png",
+    "at": "2026-12-06T12:14:38.149Z"
+  },
+  {
+    "id": "I-012",
+    "page": "PAGE-012",
+    "element": "Tab \"DMX Channel\"",
+    "action": "click",
+    "result": {
+      "urlBefore": "https://t-design.vn/download/",
+      "url": "https://t-design.vn/download/?category=dmx-channel",
+      "visibleItems": [
+        "File download 10",
+        "File download 9",
+        "File download 8",
+        "File download 7",
+        "File download 5",
+        "File download 3",
+        "File download 1",
+        "Video hướng dẫn lắp đặt"
+      ]
+    },
+    "screenshot": "raw/screenshots/public/interactions/download-tab-dmx.png",
+    "at": "2026-12-06T12:14:40.476Z"
+  },
+  {
+    "id": "I-013",
+    "page": "PAGE-012",
+    "element": "Scripts on download page",
+    "action": "inspect source",
+    "result": {
+      "scripts": [
+        "https://t-design.vn/wp-includes/js/jquery/jquery.min.js",
+        "https://t-design.vn/wp-includes/js/jquery/jquery-migrate.min.js",
+        "https://t-design.vn/download/jquery/jquery-min.js",
+        "https://t-design.vn/download/jquery/jquery-migrate.min.js",
+        "https://t-design.vn/download/dynamic-contact-button/skib-frontend-cat",
+        "inline:313",
+        "inline:593",
+        "inline:573",
+        "inline:378",
+        "inline:266",
+        "inline:1087",
+        "https://t-design.vn/wp-content/plugins/dynamic-contact-buttons/dcb-frontend.js",
+        "inline:137",
+        "https://t-design.vn/wp-content/themes/htclight/assets/js/download.js"
+      ],
+      "inlineHints": [
+        " {\"prefetch\":[{\"source\":\"document\",\"where\":{\"and\":[{\"href_matches\":\"/*\"},{\"not\":{\"href_matches\":[\"/wp-*.php\",\"/wp-admin/*\",\"/wp-content/uploads/*\",\"/wp-content/*\",\"/wp-content/plugins/*\",\"/wp-content/themes/htclight/*\",\"/*\\\\?(.+)\"]}},{\"not\":{\"selector_matches\":\"a[rel~=\\\"nofollow\\\"]\"}},{\"not\":{\"selector_matches\":\".no-prefetch, .no-prefetch a\"}}]},\"eagerness\":\"conservative\"}]} ",
+        " var dcb_front = {\"position\":\"right\",\"bottom_offset\":\"30\",\"side_offset\":\"30\",\"padding\":\"30\",\"animation\":\"1\",\"items\":{\"[REDACTED_PHONE]\":{\"label\":\"Facebook\",\"link\":\"https://www.facebook.com/thietkequanruou\",\"icon_mode\":\"class\",\"icon\":\"\",\"icon_class\":\"dashicons dashicons-facebook\",\"text_color\":\"#ffffff\",\"bg_color\":\"#00029e\",\"enabled\":\"1\",\"animation\":\"1\"},\"[REDACTED_PHONE]\":{\"label\":\"Zalo\",\"link\":\"https://zalo.me/[REDACTED_PHONE]\",\"icon_mode\":\"image\",\"icon\":\"https://t-design.vn/wp-content/uploads/2025/08/Icon_of_Zalo.svg_.webp\",\"icon_class\":\"\",\"text_color\":\"#ffffff\",\"bg_color\":\"#2b8cff\",\"enabled\":\"1\",\"animation\":\"1\"},\"[REDACTED_PHONE]\":{\"label\":\"S\\u1ed1 \\u0111i\\u1ec7n tho\\u1ea1i\",\"link\":\"tel:[REDACTED_PHONE]\",\"icon",
+        " var download_ajax = {\"ajax_url\":\"https://t-design.vn/wp-admin/admin-ajax.php\",\"nonce\":\"[REDACTED_NONCE]\"}; //# sourceURL=download-js-js-extra "
+      ]
+    },
+    "at": "2026-12-06T12:14:40.485Z"
+  },
+  {
+    "id": "I-014",
+    "page": "PAGE-003",
+    "element": "Contact form #contactForm",
+    "action": "checkValidity() on empty form; type invalid e-mail (NOT submitted)",
+    "result": {
+      "formInfo": {
+        "checkValidityEmpty": false,
+        "msgs": [
+          {
+            "name": "fullname",
+            "required": true,
+            "type": "text",
+            "message": "Please fill out this field."
+          },
+          {
+            "name": "email",
+            "required": true,
+            "type": "email",
+            "message": "Please fill out this field."
+          },
+          {
+            "name": "phone",
+            "required": false,
+            "type": "tel",
+            "message": ""
+          },
+          {
+            "name": "company",
+            "required": false,
+            "type": "text",
+            "message": ""
+          },
+          {
+            "name": "message",
+            "required": false,
+            "type": "textarea",
+            "message": ""
+          },
+          {
+            "name": "",
+            "type": "submit",
+            "message": ""
+          }
+        ],
+        "attrs": [
+          "class=contact-form",
+          "id=contactForm",
+          "method=post",
+          "action="
+        ],
+        "novalidate": false
+      },
+      "invalidEmailMessage": "Please include an '@' in the email address. 'not-an-email' is missing an '@'.",
+      "inlineHandlers": [],
+      "externalScripts": [
+        "https://t-design.vn/wp-includes/js/jquery/jquery.min.js",
+        "https://t-design.vn/wp-includes/js/jquery/jquery-migrate.min.js",
+        "https://t-design.vn/lien-he/jquery/jquery-min.js",
+        "https://t-design.vn/lien-he/jquery/jquery-migrate.min.js",
+        "https://t-design.vn/lien-he/dynamic-contact-button/skib-frontend-cat",
+        "https://t-design.vn/wp-content/plugins/dynamic-contact-buttons/dcb-frontend.js"
+      ]
+    },
+    "screenshot": "raw/screenshots/public/interactions/contact-form.png",
+    "at": "2026-12-06T12:14:44.154Z"
+  },
+  {
+    "id": "I-015",
+    "page": "PAGE-006",
+    "element": "Product gallery \"Sau\"",
+    "action": "click",
+    "result": {
+      "before": {
+        "buttons": [],
+        "images": 12,
+        "mainImg": "https://t-design.vn/wp-content/uploads/2025/08/san-pham-1536x400.webp"
+      },
+      "after": {
+        "mainImg": "https://t-design.vn/wp-content/uploads/2025/08/san-pham-1536x400.webp"
+      }
+    },
+    "screenshot": "raw/screenshots/public/interactions/product-detail.png",
+    "at": "2026-12-06T12:14:51.594Z"
+  },
+  {
+    "id": "I-016",
+    "page": "PAGE-001",
+    "element": "Mobile header (390x844)",
+    "action": "inspect",
+    "result": [
+      {
+        "id": "site-header-pc",
+        "cls": "",
+        "display": "block",
+        "buttons": []
+      }
+    ],
+    "screenshot": "raw/screenshots/public/interactions/mobile-home-top.png",
+    "at": "2026-12-06T12:14:53.786Z"
+  },
+  {
+    "id": "I-017",
+    "page": "PAGE-001",
+    "element": "Mobile menu toggle",
+    "action": "locate",
+    "result": "toggle not found by heuristic selectors",
+    "at": "2026-12-06T12:14:53.804Z"
+  },
+  {
+    "id": "I-SAFETY",
+    "page": "-",
+    "element": "-",
+    "action": "guard",
+    "result": {
+      "blockedNonGetRequests": 1,
+      "blockedNavigations": []
+    },
+    "at": "2026-12-06T12:14:53.804Z"
+  }
+]

@@ -1,0 +1,201 @@
+{
+  "url": "/wp-admin/customize.php",
+  "panels": [
+    "Giao diện đang  ử dụng\nMinimalHand - SanPham Migrator\nĐổi",
+    "Lưu và công bố tùy chọn",
+    "Nhận diện trang web",
+    "Màu  ắc",
+    "Thiết lập Menu",
+    "Cài đặt Trang chủ",
+    "CSS bổ  ung"
+  ],
+  "sectionIds": [
+    "accordion-section-themes",
+    "accordion-section-publish_settings",
+    "accordion-section-title_tagline",
+    "accordion-section-colors",
+    "accordion-panel-nav_menus",
+    "accordion-section-static_front_page",
+    "accordion-section-custom_css",
+    "",
+    "",
+    "accordion-section-nav_menu[22]",
+    "accordion-section-nav_menu[57]",
+    "accordion-section-add_menu",
+    "accordion-section-menu_locations"
+  ],
+  "controls": [
+    {
+      "id": "customize-control-blogname",
+      "label": ""
+    },
+    {
+      "id": "customize-control-blogdescription",
+      "label": ""
+    },
+    {
+      "id": "customize-control-site_icon",
+      "label": ""
+    },
+    {
+      "id": "customize-control-show_on_front",
+      "label": ""
+    },
+    {
+      "id": "customize-control-page_on_front",
+      "label": ""
+    },
+    {
+      "id": "customize-control-page_for_posts",
+      "label": ""
+    },
+    {
+      "id": "customize-control-custom_css",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-22-name",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-31",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-51",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-49",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-3994",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-4041",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-3995",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-4040",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-2566",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-4057",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-53",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-4010",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu_item-4013",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-22",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-22-locations",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-22-auto_add",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-22-delete",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-57-name",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-57",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-57-locations",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-57-auto_add",
+      "label": ""
+    },
+    {
+      "id": "customize-control-nav_menu-57-delete",
+      "label": ""
+    },
+    {
+      "id": "customize-control-add_menu-name",
+      "label": ""
+    },
+    {
+      "id": "customize-control-add_menu-locations",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "",
+      "label": ""
+    },
+    {
+      "id": "customize-control-add_menu-submit",
+      "label": ""
+    },
+    {
+      "id": "[REDACTED_TOKEN]",
+      "label": ""
+    },
+    {
+      "id": "[REDACTED_TOKEN]",
+      "label": ""
+    }
+  ]
+}

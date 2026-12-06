@@ -1,0 +1,308 @@
+{
+  "url": "/wp-admin/edit-tags.php?taxonomy=category",
+  "status": 200,
+  "title": "Danh mục ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Danh mục",
+  "pageTitleAction": [],
+  "views": [],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Xóa"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action2",
+      "id": "bulk-action-selector-bottom",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Xóa"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Xóa"
+  ],
+  "totalItems": "5 mục",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "name",
+      "label": "Tên"
+    },
+    {
+      "id": "description",
+      "label": "Miêu tả Sắp xếp tăng dần."
+    },
+    {
+      "id": "slug",
+      "label": "Đường dẫn Sắp xếp tăng dần."
+    },
+    {
+      "id": "posts",
+      "label": "Lượt Sắp xếp tăng dần."
+    }
+  ],
+  "rowCount": 5,
+  "rowActions": [
+    "edit",
+    "inline",
+    "delete",
+    "view"
+  ],
+  "sampleRowCells": [
+    {
+      "hasImg": false,
+      "text": "Chọn Chính sách và bảo mật"
+    },
+    {
+      "col": "column-description",
+      "hasImg": false,
+      "text": "— Không có mô tả"
+    },
+    {
+      "col": "column-slug",
+      "hasImg": false,
+      "text": "chinh-sach-va-bao-mat"
+    },
+    {
+      "col": "column-posts",
+      "hasImg": false,
+      "text": "5"
+    }
+  ],
+  "forms": [
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "s",
+          "id": "tag-search-input",
+          "label": "Tìm kiếm danh mục:",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": null,
+          "id": "search-submit",
+          "label": "Tìm kiếm danh mục:",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "taxonomy",
+        "post_type"
+      ]
+    },
+    {
+      "id": "addtag",
+      "method": "post",
+      "action": "edit-tags.php",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "tag-name",
+          "id": "tag-name",
+          "label": "Tên",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "slug",
+          "id": "tag-slug",
+          "label": "Đường dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "parent",
+          "id": "parent",
+          "label": "Danh mục cha",
+          "required": null,
+          "options": [
+            "Không có",
+            "Chính sách và bảo mật",
+            "Dự án",
+            "Dự án thiết kế",
+            "Tin tức",
+            "Uncategorized"
+          ]
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "description",
+          "id": "tag-description",
+          "label": "Miêu tả",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "submit",
+          "id": "submit",
+          "label": "",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "action",
+        "screen",
+        "taxonomy",
+        "post_type"
+      ]
+    },
+    {
+      "id": "posts-filter",
+      "method": "post",
+      "action": "",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "paged",
+          "id": "current-page-selector",
+          "label": "Trang hiện tại",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-32",
+          "label": "Chọn Chính sách và bảo mật",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-30",
+          "label": "Chọn Dự án",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-87",
+          "label": "Chọn Dự án thiết kế",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "delete_tags[]",
+          "id": "cb-select-1",
+          "label": "Chọn Uncategorized",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action2",
+          "id": "bulk-action-selector-bottom",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction2",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "taxonomy",
+        "post_type"
+      ]
+    }
+  ],
+  "sections": [
+    "Thêm Danh Mục",
+    "Danh sách danh mục"
+  ],
+  "buttons": [
+    "Tìm kiếm danh mục",
+    "Thêm Danh Mục",
+    "Áp dụng",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Áp dụng"
+  ],
+  "images": 0,
+  "notices": []
+}

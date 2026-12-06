@@ -1,0 +1,621 @@
+{
+  "url": "/wp-admin/edit.php?post_type=page",
+  "status": 200,
+  "title": "Trang ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Trang",
+  "pageTitleAction": [
+    "Thêm Trang"
+  ],
+  "views": [
+    "Tất cả (11)",
+    "Đã xuất bản (9)",
+    "Bản nháp (2)"
+  ],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Chỉnh sửa hàng loạt",
+        "Bỏ vào thùng rác"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "m",
+      "id": "filter-by-date",
+      "label": "Lọc theo ngày",
+      "required": null,
+      "options": [
+        "Tất cả các ngày",
+        "Tháng 9 2025",
+        "Tháng 3 2024"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action2",
+      "id": "bulk-action-selector-bottom",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Chỉnh sửa hàng loạt",
+        "Bỏ vào thùng rác"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Chỉnh sửa hàng loạt",
+    "Bỏ vào thùng rác"
+  ],
+  "totalItems": "11 mục",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "title",
+      "label": "Tiêu đề"
+    },
+    {
+      "id": "author",
+      "label": "Tác giả"
+    },
+    {
+      "id": "comments",
+      "label": "Bình luận Sắp xếp tăng dần."
+    },
+    {
+      "id": "date",
+      "label": "Thời gian Sắp xếp giảm dần."
+    }
+  ],
+  "rowCount": 11,
+  "rowActions": [
+    "edit",
+    "inline",
+    "trash",
+    "view"
+  ],
+  "sampleRowCells": [
+    {
+      "hasImg": false,
+      "text": "Chọn Chính sách đổi trả hàng"
+    },
+    {
+      "col": "column-author",
+      "hasImg": false,
+      "text": "[ADMIN_USER_1]"
+    },
+    {
+      "col": "column-comments",
+      "hasImg": false,
+      "text": "— Chưa có bình luận"
+    },
+    {
+      "col": "column-date",
+      "hasImg": false,
+      "text": "Lần sửa gần nhất 28/03/2024 lúc 9:49 sáng"
+    }
+  ],
+  "forms": [
+    {
+      "id": "posts-filter",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "s",
+          "id": "post-search-input",
+          "label": "Tìm kiếm trang:",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": null,
+          "id": "search-submit",
+          "label": "Tìm kiếm trang:",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Chỉnh sửa hàng loạt",
+            "Bỏ vào thùng rác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Chỉnh sửa hàng loạt Bỏ vào thùng",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "m",
+          "id": "filter-by-date",
+          "label": "Lọc theo ngày",
+          "required": null,
+          "options": [
+            "Tất cả các ngày",
+            "Tháng 9 2025",
+            "Tháng 3 2024"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "filter_action",
+          "id": "post-query-submit",
+          "label": "Lọc theo ngày Tất cả các ngày Tháng 9 2025 Tháng 3 2024",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "paged",
+          "id": "current-page-selector",
+          "label": "Trang hiện tại",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-18",
+          "label": "Chọn Chính sách đổi trả hàng",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-14",
+          "label": "Chọn Cửa hàng",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4009",
+          "label": "Chọn Download",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-15",
+          "label": "Chọn Giỏ hàng",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4012",
+          "label": "Chọn Liên hệ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3",
+          "label": "Chọn Privacy Policy",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-2",
+          "label": "Chọn Sample Page",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-17",
+          "label": "Chọn Tài khoản",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-16",
+          "label": "Chọn Thanh toán",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-23",
+          "label": "Chọn Trang chủ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-25",
+          "label": "Chọn Về chúng tôi",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action2",
+          "id": "bulk-action-selector-bottom",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Chỉnh sửa hàng loạt",
+            "Bỏ vào thùng rác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction2",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Chỉnh sửa hàng loạt Bỏ vào thùng",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "post_status",
+        "post_type"
+      ]
+    },
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_title",
+          "id": null,
+          "label": "Tiêu đề",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_name",
+          "id": null,
+          "label": "Đường dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "mm",
+          "id": null,
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "options": [
+            "01-Th1",
+            "02-Th2",
+            "03-Th3",
+            "04-Th4",
+            "05-Th5",
+            "06-Th6",
+            "07-Th7",
+            "08-Th8",
+            "09-Th9",
+            "10-Th10",
+            "11-Th11",
+            "12-Th12"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "jj",
+          "id": null,
+          "label": "Ban ngày",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "aa",
+          "id": null,
+          "label": "Năm",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "hh",
+          "id": null,
+          "label": "Giờ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "mn",
+          "id": null,
+          "label": "Phút",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_author",
+          "id": null,
+          "label": "Tác giả [ADMIN_USER_1] ([ADMIN_USER_1]) [ADMIN_USER_2] ([ADMIN_USER_2])",
+          "required": null,
+          "options": [
+            "[ADMIN_USER_1] ([ADMIN_USER_1])",
+            "[ADMIN_USER_2] ([ADMIN_USER_2])"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_password",
+          "id": null,
+          "label": "Mật khẩu",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "keep_private",
+          "id": null,
+          "label": "Riêng tư",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_parent",
+          "id": "post_parent",
+          "label": "Cha Trang chính (không có trang cha) Cửa hàng Download Giỏ hàng Liên hệ Sample P",
+          "required": null,
+          "options": [
+            "Trang chính (không có trang cha)",
+            "Cửa hàng",
+            "Download",
+            "Giỏ hàng",
+            "Liên hệ",
+            "Sample Page",
+            "Tài khoản",
+            "Thanh toán",
+            "Trang chủ",
+            "Về chúng tôi"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "menu_order",
+          "id": null,
+          "label": "Sắp xếp",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "page_template",
+          "id": null,
+          "label": "Mẫu trang Mẫu mặc định Download Liên hệ Về chúng tôi",
+          "required": null,
+          "options": [
+            "Mẫu mặc định",
+            "Download",
+            "Liên hệ",
+            "Về chúng tôi"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "comment_status",
+          "id": null,
+          "label": "Cho phép bình luận",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "_status",
+          "id": null,
+          "label": "Trạng thái Đã xuất bản Đã lên lịch Chờ duyệt Bản nháp",
+          "required": null,
+          "options": [
+            "Đã xuất bản",
+            "Đã lên lịch",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_author",
+          "id": null,
+          "label": "Tác giả — Không đổi — [ADMIN_USER_1] ([ADMIN_USER_1]) [ADMIN_USER_2] ([ADMIN_USER_2])",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "[ADMIN_USER_1] ([ADMIN_USER_1])",
+            "[ADMIN_USER_2] ([ADMIN_USER_2])"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_parent",
+          "id": "bulk_edit_post_parent",
+          "label": "Cha — Không đổi — Trang chính (không có trang cha) Cửa hàng Download Giỏ hàng Li",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Trang chính (không có trang cha)",
+            "Cửa hàng",
+            "Download",
+            "Giỏ hàng",
+            "Liên hệ",
+            "Sample Page",
+            "Tài khoản",
+            "Thanh toán",
+            "Trang chủ",
+            "Về chúng tôi"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "page_template",
+          "id": null,
+          "label": "Mẫu trang — Không đổi — Mẫu mặc định Download Liên hệ Về chúng tôi",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Mẫu mặc định",
+            "Download",
+            "Liên hệ",
+            "Về chúng tôi"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "comment_status",
+          "id": null,
+          "label": "Bình luận — Không đổi — Cho phép Không cho phép",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Cho phép",
+            "Không cho phép"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "_status",
+          "id": null,
+          "label": "Trạng thái — Không đổi — Đã xuất bản Riêng tư Chờ duyệt Bản nháp",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Đã xuất bản",
+            "Riêng tư",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_edit",
+          "id": "bulk_edit",
+          "label": "Hủy",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "ss",
+        "_inline_edit",
+        "post_view",
+        "screen",
+        "post_view",
+        "screen"
+      ]
+    }
+  ],
+  "sections": [
+    "Lọc danh sách trang",
+    "Danh sách trang",
+    "Chỉnh sửa nhanh",
+    "Thời gian",
+    "Chỉnh sửa hàng loạt"
+  ],
+  "buttons": [
+    "Tìm kiếm trang",
+    "Áp dụng",
+    "Lọc",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Áp dụng",
+    "Cập nhật",
+    "Hủy",
+    "Cập nhật",
+    "Hủy"
+  ],
+  "images": 0,
+  "notices": [
+    "",
+    ""
+  ]
+}

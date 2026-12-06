@@ -1,0 +1,171 @@
+{
+  "url": "/wp-admin/edit-tags.php?taxonomy=post_tag",
+  "status": 200,
+  "title": "Thẻ ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Thẻ",
+  "pageTitleAction": [],
+  "views": [],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Xóa"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Xóa"
+  ],
+  "totalItems": "0 items",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "name",
+      "label": "Tên"
+    },
+    {
+      "id": "description",
+      "label": "Miêu tả Sắp xếp tăng dần."
+    },
+    {
+      "id": "slug",
+      "label": "Đường dẫn Sắp xếp tăng dần."
+    },
+    {
+      "id": "posts",
+      "label": "Lượt Sắp xếp tăng dần."
+    }
+  ],
+  "rowCount": 0,
+  "rowActions": [],
+  "sampleRowCells": [
+    {
+      "hasImg": false,
+      "text": "Không tìm thấy thẻ đánh dấu nào."
+    }
+  ],
+  "forms": [
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [],
+      "hiddenNames": [
+        "taxonomy",
+        "post_type"
+      ]
+    },
+    {
+      "id": "addtag",
+      "method": "post",
+      "action": "edit-tags.php",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "tag-name",
+          "id": "tag-name",
+          "label": "Tên",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "slug",
+          "id": "tag-slug",
+          "label": "Đường dẫn",
+          "required": null
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "description",
+          "id": "tag-description",
+          "label": "Miêu tả",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "submit",
+          "id": "submit",
+          "label": "",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "action",
+        "screen",
+        "taxonomy",
+        "post_type"
+      ]
+    },
+    {
+      "id": "posts-filter",
+      "method": "post",
+      "action": "",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "taxonomy",
+        "post_type"
+      ]
+    }
+  ],
+  "sections": [
+    "Thêm Thẻ",
+    "Danh sách thẻ"
+  ],
+  "buttons": [
+    "Thêm Thẻ",
+    "Áp dụng"
+  ],
+  "images": 0,
+  "notices": []
+}

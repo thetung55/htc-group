@@ -1,0 +1,343 @@
+{
+  "url": "/wp-admin/",
+  "status": 200,
+  "info": {
+    "title": "Trang quản trị ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+    "bodyClass": "wp-admin wp-core-ui js index-php auto-fold admin-bar branch-7-1 version-7-1-5 admin-color-modern locale-vi svg wp-theme-htclight customize-support sticky-menu",
+    "wpVersion": "Phiên bản 7.1.5",
+    "lang": "vi",
+    "dashboardWidgets": [
+      {
+        "id": "dashboard_site_health",
+        "title": "Tình trạng website"
+      },
+      {
+        "id": "dashboard_right_now",
+        "title": "Tin nhanh"
+      },
+      {
+        "id": "dashboard_activity",
+        "title": "Hoạt động"
+      },
+      {
+        "id": "dashboard_quick_press",
+        "title": "Bản nháp nhanh Bản nháp mới nhất"
+      },
+      {
+        "id": "dashboard_primary",
+        "title": "Tin tức và sự kiện về WordPress"
+      }
+    ],
+    "adminBar": [
+      "wp-admin-bar-menu-toggle",
+      "wp-admin-bar-wp-logo",
+      "wp-admin-bar-site-name",
+      "wp-admin-bar-updates",
+      "wp-admin-bar-command-palette",
+      "wp-admin-bar-comments",
+      "wp-admin-bar-new-content"
+    ],
+    "notices": [
+      "Tiện ích này cần có JavaScript.Đã xảy ra lỗi. Vui lòng thử lại.",
+      "Tiện ích này cần có JavaScript."
+    ]
+  },
+  "menu": [
+    {
+      "id": "menu-dashboard",
+      "name": "Trang quản trị",
+      "href": "index.php",
+      "classes": "wp-first-item wp-has-submenu wp-has-current-submenu wp-menu-open menu-top menu-top-first menu-icon-dashboard menu-top-last",
+      "subs": [
+        {
+          "label": "Tổng quan",
+          "href": "index.php"
+        },
+        {
+          "label": "Cập nhật 5",
+          "href": "update-core.php"
+        }
+      ]
+    },
+    {
+      "id": "menu-posts",
+      "name": "Bài viết",
+      "href": "edit.php",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-post open-if-no-js menu-top-first",
+      "subs": [
+        {
+          "label": "Tất cả bài viết",
+          "href": "edit.php"
+        },
+        {
+          "label": "Thêm Bài Viết",
+          "href": "post-new.php"
+        },
+        {
+          "label": "Danh mục",
+          "href": "edit-tags.php?taxonomy=category"
+        },
+        {
+          "label": "Thẻ",
+          "href": "edit-tags.php?taxonomy=post_tag"
+        }
+      ]
+    },
+    {
+      "id": "menu-media",
+      "name": "Thư viện",
+      "href": "upload.php",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-media",
+      "subs": [
+        {
+          "label": "Thư viện",
+          "href": "upload.php"
+        },
+        {
+          "label": "Tải tệp lên",
+          "href": "media-new.php"
+        },
+        {
+          "label": "Tối ưu ảnh WebP",
+          "href": "upload.php?page=wio-optimizer"
+        }
+      ]
+    },
+    {
+      "id": "menu-pages",
+      "name": "Trang",
+      "href": "edit.php?post_type=page",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-page",
+      "subs": [
+        {
+          "label": "Tất cả các trang",
+          "href": "edit.php?post_type=page"
+        },
+        {
+          "label": "Thêm Trang",
+          "href": "post-new.php?post_type=page"
+        }
+      ]
+    },
+    {
+      "id": "toplevel_page_banner-settings",
+      "name": "Banner",
+      "href": "admin.php?page=banner-settings",
+      "classes": "wp-not-current-submenu menu-top toplevel_page_banner-settings",
+      "subs": []
+    },
+    {
+      "id": "toplevel_page_video-settings",
+      "name": "Video",
+      "href": "admin.php?page=video-settings",
+      "classes": "wp-not-current-submenu menu-top toplevel_page_video-settings",
+      "subs": []
+    },
+    {
+      "id": "menu-comments",
+      "name": "Bình luận",
+      "href": "edit-comments.php",
+      "classes": "wp-not-current-submenu menu-top menu-icon-comments",
+      "subs": []
+    },
+    {
+      "id": "menu-posts-sanpham",
+      "name": "Sản phẩm",
+      "href": "edit.php?post_type=sanpham",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-sanpham",
+      "subs": [
+        {
+          "label": "Tất cả sản phẩm",
+          "href": "edit.php?post_type=sanpham"
+        },
+        {
+          "label": "Thêm sản phẩm mới",
+          "href": "post-new.php?post_type=sanpham"
+        },
+        {
+          "label": "Danh mục sản phẩm",
+          "href": "edit-tags.php?taxonomy=danh-muc-san-pham&post_type=sanpham"
+        }
+      ]
+    },
+    {
+      "id": "menu-posts-download-file",
+      "name": "Download Files",
+      "href": "edit.php?post_type=download-file",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-download-file menu-top-last",
+      "subs": [
+        {
+          "label": "Download Files",
+          "href": "edit.php?post_type=download-file"
+        },
+        {
+          "label": "Thêm Download File Mới",
+          "href": "post-new.php?post_type=download-file"
+        },
+        {
+          "label": "Danh Mục Download",
+          "href": "edit-tags.php?taxonomy=danh-muc-download&post_type=download-file"
+        }
+      ]
+    },
+    {
+      "id": "menu-appearance",
+      "name": "Giao diện",
+      "href": "themes.php",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-appearance menu-top-first",
+      "subs": [
+        {
+          "label": "Giao diện 1",
+          "href": "themes.php"
+        },
+        {
+          "label": "Các mẫu",
+          "href": "site-editor.php?p=/pattern"
+        },
+        {
+          "label": "Sửa giao diện",
+          "href": "customize.php?return=%2Fwp-admin%2F"
+        },
+        {
+          "label": "Phông chữ",
+          "href": "font-library.php"
+        },
+        {
+          "label": "Thiết lập Menu",
+          "href": "nav-menus.php"
+        },
+        {
+          "label": "Sửa tệp tin giao diện",
+          "href": "theme-editor.php"
+        }
+      ]
+    },
+    {
+      "id": "menu-plugins",
+      "name": "Plugin",
+      "href": "plugins.php",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-plugins",
+      "subs": [
+        {
+          "label": "Plugin đã cài đặt",
+          "href": "plugins.php"
+        },
+        {
+          "label": "Thêm Plugin",
+          "href": "plugin-install.php"
+        },
+        {
+          "label": "Sửa tệp tin Plugin",
+          "href": "plugin-editor.php"
+        }
+      ]
+    },
+    {
+      "id": "menu-users",
+      "name": "Tài khoản",
+      "href": "users.php",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-users",
+      "subs": [
+        {
+          "label": "Tất cả người dùng",
+          "href": "users.php"
+        },
+        {
+          "label": "Thêm người dùng",
+          "href": "user-new.php"
+        },
+        {
+          "label": "Hồ sơ",
+          "href": "profile.php"
+        }
+      ]
+    },
+    {
+      "id": "menu-tools",
+      "name": "Công cụ",
+      "href": "tools.php",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-tools",
+      "subs": [
+        {
+          "label": "Các công cụ có sẵn",
+          "href": "tools.php"
+        },
+        {
+          "label": "Nhập dữ liệu",
+          "href": "import.php"
+        },
+        {
+          "label": "Xuất dữ liệu",
+          "href": "export.php"
+        },
+        {
+          "label": "Tình trạng website 2",
+          "href": "site-health.php"
+        },
+        {
+          "label": "Xuất dữ liệu cá nhân",
+          "href": "export-personal-data.php"
+        },
+        {
+          "label": "Xóa dữ liệu cá nhân",
+          "href": "erase-personal-data.php"
+        }
+      ]
+    },
+    {
+      "id": "menu-settings",
+      "name": "Cài đặt",
+      "href": "options-general.php",
+      "classes": "wp-has-submenu wp-not-current-submenu menu-top menu-icon-settings",
+      "subs": [
+        {
+          "label": "Tổng quan",
+          "href": "options-general.php"
+        },
+        {
+          "label": "Kết nối",
+          "href": "options-connectors.php"
+        },
+        {
+          "label": "Viết",
+          "href": "options-writing.php"
+        },
+        {
+          "label": "Đọc",
+          "href": "options-reading.php"
+        },
+        {
+          "label": "Bình luận",
+          "href": "options-discussion.php"
+        },
+        {
+          "label": "Thư viện",
+          "href": "options-media.php"
+        },
+        {
+          "label": "Cấu trúc đường dẫn",
+          "href": "options-permalink.php"
+        },
+        {
+          "label": "Riêng tư",
+          "href": "options-privacy.php"
+        },
+        {
+          "label": "Advanced Editor Tools",
+          "href": "options-general.php?page=tinymce-advanced"
+        },
+        {
+          "label": "AI Content Writer",
+          "href": "options-general.php?page=wio-ai-settings"
+        }
+      ]
+    },
+    {
+      "id": "toplevel_page_dcb-settings",
+      "name": "Nút liên hệ",
+      "href": "admin.php?page=dcb-settings",
+      "classes": "wp-not-current-submenu menu-top toplevel_page_dcb-settings menu-top-last",
+      "subs": []
+    }
+  ]
+}

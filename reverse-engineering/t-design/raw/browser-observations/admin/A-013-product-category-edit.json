@@ -1,0 +1,89 @@
+{
+  "url": "/wp-admin/term.php?taxonomy=danh-muc-san-pham&tag_ID={id}&post_type=sanpham",
+  "status": 200,
+  "title": "Sửa danh mục ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "editor": "other",
+  "postTitle": "",
+  "blockTypes": [],
+  "sidebarPanels": [],
+  "metaboxes": [],
+  "formTables": [
+    {
+      "label": "Tên",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "name",
+          "id": "name",
+          "label": "Tên",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 12,
+          "valueSample": "Effect Light"
+        }
+      ]
+    },
+    {
+      "label": "Đường dẫn",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "slug",
+          "id": "slug",
+          "label": "Đường dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 12,
+          "valueSample": "effect-light"
+        }
+      ]
+    },
+    {
+      "label": "Danh mục cha",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "parent",
+          "id": "parent",
+          "label": "Danh mục cha",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "-1",
+          "options": [
+            "Không có",
+            "KTV",
+            "Laser Light",
+            "Moving Head Light",
+            "Moving Head Wash Light"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Miêu tả",
+      "fields": [
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "description",
+          "id": "description",
+          "label": "Miêu tả",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        }
+      ]
+    },
+    {
+      "label": "Ảnh đại diện",
+      "fields": []
+    }
+  ],
+  "taxonomyBoxes": [],
+  "notices": []
+}

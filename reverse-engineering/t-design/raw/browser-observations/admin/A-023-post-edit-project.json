@@ -1,0 +1,783 @@
+{
+  "url": "/wp-admin/post.php?post={id}&action=edit",
+  "status": 200,
+  "title": "Sửa bài viết “Canalis Beer Club – Hà Nội” ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "editor": "classic-tinymce",
+  "postTitle": "Canalis Beer Club - Hà Nội",
+  "blockTypes": [],
+  "sidebarPanels": [],
+  "metaboxes": [
+    {
+      "id": "wio-ai-writer-after-title",
+      "title": "Viết nội dung bằng AI",
+      "fields": [
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": null,
+          "id": "wio-ai-brief",
+          "label": "Mô tả nhanh (tiếng Việt): Độ dài: Ngắn Vừa Dài Giọng văn: Trung lập Tư vấn Bán h",
+          "required": null,
+          "placeholder": "Nhập yêu cầu: sản phẩm, tính năng, điểm khác biệt, đối tượng khách hàng...",
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": null,
+          "id": "wio-ai-length",
+          "label": "Độ dài: Ngắn Vừa Dài Giọng văn: Trung lập Tư vấn Bán hàng Kỹ thuật Viết nội dung",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 3,
+          "valueSample": "vua",
+          "options": [
+            "Ngắn",
+            "Vừa",
+            "Dài"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": null,
+          "id": "wio-ai-tone",
+          "label": "Độ dài: Ngắn Vừa Dài Giọng văn: Trung lập Tư vấn Bán hàng Kỹ thuật Viết nội dung",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 9,
+          "valueSample": "trung lap",
+          "options": [
+            "Trung lập",
+            "Tư vấn",
+            "Bán hàng",
+            "Kỹ thuật"
+          ]
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Viết nội dung bằng AI"
+      ],
+      "images": 0
+    },
+    {
+      "id": "submitdiv",
+      "title": "Xuất bản",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "save",
+          "id": "save",
+          "label": "",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 12,
+          "valueSample": "Lưu thay đổi"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_status",
+          "id": "post_status",
+          "label": "Thiết lập trạng thái",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 7,
+          "valueSample": "publish",
+          "options": [
+            "Đã xuất bản",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "hidden_post_sticky",
+          "id": "hidden-post-sticky",
+          "label": "Công khai Dán bài viết này lên trang nhất Bảo vệ bằng mật khẩu Mật khẩu: Riêng t",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 6,
+          "valueSample": "sticky"
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-public",
+          "label": "Công khai",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 6,
+          "valueSample": "public"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "sticky",
+          "id": "sticky",
+          "label": "Dán bài viết này lên trang nhất",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 6,
+          "valueSample": "sticky"
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-password",
+          "label": "Bảo vệ bằng mật khẩu",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 8,
+          "valueSample": "password"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_password",
+          "id": "post_password",
+          "label": "Mật khẩu:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility-radio-private",
+          "label": "Riêng tư",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 7,
+          "valueSample": "private"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "mm",
+          "id": "mm",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "12",
+          "options": [
+            "01-Th1",
+            "02-Th2",
+            "03-Th3",
+            "04-Th4",
+            "05-Th5",
+            "06-Th6",
+            "07-Th7",
+            "08-Th8",
+            "09-Th9",
+            "10-Th10",
+            "11-Th11",
+            "12-Th12"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "jj",
+          "id": "jj",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "22"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "aa",
+          "id": "aa",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 4,
+          "valueSample": "2025"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "hh",
+          "id": "hh",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "00"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "mn",
+          "id": "mn",
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "29"
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "save",
+          "id": "publish",
+          "label": "",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 8,
+          "valueSample": "Cập nhật"
+        }
+      ],
+      "hidden": [
+        "wp-preview",
+        "hidden_post_status",
+        "hidden_post_password",
+        "hidden_post_visibility",
+        "ss",
+        "hidden_mm",
+        "cur_mm",
+        "hidden_jj",
+        "cur_jj",
+        "hidden_aa",
+        "cur_aa",
+        "hidden_hh",
+        "cur_hh",
+        "hidden_mn",
+        "cur_mn",
+        "original_publish"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Lưu thay đổi",
+        "Xem trước (mở trong cửa sổ mới)",
+        "Đồng ý",
+        "Đồng ý",
+        "Đồng ý",
+        "Cập nhật"
+      ],
+      "images": 0
+    },
+    {
+      "id": "categorydiv",
+      "title": "Danh mục",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-category-30",
+          "label": "Dự án Dự án thiết kế Chính sách và bảo mật Tin tức",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "30"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-category-87",
+          "label": "Dự án Dự án thiết kế Chính sách và bảo mật Tin tức",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "87"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-category-32",
+          "label": "Dự án Dự án thiết kế Chính sách và bảo mật Tin tức",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "32"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "in-popular-category-23",
+          "label": "Dự án Dự án thiết kế Chính sách và bảo mật Tin tức",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "23"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-30-2",
+          "label": "Dự án Chính sách và bảo mật Dự án thiết kế Tin tức Uncategorized",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "30"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-32-2",
+          "label": "Dự án Chính sách và bảo mật Dự án thiết kế Tin tức Uncategorized",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "32"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-87-2",
+          "label": "Dự án Chính sách và bảo mật Dự án thiết kế Tin tức Uncategorized",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "87"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-23-2",
+          "label": "Dự án Chính sách và bảo mật Dự án thiết kế Tin tức Uncategorized",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "23"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-1-2",
+          "label": "Dự án Chính sách và bảo mật Dự án thiết kế Tin tức Uncategorized",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 1,
+          "valueSample": "1"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "newcategory",
+          "id": "newcategory",
+          "label": "Thêm Danh Mục",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 16,
+          "valueSample": "Tên danh mục mới"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "newcategory_parent",
+          "id": "newcategory_parent",
+          "label": "Danh mục cha:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "-1",
+          "options": [
+            "— Danh mục cha —",
+            "Chính sách và bảo mật",
+            "Dự án",
+            "Dự án thiết kế",
+            "Tin tức",
+            "Uncategorized"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": null,
+          "id": "category-add-submit",
+          "label": "Thêm Danh Mục Danh mục cha: — Danh mục cha — Chính sách và bảo mật Dự án Dự án t",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 13,
+          "valueSample": "Thêm Danh Mục"
+        }
+      ],
+      "hidden": [
+        "post_category[]"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Thêm Danh Mục"
+      ],
+      "images": 0
+    },
+    {
+      "id": "tagsdiv-post_tag",
+      "title": "Thẻ",
+      "fields": [
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "tax_input[post_tag]",
+          "id": "tax-input-post_tag",
+          "label": "Thêm hoặc xóa thẻ",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "newtag[post_tag]",
+          "id": "new-tag-post_tag",
+          "label": "Thêm Thẻ",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": null,
+          "id": null,
+          "label": "Thêm Thẻ",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 4,
+          "valueSample": "Thêm"
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Thêm",
+        "Chọn từ những thẻ được dùng nhiều nhất"
+      ],
+      "images": 0
+    },
+    {
+      "id": "postimagediv",
+      "title": "Ảnh đại diện",
+      "fields": [],
+      "hidden": [
+        "_thumbnail_id"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 1
+    },
+    {
+      "id": "postexcerpt",
+      "title": "Mô tả ngắn",
+      "fields": [
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "excerpt",
+          "id": "excerpt",
+          "label": "Mô tả ngắn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    },
+    {
+      "id": "trackbacksdiv",
+      "title": "Gửi trackback",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "trackback_url",
+          "id": "trackback_url",
+          "label": "Gửi trackback tới:",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    },
+    {
+      "id": "postcustom",
+      "title": "Trường tùy chỉnh",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "meta[36273][key]",
+          "id": "meta-36273-key",
+          "label": "Khóa",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 13,
+          "valueSample": "mh_post_views"
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "deletemeta[36273]",
+          "id": "deletemeta[36273]",
+          "label": "Khóa",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 3,
+          "valueSample": "Xóa"
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "meta-36273-submit",
+          "id": "meta-36273-submit",
+          "label": "Khóa",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 8,
+          "valueSample": "Cập nhật"
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "meta[36273][value]",
+          "id": "meta-36273-value",
+          "label": "Giá trị",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 2,
+          "valueSample": "79"
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "metakeyselect",
+          "id": "metakeyselect",
+          "label": "Tên",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 6,
+          "valueSample": "#NONE#",
+          "options": [
+            "— Chọn —",
+            "album_sanpham",
+            "berocket_post_order",
+            "br_labels",
+            "ekit_post_views_count",
+            "elementskit_menuitem_settings",
+            "footnotes",
+            "is_post_view",
+            "mh_post_views",
+            "post_view",
+            "product_view_count",
+            "rank_math_contentai_score",
+            "rank_math_description",
+            "rank_math_focus_keyword",
+            "rank_math_internal_links_processed",
+            "rank_math_og_content_image",
+            "rank_math_primary_category",
+            "rank_math_primary_product_brand",
+            "rank_math_primary_product_cat",
+            "rank_math_primary_wpdmcategory",
+            "rank_math_seo_score",
+            "rank_math_title",
+            "total_sales"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "metakeyinput",
+          "id": "metakeyinput",
+          "label": "Tên Giá trị Khóa Giá trị79 Thêm Trường tùy chỉnh: Tên Giá trị — Chọn — album_san",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "metavalue",
+          "id": "metavalue",
+          "label": "Giá trị",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 0,
+          "valueSample": ""
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "addmeta",
+          "id": "newmeta-submit",
+          "label": "",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 20,
+          "valueSample": "Thêm trường tuỳ biến"
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Xóa",
+        "Cập nhật",
+        "Nhập mới Hủy",
+        "Thêm trường tuỳ biến"
+      ],
+      "images": 0
+    },
+    {
+      "id": "commentstatusdiv",
+      "title": "Bình luận",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "comment_status",
+          "id": "comment_status",
+          "label": "Cho phép bình luận",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 4,
+          "valueSample": "open"
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "ping_status",
+          "id": "ping_status",
+          "label": "Cho phép trackbacks và pingbacks",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 4,
+          "valueSample": "open"
+        }
+      ],
+      "hidden": [
+        "advanced_view"
+      ],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    },
+    {
+      "id": "commentsdiv",
+      "title": "Bình luận",
+      "fields": [],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel",
+        "Thêm Bình luận"
+      ],
+      "images": 0
+    },
+    {
+      "id": "slugdiv",
+      "title": "Đường dẫn",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_name",
+          "id": "post_name",
+          "label": "Đường dẫn",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 24,
+          "valueSample": "canalis-beer-club-ha-noi"
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    },
+    {
+      "id": "authordiv",
+      "title": "Tác giả",
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_author_override",
+          "id": "post_author_override",
+          "label": "Tác giả",
+          "required": null,
+          "placeholder": null,
+          "valueLength": 1,
+          "valueSample": "2",
+          "options": [
+            "[ADMIN_USER_1] ([ADMIN_USER_1])",
+            "[ADMIN_USER_2] ([ADMIN_USER_2])"
+          ]
+        }
+      ],
+      "hidden": [],
+      "buttons": [
+        "Di chuyển lên",
+        "Di chuyển xuống",
+        "Show or hide panel"
+      ],
+      "images": 0
+    }
+  ],
+  "formTables": [],
+  "taxonomyBoxes": [
+    "taxonomy-category",
+    "post_tag"
+  ],
+  "notices": [
+    "Mất kết nối. Việc lưu đã bị tắt cho đến khi bạn được kết nối lại. Bài viết này đang được sao lưu trong trình duyệt của bạn, chỉ để phòng trường hợp.",
+    "Bản lưu bạn đang xem trên trình duyệt của bài viết này khác với phiên bản phía dưới.Khôi phục bản sao lưuViệc này sẽ thay thế nội dung hiện tại với bản sao lưu ",
+    ""
+  ]
+}

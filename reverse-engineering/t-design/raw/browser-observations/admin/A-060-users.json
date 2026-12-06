@@ -1,0 +1,264 @@
+{
+  "url": "/wp-admin/users.php",
+  "status": 200,
+  "title": "Tài khoản ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Tài khoản",
+  "pageTitleAction": [
+    "Thêm người dùng"
+  ],
+  "views": [
+    "Tất cả (2)",
+    "Quản lý (2)"
+  ],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Xóa",
+        "Gửi lấy lại mật khẩu mới"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "new_role",
+      "id": "new_role",
+      "label": "Đổi thành…",
+      "required": null,
+      "options": [
+        "Đổi thành…",
+        "Shop manager",
+        "Customer",
+        "Thành viên đăng ký",
+        "Cộng tác viên",
+        "Tác giả",
+        "Biên tập viên",
+        "Quản lý",
+        "— Trang mạng này không được chỉ định vai trò nào —"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Xóa",
+    "Gửi lấy lại mật khẩu mới"
+  ],
+  "totalItems": "2 mục",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "username",
+      "label": "Tên người dùng"
+    },
+    {
+      "id": "name",
+      "label": "Tên"
+    },
+    {
+      "id": "email",
+      "label": "Email Sắp xếp tăng dần."
+    },
+    {
+      "id": "role",
+      "label": "Vai trò"
+    },
+    {
+      "id": "posts",
+      "label": "Bài viết"
+    }
+  ],
+  "rowCount": 2,
+  "rowActions": [
+    "edit",
+    "view",
+    "delete",
+    "resetpassword"
+  ],
+  "sampleRowCells": [],
+  "forms": [
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "s",
+          "id": "user-search-input",
+          "label": "Tìm kiếm người dùng:",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": null,
+          "id": "search-submit",
+          "label": "Tìm kiếm người dùng:",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa",
+            "Gửi lấy lại mật khẩu mới"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa Gửi lấy lại mật khẩu mới",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "new_role",
+          "id": "new_role",
+          "label": "Đổi thành…",
+          "required": null,
+          "options": [
+            "Đổi thành…",
+            "Shop manager",
+            "Customer",
+            "Thành viên đăng ký",
+            "Cộng tác viên",
+            "Tác giả",
+            "Biên tập viên",
+            "Quản lý",
+            "— Trang mạng này không được chỉ định vai trò nào —"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "changeit",
+          "id": "changeit",
+          "label": "Đổi thành… Đổi thành… Shop manager Customer Thành viên đăng ký Cộng tác viên Tác",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "paged",
+          "id": "current-page-selector",
+          "label": "Trang hiện tại",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "users[]",
+          "id": "user_1",
+          "label": "Chọn [ADMIN_USER_1]",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "users[]",
+          "id": "user_2",
+          "label": "Chọn [ADMIN_USER_2]",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action2",
+          "id": "bulk-action-selector-bottom",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Xóa",
+            "Gửi lấy lại mật khẩu mới"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction2",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Xóa Gửi lấy lại mật khẩu mới",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "new_role2",
+          "id": "new_role2",
+          "label": "Đổi thành…",
+          "required": null,
+          "options": [
+            "Đổi thành…",
+            "Shop manager",
+            "Customer",
+            "Thành viên đăng ký",
+            "Cộng tác viên",
+            "Tác giả",
+            "Biên tập viên",
+            "Quản lý",
+            "— Trang mạng này không được chỉ định vai trò nào —"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "changeit2",
+          "id": "changeit2",
+          "label": "Đổi thành… Đổi thành… Shop manager Customer Thành viên đăng ký Cộng tác viên Tác",
+          "required": null
+        }
+      ],
+      "hiddenNames": []
+    }
+  ],
+  "sections": [
+    "Lọc danh sách thành viên",
+    "Danh sách thành viên"
+  ],
+  "buttons": [
+    "Tìm kiếm người dùng",
+    "Áp dụng",
+    "Thay đổi",
+    "Hiển thị chi tiết",
+    "Hiển thị chi tiết",
+    "Áp dụng",
+    "Thay đổi"
+  ],
+  "images": 2,
+  "notices": []
+}

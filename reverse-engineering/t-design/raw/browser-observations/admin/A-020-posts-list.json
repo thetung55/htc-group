@@ -1,0 +1,818 @@
+{
+  "url": "/wp-admin/edit.php",
+  "status": 200,
+  "title": "Bài viết ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "heading": "Bài viết",
+  "pageTitleAction": [
+    "Thêm Bài Viết"
+  ],
+  "views": [
+    "Tất cả (46)",
+    "Của tôi (7)",
+    "Đã xuất bản (46)"
+  ],
+  "filters": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action",
+      "id": "bulk-action-selector-top",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Chỉnh sửa hàng loạt",
+        "Bỏ vào thùng rác"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "m",
+      "id": "filter-by-date",
+      "label": "Lọc theo ngày",
+      "required": null,
+      "options": [
+        "Tất cả các ngày",
+        "Tháng 12 2025",
+        "Tháng 8 2025",
+        "Tháng 3 2024"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "cat",
+      "id": "cat",
+      "label": "Lọc theo danh mục",
+      "required": null,
+      "options": [
+        "Tất cả danh mục",
+        "Chính sách và bảo mật",
+        "Dự án",
+        "Dự án thiết kế",
+        "Tin tức",
+        "Uncategorized"
+      ]
+    },
+    {
+      "tag": "select",
+      "type": "select-one",
+      "name": "action2",
+      "id": "bulk-action-selector-bottom",
+      "label": "Lựa chọn thao tác hàng loạt",
+      "required": null,
+      "options": [
+        "Hành động hàng loạt",
+        "Chỉnh sửa hàng loạt",
+        "Bỏ vào thùng rác"
+      ]
+    }
+  ],
+  "bulkActions": [
+    "Hành động hàng loạt",
+    "Chỉnh sửa hàng loạt",
+    "Bỏ vào thùng rác"
+  ],
+  "totalItems": "46 mục",
+  "columns": [
+    {
+      "id": "cb",
+      "label": "Chọn toàn bộ"
+    },
+    {
+      "id": "title",
+      "label": "Tiêu đề Sắp xếp tăng dần."
+    },
+    {
+      "id": "author",
+      "label": "Tác giả"
+    },
+    {
+      "id": "categories",
+      "label": "Danh mục"
+    },
+    {
+      "id": "tags",
+      "label": "Thẻ"
+    },
+    {
+      "id": "comments",
+      "label": "Bình luận Sắp xếp tăng dần."
+    },
+    {
+      "id": "date",
+      "label": "Thời gian"
+    }
+  ],
+  "rowCount": 20,
+  "rowActions": [
+    "edit",
+    "inline",
+    "trash",
+    "view"
+  ],
+  "sampleRowCells": [
+    {
+      "hasImg": false,
+      "text": "Chọn Canalis Beer Club – Hà Nội"
+    },
+    {
+      "col": "column-author",
+      "hasImg": false,
+      "text": "[ADMIN_USER_2]"
+    },
+    {
+      "col": "column-categories",
+      "hasImg": false,
+      "text": "Dự án"
+    },
+    {
+      "col": "column-tags",
+      "hasImg": false,
+      "text": "— Không có thẻ nào"
+    },
+    {
+      "col": "column-comments",
+      "hasImg": false,
+      "text": "— Chưa có bình luận"
+    },
+    {
+      "col": "column-date",
+      "hasImg": false,
+      "text": "Đã xuất bản 22/12/2025 lúc 12:29 sáng"
+    }
+  ],
+  "forms": [
+    {
+      "id": "posts-filter",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "s",
+          "id": "post-search-input",
+          "label": "Tìm các bài viết:",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": null,
+          "id": "search-submit",
+          "label": "Tìm các bài viết:",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action",
+          "id": "bulk-action-selector-top",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Chỉnh sửa hàng loạt",
+            "Bỏ vào thùng rác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Chỉnh sửa hàng loạt Bỏ vào thùng",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "m",
+          "id": "filter-by-date",
+          "label": "Lọc theo ngày",
+          "required": null,
+          "options": [
+            "Tất cả các ngày",
+            "Tháng 12 2025",
+            "Tháng 8 2025",
+            "Tháng 3 2024"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "cat",
+          "id": "cat",
+          "label": "Lọc theo danh mục",
+          "required": null,
+          "options": [
+            "Tất cả danh mục",
+            "Chính sách và bảo mật",
+            "Dự án",
+            "Dự án thiết kế",
+            "Tin tức",
+            "Uncategorized"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "filter_action",
+          "id": "post-query-submit",
+          "label": "Lọc theo ngày Tất cả các ngày Tháng 12 2025 Tháng 8 2025 Tháng 3 2024 Lọc theo d",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "paged",
+          "id": "current-page-selector",
+          "label": "Trang hiện tại",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-1",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4411",
+          "label": "Chọn Canalis Beer Club – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4399",
+          "label": "Chọn Chill Beer Club – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4385",
+          "label": "Chọn Volume Club – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4374",
+          "label": "Chọn Angel Club – Bắc Ninh",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4363",
+          "label": "Chọn London Lounge – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4165",
+          "label": "Chọn Chill Beer Club – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4151",
+          "label": "Chọn Xính Lounge – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4143",
+          "label": "Chọn Quán Bar – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4131",
+          "label": "Chọn Gas Lounge – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4116",
+          "label": "Chọn Las Vegas Beer Club – Đà Lạt",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4088",
+          "label": "Chọn Happy Beer Garden – Hải Phòng",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4077",
+          "label": "Chọn Cocktail Lounge – Hà Nội",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-4059",
+          "label": "Chọn Next Top – Hải Phòng",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3920",
+          "label": "Chọn THI CÔNG ÁNH SÁNG CHO HỘI TRƯỜNG, HỘI NGHỊ – NHỮNG ĐIỀU CẦN BIẾT",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3912",
+          "label": "Chọn CÁCH CHỌN MÀN HÌNH LED PHÙ HỢP CHO BAR/BEER/CLUB",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3757",
+          "label": "Chọn ICarus Club – Thái Bình",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3613",
+          "label": "Chọn QUY TRÌNH THI CÔNG HỆ THỐNG ÁNH SÁNG CHUYÊN NGHIỆP CỦA HTC GROUP",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3603",
+          "label": "Chọn 7 BƯỚC TRONG QUY TRÌNH THIẾT KẾ CỦA HTC GROUP",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3018",
+          "label": "Chọn New Icon Club – Quảng Ninh",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post[]",
+          "id": "cb-select-3006",
+          "label": "Chọn New TPT Club – Phú Thọ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": null,
+          "id": "cb-select-all-2",
+          "label": "Chọn toàn bộ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "action2",
+          "id": "bulk-action-selector-bottom",
+          "label": "Lựa chọn thao tác hàng loạt",
+          "required": null,
+          "options": [
+            "Hành động hàng loạt",
+            "Chỉnh sửa hàng loạt",
+            "Bỏ vào thùng rác"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_action",
+          "id": "doaction2",
+          "label": "Lựa chọn thao tác hàng loạt Hành động hàng loạt Chỉnh sửa hàng loạt Bỏ vào thùng",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "post_status",
+        "post_type"
+      ]
+    },
+    {
+      "id": "",
+      "method": "get",
+      "action": "",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_title",
+          "id": null,
+          "label": "Tiêu đề",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_name",
+          "id": null,
+          "label": "Đường dẫn",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "mm",
+          "id": null,
+          "label": "Tháng 01-Th1 02-Th2 03-Th3 04-Th4 05-Th5 06-Th6 07-Th7 08-Th8 09-Th9 10-Th10 11-",
+          "required": null,
+          "options": [
+            "01-Th1",
+            "02-Th2",
+            "03-Th3",
+            "04-Th4",
+            "05-Th5",
+            "06-Th6",
+            "07-Th7",
+            "08-Th8",
+            "09-Th9",
+            "10-Th10",
+            "11-Th11",
+            "12-Th12"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "jj",
+          "id": null,
+          "label": "Ban ngày",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "aa",
+          "id": null,
+          "label": "Năm",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "hh",
+          "id": null,
+          "label": "Giờ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "mn",
+          "id": null,
+          "label": "Phút",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_author",
+          "id": null,
+          "label": "Tác giả [ADMIN_USER_1] ([ADMIN_USER_1]) [ADMIN_USER_2] ([ADMIN_USER_2])",
+          "required": null,
+          "options": [
+            "[ADMIN_USER_1] ([ADMIN_USER_1])",
+            "[ADMIN_USER_2] ([ADMIN_USER_2])"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "post_password",
+          "id": null,
+          "label": "Mật khẩu",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "keep_private",
+          "id": null,
+          "label": "Riêng tư",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-32-2",
+          "label": "Chính sách và bảo mật",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-30-2",
+          "label": "Dự án",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-87-2",
+          "label": "Dự án thiết kế",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-23-2",
+          "label": "Tin tức",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "in-category-1-2",
+          "label": "Uncategorized",
+          "required": null
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "tax_input[post_tag]",
+          "id": null,
+          "label": "Thẻ",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "comment_status",
+          "id": null,
+          "label": "Cho phép bình luận",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "ping_status",
+          "id": null,
+          "label": "Cho phép Ping",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "_status",
+          "id": null,
+          "label": "Trạng thái Đã xuất bản Đã lên lịch Chờ duyệt Bản nháp",
+          "required": null,
+          "options": [
+            "Đã xuất bản",
+            "Đã lên lịch",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "sticky",
+          "id": null,
+          "label": "Ghim bài viết này lên đầu",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "bulk-edit-in-category-32-2",
+          "label": "Chính sách và bảo mật",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "bulk-edit-in-category-30-2",
+          "label": "Dự án",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "bulk-edit-in-category-87-2",
+          "label": "Dự án thiết kế",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "bulk-edit-in-category-23-2",
+          "label": "Tin tức",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "post_category[]",
+          "id": "bulk-edit-in-category-1-2",
+          "label": "Uncategorized",
+          "required": null
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "tax_input[post_tag]",
+          "id": null,
+          "label": "Thẻ",
+          "required": null
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "post_author",
+          "id": null,
+          "label": "Tác giả — Không đổi — [ADMIN_USER_1] ([ADMIN_USER_1]) [ADMIN_USER_2] ([ADMIN_USER_2])",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "[ADMIN_USER_1] ([ADMIN_USER_1])",
+            "[ADMIN_USER_2] ([ADMIN_USER_2])"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "comment_status",
+          "id": null,
+          "label": "Bình luận — Không đổi — Cho phép Không cho phép",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Cho phép",
+            "Không cho phép"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "ping_status",
+          "id": null,
+          "label": "Ping — Không đổi — Cho phép Không cho phép",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Cho phép",
+            "Không cho phép"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "_status",
+          "id": null,
+          "label": "Trạng thái — Không đổi — Đã xuất bản Riêng tư Chờ duyệt Bản nháp",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Đã xuất bản",
+            "Riêng tư",
+            "Chờ duyệt",
+            "Bản nháp"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "name": "sticky",
+          "id": null,
+          "label": "Ghim — Không đổi — Ghim Không ghim",
+          "required": null,
+          "options": [
+            "— Không đổi —",
+            "Ghim",
+            "Không ghim"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "submit",
+          "name": "bulk_edit",
+          "id": "bulk_edit",
+          "label": "Hủy",
+          "required": null
+        }
+      ],
+      "hiddenNames": [
+        "ss",
+        "post_category[]",
+        "_inline_edit",
+        "post_view",
+        "screen",
+        "post_category[]",
+        "post_view",
+        "screen"
+      ]
+    }
+  ],
+  "sections": [
+    "Lọc danh sách bài viết",
+    "Điều hướng danh sách các bài viết",
+    "Danh sách bài viết",
+    "Chỉnh sửa nhanh",
+    "Thời gian",
+    "Chỉnh sửa hàng loạt"
+  ],
+  "buttons": [
+    "Tìm các bài viết",
+    "Áp dụng",
+    "Lọc",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh",
+    "Hiển thị chi tiết",
+    "Sửa nhanh"
+  ],
+  "images": 0,
+  "notices": [
+    "",
+    ""
+  ]
+}

@@ -235,6 +235,12 @@ async function main(): Promise<void> {
   // ---------- robots.txt ----------
   const robotsRes = await fetchText(`${origin}/robots.txt`, timeoutMs);
   const robotsText = robotsRes && robotsRes.status < 400 ? robotsRes.text : '';
+  if (!robotsRes) {
+    console.warn(
+      `WARNING: robots.txt could not be fetched (network/TLS error). Crawling without robots rules. ` +
+        `Check ${origin}/robots.txt manually (e.g. curl) and re-run with --path-prefix to exclude disallowed areas.`,
+    );
+  }
   await writeText(path.join(crawlDir, 'robots.txt'), robotsText || `# robots.txt not available (HTTP ${robotsRes?.status ?? 'error'})\n`);
   const robots = parseRobots(robotsText);
   if (robots.crawlDelaySeconds && robots.crawlDelaySeconds * 1000 > delayMs) {

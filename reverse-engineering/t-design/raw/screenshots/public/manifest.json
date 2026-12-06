@@ -1,0 +1,254 @@
+{
+  "tool": "website-reverse-engineering/capture-screenshots",
+  "version": "1.0.0",
+  "generatedAt": "2026-12-06T12:18:34.359Z",
+  "access": "public",
+  "viewports": [
+    "1440x900",
+    "768x1024",
+    "390x844"
+  ],
+  "blockedNonGetRequests": 36,
+  "entries": [
+    {
+      "url": "https://t-design.vn/",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:15:22.158Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-9fe9bfb2__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-9fe9bfb2__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:15:33.904Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-9fe9bfb2__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-9fe9bfb2__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:15:40.655Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-9fe9bfb2__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-9fe9bfb2__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/ve-chung-toi",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:15:47.344Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-ve-chung-toi-534cdbbd__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-ve-chung-toi-534cdbbd__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/ve-chung-toi",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:15:54.466Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-ve-chung-toi-534cdbbd__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-ve-chung-toi-534cdbbd__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/ve-chung-toi",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:15:59.596Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-ve-chung-toi-534cdbbd__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-ve-chung-toi-534cdbbd__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/lien-he",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:16:04.927Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-lien-he-cc50acb3__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-lien-he-cc50acb3__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/lien-he",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:16:18.679Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-lien-he-cc50acb3__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-lien-he-cc50acb3__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/lien-he",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:16:25.185Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-lien-he-cc50acb3__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-lien-he-cc50acb3__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/san-pham",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:16:31.045Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-san-pham-5b5d3f42__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-san-pham-5b5d3f42__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/san-pham",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:16:39.501Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-san-pham-5b5d3f42__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-san-pham-5b5d3f42__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/san-pham",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:16:44.344Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-san-pham-5b5d3f42__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-san-pham-5b5d3f42__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/san-pham/12x40w-led-moving-head-light-with-zoom",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:16:50.174Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-san-pham-12x40w-led-moving-head-light-with-zoom-f1936e30__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-san-pham-12x40w-led-moving-head-light-with-zoom-f1936e30__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/san-pham/12x40w-led-moving-head-light-with-zoom",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:16:55.484Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-san-pham-12x40w-led-moving-head-light-with-zoom-f1936e30__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-san-pham-12x40w-led-moving-head-light-with-zoom-f1936e30__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/san-pham/12x40w-led-moving-head-light-with-zoom",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:00.588Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-san-pham-12x40w-led-moving-head-light-with-zoom-f1936e30__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-san-pham-12x40w-led-moving-head-light-with-zoom-f1936e30__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/category/du-an",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:05.805Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-category-du-an-4777d52f__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-category-du-an-4777d52f__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/category/du-an",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:12.000Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-category-du-an-4777d52f__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-category-du-an-4777d52f__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/category/du-an",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:16.723Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-category-du-an-4777d52f__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-category-du-an-4777d52f__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/quan-bar-h2-club-ninh-binh",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:22.721Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-quan-bar-h2-club-ninh-binh-641af096__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-quan-bar-h2-club-ninh-binh-641af096__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/quan-bar-h2-club-ninh-binh",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:30.115Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-quan-bar-h2-club-ninh-binh-641af096__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-quan-bar-h2-club-ninh-binh-641af096__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/quan-bar-h2-club-ninh-binh",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:36.432Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-quan-bar-h2-club-ninh-binh-641af096__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-quan-bar-h2-club-ninh-binh-641af096__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/category/tin-tuc",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:44.678Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-category-tin-tuc-ac253a0d__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-category-tin-tuc-ac253a0d__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/category/tin-tuc",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:51.256Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-category-tin-tuc-ac253a0d__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-category-tin-tuc-ac253a0d__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/category/tin-tuc",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:17:55.741Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-category-tin-tuc-ac253a0d__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-category-tin-tuc-ac253a0d__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/download",
+      "viewport": "1440x900",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:18:01.412Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-download-71b32bb9__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-download-71b32bb9__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/download",
+      "viewport": "768x1024",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:18:07.801Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-download-71b32bb9__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-download-71b32bb9__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/download",
+      "viewport": "390x844",
+      "status": 200,
+      "capturedAt": "2026-12-06T12:18:12.246Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-download-71b32bb9__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-download-71b32bb9__390x844__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/du-an",
+      "viewport": "1440x900",
+      "status": 404,
+      "capturedAt": "2026-12-06T12:18:17.041Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-du-an-2e549927__1440x900__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-du-an-2e549927__1440x900__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/du-an",
+      "viewport": "768x1024",
+      "status": 404,
+      "capturedAt": "2026-12-06T12:18:25.395Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-du-an-2e549927__768x1024__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-du-an-2e549927__768x1024__viewport.png"
+    },
+    {
+      "url": "https://t-design.vn/du-an",
+      "viewport": "390x844",
+      "status": 404,
+      "capturedAt": "2026-12-06T12:18:30.208Z",
+      "fullPage": "raw/screenshots/public/t-design-vn-du-an-2e549927__390x844__full.png",
+      "viewportShot": "raw/screenshots/public/t-design-vn-du-an-2e549927__390x844__viewport.png"
+    }
+  ]
+}

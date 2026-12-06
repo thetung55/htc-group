@@ -1,0 +1,120 @@
+{
+  "title": "Sửa trang “Trang chủ” ‹ Công Ty TNHH Thiết Bị và Công Nghệ HTC Group — WordPress",
+  "template": "default",
+  "templates": [
+    "Mẫu mặc định",
+    "Download",
+    "Liên hệ",
+    "Về chúng tôi"
+  ],
+  "contentLength": 110032,
+  "isBlock": false,
+  "metaboxes": [
+    {
+      "id": "wio-ai-writer-after-title",
+      "title": "Viết nội dung bằng AI",
+      "fieldNames": []
+    },
+    {
+      "id": "submitdiv",
+      "title": "Xuất bản",
+      "fieldNames": [
+        "save",
+        "wp-preview",
+        "post_status",
+        "visibility",
+        "visibility",
+        "post_password",
+        "visibility",
+        "original_publish",
+        "save"
+      ]
+    },
+    {
+      "id": "pageparentdiv",
+      "title": "Thuộc tính trang",
+      "fieldNames": [
+        "parent_id",
+        "page_template",
+        "menu_order"
+      ]
+    },
+    {
+      "id": "postimagediv",
+      "title": "Ảnh đại diện",
+      "fieldNames": [
+        "_thumbnail_id"
+      ]
+    },
+    {
+      "id": "revisionsdiv",
+      "title": "Lịch  ử  ửa",
+      "fieldNames": []
+    },
+    {
+      "id": "postcustom",
+      "title": "Trường tùy chỉnh",
+      "fieldNames": [
+        "meta[8155][key]",
+        "deletemeta[8155]",
+        "meta-8155-submit",
+        "meta[8155][value]",
+        "meta[8156][key]",
+        "deletemeta[8156]",
+        "meta-8156-submit",
+        "meta[8156][value]",
+        "meta[8158][key]",
+        "deletemeta[8158]",
+        "meta-8158-submit",
+        "meta[8158][value]",
+        "meta[8153][key]",
+        "deletemeta[8153]",
+        "meta-8153-submit",
+        "meta[8153][value]",
+        "meta[8169][key]",
+        "deletemeta[8169]",
+        "meta-8169-submit",
+        "meta[8169][value]",
+        "metakeyselect",
+        "metakeyinput",
+        "metavalue",
+        "addmeta"
+      ]
+    },
+    {
+      "id": "commentstatusdiv",
+      "title": "Bình luận",
+      "fieldNames": [
+        "advanced_view",
+        "comment_status",
+        "ping_status"
+      ]
+    },
+    {
+      "id": "commentsdiv",
+      "title": "Bình luận",
+      "fieldNames": []
+    },
+    {
+      "id": "slugdiv",
+      "title": "Đường dẫn",
+      "fieldNames": [
+        "post_name"
+      ]
+    },
+    {
+      "id": "authordiv",
+      "title": "Tác giả",
+      "fieldNames": [
+        "post_author_override"
+      ]
+    }
+  ],
+  "customKeys": [
+    "rank_math_description",
+    "rank_math_focus_keyword",
+    "rank_math_internal_links_processed",
+    "rank_math_seo_score",
+    "rank_math_title"
+  ]
+}
