@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>http://127.0.0.1:4789/</loc></url>
+  <url><loc>http://127.0.0.1:4789/about.html</loc></url>
+  <url><loc>http://127.0.0.1:4789/private/secret.html</loc></url>
+  <url><loc>http://127.0.0.1:4789/products.html?session_id=s3cr3t&amp;page=1</loc></url>
+  <url><loc>https://example.com/not-in-scope</loc></url>
+</urlset>

@@ -1,0 +1,11 @@
+node_modules/
+# Session/storage state created by save-session.ts contains cookies. Never commit it.
+.auth/
+*.storage-state.json
+.env
+.env.*
+!.env.example
+# Smoke-test output
+test-results/
+playwright-report/
+test/.output/

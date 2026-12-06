@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Contact — Fixture Corp</title></head>
+<body><main><h1>Contact</h1>
+<form id="contact" method="post" action="/api/contact">
+  <label for="name">Full name</label><input id="name" name="name" required maxlength="100" value="prefilled-secret-value">
+  <label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email">
+  <label for="topic">Topic</label><select id="topic" name="topic"><option>Sales</option><option>Support</option></select>
+  <label for="msg">Message</label><textarea id="msg" name="message" minlength="10"></textarea>
+  <input type="hidden" name="csrf" value="hidden-csrf-token-value">
+  <button type="submit">Send message</button>
+</form>
+<script>fetch('/api/track', { method: 'POST', body: 'x' }).catch(() => {}); setTimeout(() => document.getElementById('contact').requestSubmit(), 300);</script>
+</main></body></html>

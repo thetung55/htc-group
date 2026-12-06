@@ -147,3 +147,7 @@ $RECYCLE.BIN/
 *.tmp
 *.cache
 
+
+# website-reverse-engineering skill: browser session files contain cookies — never commit
+**/.auth/
+*.storage-state.json
