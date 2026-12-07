@@ -1,39 +1,19 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { Header } from "@/components/site/header";
+import { Footer } from "@/components/site/footer";
+import { FloatingContact } from "@/components/site/floating-contact";
+import { NotFoundContent } from "@/components/site/not-found-content";
 
+export const metadata: Metadata = { title: "Không tìm thấy trang này", robots: { index: false } };
+
+/** Unmatched URLs (e.g. /du-an, /ve-htc-light, shop and author pages) → 404 with the public site chrome (Q-007, Q-029). */
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-void flex items-center justify-center px-8">
-      <div className="text-center animate-fade-in">
-        {/* Decorative number */}
-        <p
-          className="text-[120px] leading-none font-light text-chalk opacity-[0.03] select-none mb-2"
-          style={{ fontFamily: "var(--font-cormorant)" }}
-        >
-          404
-        </p>
-
-        <p className="text-[10px] uppercase tracking-[0.25em] text-gold mb-4">
-          Not Found
-        </p>
-
-        <h1
-          className="text-3xl text-chalk mb-3 leading-none"
-          style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
-        >
-          Page not found
-        </h1>
-
-        <p className="text-sm text-dim mb-8 max-w-xs mx-auto leading-relaxed">
-          The resource you are looking for does not exist or has been moved.
-        </p>
-
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-gold border border-gold-dim px-5 py-2.5 hover:bg-gold-ghost transition-colors duration-150"
-        >
-          Return to Dashboard
-        </Link>
-      </div>
+    <div className="site-theme flex min-h-screen flex-col">
+      <Header />
+      <main className="flex-1"><NotFoundContent /></main>
+      <Footer />
+      <FloatingContact />
     </div>
   );
 }

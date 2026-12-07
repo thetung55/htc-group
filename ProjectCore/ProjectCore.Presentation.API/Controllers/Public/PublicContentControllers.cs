@@ -180,6 +180,6 @@ public sealed class PublicContactMessagesController(IMediator mediator) : Contro
             UserAgent = Request.Headers.UserAgent.ToString(),
         }, cancellationToken);
         return StatusCode(StatusCodes.Status201Created,
-            ApiResponse<object>.Ok(new { id }, "Cảm ơn bạn đã liên hệ. Chúng tôi sẽ phản hồi sớm nhất."));
+            ApiResponse<object>.Ok(new { id }, SuccessMessages.Contact.Submitted));
     }
 }

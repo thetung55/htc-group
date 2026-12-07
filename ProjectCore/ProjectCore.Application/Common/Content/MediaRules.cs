@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Enums;
 
 namespace ProjectCore.Application.Common.Content;
@@ -63,7 +64,7 @@ public static class MediaRules
         var name = Path.GetFileNameWithoutExtension(fileName);
         string baseName;
         try { baseName = Domain.ValueObjects.Content.Slug.FromText(name).Value; }
-        catch (ArgumentException) { baseName = "file"; }
+        catch (DomainValidationException) { baseName = "file"; }
         if (baseName.Length > 100) baseName = baseName[..100].Trim('-');
         return baseName + ext;
     }

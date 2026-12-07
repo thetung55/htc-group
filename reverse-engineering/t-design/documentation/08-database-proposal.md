@@ -1,6 +1,7 @@
 # Database Proposal — Rebuild t-design.vn
 
 > **PROPOSED design for the rebuild.** Not a description of the original website's internal implementation.
+> **Cập nhật 2026-12-06:** đã triển khai trong `ProjectCore` bằng migration `20261206143144_AddContentModule` (15 bảng mới, không sửa bảng User/Role cũ). Trạng thái bài/sản phẩm hiện chỉ có Nháp/Xuất bản (xem Q-041); tìm kiếm dùng LIKE, chưa có full-text index.
 > Website gốc chạy WordPress (OBSERVED: meta generator, `/wp-content/`); cấu trúc DB gốc **không** được suy ra ở đây.
 
 Mục tiêu: SQL Server (khớp stack hiện tại của repo: EF Core 9 + SQL Server), tái sử dụng bảng User/Role/Permission đã có cho quản trị (CMS-001).

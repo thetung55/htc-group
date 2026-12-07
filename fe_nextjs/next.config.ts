@@ -3,12 +3,20 @@ import type { NextConfig } from "next";
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5036";
 
 const nextConfig: NextConfig = {
-  // Rewrite /api/* → backend so axios calls relative to window.origin also work in SSR
+  // The original site's URLs end with "/" (e.g. /ve-chung-toi/) — keep them unchanged for SEO (Q-025).
+  trailingSlash: true,
+
   async rewrites() {
     return [
+      // Rewrite /api/* → backend so axios calls relative to window.origin also work in SSR
       {
         source: "/api/:path*",
         destination: `${apiUrl}/api/:path*`,
+      },
+      // Media files are stored and served by the API (/uploads/yyyy/MM/file); content HTML links to them relatively.
+      {
+        source: "/uploads/:path*",
+        destination: `${apiUrl}/uploads/:path*`,
       },
     ];
   },

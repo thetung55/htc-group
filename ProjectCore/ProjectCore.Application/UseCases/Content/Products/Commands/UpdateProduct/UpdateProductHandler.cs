@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
@@ -16,7 +17,7 @@ public sealed class UpdateProductHandler(
     public async Task<Unit> Handle(UpdateProductCommand command, CancellationToken cancellationToken)
     {
         var product = await productRepository.GetByIdAsync(command.Id, cancellationToken)
-                      ?? throw new ContentNotFoundException("Product", command.Id);
+                      ?? throw new ContentNotFoundException(ErrorCodes.Product.NotFound);
         await writer.ApplyAsync(product, command.Input, command.UpdatedBy, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

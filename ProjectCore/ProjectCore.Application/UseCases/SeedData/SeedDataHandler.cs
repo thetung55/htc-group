@@ -69,8 +69,8 @@ public sealed class SeedDataHandler
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("Flushed permissions to DB.");
 
-            // 2. Ensure admin role
-            var adminRole = await EnsureAdminRoleAsync(systemUserId, cancellationToken);
+            // 2. Ensure admin role (created = fresh database)
+            var (adminRole, adminRoleCreated) = await EnsureAdminRoleAsync(systemUserId, cancellationToken);
             // Flush role to DB so Update() in step 3 won't change state from Added to Modified
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("Flushed admin role to DB.");
@@ -83,8 +83,12 @@ public sealed class SeedDataHandler
             // 4. Ensure admin user
             await EnsureAdminUserAsync(adminRole.Id, systemUserId, cancellationToken);
 
-            // 5. Ensure the "Người đăng tin" (EDITOR) role and its content permissions
-            await EnsureEditorRoleAsync(systemUserId, cancellationToken);
+            // 5. Fresh database only: create the "Người đăng tin" (EDITOR) role with its default permissions (D4).
+            //    Afterwards the role is managed by administrators: never re-created nor re-granted.
+            if (adminRoleCreated)
+                await CreateEditorRoleAsync(systemUserId, cancellationToken);
+            else
+                _logger.LogInformation("[Step 5/5] Existing database: editor role is not seeded.");
 
             _logger.LogInformation("Committing transaction...");
             await _unitOfWork.CommitAsync(cancellationToken);
@@ -105,37 +109,14 @@ public sealed class SeedDataHandler
     private async Task SyncPermissionsAsync(Guid systemUserId, CancellationToken ct)
     {
         _logger.LogInformation("[Step 1/4] Scanning permissions from API controllers...");
-
-        var scanned = _permissionScanner.Scan().ToList();
-        _logger.LogInformation("Scanner found {Count} permission(s) from controllers.", scanned.Count);
-
-        foreach (var p in scanned)
-        {
-            _logger.LogDebug("  Scanned: {Module}.{Action}", p.Module, p.Action);
-        }
-
-        var newCount = 0;
-        foreach (var p in scanned)
-        {
-            if (await _permissionRepository.ExistsAsync(p.Module, p.Action, ct))
-            {
-                _logger.LogDebug("  Permission {Module}.{Action} already exists, skipping.", p.Module, p.Action);
-                continue;
-            }
-
-            var permission = new Permission(Guid.NewGuid(), p.Module, p.Action, systemUserId);
-            await _permissionRepository.AddAsync(permission, ct);
-            newCount++;
-            _logger.LogInformation("  + Created permission: {Module}.{Action} (Id={Id})", p.Module, p.Action, permission.Id);
-        }
-
-        _logger.LogInformation("[Step 1/4] Done. {NewCount} new permission(s) created, {ExistingCount} already existed.",
-            newCount, scanned.Count - newCount);
+        var result = await PermissionSynchronizer.SyncAsync(_permissionScanner, _permissionRepository, systemUserId, ct);
+        _logger.LogInformation("[Step 1/4] Done. Scanned={Scanned} Added={Added} DescriptionsUpdated={Renamed}.",
+            result.Scanned, result.Added, result.Renamed);
     }
 
     // ========================== ROLE ==========================
 
-    private async Task<Role> EnsureAdminRoleAsync(Guid systemUserId, CancellationToken ct)
+    private async Task<(Role Role, bool Created)> EnsureAdminRoleAsync(Guid systemUserId, CancellationToken ct)
     {
         _logger.LogInformation("[Step 2/4] Ensuring admin role '{RoleName}'...", _adminRoleSeedConfig.Name);
 
@@ -145,7 +126,7 @@ public sealed class SeedDataHandler
         if (role != null)
         {
             _logger.LogInformation("[Step 2/4] Admin role already exists (Id={RoleId}). Skipping creation.", role.Id);
-            return role;
+            return (role, false);
         }
 
         role = new Role(
@@ -156,7 +137,7 @@ public sealed class SeedDataHandler
 
         await _roleRepository.AddAsync(role, ct);
         _logger.LogInformation("[Step 2/4] Created admin role '{RoleName}' (Id={RoleId}).", roleName.Value, role.Id);
-        return role;
+        return (role, true);
     }
 
     // ========================== ROLE -> PERMISSION ==========================
@@ -206,33 +187,30 @@ public sealed class SeedDataHandler
     /// <summary>Media actions granted to editors (deleting media stays admin-only).</summary>
     private static readonly string[] EditorMediaActions = ["GetAll", "Upload", "Update"];
 
-    /// <summary>Creates the role when missing and adds any missing editor permission. Never removes permissions.</summary>
-    private async Task EnsureEditorRoleAsync(Guid systemUserId, CancellationToken ct)
+    /// <summary>Creates the editor role with its default permissions (only on a fresh database, see step 5).</summary>
+    private async Task CreateEditorRoleAsync(Guid systemUserId, CancellationToken ct)
     {
-        _logger.LogInformation("[Step 5/5] Ensuring editor role '{RoleName}'...", EditorRoleName);
+        _logger.LogInformation("[Step 5/5] Creating editor role '{RoleName}'...", EditorRoleName);
 
         var roleName = new RoleName(EditorRoleName);
-        var role = await _roleRepository.GetByNameAsync(roleName, ct);
-        if (role is null)
+        if (await _roleRepository.ExistsByNameAsync(roleName, ct))
         {
-            role = new Role(Guid.NewGuid(), roleName, EditorRoleDescription, systemUserId);
-            await _roleRepository.AddAsync(role, ct);
-            await _unitOfWork.SaveChangesAsync(ct);
-            _logger.LogInformation("  + Created role '{RoleName}' (Id={RoleId}).", EditorRoleName, role.Id);
+            _logger.LogInformation("[Step 5/5] Role '{RoleName}' already exists. Skipping.", EditorRoleName);
+            return;
         }
 
+        var role = new Role(Guid.NewGuid(), roleName, EditorRoleDescription, systemUserId);
         var permissions = (await _permissionRepository.GetAllAsync(ct))
             .Where(p => EditorModules.Contains(p.Module, StringComparer.OrdinalIgnoreCase)
                         || (string.Equals(p.Module, "Media", StringComparison.OrdinalIgnoreCase)
                             && EditorMediaActions.Contains(p.Action, StringComparer.OrdinalIgnoreCase)))
             .ToList();
-
-        var before = role.RolePermissions.Count;
         foreach (var p in permissions)
             role.AddPermission(p.Id, systemUserId);
-        // Tracked entity: no Update() call (see step 3).
-        _logger.LogInformation("[Step 5/5] Done. {Added} permission(s) added to '{RoleName}' ({Total} editor permission(s) found).",
-            role.RolePermissions.Count - before, EditorRoleName, permissions.Count);
+
+        await _roleRepository.AddAsync(role, ct);
+        _logger.LogInformation("[Step 5/5] Done. Created '{RoleName}' (Id={RoleId}) with {Count} permission(s).",
+            EditorRoleName, role.Id, permissions.Count);
     }
 
     // ========================== USER ==========================

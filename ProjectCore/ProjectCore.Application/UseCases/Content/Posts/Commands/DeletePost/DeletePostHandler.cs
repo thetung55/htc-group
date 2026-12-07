@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
@@ -15,7 +16,7 @@ public sealed class DeletePostHandler(
     public async Task<Unit> Handle(DeletePostCommand command, CancellationToken cancellationToken)
     {
         var post = await postRepository.GetByIdAsync(command.Id, cancellationToken)
-                   ?? throw new ContentNotFoundException("Post", command.Id);
+                   ?? throw new ContentNotFoundException(ErrorCodes.Post.NotFound);
         postRepository.Remove(post);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation(LogEvents.ContentDeleted, "Post deleted. Id={Id} Slug={Slug} By={UserId}",

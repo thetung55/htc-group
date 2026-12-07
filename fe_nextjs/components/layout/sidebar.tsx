@@ -1,139 +1,137 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Users, Shield, LayoutDashboard, LogOut } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Download, ExternalLink, FileText, FolderTree, Images, LayoutDashboard, LogOut, Mail, Package,
+  Shield, SlidersHorizontal, Users, Video, type LucideIcon,
+} from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
-import { useRouter } from "next/navigation";
+import { P, useCan } from "@/lib/permissions";
 
-const navItems = [
-  { href: "/",       label: "Dashboard", icon: LayoutDashboard },
-  { href: "/users",  label: "Users",     icon: Users },
-  { href: "/roles",  label: "Roles",     icon: Shield },
+interface NavItem { href: string; label: string; icon: LucideIcon; perm?: string | string[] }
+
+/** Menu groups; an item shows when the user has (any of) its permission(s). */
+const groups: { title: string; items: NavItem[] }[] = [
+  { title: "Tổng quan", items: [{ href: "/admin/", label: "Bảng điều khiển", icon: LayoutDashboard }] },
+  {
+    title: "Nội dung",
+    items: [
+      { href: "/admin/products/", label: "Sản phẩm", icon: Package, perm: P.products.list },
+      { href: "/admin/posts/", label: "Bài viết", icon: FileText, perm: P.posts.list },
+      { href: "/admin/categories/", label: "Danh mục", icon: FolderTree,
+        perm: [P.productCategories.list, P.postCategories.list, P.downloadCategories.list] },
+      { href: "/admin/downloads/", label: "Tài liệu tải về", icon: Download, perm: P.downloads.list },
+      { href: "/admin/media/", label: "Thư viện media", icon: Images, perm: P.media.list },
+    ],
+  },
+  {
+    title: "Trang chủ",
+    items: [
+      { href: "/admin/banners/", label: "Banner", icon: SlidersHorizontal, perm: P.banners.list },
+      { href: "/admin/videos/", label: "Video", icon: Video, perm: P.videos.list },
+    ],
+  },
+  { title: "Khách hàng", items: [{ href: "/admin/contacts/", label: "Tin nhắn liên hệ", icon: Mail, perm: P.contacts.list }] },
+  {
+    title: "Hệ thống",
+    items: [
+      { href: "/admin/users/", label: "Người dùng", icon: Users, perm: P.users.list },
+      { href: "/admin/roles/", label: "Vai trò", icon: Shield, perm: P.roles.list },
+    ],
+  },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
-  const router   = useRouter();
+  const router = useRouter();
+  const can = useCan();
   const { user, refreshToken, logout } = useAuthStore();
+
+  const allowed = (item: NavItem) =>
+    !item.perm || (Array.isArray(item.perm) ? item.perm.some(can) : can(item.perm));
 
   const handleLogout = async () => {
     try {
       await authService.logout(refreshToken);
     } catch {
-      // ignore
+      // token may already be invalid; log out locally anyway
     }
     logout();
     document.cookie = "auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    router.push("/login");
+    router.push("/login/");
   };
 
   return (
-    <aside
-      className="w-56 flex flex-col min-h-screen bg-void border-r border-rim"
-      style={{ borderRightWidth: "1px" }}
-    >
-      {/* Brand */}
-      <div className="px-6 pt-8 pb-6 border-b border-rim">
-        <div className="flex items-center gap-2.5 mb-1">
-          {/* Gold monogram */}
-          <div
-            className="w-7 h-7 bg-gold-ghost border border-gold-dim flex items-center justify-center shrink-0"
-          >
-            <span
-              className="text-gold text-xs font-bold"
-              style={{ fontFamily: "var(--font-jetbrains)", lineHeight: 1 }}
-            >
-              PC
-            </span>
+    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-rim bg-void">
+      <div className="border-b border-rim px-6 pb-5 pt-7">
+        <div className="mb-1 flex items-center gap-2.5">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-gold-dim bg-gold-ghost">
+            <span className="text-xs font-bold text-gold" style={{ fontFamily: "var(--font-jetbrains)", lineHeight: 1 }}>HTC</span>
           </div>
-          <span
-            className="text-chalk text-lg leading-none"
-            style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
-          >
-            ProjectCore
+          <span className="text-lg leading-none text-chalk" style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}>
+            HTC Group
           </span>
         </div>
-        <p
-          className="text-[10px] uppercase tracking-[0.2em] text-dim mt-1 pl-9"
-        >
-          Admin Console
-        </p>
+        <p className="mt-1 pl-9 text-[10px] uppercase tracking-[0.2em] text-dim">Trang quản trị</p>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 py-4 px-3">
-        <p className="text-[9px] uppercase tracking-[0.2em] text-ash px-3 mb-3 mt-2">
-          Navigation
-        </p>
-        <ul className="space-y-0.5">
-          {navItems.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={`
-                    flex items-center gap-3 px-3 py-2.5 transition-all duration-150 group relative
-                    ${isActive
-                      ? "text-chalk bg-surface-hi"
-                      : "text-dim hover:text-mist hover:bg-surface"
-                    }
-                  `}
-                >
-                  {/* Active indicator */}
-                  {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-gold" />
-                  )}
-                  <item.icon
-                    className={`w-4 h-4 shrink-0 transition-colors ${
-                      isActive ? "text-gold" : "text-ash group-hover:text-dim"
-                    }`}
-                  />
-                  <span
-                    className="text-xs font-medium tracking-wide"
-                  >
-                    {item.label}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <nav className="flex-1 overflow-y-auto px-3 py-3" aria-label="Menu quản trị">
+        {groups.map((g) => {
+          const items = g.items.filter(allowed);
+          if (items.length === 0) return null;
+          return (
+            <div key={g.title} className="mb-3">
+              <p className="mb-1.5 mt-2 px-3 text-[9px] uppercase tracking-[0.2em] text-dim">{g.title}</p>
+              <ul className="space-y-0.5">
+                {items.map((item) => {
+                  const isActive = item.href === "/admin/"
+                    ? pathname === "/admin" || pathname === "/admin/"
+                    : pathname.startsWith(item.href.replace(/\/$/, ""));
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`group relative flex items-center gap-3 px-3 py-2 transition-all duration-150 ${
+                          isActive ? "bg-surface-hi text-chalk" : "text-dim hover:bg-surface hover:text-mist"
+                        }`}
+                      >
+                        {isActive && <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 bg-gold" />}
+                        <item.icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-gold" : "text-ash group-hover:text-dim"}`} />
+                        <span className="text-xs font-medium tracking-wide">{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
 
-      {/* Profile + Logout */}
-      <div className="border-t border-rim px-3 py-4">
-        <div className="flex items-center gap-2.5 px-3 py-2 mb-1">
-          <div
-            className="w-7 h-7 flex items-center justify-center shrink-0 border border-gold-dim bg-gold-ghost"
-          >
-            <span
-              className="text-gold text-xs font-semibold"
-              style={{ fontFamily: "var(--font-jetbrains)" }}
-            >
+      <div className="border-t border-rim px-3 py-3">
+        <a href="/" target="_blank" rel="noopener"
+          className="group mb-1 flex w-full items-center gap-3 px-3 py-2 text-dim transition-colors hover:bg-surface hover:text-chalk">
+          <ExternalLink className="h-4 w-4 text-ash group-hover:text-dim" />
+          <span className="text-xs tracking-wide">Xem trang web</span>
+        </a>
+        <div className="mb-1 flex items-center gap-2.5 px-3 py-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-gold-dim bg-gold-ghost">
+            <span className="text-xs font-semibold text-gold" style={{ fontFamily: "var(--font-jetbrains)" }}>
               {user?.userName?.[0]?.toUpperCase() ?? "?"}
             </span>
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-chalk truncate">
-              {user?.userName ?? "—"}
-            </p>
-            <p className="text-[10px] text-dim truncate mt-0.5">
-              {user?.email ?? "—"}
-            </p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-medium text-chalk">{user?.userName ?? "—"}</p>
+            <p className="mt-0.5 truncate text-[10px] text-dim">{user?.email ?? "—"}</p>
           </div>
         </div>
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2 w-full text-dim hover:text-chalk hover:bg-surface transition-colors duration-150 group"
-        >
-          <LogOut className="w-4 h-4 text-ash group-hover:text-dim" />
-          <span className="text-xs tracking-wide">Sign out</span>
+        <button onClick={handleLogout}
+          className="group flex w-full items-center gap-3 px-3 py-2 text-dim transition-colors duration-150 hover:bg-surface hover:text-chalk">
+          <LogOut className="h-4 w-4 text-ash group-hover:text-dim" />
+          <span className="text-xs tracking-wide">Đăng xuất</span>
         </button>
       </div>
     </aside>

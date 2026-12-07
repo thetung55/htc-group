@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
@@ -12,7 +13,7 @@ public sealed class DeleteVideoHandler(IVideoRepository repository, IUnitOfWork 
 {
     public async Task<Unit> Handle(DeleteVideoCommand command, CancellationToken cancellationToken)
     {
-        var video = await repository.GetByIdAsync(command.Id, cancellationToken) ?? throw new ContentNotFoundException("Video", command.Id);
+        var video = await repository.GetByIdAsync(command.Id, cancellationToken) ?? throw new ContentNotFoundException(ErrorCodes.Video.NotFound);
         repository.Remove(video);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation(LogEvents.ContentDeleted, "Video deleted. Id={Id} By={UserId}", video.Id, command.DeletedBy);

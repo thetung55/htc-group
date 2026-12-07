@@ -45,6 +45,7 @@ Câu hỏi cần chủ sản phẩm / chủ website trả lời. "Chặn" = ản
 | Q-038 | Shop: thông báo đơn hàng gửi cho ai và qua kênh nào (email khách, email/Zalo admin)? | SHOP | Hoãn (phase shop) |
 | Q-039 | Shop: vai trò nào quản lý đơn hàng — chỉ Admin hay cả Người đăng tin? | SHOP, Q-026 | Hoãn (phase shop) |
 | Q-040 | Shop: URL cho giỏ hàng/thanh toán/tài khoản — giữ `/cua-hang`, `/gio-hang`, `/thanh-toan`, `/tai-khoan` theo Q-025? | SHOP, SYS-002 | Hoãn (phase shop) |
+| Q-041 | Có cần trạng thái "Chờ duyệt" cho bài/sản phẩm không? FR-081 (từ khảo sát WordPress) có trạng thái này, nhưng code hiện chỉ có Nháp/Xuất bản, vì Người đăng tin được tự xuất bản (Q-026). | FR-081, Q-026 | Mở |
 
 ## Khu vực đăng nhập — trạng thái sau khảo sát 2026-12-06
 - [x] WordPress admin: loại nội dung, trường tùy biến của `sanpham`, `download-file`, Banner, Video (EV-0401…0417).

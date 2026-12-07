@@ -39,6 +39,6 @@ public sealed class ContactMessagesController(IMediator mediator) : AdminControl
             MessageStatus = request.MessageStatus,
             UpdatedBy = CurrentUserId,
         }, cancellationToken);
-        return Ok(ApiResponse.Ok("Status updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Contact.StatusUpdated));
     }
 }

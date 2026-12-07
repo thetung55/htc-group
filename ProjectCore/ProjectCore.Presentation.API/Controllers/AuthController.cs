@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Users.Commands.Login;
+using ProjectCore.Application.UseCases.Users.Queries.GetAuthUser;
+using ProjectCore.Domain.Errors;
 using ProjectCore.Presentation.API.Authentication;
 using ProjectCore.Presentation.API.Models.Requests;
 using ProjectCore.Presentation.API.Models.Responses;
@@ -51,11 +53,8 @@ public class AuthController : ControllerBase
 
         _refreshTokens[refreshToken] = new RefreshTokenEntry
         {
-            UserId      = result.UserId,
-            UserName    = result.UserName,
-            Email       = result.Email,
-            Permissions = result.Permissions,
-            ExpiresAt   = DateTime.UtcNow.AddDays(7),
+            UserId    = result.UserId,
+            ExpiresAt = DateTime.UtcNow.AddDays(7),
         };
 
         _logger.LogInformation(LogEvents.AuthLoginSuccess,
@@ -73,47 +72,69 @@ public class AuthController : ControllerBase
                 Email       = result.Email,
                 Permissions = result.Permissions,
             },
-        }, "Login successful"));
+        }, SuccessMessages.Auth.LoggedIn));
     }
 
-    /// <summary>Exchange an expired access token + valid refresh token for new tokens.</summary>
+    /// <summary>
+    /// Exchange an expired access token + valid refresh token for new tokens. Identity and permissions are read
+    /// again from the database, so role / permission changes take effect here (D3).
+    /// </summary>
     [HttpPost("refresh")]
-    public IActionResult Refresh([FromBody] RefreshTokenRequest request)
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request, CancellationToken cancellationToken)
     {
         var principal = _jwtTokenService.ValidateExpiredToken(request.AccessToken);
         if (principal is null)
         {
             _logger.LogWarning(LogEvents.AuthViolation,
-                "Token refresh rejected — invalid access token.");
-            return Unauthorized(ApiResponse.Fail("Invalid access token"));
+                "Token refresh rejected — invalid access token. ErrorCode={ErrorCode}", ErrorCodes.Auth.InvalidAccessToken.Code);
+            return Unauthorized(ApiResponse.Fail(ErrorCodes.Auth.InvalidAccessToken));
         }
 
+        var tokenUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!_refreshTokens.TryGetValue(request.RefreshToken, out var entry) ||
-            entry.ExpiresAt < DateTime.UtcNow)
+            entry.ExpiresAt < DateTime.UtcNow ||
+            !string.Equals(entry.UserId.ToString(), tokenUserId, StringComparison.OrdinalIgnoreCase))
         {
+            if (entry is not null && entry.ExpiresAt < DateTime.UtcNow) _refreshTokens.TryRemove(request.RefreshToken, out _);
+            _logger.LogWarning(LogEvents.AuthViolation,
+                "Token refresh rejected — invalid or expired refresh token. UserId={UserId} ErrorCode={ErrorCode}",
+                tokenUserId, ErrorCodes.Auth.InvalidRefreshToken.Code);
+            return Unauthorized(ApiResponse.Fail(ErrorCodes.Auth.InvalidRefreshToken));
+        }
+
+        var user = await _mediator.Send(new GetAuthUserQuery { UserId = entry.UserId }, cancellationToken);
+        if (user is null)
+        {
+            // Deleted or deactivated since login.
             _refreshTokens.TryRemove(request.RefreshToken, out _);
             _logger.LogWarning(LogEvents.AuthViolation,
-                "Token refresh rejected — invalid or expired refresh token. UserId={UserId}",
-                principal.FindFirstValue(ClaimTypes.NameIdentifier));
-            return Unauthorized(ApiResponse.Fail("Invalid or expired refresh token"));
+                "Token refresh rejected — user no longer active. UserId={UserId} ErrorCode={ErrorCode}",
+                entry.UserId, ErrorCodes.Auth.InvalidRefreshToken.Code);
+            return Unauthorized(ApiResponse.Fail(ErrorCodes.Auth.InvalidRefreshToken));
         }
 
-        var newAccessToken  = _jwtTokenService.GenerateAccessToken(
-            entry.UserId, entry.UserName, entry.Email, entry.Permissions);
+        var newAccessToken  = _jwtTokenService.GenerateAccessToken(user.UserId, user.UserName, user.Email, user.Permissions);
         var newRefreshToken = _jwtTokenService.GenerateRefreshToken();
 
         _refreshTokens.TryRemove(request.RefreshToken, out _);
         _refreshTokens[newRefreshToken] = entry with { ExpiresAt = DateTime.UtcNow.AddDays(7) };
 
         _logger.LogInformation(LogEvents.AuthTokenRefreshed,
-            "Token refreshed. UserId={UserId} UserName={UserName}",
-            entry.UserId, entry.UserName);
+            "Token refreshed. UserId={UserId} UserName={UserName} PermissionCount={PermissionCount}",
+            user.UserId, user.UserName, user.Permissions.Count);
 
         return Ok(ApiResponse<RefreshTokenResponse>.Ok(new RefreshTokenResponse
         {
             AccessToken  = newAccessToken,
             RefreshToken = newRefreshToken,
-        }, "Token refreshed"));
+            User = new AuthUserInfo
+            {
+                Id          = user.UserId,
+                UserName    = user.UserName,
+                Email       = user.Email,
+                Permissions = user.Permissions,
+            },
+        }, SuccessMessages.Auth.Refreshed));
     }
 
     /// <summary>Return current user info decoded from the access token claims.</summary>
@@ -143,15 +164,13 @@ public class AuthController : ControllerBase
         _logger.LogInformation(LogEvents.AuthLogout,
             "User logged out. UserId={UserId}", userId);
 
-        return Ok(ApiResponse.Ok("Logged out successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Auth.LoggedOut));
     }
 
+    /// <summary>Only the owner and expiry: identity and permissions are re-read from the database on refresh.</summary>
     private sealed record RefreshTokenEntry
     {
         public Guid UserId { get; init; }
-        public string UserName { get; init; } = default!;
-        public string Email { get; init; } = default!;
-        public IReadOnlyList<string> Permissions { get; init; } = [];
         public DateTime ExpiresAt { get; init; }
     }
 }

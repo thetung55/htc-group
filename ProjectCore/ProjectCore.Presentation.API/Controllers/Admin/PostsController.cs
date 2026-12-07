@@ -40,20 +40,20 @@ public sealed class PostsController(IMediator mediator) : AdminControllerBase(me
     public async Task<IActionResult> Create([FromBody] PostInput request, CancellationToken cancellationToken)
     {
         var id = await Mediator.Send(new CreatePostCommand { Input = request, CreatedBy = CurrentUserId }, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id }, ApiResponse<object>.Ok(new { id }, "Post created successfully"));
+        return CreatedAtAction(nameof(GetById), new { id }, ApiResponse<object>.Ok(new { id }, SuccessMessages.Post.Created));
     }
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] PostInput request, CancellationToken cancellationToken)
     {
         await Mediator.Send(new UpdatePostCommand { Id = id, Input = request, UpdatedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Post updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Post.Updated));
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeletePostCommand { Id = id, DeletedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Post deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Post.Deleted));
     }
 }

@@ -1,0 +1,142 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { ExternalLink } from "lucide-react";
+import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
+import { postAdmin } from "@/services/content-admin.service";
+import type { AdminPostDetail, PostInput } from "@/types/admin-content";
+import type { PostType } from "@/types/content";
+import { Checkbox, FieldLabel, FormActions, Panel, boxInput } from "./admin-ui";
+import { CategoryChecklist, PublishFields, SeoFields, TextField, nn, useCategories } from "./content-fields";
+import { MediaField } from "./media-picker";
+import { RichEditor } from "./rich-editor";
+
+export const POST_TYPES: { value: PostType; label: string }[] = [
+  { value: "Project", label: "Dự án" },
+  { value: "Design", label: "Thiết kế" },
+  { value: "News", label: "Tin tức" },
+  { value: "Policy", label: "Chính sách" },
+  { value: "Other", label: "Khác" },
+];
+export const postTypeLabel = (t: PostType) => POST_TYPES.find((x) => x.value === t)?.label ?? t;
+
+export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSaved?: () => void }) {
+  const router = useRouter();
+  const { categories } = useCategories("post");
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [f, setF] = useState({
+    title: initial?.title ?? "",
+    slug: initial?.slug ?? "",
+    type: initial?.type ?? ("News" as PostType),
+    excerpt: initial?.excerpt ?? "",
+    contentHtml: initial?.contentHtml ?? "",
+    coverMediaId: initial?.coverMediaId ?? (null as string | null),
+    coverUrl: initial?.coverUrl ?? (null as string | null),
+    categoryIds: initial?.categories.map((c) => c.id) ?? ([] as string[]),
+    isSticky: initial?.isSticky ?? false,
+    publish: initial ? initial.publishStatus === "Published" : true,
+    publishedAt: initial?.publishedAt ?? (null as string | null),
+    seoTitle: initial?.seoTitle ?? "",
+    seoDescription: initial?.seoDescription ?? "",
+  });
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
+    setF((s) => ({ ...s, [k]: v }));
+    // editing a field clears its error message
+    setErrors((e) => (k in e ? Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)) : e));
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (!f.title.trim()) errs.title = "Vui lòng nhập tiêu đề";
+    if (f.slug.trim() && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(f.slug.trim())) errs.slug = "Chỉ dùng chữ thường không dấu, số và dấu gạch ngang";
+    setErrors(errs);
+    if (Object.keys(errs).length) return toast.error("Vui lòng kiểm tra lại các trường bị lỗi");
+
+    const body: PostInput = {
+      title: f.title.trim(),
+      slug: nn(f.slug),
+      type: f.type,
+      excerpt: nn(f.excerpt),
+      contentHtml: nn(f.contentHtml),
+      coverMediaId: f.coverMediaId,
+      categoryIds: f.categoryIds,
+      isSticky: f.isSticky,
+      publish: f.publish,
+      publishedAt: f.publish ? f.publishedAt : null,
+      seoTitle: nn(f.seoTitle),
+      seoDescription: nn(f.seoDescription),
+    };
+    setSaving(true);
+    try {
+      if (initial) {
+        const r = await postAdmin.update(initial.id, body);
+        if (!r.success) return toast.error(apiErrorText(r));
+        toast.success("Đã lưu bài viết");
+        onSaved?.();
+      } else {
+        const r = await postAdmin.create(body);
+        if (!r.success) return toast.error(apiErrorText(r));
+        toast.success("Đã tạo bài viết");
+        router.replace(`/admin/posts/${r.data.id}/`);
+      }
+    } catch (err) {
+      setErrors(extractFieldErrors(err));
+      toast.error(extractErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0 space-y-6">
+        <Panel>
+          <TextField id="title" label="Tiêu đề" required value={f.title} onChange={(v) => set("title", v)} error={errors.title} maxLength={255} />
+          <TextField id="slug" label="Đường dẫn (slug)" value={f.slug} onChange={(v) => set("slug", v)} error={errors.slug}
+            hint="Để trống để tạo tự động từ tiêu đề. Bài viết có URL dạng /slug/." maxLength={255} />
+          <TextField id="excerpt" label="Tóm tắt" value={f.excerpt} onChange={(v) => set("excerpt", v)} multiline rows={3}
+            hint="Hiện ở danh sách bài viết. Để trống: tự lấy từ nội dung." />
+          <div>
+            <FieldLabel>Nội dung</FieldLabel>
+            <RichEditor value={f.contentHtml} onChange={(v) => set("contentHtml", v)} minHeight={420} />
+          </div>
+        </Panel>
+        <Panel title="SEO">
+          <SeoFields title={f.seoTitle} description={f.seoDescription} onTitle={(v) => set("seoTitle", v)} onDescription={(v) => set("seoDescription", v)} />
+        </Panel>
+      </div>
+
+      <div className="space-y-6">
+        <Panel title="Xuất bản">
+          <PublishFields status={initial?.publishStatus} publish={f.publish} publishedAt={f.publishedAt}
+            onPublish={(v) => set("publish", v)} onPublishedAt={(v) => set("publishedAt", v)} />
+          <Checkbox label="Ghim lên đầu" checked={f.isSticky} onChange={(v) => set("isSticky", v)} />
+          <FormActions saving={saving} onCancel={() => router.push("/admin/posts/")} submitLabel={initial ? "Lưu thay đổi" : "Tạo bài viết"} />
+          {initial?.publishStatus === "Published" && (
+            <a href={`/${initial.slug}/`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs text-gold hover:text-gold-hi">
+              Xem trên web <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+          {initial && <p className="text-xs text-dim">Lượt xem: {initial.viewCount}</p>}
+        </Panel>
+        <Panel title="Loại bài viết">
+          <select aria-label="Loại bài viết" className={`${boxInput} [&>option]:bg-surface`} value={f.type}
+            onChange={(e) => set("type", e.target.value as PostType)}>
+            {POST_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+        </Panel>
+        <Panel title="Danh mục">
+          <CategoryChecklist categories={categories} value={f.categoryIds} onChange={(v) => set("categoryIds", v)} />
+        </Panel>
+        <Panel title="Ảnh đại diện">
+          <MediaField value={f.coverMediaId} url={f.coverUrl}
+            onChange={(id, m) => setF((s) => ({ ...s, coverMediaId: id, coverUrl: m?.url ?? null }))} />
+        </Panel>
+      </div>
+    </form>
+  );
+}

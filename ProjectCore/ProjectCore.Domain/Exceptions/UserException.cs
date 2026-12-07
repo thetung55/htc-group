@@ -1,54 +1,22 @@
-﻿namespace ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.Errors;
 
-public abstract class UserDomainException : DomainException
-{
-    protected UserDomainException(string message)
-        : base(message)
-    {
-    }
-}
+namespace ProjectCore.Domain.Exceptions;
 
-public sealed class UserAlreadyHasRoleException : UserDomainException
-{
-    public UserAlreadyHasRoleException()
-        : base("User already has this role.") { }
-}
+public abstract class UserDomainException(ErrorDefinition error, params object?[] args) : DomainException(error, args);
 
-public sealed class UserDoesNotHaveRoleException : UserDomainException
-{
-    public UserDoesNotHaveRoleException()
-        : base("User does not have this role.") { }
-}
+public sealed class UserAlreadyHasRoleException() : UserDomainException(ErrorCodes.User.AlreadyHasRole);
 
-public sealed class UserMustHaveAtLeastOneRoleException : UserDomainException
-{
-    public UserMustHaveAtLeastOneRoleException()
-        : base("User must have at least one role.") { }
-}
+public sealed class UserDoesNotHaveRoleException() : UserDomainException(ErrorCodes.User.DoesNotHaveRole);
 
-public sealed class UserEmailAlreadyExistsException : UserDomainException
-{
-    public UserEmailAlreadyExistsException(string email)
-        : base($"User with email '{email}' already exists.") { }
-}
+public sealed class UserMustHaveAtLeastOneRoleException() : UserDomainException(ErrorCodes.User.MustHaveRole);
 
-public sealed class UserNameAlreadyExistsException : UserDomainException
-{
-    public UserNameAlreadyExistsException(string userName)
-        : base($"User with username '{userName}' already exists.") { }
-}
+public sealed class UserEmailAlreadyExistsException(string email) : UserDomainException(ErrorCodes.User.EmailExists, email);
 
-public sealed class UserNotFoundException : UserDomainException
-{
-    public UserNotFoundException() : base("User not found!") { }
-}
+public sealed class UserNameAlreadyExistsException(string userName) : UserDomainException(ErrorCodes.User.UserNameExists, userName);
 
-public sealed class InvalidLoginException : DomainException
-{
-    public InvalidLoginException()
-        : base("Invalid username/email or password.") { }
-}
+/// <summary>Removing the administrator role (or deleting the user) would leave no administrator.</summary>
+public sealed class LastAdminException() : UserDomainException(ErrorCodes.User.LastAdmin);
 
+public sealed class UserNotFoundException() : UserDomainException(ErrorCodes.User.NotFound);
 
-
-
+public sealed class InvalidLoginException() : DomainException(ErrorCodes.Auth.InvalidLogin);

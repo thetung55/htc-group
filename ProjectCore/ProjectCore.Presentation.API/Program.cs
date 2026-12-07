@@ -16,7 +16,9 @@ using ProjectCore.Application.UseCases.SeedData;
 using ProjectCore.Infrastructure;
 using ProjectCore.Infrastructure.Services;
 using ProjectCore.Presentation.API.Authentication;
+using ProjectCore.Domain.Errors;
 using ProjectCore.Presentation.API.Middleware;
+using ProjectCore.Presentation.API.Models.Responses;
 using ProjectCore.Presentation.API.Permissions;
 using ProjectCore.Presentation.API.Security;
 using Prometheus;
@@ -32,6 +34,23 @@ Log.Logger = new LoggerConfiguration()
     .CreateBootstrapLogger();
 
 Log.Information("Starting up application...");
+
+// ========== CLI mode: write the error-code lookup table ==========
+//   dotnet run --project ProjectCore.Presentation.API -- export-error-codes --out ../docs/error-codes.md
+if (args.Length > 0 && args[0] == "export-error-codes")
+{
+    var problems = ErrorCatalog.Validate();
+    if (problems.Count > 0)
+    {
+        Console.Error.WriteLine("Error catalog is invalid: " + string.Join(" ", problems));
+        return 1;
+    }
+    var o = Array.IndexOf(args, "--out");
+    var outPath = Path.GetFullPath(o >= 0 && o + 1 < args.Length ? args[o + 1] : "error-codes.md", Environment.CurrentDirectory);
+    await File.WriteAllTextAsync(outPath, ProjectCore.Presentation.API.Errors.ErrorCodesDocument.Build());
+    Console.WriteLine($"Wrote {outPath}");
+    return 0;
+}
 
 // ========== CLI mode: import the legacy WordPress export ==========
 //   dotnet run --project ProjectCore.Presentation.API -- import-legacy --source <path to data-export>
@@ -78,23 +97,17 @@ builder.Services.AddControllers(options =>
     {
         // Every [Authorize] action also requires the permission CONTROLLER.ACTION (see Permissions/).
         options.Filters.Add<PermissionAuthorizationFilter>();
+        // Vietnamese validation messages with error codes (Validation/ValidationMessages.cs).
+        ProjectCore.Presentation.API.Validation.ValidationMessages.Configure(options);
     })
     // Enums as names in JSON ("Published", "News"); numbers are still accepted on input.
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()))
     .ConfigureApiBehaviorOptions(options =>
     {
+        // Field-level Vietnamese errors: { errorCode: 1001, errors: [{ field, code, message }] }
         options.InvalidModelStateResponseFactory = context =>
-        {
-            var errors = context.ModelState
-                .Where(e => e.Value?.Errors.Count > 0)
-                .SelectMany(e => e.Value!.Errors.Select(err => err.ErrorMessage))
-                .ToList();
-
-            var response = ProjectCore.Presentation.API.Models.Responses
-                .ApiResponse.Fail("Validation failed", errors);
-
-            return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(response);
-        };
+            new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(
+                ProjectCore.Presentation.API.Validation.ValidationMessages.ToResponse(context.ModelState));
     });
 
 // ========== Swagger/OpenAPI ==========
@@ -154,6 +167,24 @@ builder.Services.AddAuthentication(options =>
         ValidAudience            = jwtSettings["Audience"],
         IssuerSigningKey         = key,
         ClockSkew                = TimeSpan.Zero
+    };
+    // 401/403 produced by [Authorize] use the same envelope as every other error.
+    options.Events = new JwtBearerEvents
+    {
+        OnChallenge = async context =>
+        {
+            context.HandleResponse();
+            if (context.Response.HasStarted) return;
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsJsonAsync(ApiResponse.Fail(ErrorCodes.Auth.Unauthenticated));
+        },
+        OnForbidden = async context =>
+        {
+            if (context.Response.HasStarted) return;
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsJsonAsync(ApiResponse.Fail(ErrorCodes.Auth.PermissionDenied,
+                "Bạn không có quyền thực hiện thao tác này."));
+        },
     };
 });
 
@@ -215,9 +246,7 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.OnRejected = async (context, ct) =>
     {
-        context.HttpContext.Response.ContentType = "application/json";
-        await context.HttpContext.Response.WriteAsync(
-            "{\"success\":false,\"message\":\"Too many requests. Please try again later.\",\"errors\":[]}", ct);
+        await context.HttpContext.Response.WriteAsJsonAsync(ApiResponse.Fail(ErrorCodes.Common.TooManyRequests), ct);
     };
     options.AddPolicy(RateLimitPolicies.ContactForm, http => RateLimitPartition.GetFixedWindowLimiter(
         ClientFingerprint.ClientIp(http),
@@ -226,6 +255,11 @@ builder.Services.AddRateLimiter(options =>
         ClientFingerprint.ClientIp(http),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
+
+// The error catalog must be consistent (unique codes inside each module range) — fail fast otherwise.
+var catalogProblems = ErrorCatalog.Validate();
+if (catalogProblems.Count > 0)
+    throw new InvalidOperationException("Error catalog is invalid: " + string.Join(" ", catalogProblems));
 
 var app = builder.Build();
 
@@ -312,7 +346,10 @@ app.UseStaticFiles(new StaticFileOptions
         ctx.Context.Response.Headers.CacheControl = "public, max-age=2592000";
     },
 });
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

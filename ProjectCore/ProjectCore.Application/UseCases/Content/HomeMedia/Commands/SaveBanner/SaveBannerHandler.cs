@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
@@ -22,7 +23,7 @@ public sealed class SaveBannerHandler(
         Banner banner;
         if (command.Id is { } id)
         {
-            banner = await bannerRepository.GetByIdAsync(id, cancellationToken) ?? throw new ContentNotFoundException("Banner", id);
+            banner = await bannerRepository.GetByIdAsync(id, cancellationToken) ?? throw new ContentNotFoundException(ErrorCodes.Banner.NotFound);
         }
         else
         {

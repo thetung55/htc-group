@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.ValueObjects.Content;
 
 namespace ProjectCore.Application.Common.Content;
@@ -9,7 +10,7 @@ internal static class PublicSlug
     {
         Slug slug;
         try { slug = new Slug(value ?? string.Empty); }
-        catch (ArgumentException) { return null; }
+        catch (DomainValidationException) { return null; }
         return await find(slug);
     }
 }

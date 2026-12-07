@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Dtos.Content;
@@ -21,8 +22,8 @@ public sealed class RegisterDownloadHandler(
     {
         var file = await repository.GetByIdAsync(command.Id, cancellationToken);
         if (file is null || !file.IsPublished || file.PublishedAt > DateTime.UtcNow)
-            throw new ContentNotFoundException("Download file", command.Id);
-        var url = file.FileUrl() ?? throw new ContentNotFoundException("File of download", command.Id);
+            throw new ContentNotFoundException(ErrorCodes.Download.NotFound);
+        var url = file.FileUrl() ?? throw new ContentNotFoundException(ErrorCodes.Download.FileMissing);
 
         if (recentActionGuard.TryRegister($"download:{file.Id}:{command.ClientKey}", Window))
         {

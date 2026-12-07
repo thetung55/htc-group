@@ -106,20 +106,21 @@ UseCases/{Domain}/{Commands|Queries}/{UseCaseName}/
 - Value Object **immutable**: chỉ set lúc khởi tạo, validate trong constructor
 - Value Object **không cho phép null** thuộc tính cốt lõi — throw `DomainException` nếu invalid
 
-### Exceptions
+### Exceptions và mã lỗi
 
-Domain exceptions đặt trong `ProjectCore.Domain/Exceptions/`:
-
-| Exception | HTTP Status | Mô tả |
-|-----------|------------|-------|
-| `UserNotFoundException` | 404 | User không tồn tại |
-| `UserEmailAlreadyExistsException` | 409 | Email đã tồn tại |
-| `UserNameAlreadyExistsException` | 409 | Username đã tồn tại |
-| `InvalidLoginException` | 401 | Sai thông tin đăng nhập |
-| `RoleNotFoundException` | 404 | Role không tồn tại |
-| `RoleNameAlreadyExistsException` | 409 | Tên role đã tồn tại |
-| `RoleInUseException` | 400 | Role đang được gán cho user |
-| `CannotDeleteAdminRoleException` | 400 | Không xóa được role ADMIN |
+- Mã lỗi khai báo tập trung ở `ProjectCore.Domain/Errors/ErrorCodes.{Module}.cs`: mỗi module một lớp lồng nhau có `[ErrorRange(from, to, "Tên module")]`,
+  mỗi lỗi là `ErrorDefinition(Code, Kind, "thông báo tiếng Việt {0}")`. Bảng tra cứu: `docs/error-codes.md` (sinh tự động, không sửa tay).
+- Dải: 1000 Chung · 1100 Xác thực · 1200 Người dùng · 1300 Vai trò · 1400 Quyền · 2000 Danh mục · 2100 Sản phẩm · 2200 Bài viết ·
+  2300 Media · 2400 Tài liệu · 2500 Banner · 2600 Video · 2700 Liên hệ · 2800 Nhập dữ liệu.
+- `ErrorKind` quyết định HTTP (`Presentation.API/Errors/ErrorHttp.cs`): Validation/BusinessRule 400, NotFound 404, Conflict 409,
+  Unauthorized 401, Forbidden 403, TooManyRequests 429, Internal 500.
+- Exception domain (`ProjectCore.Domain/Exceptions/`) đều kế thừa `DomainException(ErrorDefinition, params args)`:
+  `DomainValidationException`, `BusinessRuleException`, `ContentNotFoundException`, `SlugAlreadyExistsException`, `ContentInUseException`,
+  `InvalidMediaException`, `User*Exception`, `Role*Exception`, `PermissionNotFoundException`, `InvalidLoginException`.
+  Ví dụ: `throw new DomainValidationException(ErrorCodes.Common.MaxLength, "Tên danh mục", 200);`
+- Thêm lỗi mới: thêm field vào đúng nhóm, mã nằm trong dải, không dùng lại mã cũ; sinh lại `docs/error-codes.md`.
+  Catalog được kiểm tra khi khởi động (`ErrorCatalog.Validate()`): mã trùng/ngoài dải → API không chạy.
+- Exception khác (kể cả `ArgumentNullException` dùng làm guard) → 1099, không lộ chi tiết; log tiếng Anh kèm `ErrorCode`.
 
 **Không throw `Exception` generic** — luôn dùng exception domain cụ thể.
 
@@ -195,16 +196,24 @@ new PagedResult<T>(items, totalCount, pageIndex, pageSize)
 
 ### Response format
 
-Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`:
+Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`; mọi message (lỗi và thành công) bằng tiếng Việt:
 
 ```json
 {
   "success": true|false,
   "data": { ... },
   "message": "...",
-  "errors": []
+  "errorCode": null | 1202,
+  "errors": [ { "field": "email", "code": 1007, "message": "..." } ]
 }
 ```
+
+- Thành công: `ApiResponse.Ok(SuccessMessages.Product.Created)` — message đặt ở `Models/Responses/SuccessMessages.cs`, không viết chuỗi trong controller.
+- Lỗi do code trả trực tiếp: `ApiResponse.Fail(ErrorCodes.X.Y)` hoặc `ApiResponse.FailWith(ErrorCodes.X.Y, args)`.
+- Validation (DataAnnotations): `errorCode` 1001, `errors` theo trường (camelCase). Tên trường tiếng Việt lấy từ `[Display(Name = "...")]`
+  — **bắt buộc** đặt `[Display]` cho mọi thuộc tính của request model. Không viết `ErrorMessage` trên attribute
+  (bị ghi đè bởi `Validation/ValidationMessages.cs`). JSON sai định dạng / sai kiểu → 1011.
+- 401/403 của JWT và filter quyền, 429 của rate limit dùng cùng cấu trúc (1102/1105/1090).
 
 ### Middleware
 
@@ -215,7 +224,13 @@ Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`:
 ### JWT
 
 - Access token: HS256, claims = `NameIdentifier(userId)`, `Name(userName)`, `Email`, `permission` (multi-value)
-- Refresh token: 64-byte random base64, TTL = 7 ngày
+- Refresh token: 64-byte random base64, TTL = 7 ngày. `POST /api/auth/refresh` đọc lại user + quyền từ DB (user đã xóa/khóa → 401 mã 1104); refresh token phải thuộc đúng user của access token
+
+### Phân quyền
+
+- Quyền = `{CONTROLLER}.{ACTION}` sinh tự động (`ApiPermissionScanner`), đồng bộ vào DB mỗi lần khởi động kèm tên tiếng Việt.
+- **Thêm controller/action mới:** khai báo tên tiếng Việt (và quyền phụ thuộc nếu có) trong `ProjectCore.Application/Common/Security/PermissionCatalog.cs` — unit test `Every_scanned_permission_has_a_Vietnamese_name` sẽ fail nếu thiếu.
+- Vai trò ADMIN (tên từ cấu hình) luôn toàn quyền, khóa sửa/xóa (`AdminRoleRules`); phải còn ≥ 1 user ADMIN. EDITOR chỉ seed khi khởi tạo DB mới.
 - **CRITICAL TODO:** Refresh token đang lưu `static ConcurrentDictionary` — phải migrate sang DB/Redis trước production
 
 ---

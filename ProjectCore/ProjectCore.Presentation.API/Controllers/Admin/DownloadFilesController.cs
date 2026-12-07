@@ -38,20 +38,20 @@ public sealed class DownloadFilesController(IMediator mediator) : AdminControlle
     public async Task<IActionResult> Create([FromBody] DownloadFileInput request, CancellationToken cancellationToken)
     {
         var id = await Mediator.Send(new CreateDownloadFileCommand { Input = request, CreatedBy = CurrentUserId }, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id }, ApiResponse<object>.Ok(new { id }, "Download file created successfully"));
+        return CreatedAtAction(nameof(GetById), new { id }, ApiResponse<object>.Ok(new { id }, SuccessMessages.Download.Created));
     }
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] DownloadFileInput request, CancellationToken cancellationToken)
     {
         await Mediator.Send(new UpdateDownloadFileCommand { Id = id, Input = request, UpdatedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Download file updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Download.Updated));
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeleteDownloadFileCommand { Id = id, DeletedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Download file deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Download.Deleted));
     }
 }

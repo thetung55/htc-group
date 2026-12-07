@@ -24,8 +24,12 @@ public static class ContentMapper
         : new CategoryRefDto(c.Id, c.Name, c.Slug.Value);
 
     public static ProductListItemDto ToListItem(this Product p) => new(
-        p.Id, p.Name, p.Slug.Value, Url(p.CoverMedia), p.ShowOnHome, p.PublishStatus, p.PublishedAt, p.UpdatedDate,
-        p.Categories.Select(c => Ref(c.Category, c.CategoryId)).ToList());
+        p.Id, p.Name, p.Slug.Value, CardImageUrl(p), p.ShowOnHome, p.PublishStatus, p.PublishedAt, p.UpdatedDate,
+        p.Categories.Select(c => Ref(c.Category, c.CategoryId)).ToList(), p.ShortDescription);
+
+    /// <summary>Cover image, or the first gallery image when the product has no cover.</summary>
+    private static string? CardImageUrl(Product p)
+        => Url(p.CoverMedia) ?? Url(p.Images.OrderBy(i => i.SortOrder).FirstOrDefault()?.Media);
 
     public static ProductDetailDto ToDetail(this Product p) => new(
         p.Id, p.Name, p.Slug.Value, p.ShortDescription, p.ContentHtml, p.CoverMediaId, Url(p.CoverMedia),

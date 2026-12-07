@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { motion } from "motion/react";
 import { staggerContainer, fieldReveal } from "@/components/motion/variants";
 
@@ -36,16 +37,20 @@ export function SelectField({
   label,
   error,
   children,
+  id,
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement> & { label?: string; error?: string }) {
+  const autoId = useId();
+  const fieldId = id ?? autoId;
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
+        <label htmlFor={fieldId} className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
           {label}
         </label>
       )}
       <select
+        id={fieldId}
         className={`w-full bg-transparent px-0 py-2 text-sm text-chalk border-b transition-colors duration-150 outline-none
           ${error ? "border-b-danger" : "border-b-rim focus:border-b-gold"}
         `}
@@ -62,16 +67,20 @@ export function SelectField({
 export function TextareaField({
   label,
   error,
+  id,
   ...props
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; error?: string }) {
+  const autoId = useId();
+  const fieldId = id ?? autoId;
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
+        <label htmlFor={fieldId} className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
           {label}
         </label>
       )}
       <textarea
+        id={fieldId}
         className={`w-full bg-transparent px-0 py-2 text-sm text-chalk border-b transition-colors duration-150 outline-none resize-none placeholder:text-ash
           ${error ? "border-b-danger" : "border-b-rim focus:border-b-gold"}
         `}

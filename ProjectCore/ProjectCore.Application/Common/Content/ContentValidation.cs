@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.Content;
@@ -14,9 +15,9 @@ internal static class ContentValidation
         if (wanted.Count == 0) return;
         var found = await repository.GetByIdsAsync(wanted, cancellationToken);
         var missing = wanted.Except(found.Select(m => m.Id)).FirstOrDefault();
-        if (missing != Guid.Empty) throw new ContentNotFoundException("Media", missing);
+        if (missing != Guid.Empty) throw new ContentNotFoundException(ErrorCodes.Media.SelectedNotFound);
         if (imagesOnly && found.FirstOrDefault(m => !m.IsImage) is { } notImage)
-            throw new InvalidMediaException($"Media '{notImage.FileName}' is not an image.");
+            throw new InvalidMediaException(ErrorCodes.Media.NotImage, notImage.FileName);
     }
 
     public static async Task EnsureCategoriesExistAsync<T>(this ICategoryRepository<T> repository, IReadOnlyCollection<Guid> ids,
@@ -25,6 +26,6 @@ internal static class ContentValidation
         if (ids.Count == 0) return;
         var found = await repository.GetExistingIdsAsync(ids, cancellationToken);
         var missing = ids.Except(found).FirstOrDefault();
-        if (missing != Guid.Empty) throw new ContentNotFoundException("Category", missing);
+        if (missing != Guid.Empty) throw new ContentNotFoundException(ErrorCodes.Category.SelectedNotFound, CategoryRepositories.EntityName<T>());
     }
 }

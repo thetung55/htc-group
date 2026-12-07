@@ -1,0 +1,213 @@
+# Bảng mã lỗi API
+
+> Tệp này được sinh tự động từ `ProjectCore.Domain/Errors/ErrorCodes.*.cs` — không sửa tay.
+> Sinh lại: `dotnet run --project ProjectCore.Presentation.API -- export-error-codes --out ../docs/error-codes.md`.
+
+Mọi lỗi trả về cùng một dạng:
+
+```json
+{ "success": false, "data": null, "message": "…", "errorCode": 1202,
+  "errors": [{ "field": "email", "code": 1007, "message": "…" }] }
+```
+
+- `errorCode`: mã lỗi chính. `errors`: chi tiết theo trường (lỗi validation, mã 1001), rỗng với lỗi khác.
+- `{0}`, `{1}`… trong thông báo được thay bằng giá trị thực (tên trường, độ dài…).
+- Log phía server ghi kèm `ErrorCode` để tra cứu.
+
+| Loại | HTTP |
+|---|---|
+| Validation | 400 |
+| BusinessRule | 400 |
+| NotFound | 404 |
+| Conflict | 409 |
+| Unauthorized | 401 |
+| Forbidden | 403 |
+| TooManyRequests | 429 |
+| Internal | 500 |
+
+## Mục lục
+
+| Dải | Nhóm | Module |
+|---|---|---|
+| 1000–1099 | [Common](#common) | Chung |
+| 1100–1199 | [Auth](#auth) | Xác thực |
+| 1200–1299 | [User](#user) | Người dùng |
+| 1300–1399 | [Role](#role) | Vai trò |
+| 1400–1499 | [Permission](#permission) | Quyền |
+| 2000–2099 | [Category](#category) | Danh mục |
+| 2100–2199 | [Product](#product) | Sản phẩm |
+| 2200–2299 | [Post](#post) | Bài viết |
+| 2300–2399 | [Media](#media) | Media |
+| 2400–2499 | [Download](#download) | Tài liệu tải về |
+| 2500–2599 | [Banner](#banner) | Banner |
+| 2600–2699 | [Video](#video) | Video |
+| 2700–2799 | [Contact](#contact) | Liên hệ |
+| 2800–2899 | [Import](#import) | Nhập dữ liệu |
+
+## Common
+
+Chung — dải 1000–1099.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 1001 | `ErrorCodes.Common.ValidationFailed` | Validation | 400 | Dữ liệu không hợp lệ. |
+| 1002 | `ErrorCodes.Common.Required` | Validation | 400 | {0} là bắt buộc. |
+| 1003 | `ErrorCodes.Common.MaxLength` | Validation | 400 | {0} tối đa {1} ký tự. |
+| 1004 | `ErrorCodes.Common.MinLength` | Validation | 400 | {0} tối thiểu {1} ký tự. |
+| 1005 | `ErrorCodes.Common.LengthBetween` | Validation | 400 | {0} phải từ {1} đến {2} ký tự. |
+| 1006 | `ErrorCodes.Common.InvalidFormat` | Validation | 400 | {0} không đúng định dạng. |
+| 1007 | `ErrorCodes.Common.InvalidEmail` | Validation | 400 | {0} không phải địa chỉ email hợp lệ. |
+| 1008 | `ErrorCodes.Common.OutOfRange` | Validation | 400 | {0} phải nằm trong khoảng {1} đến {2}. |
+| 1009 | `ErrorCodes.Common.InvalidValue` | Validation | 400 | Giá trị của {0} không hợp lệ. |
+| 1010 | `ErrorCodes.Common.MinItems` | Validation | 400 | {0} phải có ít nhất {1} mục. |
+| 1011 | `ErrorCodes.Common.MalformedRequest` | Validation | 400 | Dữ liệu gửi lên không đúng định dạng. |
+| 1012 | `ErrorCodes.Common.InvalidUrl` | Validation | 400 | {0} phải là đường dẫn đầy đủ (bắt đầu bằng http:// hoặc https://). |
+| 1013 | `ErrorCodes.Common.MinValue` | Validation | 400 | {0} phải lớn hơn hoặc bằng {1}. |
+| 1014 | `ErrorCodes.Common.InvalidSlug` | Validation | 400 | Đường dẫn (slug) '{0}' không hợp lệ: chỉ dùng chữ thường không dấu, chữ số và dấu gạch ngang đơn. |
+| 1090 | `ErrorCodes.Common.TooManyRequests` | TooManyRequests | 429 | Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút. |
+| 1099 | `ErrorCodes.Common.Internal` | Internal | 500 | Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau. |
+
+## Auth
+
+Xác thực — dải 1100–1199.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 1101 | `ErrorCodes.Auth.InvalidLogin` | Unauthorized | 401 | Tên đăng nhập/email hoặc mật khẩu không đúng. |
+| 1102 | `ErrorCodes.Auth.Unauthenticated` | Unauthorized | 401 | Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn. |
+| 1103 | `ErrorCodes.Auth.InvalidAccessToken` | Unauthorized | 401 | Mã truy cập (access token) không hợp lệ. |
+| 1104 | `ErrorCodes.Auth.InvalidRefreshToken` | Unauthorized | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
+| 1105 | `ErrorCodes.Auth.PermissionDenied` | Forbidden | 403 | Bạn không có quyền thực hiện thao tác này ({0}). |
+
+## User
+
+Người dùng — dải 1200–1299.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 1201 | `ErrorCodes.User.NotFound` | NotFound | 404 | Không tìm thấy người dùng. |
+| 1202 | `ErrorCodes.User.EmailExists` | Conflict | 409 | Email '{0}' đã được sử dụng. |
+| 1203 | `ErrorCodes.User.UserNameExists` | Conflict | 409 | Tên đăng nhập '{0}' đã được sử dụng. |
+| 1204 | `ErrorCodes.User.MustHaveRole` | BusinessRule | 400 | Người dùng phải có ít nhất một vai trò. |
+| 1205 | `ErrorCodes.User.AlreadyHasRole` | BusinessRule | 400 | Người dùng đã có vai trò này. |
+| 1206 | `ErrorCodes.User.DoesNotHaveRole` | BusinessRule | 400 | Người dùng không có vai trò này. |
+| 1207 | `ErrorCodes.User.CannotRemoveOwnAdminRole` | BusinessRule | 400 | Bạn không thể tự bỏ vai trò quản trị viên của chính mình. |
+| 1208 | `ErrorCodes.User.LastAdmin` | BusinessRule | 400 | Hệ thống phải còn ít nhất một người dùng có vai trò quản trị viên. |
+
+## Role
+
+Vai trò — dải 1300–1399.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 1301 | `ErrorCodes.Role.NotFound` | NotFound | 404 | Không tìm thấy vai trò. |
+| 1302 | `ErrorCodes.Role.NameExists` | Conflict | 409 | Vai trò '{0}' đã tồn tại. |
+| 1303 | `ErrorCodes.Role.InUse` | BusinessRule | 400 | Vai trò '{0}' đang được gán cho người dùng nên không thể xóa. |
+| 1304 | `ErrorCodes.Role.AdminCannotBeDeleted` | BusinessRule | 400 | Không thể xóa vai trò quản trị viên. |
+| 1305 | `ErrorCodes.Role.AdminLocked` | BusinessRule | 400 | Vai trò quản trị viên luôn có toàn quyền nên không thể sửa tên, mô tả hoặc quyền. |
+
+## Permission
+
+Quyền — dải 1400–1499.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 1401 | `ErrorCodes.Permission.NotFound` | Validation | 400 | Không tìm thấy quyền: {0}. |
+
+## Category
+
+Danh mục — dải 2000–2099.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2001 | `ErrorCodes.Category.NotFound` | NotFound | 404 | Không tìm thấy {0}. |
+| 2002 | `ErrorCodes.Category.SlugExists` | Conflict | 409 | Đường dẫn '{1}' đã được dùng cho một {0} khác. |
+| 2003 | `ErrorCodes.Category.HasItems` | BusinessRule | 400 | Không thể xóa {0} '{1}' vì còn {2} mục thuộc danh mục này. |
+| 2004 | `ErrorCodes.Category.HasChildren` | BusinessRule | 400 | Không thể xóa {0} '{1}' vì còn danh mục con. |
+| 2005 | `ErrorCodes.Category.CircularParent` | BusinessRule | 400 | Không thể đặt danh mục vào chính nó hoặc vào danh mục con của nó. |
+| 2006 | `ErrorCodes.Category.ParentNotFound` | Validation | 400 | Không tìm thấy {0} cha đã chọn. |
+| 2007 | `ErrorCodes.Category.SelectedNotFound` | Validation | 400 | Một số {0} đã chọn không tồn tại. |
+
+## Product
+
+Sản phẩm — dải 2100–2199.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2101 | `ErrorCodes.Product.NotFound` | NotFound | 404 | Không tìm thấy sản phẩm. |
+| 2102 | `ErrorCodes.Product.SlugExists` | Conflict | 409 | Đường dẫn '{0}' đã được dùng cho một sản phẩm khác. |
+
+## Post
+
+Bài viết — dải 2200–2299.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2201 | `ErrorCodes.Post.NotFound` | NotFound | 404 | Không tìm thấy bài viết. |
+| 2202 | `ErrorCodes.Post.SlugExists` | Conflict | 409 | Đường dẫn '{0}' đã được dùng cho một bài viết khác. |
+| 2203 | `ErrorCodes.Post.SlugReserved` | Conflict | 409 | Đường dẫn '{0}' trùng với một trang có sẵn của website. |
+| 2204 | `ErrorCodes.Post.InvalidType` | Validation | 400 | Loại bài viết không hợp lệ. |
+
+## Media
+
+Media — dải 2300–2399.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2301 | `ErrorCodes.Media.NotFound` | NotFound | 404 | Không tìm thấy tệp trong thư viện media. |
+| 2302 | `ErrorCodes.Media.SelectedNotFound` | Validation | 400 | Một số tệp đã chọn không còn trong thư viện media. |
+| 2303 | `ErrorCodes.Media.InUse` | BusinessRule | 400 | Không thể xóa tệp '{0}' vì đang được dùng ở nội dung khác. |
+| 2304 | `ErrorCodes.Media.TypeNotAllowed` | Validation | 400 | Loại tệp không được phép. Chỉ chấp nhận: {0}. |
+| 2305 | `ErrorCodes.Media.Empty` | Validation | 400 | Tệp rỗng. |
+| 2306 | `ErrorCodes.Media.TooLarge` | Validation | 400 | Tệp vượt quá dung lượng cho phép ({0} MB). |
+| 2307 | `ErrorCodes.Media.ContentMismatch` | Validation | 400 | Nội dung tệp không khớp với phần mở rộng. |
+| 2308 | `ErrorCodes.Media.NotImage` | Validation | 400 | Tệp '{0}' không phải là ảnh. |
+| 2309 | `ErrorCodes.Media.NotVideo` | Validation | 400 | Tệp '{0}' không phải là video. |
+
+## Download
+
+Tài liệu tải về — dải 2400–2499.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2401 | `ErrorCodes.Download.NotFound` | NotFound | 404 | Không tìm thấy tài liệu. |
+| 2402 | `ErrorCodes.Download.SlugExists` | Conflict | 409 | Đường dẫn '{0}' đã được dùng cho một tài liệu khác. |
+| 2403 | `ErrorCodes.Download.FileAndUrl` | Validation | 400 | Chỉ chọn một trong hai: tệp trong thư viện hoặc đường dẫn ngoài. |
+| 2404 | `ErrorCodes.Download.InvalidFileType` | Validation | 400 | Loại tệp của tài liệu không hợp lệ. |
+| 2405 | `ErrorCodes.Download.FileMissing` | NotFound | 404 | Tài liệu chưa có tệp để tải về. |
+
+## Banner
+
+Banner — dải 2500–2599.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2501 | `ErrorCodes.Banner.NotFound` | NotFound | 404 | Không tìm thấy banner. |
+| 2502 | `ErrorCodes.Banner.InvalidLink` | Validation | 400 | Liên kết của banner không hợp lệ (dùng đường dẫn bắt đầu bằng / hoặc http(s)://). |
+
+## Video
+
+Video — dải 2600–2699.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2601 | `ErrorCodes.Video.NotFound` | NotFound | 404 | Không tìm thấy video. |
+
+## Contact
+
+Liên hệ — dải 2700–2799.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2701 | `ErrorCodes.Contact.NotFound` | NotFound | 404 | Không tìm thấy tin nhắn liên hệ. |
+| 2702 | `ErrorCodes.Contact.InvalidStatus` | Validation | 400 | Trạng thái tin nhắn không hợp lệ. |
+
+## Import
+
+Nhập dữ liệu — dải 2800–2899.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2801 | `ErrorCodes.Import.FolderNotFound` | Validation | 400 | Không tìm thấy thư mục dữ liệu '{0}'. |
+| 2802 | `ErrorCodes.Import.FileNotFound` | Validation | 400 | Không tìm thấy tệp dữ liệu '{0}'. |
+| 2803 | `ErrorCodes.Import.FileEmpty` | Validation | 400 | Tệp dữ liệu '{0}' rỗng. |

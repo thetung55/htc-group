@@ -1,3 +1,5 @@
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 ﻿namespace ProjectCore.Domain.ValueObjects.Permission
 {
     public sealed record PermissionCode
@@ -9,10 +11,10 @@
         public PermissionCode(string module, string action)
         {
             if (string.IsNullOrWhiteSpace(module))
-                throw new ArgumentException("Module is required");
+                throw new DomainValidationException(ErrorCodes.Common.Required, "Module của quyền");
 
             if (string.IsNullOrWhiteSpace(action))
-                throw new ArgumentException("Action is required");
+                throw new DomainValidationException(ErrorCodes.Common.Required, "Hành động của quyền");
 
             Value = $"{module.Trim()}.{action.Trim()}".ToUpper();
         }
@@ -20,7 +22,7 @@
         public PermissionCode(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException("PermissionCode is required");
+                throw new DomainValidationException(ErrorCodes.Common.Required, "Mã quyền");
 
             Value = value.Trim().ToUpper();
         }

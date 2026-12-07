@@ -19,4 +19,6 @@ public sealed class RefreshTokenResponse
 {
     public string AccessToken { get; init; } = default!;
     public string RefreshToken { get; init; } = default!;
+    /// <summary>Identity and permissions as now in the database (they may have changed since login).</summary>
+    public AuthUserInfo User { get; init; } = default!;
 }

@@ -1,41 +1,37 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using ProjectCore.Application.Common.Configuration;
+using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.RoleRepository;
+using ProjectCore.Domain.Interfaces.UserRepository;
 
 namespace ProjectCore.Application.UseCases.Roles.Commands.DeleteRole;
 
-public sealed class DeleteRoleHandler : IRequestHandler<DeleteRoleCommand, Unit>
+public sealed class DeleteRoleHandler(
+    IRoleRepository roleRepository,
+    IUserRepository userRepository,
+    IAdminRoleSeedConfig adminRoleConfig,
+    IUnitOfWork unitOfWork,
+    ILogger<DeleteRoleHandler> logger) : IRequestHandler<DeleteRoleCommand, Unit>
 {
-    private readonly IRoleRepository _roleRepository;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<DeleteRoleHandler> _logger;
-
-    public DeleteRoleHandler(
-        IRoleRepository roleRepository,
-        IUnitOfWork unitOfWork,
-        ILogger<DeleteRoleHandler> logger)
-    {
-        _roleRepository = roleRepository;
-        _unitOfWork = unitOfWork;
-        _logger = logger;
-    }
-
     public async Task<Unit> Handle(DeleteRoleCommand command, CancellationToken cancellationToken)
     {
-        var role = await _roleRepository.GetByIdAsync(command.Id, cancellationToken)
+        var role = await roleRepository.GetByIdAsync(command.Id, cancellationToken)
             ?? throw new RoleNotFoundException(command.Id);
 
+        if (AdminRoleRules.IsAdmin(role, adminRoleConfig)) throw new CannotDeleteAdminRoleException();
+        // UserRoles has no foreign key to Roles: deleting a role in use would leave orphan assignments.
+        if (await userRepository.CountByRoleAsync(role.Id, cancellationToken) > 0) throw new RoleInUseException(role.Name.Value);
+
         var roleName = role.Name.Value;
-        _roleRepository.Remove(role);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        roleRepository.Remove(role);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation(LogEvents.RoleDeleted,
-            "Role deleted. RoleId={RoleId} RoleName={RoleName}",
+        logger.LogInformation(LogEvents.RoleDeleted, "Role deleted. RoleId={RoleId} RoleName={RoleName}",
             command.Id, roleName);
-
         return Unit.Value;
     }
 }

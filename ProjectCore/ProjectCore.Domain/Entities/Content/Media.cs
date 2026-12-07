@@ -1,3 +1,5 @@
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Uploaded file (image, video, document). The binary lives in file storage at <see cref="StoragePath"/>.</summary>
@@ -17,10 +19,10 @@ public class Media : DomainEntity<Guid>
     public Media(Guid id, string fileName, string storagePath, string mimeType, long sizeBytes, Guid createdBy, string? sourceUrl = null)
         : base(id, createdBy)
     {
-        if (string.IsNullOrWhiteSpace(fileName)) throw new ArgumentException("File name is required.");
-        if (string.IsNullOrWhiteSpace(storagePath)) throw new ArgumentException("Storage path is required.");
-        if (string.IsNullOrWhiteSpace(mimeType)) throw new ArgumentException("MIME type is required.");
-        if (sizeBytes < 0) throw new ArgumentException("Size must be positive.");
+        if (string.IsNullOrWhiteSpace(fileName)) throw new DomainValidationException(ErrorCodes.Common.Required, "Tên tệp");
+        if (string.IsNullOrWhiteSpace(storagePath)) throw new DomainValidationException(ErrorCodes.Common.Required, "Đường dẫn lưu trữ");
+        if (string.IsNullOrWhiteSpace(mimeType)) throw new DomainValidationException(ErrorCodes.Common.Required, "Loại tệp (MIME)");
+        if (sizeBytes < 0) throw new DomainValidationException(ErrorCodes.Common.InvalidValue, "Dung lượng tệp");
 
         FileName = fileName.Trim();
         StoragePath = storagePath.Replace('\\', '/').TrimStart('/');

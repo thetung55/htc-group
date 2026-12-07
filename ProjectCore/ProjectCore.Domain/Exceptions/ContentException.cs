@@ -1,33 +1,17 @@
+using ProjectCore.Domain.Errors;
+
 namespace ProjectCore.Domain.Exceptions;
 
-public abstract class ContentException : DomainException
-{
-    protected ContentException(string message) : base(message) { }
-}
+public abstract class ContentException(ErrorDefinition error, params object?[] args) : DomainException(error, args);
 
-/// <summary>Content item (product, post, category, media…) not found → 404.</summary>
-public sealed class ContentNotFoundException : ContentException
-{
-    public ContentNotFoundException(string entity, object key)
-        : base($"{entity} '{key}' was not found.") { }
-}
+/// <summary>Content item (product, post, category, media…) not found → 404. Pass the module's NotFound code.</summary>
+public sealed class ContentNotFoundException(ErrorDefinition error, params object?[] args) : ContentException(error, args);
 
-/// <summary>Slug already used by another item → 409.</summary>
-public sealed class SlugAlreadyExistsException : ContentException
-{
-    public SlugAlreadyExistsException(string entity, string slug)
-        : base($"{entity} with slug '{slug}' already exists.") { }
-}
+/// <summary>Slug already used by another item → 409. Pass the module's SlugExists code.</summary>
+public sealed class SlugAlreadyExistsException(ErrorDefinition error, params object?[] args) : ContentException(error, args);
 
 /// <summary>Item cannot be deleted because other content references it → 400.</summary>
-public sealed class ContentInUseException : ContentException
-{
-    public ContentInUseException(string entity, object key, string reason)
-        : base($"{entity} '{key}' cannot be deleted: {reason}.") { }
-}
+public sealed class ContentInUseException(ErrorDefinition error, params object?[] args) : ContentException(error, args);
 
-/// <summary>Uploaded file rejected (type/size) → 400.</summary>
-public sealed class InvalidMediaException : ContentException
-{
-    public InvalidMediaException(string message) : base(message) { }
-}
+/// <summary>Uploaded / selected file rejected (type, size, not an image…) → 400.</summary>
+public sealed class InvalidMediaException(ErrorDefinition error, params object?[] args) : ContentException(error, args);

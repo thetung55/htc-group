@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using ProjectCore.Application.Logging;
+using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.ValueObjects.Permission;
 using ProjectCore.Presentation.API.Models.Responses;
 
@@ -33,7 +34,7 @@ public sealed class PermissionAuthorizationFilter(ILogger<PermissionAuthorizatio
         var user = context.HttpContext.User;
         if (user.Identity?.IsAuthenticated != true)
         {
-            context.Result = new UnauthorizedObjectResult(ApiResponse.Fail("Unauthorized"));
+            context.Result = new UnauthorizedObjectResult(ApiResponse.Fail(ErrorCodes.Auth.Unauthenticated));
             return;
         }
 
@@ -44,7 +45,7 @@ public sealed class PermissionAuthorizationFilter(ILogger<PermissionAuthorizatio
 
         logger.LogWarning(LogEvents.AuthViolation, "Permission denied. Required={Permission} Path={Path}",
             required, context.HttpContext.Request.Path);
-        context.Result = new ObjectResult(ApiResponse.Fail($"You do not have permission '{required}'."))
+        context.Result = new ObjectResult(ApiResponse.FailWith(ErrorCodes.Auth.PermissionDenied, required))
         {
             StatusCode = StatusCodes.Status403Forbidden,
         };

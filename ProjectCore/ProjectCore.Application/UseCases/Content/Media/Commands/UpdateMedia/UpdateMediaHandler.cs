@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Exceptions;
@@ -11,7 +12,7 @@ public sealed class UpdateMediaHandler(IMediaRepository mediaRepository, IUnitOf
     public async Task<Unit> Handle(UpdateMediaCommand command, CancellationToken cancellationToken)
     {
         var media = await mediaRepository.GetByIdAsync(command.Id, cancellationToken)
-                    ?? throw new ContentNotFoundException("Media", command.Id);
+                    ?? throw new ContentNotFoundException(ErrorCodes.Media.NotFound);
         media.UpdateAltText(command.AltText, command.UpdatedBy);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Unit.Value;

@@ -4,9 +4,11 @@ namespace ProjectCore.Presentation.API.Models.Requests;
 
 public sealed class LoginRequest
 {
-    [Required(ErrorMessage = "Username or email is required")]
+    [Display(Name = "Tên đăng nhập hoặc email")]
+    [Required]
     public string UserNameOrEmail { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Password is required")]
+    [Display(Name = "Mật khẩu")]
+    [Required]
     public string Password { get; set; } = string.Empty;
 }

@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
@@ -14,7 +15,7 @@ public sealed class GetPublicPostBySlugHandler(IPostRepository postRepository)
     {
         var post = await PublicSlug.FindAsync(query.Slug,
                        slug => postRepository.GetBySlugAsync(slug, publishedOnly: true, cancellationToken))
-                   ?? throw new ContentNotFoundException("Post", query.Slug);
+                   ?? throw new ContentNotFoundException(ErrorCodes.Post.NotFound);
         var (previous, next) = await postRepository.GetAdjacentAsync(post, cancellationToken);
         return post.ToDetail(previous, next);
     }

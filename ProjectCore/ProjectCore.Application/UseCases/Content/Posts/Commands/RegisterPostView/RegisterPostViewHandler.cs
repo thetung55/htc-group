@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
@@ -17,7 +18,7 @@ public sealed class RegisterPostViewHandler(
     {
         var post = await PublicSlug.FindAsync(command.Slug,
                        slug => postRepository.GetBySlugAsync(slug, publishedOnly: true, cancellationToken))
-                   ?? throw new ContentNotFoundException("Post", command.Slug);
+                   ?? throw new ContentNotFoundException(ErrorCodes.Post.NotFound);
 
         if (recentActionGuard.TryRegister($"post-view:{post.Id}:{command.ClientKey}", Window))
         {

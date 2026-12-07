@@ -9,7 +9,7 @@ export function Loading() {
           <div className="absolute inset-0 border-t border-gold rounded-full animate-spin-slow" />
         </div>
         <span className="text-[10px] uppercase tracking-[0.2em] text-dim animate-pulse-gold">
-          Loading
+          Đang tải
         </span>
       </div>
     </div>
@@ -28,7 +28,7 @@ export function PageLoading() {
           className="text-[11px] uppercase tracking-[0.25em] text-dim animate-pulse-gold"
           style={{ fontFamily: "var(--font-jetbrains)" }}
         >
-          ProjectCore
+          Đang tải
         </span>
       </div>
     </div>

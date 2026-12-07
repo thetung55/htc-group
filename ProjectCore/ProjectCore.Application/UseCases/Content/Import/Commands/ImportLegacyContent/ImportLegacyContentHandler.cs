@@ -1,3 +1,5 @@
+using ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.Errors;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MediatR;
@@ -31,7 +33,8 @@ public sealed partial class ImportLegacyContentHandler(
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     private static readonly Guid System = SystemAccount.Id;
 
-    [GeneratedRegex(@"(?:https?://(?:www\.)?t-design\.vn)?/wp-content/uploads/[^""'\s)<>]+", RegexOptions.IgnoreCase)]
+    // Older posts link to the same uploads through the site's former domain htc-light.vn.
+    [GeneratedRegex(@"(?:https?://(?:www\.)?(?:t-design\.vn|htc-light\.vn))?/wp-content/uploads/[^""'\s)<>]+", RegexOptions.IgnoreCase)]
     private static partial Regex UploadUrlRegex();
 
     [GeneratedRegex(@"\s(?:srcset|sizes)\s*=\s*(?:""[^""]*""|'[^']*')", RegexOptions.IgnoreCase)]
@@ -50,7 +53,7 @@ public sealed partial class ImportLegacyContentHandler(
         _root = Path.GetFullPath(command.SourceDirectory);
         var normalized = Path.Combine(_root, "normalized");
         if (!Directory.Exists(normalized))
-            throw new DirectoryNotFoundException($"'{normalized}' not found. Pass the data-export folder.");
+            throw new DomainValidationException(ErrorCodes.Import.FolderNotFound, "normalized");
 
         _result = new ImportLegacyContentResult();
         logger.LogInformation(LogEvents.ImportStarted, "Legacy import started. Source={Source}", _root);
@@ -343,9 +346,9 @@ public sealed partial class ImportLegacyContentHandler(
     private T Read<T>(string fileName)
     {
         var path = Path.Combine(_root, "normalized", fileName);
-        if (!File.Exists(path)) throw new FileNotFoundException($"Export file not found: {path}");
+        if (!File.Exists(path)) throw new DomainValidationException(ErrorCodes.Import.FileNotFound, fileName);
         return JsonSerializer.Deserialize<T>(File.ReadAllText(path), Json)
-               ?? throw new InvalidDataException($"Export file is empty: {path}");
+               ?? throw new DomainValidationException(ErrorCodes.Import.FileEmpty, fileName);
     }
 
     private List<Guid> MapIds(IEnumerable<int>? wpIds, Dictionary<int, Guid> map, string section, int wpId)

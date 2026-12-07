@@ -1,12 +1,8 @@
+using ProjectCore.Domain.Errors;
+
 namespace ProjectCore.Domain.Exceptions;
 
-public abstract class PermissionException : DomainException
-{
-    protected PermissionException(string message) : base(message) { }
-}
+public abstract class PermissionException(ErrorDefinition error, params object?[] args) : DomainException(error, args);
 
-public sealed class PermissionNotFoundException : PermissionException
-{
-    public PermissionNotFoundException(IEnumerable<Guid> missingIds)
-        : base($"Permission(s) not found: {string.Join(", ", missingIds)}") { }
-}
+public sealed class PermissionNotFoundException(IEnumerable<Guid> missingIds)
+    : PermissionException(ErrorCodes.Permission.NotFound, string.Join(", ", missingIds));

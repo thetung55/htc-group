@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.ValueObjects.User
 {
@@ -15,10 +17,10 @@ namespace ProjectCore.Domain.ValueObjects.User
         public UserName(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException("Username is required.");
+                throw new DomainValidationException(ErrorCodes.Common.Required, "Tên đăng nhập");
 
             if (value.Length < 3 || value.Length > 50)
-                throw new ArgumentException("Username must be 3–50 characters.");
+                throw new DomainValidationException(ErrorCodes.Common.LengthBetween, "Tên đăng nhập", 3, 50);
 
             Value = value.Trim();
         }

@@ -51,26 +51,27 @@
   --font-mono:    var(--font-jetbrains),  monospace;
 }
 
-html, body {
+/* Admin console look — applied by the admin and login layouts only. */
+.admin-theme {
   background-color: var(--void);
   color: var(--chalk);
   font-family: var(--font-dm-sans), system-ui, sans-serif;
 }
 
-/* Thin scrollbar */
-::-webkit-scrollbar         { width: 3px; height: 3px; }
-::-webkit-scrollbar-track   { background: var(--void); }
-::-webkit-scrollbar-thumb   { background: var(--ash); }
-::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+/* Thin scrollbar (admin) */
+.admin-theme ::-webkit-scrollbar         { width: 3px; height: 3px; }
+.admin-theme ::-webkit-scrollbar-track   { background: var(--void); }
+.admin-theme ::-webkit-scrollbar-thumb   { background: var(--ash); }
+.admin-theme ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
 
-/* Selection */
-::selection {
+/* Selection (admin) */
+.admin-theme ::selection {
   background: var(--gold-dim);
   color: var(--chalk);
 }
 
 /* Subtle noise overlay for depth */
-body::after {
+.admin-theme::after {
   content: "";
   position: fixed;
   inset: 0;
@@ -108,3 +109,57 @@ body::after {
 .animate-pulse-gold {
   animation: pulse-gold 1.8s ease-in-out infinite;
 }
+
+/* ───────────────────────── Public site (06-design-system.md) ───────────────────────── */
+@theme inline {
+  --color-site-bg:      #050505;
+  --color-site-surface: #111111;
+  --color-site-accent:  #ffb700;
+  --color-site-accent2: #ffab2d;
+  --color-site-muted:   #cfcfcf;
+  --color-site-ink:     #111111;
+  --color-site-line:    #2a2a2a;
+  --font-site: var(--font-roboto), Roboto, Arial, sans-serif;
+}
+
+@layer components {
+.site-theme {
+  background-color: #050505;
+  color: #ffffff;
+  font-family: var(--font-roboto), Roboto, Arial, sans-serif;
+}
+
+.site-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+/* Rich text from the CMS (already sanitized by the API). */
+.rich-content { color: #cfcfcf; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.rich-content p { margin: 0 0 1em; }
+.rich-content h1, .rich-content h2, .rich-content h3, .rich-content h4 { color: #ffb700; font-weight: 700; line-height: 1.3; margin: 1.2em 0 .6em; }
+.rich-content h2 { font-size: 24px; }
+.rich-content h3 { font-size: 20px; }
+.rich-content a { color: #ffb700; text-decoration: underline; }
+.rich-content img, .rich-content video, .rich-content iframe { max-width: 100%; height: auto; margin: 1em auto; display: block; }
+.rich-content figure { margin: 1em 0; }
+.rich-content ul { list-style: circle; padding-left: 1.5em; margin: 0 0 1em; }
+.rich-content ol { list-style: decimal; padding-left: 1.5em; margin: 0 0 1em; }
+.rich-content li { margin: .25em 0; }
+.rich-content table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+.rich-content td, .rich-content th { border: 1px solid #2a2a2a; padding: 6px 10px; }
+.rich-content strong { color: #fff; }
+
+.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+@keyframes site-fade { from { opacity: 0; } to { opacity: 1; } }
+.site-fade { animation: site-fade .5s ease both; }
+
+/* Admin TipTap editing surface: same look as the public rich-content, plus editing affordances. */
+.admin-rich blockquote { border-left: 3px solid var(--gold-dim); padding-left: 1em; color: var(--mist); margin: 1em 0; }
+.admin-rich hr { border-color: var(--rim-hi); margin: 1.5em 0; }
+.admin-rich img.ProseMirror-selectednode { outline: 2px solid var(--gold); }
+.admin-rich:focus { outline: none; }

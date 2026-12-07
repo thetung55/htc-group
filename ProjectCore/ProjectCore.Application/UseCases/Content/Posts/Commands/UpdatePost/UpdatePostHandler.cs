@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
@@ -16,7 +17,7 @@ public sealed class UpdatePostHandler(
     public async Task<Unit> Handle(UpdatePostCommand command, CancellationToken cancellationToken)
     {
         var post = await postRepository.GetByIdAsync(command.Id, cancellationToken)
-                   ?? throw new ContentNotFoundException("Post", command.Id);
+                   ?? throw new ContentNotFoundException(ErrorCodes.Post.NotFound);
         await writer.ApplyAsync(post, command.Input, command.UpdatedBy, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation(LogEvents.ContentUpdated, "Post updated. Id={Id} By={UserId}", post.Id, command.UpdatedBy);

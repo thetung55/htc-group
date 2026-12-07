@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Enums;
@@ -27,7 +28,7 @@ internal static class QueryExtensions
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
         try { return new Slug(value); }
-        catch (ArgumentException) { return null; }
+        catch (DomainValidationException) { return null; }
     }
 
     public static async Task<(List<T> Data, int TotalCount)> PageAsync<T>(this IQueryable<T> query, SearchBase search,

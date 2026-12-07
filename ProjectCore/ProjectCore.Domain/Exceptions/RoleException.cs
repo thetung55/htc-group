@@ -1,57 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using ProjectCore.Domain.Errors;
 
-namespace ProjectCore.Domain.Exceptions
+namespace ProjectCore.Domain.Exceptions;
+
+public abstract class RoleException(ErrorDefinition error, params object?[] args) : DomainException(error, args);
+
+public sealed class RoleNotFoundException(Guid roleId) : RoleException(ErrorCodes.Role.NotFound)
 {
-    public abstract class RoleException : DomainException
-    {
-        protected RoleException(string message)
-            : base(message)
-        {
-        }
-    }
-
-    public sealed class RoleNotFoundException : RoleException
-    {
-        public RoleNotFoundException(Guid roleId)
-            : base($"Role with ID '{roleId}' was not found.")
-        {
-        }
-    }   
-
-    public sealed class RoleNameAlreadyExistsException : RoleException
-    {
-        public RoleNameAlreadyExistsException(string roleName)
-            : base($"Role with name '{roleName}' already exists.")
-        {
-        }
-    }
-
-
-    public sealed class InvalidRoleOperationException : RoleException
-    {
-        public InvalidRoleOperationException(string message)
-            : base(message)
-        {
-        }
-    }
-
-    public sealed class RoleInUseException : RoleException
-    {
-        public RoleInUseException(string roleName)
-            : base($"Role '{roleName}' is currently assigned to users and cannot be deleted.")
-        {
-        }
-    }
-    public sealed class CannotDeleteAdminRoleException : RoleException
-    {
-        public CannotDeleteAdminRoleException()
-            : base("The 'Admin' role cannot be deleted.")
-        {
-        }
-    }
-
+    public Guid RoleId { get; } = roleId;
 }
+
+public sealed class RoleNameAlreadyExistsException(string roleName) : RoleException(ErrorCodes.Role.NameExists, roleName);
+
+/// <summary>Role rule violated; pass the matching <see cref="ErrorCodes.Role"/> / <see cref="ErrorCodes.User"/> code.</summary>
+public sealed class InvalidRoleOperationException(ErrorDefinition error, params object?[] args) : RoleException(error, args);
+
+public sealed class RoleInUseException(string roleName) : RoleException(ErrorCodes.Role.InUse, roleName);
+
+public sealed class CannotDeleteAdminRoleException() : RoleException(ErrorCodes.Role.AdminCannotBeDeleted);
+
+/// <summary>The administrator role always has every permission: its name, description and permissions cannot change.</summary>
+public sealed class AdminRoleLockedException() : RoleException(ErrorCodes.Role.AdminLocked);

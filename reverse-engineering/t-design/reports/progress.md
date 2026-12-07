@@ -15,4 +15,8 @@
 | 10 SRS & roadmap | Done | 11-srs, 12-roadmap | |
 | 11 QA & coverage | Done | coverage-report (PARTIAL), open-questions | |
 
-**Bước tiếp theo (2026-12-06):** chốt cách lấy dữ liệu để migrate (REST API public + HTML public — xem trả lời trong chat), rồi bắt đầu Giai đoạn 1. Shop hoãn. Nhắc: đổi mật khẩu quản trị.
+**Cập nhật 2026-12-06:** Giai đoạn 1 backend đã triển khai trong `ProjectCore` (migration `AddContentModule`, 15 bảng; import dữ liệu cũ; vai trò ADMIN/EDITOR; API gán role). Tài liệu 09/11/12 đã cập nhật theo code; thêm Q-041.
+
+**Cập nhật 2026-12-07:** FE site public và trang quản trị nội dung `/admin` (tiếng Việt, ẩn theo quyền ADMIN/EDITOR) đã xong và kiểm tra trên DB thử nghiệm — chi tiết ở `documentation/12-implementation-roadmap.md`.
+
+**Bước tiếp theo:** Việt hóa thông báo lỗi API, bổ sung nội dung/ảnh còn thiếu, triển khai staging. Shop hoãn. Nhắc: đổi mật khẩu quản trị.

@@ -1,6 +1,6 @@
 import api from "@/lib/api";
 import type { ApiResponse, PagedResult } from "@/types/api";
-import type { Role, CreateRoleRequest, UpdateRoleRequest } from "@/types/role";
+import type { Role, CreateRoleRequest, UpdateRoleRequest, PermissionModule } from "@/types/role";
 
 export interface RoleSearchParams {
   keyword?: string;
@@ -40,6 +40,20 @@ export const roleService = {
 
   delete: async (id: string) => {
     const response = await api.delete<ApiResponse>(`/api/roles/${id}`);
+    return response.data;
+  },
+
+  /** Replaces all permissions of the role (ROLES.SETPERMISSIONS). Refused for the administrator role (1305). */
+  setPermissions: async (id: string, permissionIds: string[]) => {
+    const response = await api.put<ApiResponse>(`/api/roles/${id}/permissions`, { permissionIds });
+    return response.data;
+  },
+};
+
+export const permissionService = {
+  /** All permissions grouped by module, Vietnamese names (PERMISSIONS.GETALL). */
+  getAll: async () => {
+    const response = await api.get<ApiResponse<PermissionModule[]>>("/api/permissions");
     return response.data;
   },
 };

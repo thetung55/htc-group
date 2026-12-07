@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
@@ -45,7 +46,7 @@ public sealed class UpdateCategoryHandler(
     {
         var entityName = CategoryRepositories.EntityName(command.Kind);
         var category = await repository.GetByIdAsync(command.Id, cancellationToken)
-                       ?? throw new ContentNotFoundException(entityName, command.Id);
+                       ?? throw new ContentNotFoundException(ErrorCodes.Category.NotFound, entityName);
         var slug = ContentSlugs.Resolve(command.Slug, command.Name);
         await CategoryRepositories.ValidateAsync(repository, entityName, command.Id, slug, command.ParentId, cancellationToken);
         category.UpdateDetails(command.Name, slug, command.Description, command.ParentId, command.SortOrder, command.UpdatedBy);

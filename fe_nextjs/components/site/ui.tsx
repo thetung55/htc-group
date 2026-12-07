@@ -1,0 +1,231 @@
+import Link from "next/link";
+import { ImageOff } from "lucide-react";
+import type { Category, PostListItem, ProductListItem } from "@/types/content";
+
+/* eslint-disable @next/next/no-img-element -- media are pre-sized WebP files served by the API under /uploads */
+
+export function MediaImage({ src, alt, className = "", eager = false }: {
+  src: string | null | undefined;
+  alt: string;
+  className?: string;
+  eager?: boolean;
+}) {
+  if (!src) {
+    return (
+      <div className={`flex items-center justify-center bg-site-surface text-site-muted ${className}`} role="img" aria-label={alt}>
+        <ImageOff size={28} aria-hidden />
+      </div>
+    );
+  }
+  return <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={className} />;
+}
+
+/** UI-004 replacement: page title band (the original per-page banner photos were not exported). */
+export function PageHero({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <div className="border-b border-site-line bg-[radial-gradient(ellipse_at_top,#3a2a00_0%,#050505_70%)]">
+      <div className="site-container py-12 text-center md:py-16">
+        <h1 className="text-3xl font-bold uppercase text-site-accent md:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-3 text-site-muted">{subtitle}</p>}
+      </div>
+    </div>
+  );
+}
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+/** UI-011 */
+export function Breadcrumb({ items }: { items: Crumb[] }) {
+  const all: Crumb[] = [{ label: "Trang chủ", href: "/" }, ...items];
+  return (
+    <nav aria-label="Breadcrumb" className="border-b border-site-line">
+      <ol className="site-container flex flex-wrap items-center gap-1 py-4 text-sm text-site-muted">
+        {all.map((c, i) => (
+          <li key={`${c.label}-${i}`} className="flex items-center gap-1">
+            {i > 0 && <span aria-hidden>/</span>}
+            {c.href && i < all.length - 1 ? (
+              <Link href={c.href} className="hover:text-site-accent">{c.label}</Link>
+            ) : (
+              <span className={i === all.length - 1 ? "text-white" : ""} aria-current={i === all.length - 1 ? "page" : undefined}>
+                {c.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** UI-006 */
+export function SectionTitle({ children, as: Tag = "h2" }: { children: React.ReactNode; as?: "h1" | "h2" }) {
+  return <Tag className="mb-8 text-center text-[26px] font-bold text-site-accent md:text-[30px]">{children}</Tag>;
+}
+
+export function ButtonLink({ href, children, variant = "primary", className = "" }: {
+  href: string;
+  children: React.ReactNode;
+  variant?: "primary" | "light";
+  className?: string;
+}) {
+  const style =
+    variant === "primary"
+      ? "bg-site-accent2 text-site-ink hover:bg-site-accent"
+      : "bg-white text-site-accent hover:bg-site-accent hover:text-site-ink";
+  return (
+    <Link href={href} className={`inline-block rounded-[7px] px-5 py-3 text-center text-sm font-medium transition-colors ${style} ${className}`}>
+      {children}
+    </Link>
+  );
+}
+
+export const productHref = (slug: string) => `/san-pham/${slug}/`;
+export const postHref = (slug: string) => `/${slug}/`;
+
+/** UI-007. `withExcerpt` = home page variant (spec excerpt + "Xem chi tiết"). */
+export function ProductCard({ product, withExcerpt = false }: { product: ProductListItem; withExcerpt?: boolean }) {
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-site-line bg-site-surface">
+      <Link href={productHref(product.slug)} className="block aspect-square overflow-hidden bg-black">
+        <MediaImage src={product.coverUrl} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+      </Link>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="text-base font-medium leading-snug text-white">
+          <Link href={productHref(product.slug)} className="hover:text-site-accent">{product.name}</Link>
+        </h3>
+        {withExcerpt && (
+          <>
+            {product.shortDescription && (
+              <p className="mt-2 line-clamp-3 text-sm leading-[22px] text-site-muted">{product.shortDescription}</p>
+            )}
+            <div className="mt-auto pt-3">
+              <ButtonLink href={productHref(product.slug)} className="w-full">Xem chi tiết</ButtonLink>
+            </div>
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** UI-008. Variants: home (excerpt + "Xem thêm"), project (grid + "Xem dự án"), list (image + title). */
+export function PostCard({ post, variant }: { post: PostListItem; variant: "home" | "project" | "list" }) {
+  const href = postHref(post.slug);
+  if (variant === "list") {
+    return (
+      <article className="flex gap-4 border-b border-site-line pb-4">
+        <Link href={href} className="block w-36 shrink-0 overflow-hidden rounded bg-black sm:w-48">
+          <MediaImage src={post.coverUrl} alt={post.title} className="aspect-[4/3] h-full w-full object-cover" />
+        </Link>
+        <div>
+          <h3 className="text-base font-medium uppercase leading-snug text-white">
+            <Link href={href} className="hover:text-site-accent">{post.title}</Link>
+          </h3>
+          {post.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{post.excerpt}</p>}
+        </div>
+      </article>
+    );
+  }
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-lg bg-site-surface">
+      <Link href={href} className="block aspect-square overflow-hidden bg-black">
+        <MediaImage src={post.coverUrl} alt={post.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+      </Link>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="text-base font-medium leading-snug text-white">
+          <Link href={href} className="hover:text-site-accent">{post.title}</Link>
+        </h3>
+        {variant === "home" && post.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{post.excerpt}</p>}
+        <div className="mt-auto pt-4">
+          <ButtonLink href={href} variant={variant === "home" ? "light" : "primary"}>
+            {variant === "home" ? "Xem thêm" : "Xem dự án"}
+          </ButtonLink>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** UI-010 */
+export function CategorySidebar({ title, categories, activeSlug, hrefFor, allHref, allLabel }: {
+  title: string;
+  categories: Category[];
+  activeSlug?: string;
+  hrefFor: (slug: string) => string;
+  allHref?: string;
+  allLabel?: string;
+}) {
+  const item = (label: string, href: string, active: boolean, count?: number) => (
+    <li key={href}>
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={`flex items-center justify-between border-b border-site-line px-3 py-3 text-sm transition-colors ${
+          active ? "bg-site-accent text-white" : "text-white hover:text-site-accent"
+        }`}
+      >
+        <span>{label}</span>
+        {count !== undefined && <span className={active ? "text-white" : "text-site-muted"}>({count})</span>}
+      </Link>
+    </li>
+  );
+  return (
+    <aside>
+      <h2 className="mb-4 text-[22px] font-bold text-site-accent md:text-[26px]">{title}</h2>
+      <ul>
+        {allHref && item(allLabel ?? "Tất cả", allHref, !activeSlug)}
+        {categories.map((c) => item(c.name, hrefFor(c.slug), c.slug === activeSlug, c.itemCount))}
+      </ul>
+    </aside>
+  );
+}
+
+/** UI-012 — links to {base} for page 1 and {base}page/{n}/ for the others (WordPress URL shape). */
+export function Pagination({ base, page, totalPages, query = "" }: {
+  base: string;
+  page: number;
+  totalPages: number;
+  query?: string;
+}) {
+  if (totalPages <= 1) return null;
+  const href = (n: number) => `${n <= 1 ? base : `${base}page/${n}/`}${query}`;
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
+    (n) => n === 1 || n === totalPages || Math.abs(n - page) <= 2,
+  );
+  const cell = "flex min-w-10 items-center justify-center rounded px-3 py-2 text-sm";
+  return (
+    <nav aria-label="Phân trang" className="mt-10 flex flex-wrap items-center justify-center gap-2">
+      {page > 1 && <Link href={href(page - 1)} className={`${cell} bg-site-accent text-site-ink`}>← Trước</Link>}
+      {pages.map((n, i) => (
+        <span key={n} className="flex items-center gap-2">
+          {i > 0 && n - pages[i - 1] > 1 && <span className="text-site-muted">…</span>}
+          {n === page ? (
+            <span aria-current="page" className={`${cell} bg-red-600 text-white`}>{n}</span>
+          ) : (
+            <Link href={href(n)} className={`${cell} bg-site-accent text-site-ink hover:bg-site-accent2`}>{n}</Link>
+          )}
+        </span>
+      ))}
+      {page < totalPages && <Link href={href(page + 1)} className={`${cell} bg-site-accent text-site-ink`}>Sau →</Link>}
+    </nav>
+  );
+}
+
+/** UI-024 */
+export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="py-16 text-center">
+      <p className="text-lg text-white">{title}</p>
+      {children && <div className="mt-3 text-site-muted">{children}</div>}
+    </div>
+  );
+}
+
+/** CMS HTML — sanitized server-side by the API before it is stored. */
+export function RichContent({ html, className = "" }: { html: string | null | undefined; className?: string }) {
+  if (!html) return null;
+  return <div className={`rich-content ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+}

@@ -3,6 +3,15 @@
 > **PROPOSED plan.** Ước lượng là tương đối (S ≤ 1 ngày, M 2–3 ngày, L 4–5 ngày cho 1 dev) và cần đánh giá lại sau khi trả lời câu hỏi mở.
 > Nền tảng: ProjectCore (ASP.NET Core 9 + Next.js 16) có sẵn trong repo.
 
+## Tiến độ (cập nhật 2026-12-07)
+- **Giai đoạn 1 backend: XONG** — TASK-001, TASK-002, TASK-003 (trừ sinh WebP), API cho TASK-020…023/030/032…034, import TASK-052; kiểm tra permission toàn cục; API gán role (`PUT /api/users/{id}/roles`). Đã chạy thử trên DB thử nghiệm: 59 + 17 + 11 kịch bản API đạt.
+- **FE site public: XONG (2026-12-07)** — `fe_nextjs/app/(site)`: trang chủ, Về chúng tôi, Liên hệ (form), Sản phẩm/danh mục/chi tiết, Thi công/Thiết kế/Tin tức/Chính sách, chi tiết bài, Download (+ `/danh-muc-download/{slug}`), tìm kiếm `/?s=`, 404, sitemap/robots. URL giữ dạng có `/` cuối như site gốc. Admin cũ chuyển sang `/admin`. Đã kiểm tra: 57 kịch bản HTTP + 16 kịch bản trình duyệt.
+- Còn thiếu (chờ cung cấp): logo, ảnh khối "Về HTC Light"/"Vì sao chọn"/chứng nhận, ảnh banner từng trang, nội dung 3 mốc timeline; bộ đếm truy cập footer chưa làm (Q-024).
+- **Trang quản trị nội dung `/admin`: XONG (2026-12-07)** — TASK-024 + banner/video/download. Tiếng Việt, giao diện tối có sẵn; menu, nút và trang ẩn theo quyền (`{CONTROLLER}.{ACTION}` lấy từ phiên đăng nhập). Gồm: bảng điều khiển (số liệu theo quyền), sản phẩm (trình soạn TipTap, thông số, album ảnh có thứ tự, ảnh đại diện, danh mục, xuất bản/nháp, SEO, bật trang chủ ngay trên danh sách), bài viết (loại, ghim, SEO), danh mục 3 loại (cây cha–con, ảnh cho danh mục sản phẩm), thư viện media (tải nhiều tệp có tiến trình, sửa alt, xóa), tài liệu tải về (tệp thư viện hoặc URL ngoài), banner, video, tin nhắn liên hệ (mở là chuyển "Đã xem", đổi trạng thái), người dùng (gán vai trò, tối thiểu 1) và vai trò. Đã kiểm tra bằng trình duyệt trên DB thử nghiệm: 100 kịch bản (ADMIN + EDITOR) đạt.
+- **Mã lỗi tiếng Việt + phân quyền đầy đủ: XONG (2026-12-07)** — kế hoạch và quyết định D1–D5 ở `ProjectCore/docs/plans/plan.md`. API trả `errorCode` + lỗi theo trường, mọi message tiếng Việt (`ProjectCore/docs/error-codes.md`); admin hiện "(mã N)" trong thông báo và gắn lỗi dưới ô nhập. Ma trận phân quyền theo module (gợi ý quyền phụ thuộc, ADMIN chỉ xem), tạo vai trò kèm quyền, số quyền/số người dùng, lọc người dùng theo vai trò, xem trước quyền khi gán vai trò; quyền mới áp dụng khi làm mới phiên (tự làm mới khi admin đổi quyền của chính mình, nút "Tải lại quyền"). Kiểm tra: unit 30, API 59 + 11 + 37, FE 57 + 16 + 100 + 24 kịch bản.
+- **Tiếp theo (đề xuất):** bổ sung nội dung/ảnh còn thiếu; lưu refresh token vào DB thay cho bộ nhớ (mất phiên khi khởi động lại API); triển khai thử (staging) và nhập dữ liệu thật.
+- Chưa làm ở backend: sinh WebP khi upload, URL tải ký có hạn (API-012), full-text index (đang dùng `LIKE`), trạng thái "chờ duyệt" (Q-041), lọc bài theo tác giả.
+
 ## Giai đoạn 0 — Xác nhận (trước khi code)
 | Task | Nội dung | Phụ thuộc |
 |---|---|---|
@@ -11,9 +20,9 @@
 ## Giai đoạn 1 — Nền tảng: quản trị, quyền, dữ liệu
 | Task | Nội dung | Trace | Size | Phụ thuộc |
 |---|---|---|---|---|
-| TASK-001 | Seed 2 vai trò: Admin (toàn quyền) và Người đăng tin (PRODUCT.*, PRODUCT_CATEGORY.*, POST.*, POST_CATEGORY.*, MEDIA.CREATE — được xuất bản) trên RBAC có sẵn | FR-080 | S | TASK-000 | Đã trả lời các câu hỏi chặn (2026-12-06) | — |
-| TASK-002 | Entity + migration ENT-001…021, index slug, full-text | 08-database-proposal | L | TASK-001 |
-| TASK-003 | Module Media: upload, kiểm tra MIME/dung lượng, sinh WebP, lưu trữ | API-106 | M | TASK-002 |
+| TASK-001 | ✅ Seed 2 vai trò: `ADMIN` (toàn quyền) và `EDITOR` = Người đăng tin (`PRODUCTS.*`, `PRODUCTCATEGORIES.*`, `POSTS.*`, `POSTCATEGORIES.*`, `MEDIA.GETALL/UPLOAD/UPDATE` — được xuất bản) + kiểm tra permission toàn cục | FR-080 | S | TASK-000 |
+| TASK-002 | ✅ Entity + migration (`AddContentModule`, 15 bảng; full-text chưa làm) ENT-001…021, index slug, full-text | 08-database-proposal | L | TASK-001 |
+| TASK-003 | ✅ (trừ sinh WebP) Module Media: upload, kiểm tra MIME/dung lượng, sinh WebP, lưu trữ | API-106 | M | TASK-002 |
 
 ## Giai đoạn 2 — Layout & design system
 | Task | Nội dung | Trace | Size |
@@ -63,7 +72,7 @@
 |---|---|---|---|
 | TASK-050 | Metadata, canonical, sitemap.xml, robots.txt, trang 404 | FR-070, FR-072 | S |
 | TASK-051 | Kiểm tra giữ nguyên URL: so khớp toàn bộ URL sitemap cũ với route mới (200), URL không còn nội dung (sample-page, trang shop) trả 404 | FR-071, FR-086 | S |
-| TASK-052 | Import dữ liệu đã xuất (`data-export/normalized/*.json` + `media/`, 2026-12-06: 58 sản phẩm, 46 bài, 16 danh mục, 10 file, 2 banner, 4 video, 692 media) vào DB mới; tách thông số đã có sẵn trong `specs` | Q-026 | L |
+| TASK-052 | ✅ Import (lệnh `import-legacy`; kết quả thử: 58 sản phẩm, 46 bài, 16 danh mục, 10 file, 2 banner, 4 video, 656 media) dữ liệu đã xuất (`data-export/normalized/*.json` + `media/`, 2026-12-06: 58 sản phẩm, 46 bài, 16 danh mục, 10 file, 2 banner, 4 video, 692 media) vào DB mới; tách thông số đã có sẵn trong `specs` | Q-026 | L |
 | TASK-053 | Test: unit (handler/validator), integration API, E2E Playwright cho AC-001…AC-012, Lighthouse | 11-srs §5 | L |
 | TASK-054 | Triển khai Docker, TLS, backup, giám sát | NFR-006, NFR-007 | M |
 

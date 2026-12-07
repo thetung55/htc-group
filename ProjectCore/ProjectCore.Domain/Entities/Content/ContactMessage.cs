@@ -1,5 +1,7 @@
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.ValueObjects.User;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.Entities.Content;
 
@@ -24,15 +26,15 @@ public class ContactMessage : DomainEntity<Guid>
         string? sourcePage, string? ipHash, string? userAgent, Guid createdBy) : base(id, createdBy)
     {
         // Required fields observed on the original form: Họ tên*, Email* (BR-001…003).
-        if (string.IsNullOrWhiteSpace(fullName)) throw new ArgumentException("Full name is required.");
-        if (fullName.Trim().Length > 150) throw new ArgumentException("Full name must be at most 150 characters.");
+        if (string.IsNullOrWhiteSpace(fullName)) throw new DomainValidationException(ErrorCodes.Common.Required, "Họ và tên");
+        if (fullName.Trim().Length > 150) throw new DomainValidationException(ErrorCodes.Common.MaxLength, "Họ và tên", 150);
 
         FullName = fullName.Trim();
         Email = new Email(email).Value;
-        Phone = Limit(phone, 30, "Phone");
-        Company = Limit(company, 200, "Company");
-        Message = Limit(message, 4000, "Message");
-        SourcePage = Limit(sourcePage, 500, "Source page");
+        Phone = Limit(phone, 30, "Số điện thoại");
+        Company = Limit(company, 200, "Công ty");
+        Message = Limit(message, 4000, "Nội dung");
+        SourcePage = Limit(sourcePage, 500, "Trang gửi");
         IpHash = ipHash;
         UserAgent = userAgent is { Length: > 500 } ? userAgent[..500] : userAgent;
     }
@@ -47,7 +49,7 @@ public class ContactMessage : DomainEntity<Guid>
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
         var v = value.Trim();
-        if (v.Length > max) throw new ArgumentException($"{field} must be at most {max} characters.");
+        if (v.Length > max) throw new DomainValidationException(ErrorCodes.Common.MaxLength, field, max);
         return v;
     }
 }

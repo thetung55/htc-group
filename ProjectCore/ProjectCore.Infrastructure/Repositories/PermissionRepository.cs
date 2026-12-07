@@ -32,6 +32,11 @@ namespace ProjectCore.Infrastructure.Repositories
                 .ToListAsync(ct);
         }
 
+        public async Task<IReadOnlyList<Permission>> GetAllForUpdateAsync(CancellationToken ct = default)
+        {
+            return await _context.Permissions.ToListAsync(ct);
+        }
+
         public async Task<IEnumerable<Guid>> GetExistingIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
         {
             var idList = ids.ToList();

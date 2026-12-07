@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Entities.Content;
@@ -17,7 +18,7 @@ public sealed class ProductWriter(
     {
         var slug = ContentSlugs.Resolve(input.Slug, input.Name);
         if (await productRepository.ExistsBySlugAsync(slug, product.Id, cancellationToken))
-            throw new SlugAlreadyExistsException("Product", slug.Value);
+            throw new SlugAlreadyExistsException(ErrorCodes.Product.SlugExists, slug.Value);
 
         await mediaRepository.EnsureMediaExistAsync([input.CoverMediaId], cancellationToken, imagesOnly: true);
         await mediaRepository.EnsureMediaExistAsync(input.ImageMediaIds.Select(x => (Guid?)x), cancellationToken, imagesOnly: true);

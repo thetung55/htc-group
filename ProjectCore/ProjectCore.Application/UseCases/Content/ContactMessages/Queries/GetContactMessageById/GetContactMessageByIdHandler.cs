@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -12,7 +13,7 @@ public sealed class GetContactMessageByIdHandler(IContactMessageRepository repos
     public async Task<ContactMessageDto> Handle(GetContactMessageByIdQuery query, CancellationToken cancellationToken)
     {
         var message = await repository.GetByIdAsync(query.Id, cancellationToken)
-                      ?? throw new ContentNotFoundException("Contact message", query.Id);
+                      ?? throw new ContentNotFoundException(ErrorCodes.Contact.NotFound);
         return message.ToDto();
     }
 }

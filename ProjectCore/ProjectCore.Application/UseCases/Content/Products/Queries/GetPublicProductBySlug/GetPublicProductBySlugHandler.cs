@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -14,7 +15,7 @@ public sealed class GetPublicProductBySlugHandler(IProductRepository productRepo
     {
         var product = await PublicSlug.FindAsync(query.Slug,
                           slug => productRepository.GetBySlugAsync(slug, publishedOnly: true, cancellationToken))
-                      ?? throw new ContentNotFoundException("Product", query.Slug);
+                      ?? throw new ContentNotFoundException(ErrorCodes.Product.NotFound);
         return product.ToDetail();
     }
 }

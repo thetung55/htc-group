@@ -1,5 +1,7 @@
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.ValueObjects.Content;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.Entities.Content;
 
@@ -39,23 +41,23 @@ public abstract class PublishableEntity : DomainEntity<Guid>
 
     public void SetSeo(string? seoTitle, string? seoDescription)
     {
-        SeoTitle = Clean(seoTitle, 255);
-        SeoDescription = Clean(seoDescription, 500);
+        SeoTitle = Clean(seoTitle, "Tiêu đề SEO", 255);
+        SeoDescription = Clean(seoDescription, "Mô tả SEO", 500);
     }
 
-    protected static string? Clean(string? value, int maxLength)
+    protected static string? Clean(string? value, string field, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
         var v = value.Trim();
-        if (v.Length > maxLength) throw new ArgumentException($"Value must be at most {maxLength} characters.");
+        if (v.Length > maxLength) throw new DomainValidationException(ErrorCodes.Common.MaxLength, field, maxLength);
         return v;
     }
 
     protected static string Required(string? value, string field, int maxLength)
     {
-        if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException($"{field} is required.");
+        if (string.IsNullOrWhiteSpace(value)) throw new DomainValidationException(ErrorCodes.Common.Required, field);
         var v = value.Trim();
-        if (v.Length > maxLength) throw new ArgumentException($"{field} must be at most {maxLength} characters.");
+        if (v.Length > maxLength) throw new DomainValidationException(ErrorCodes.Common.MaxLength, field, maxLength);
         return v;
     }
 }

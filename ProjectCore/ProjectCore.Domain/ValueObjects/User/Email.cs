@@ -4,6 +4,8 @@ using System.Linq;
 using System.Net.Mail;
 using System.Text;
 using System.Threading.Tasks;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.ValueObjects.User
 {
@@ -17,12 +19,12 @@ namespace ProjectCore.Domain.ValueObjects.User
         public Email(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException("Email is required.");
+                throw new DomainValidationException(ErrorCodes.Common.Required, "Email");
 
             var normalized = value.Trim().ToLowerInvariant();
 
             if (!IsValid(normalized))
-                throw new ArgumentException("Invalid email format.");
+                throw new DomainValidationException(ErrorCodes.Common.InvalidEmail, "Email");
 
             Value = normalized;
         }

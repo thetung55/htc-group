@@ -20,3 +20,10 @@ export interface LoginResponse {
   refreshToken: string;
   user: AuthUser;
 }
+
+/** POST /api/auth/refresh: the user's permissions are read again from the database. */
+export interface RefreshResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: AuthUser;
+}

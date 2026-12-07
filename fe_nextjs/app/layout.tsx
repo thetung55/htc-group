@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, JetBrains_Mono, Roboto } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
+import { company, SITE_URL } from "@/lib/site-config";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -22,9 +23,17 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500", "700"],
 });
 
+// Public site font (06-design-system: Roboto)
+const roboto = Roboto({
+  variable: "--font-roboto",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "ProjectCore — Admin Console",
-  description: "ProjectCore · User & Role Management System",
+  metadataBase: new URL(SITE_URL),
+  title: { default: company.name, template: `%s – ${company.name}` },
+  openGraph: { siteName: company.name, locale: "vi_VN", type: "website" },
 };
 
 export default function RootLayout({
@@ -34,10 +43,10 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${cormorant.variable} ${dmSans.variable} ${jetbrains.variable} h-full antialiased`}
+      lang="vi"
+      className={`${roboto.variable} ${cormorant.variable} ${dmSans.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-void text-chalk">
+      <body className="min-h-full flex flex-col">
         {children}
         <Toaster
           position="top-right"

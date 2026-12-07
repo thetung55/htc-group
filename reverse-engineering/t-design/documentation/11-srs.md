@@ -96,8 +96,8 @@
 ### 3.8 Quản trị (dựa trên khảo sát WP admin — EV-0401…0418)
 | ID | Yêu cầu | Ưu tiên |
 |---|---|---|
-| FR-080 | Đăng nhập quản trị bằng module JWT/RBAC có sẵn. 2 vai trò (Q-026): **Admin** — toàn quyền; **Người đăng tin** — quản lý sản phẩm, tin bài và danh mục của chúng, được tự xuất bản (CMS-001…005) | Must |
-| FR-081 | CRUD sản phẩm: tên, đường dẫn, mô tả ngắn, nội dung/thông số, ảnh đại diện, album nhiều ảnh, nhiều danh mục, trạng thái (nháp/chờ duyệt/xuất bản), ngày xuất bản; CRUD danh mục sản phẩm (tên, đường dẫn, cha, miêu tả, ảnh) — CMS-001, CMS-003 | Must |
+| FR-080 | Đăng nhập quản trị bằng module JWT/RBAC có sẵn. 2 vai trò (Q-026): **Admin** — toàn quyền; **Người đăng tin** — quản lý sản phẩm, tin bài và danh mục của chúng, được tự xuất bản (CMS-001…005). *Đã triển khai 2026-12-06: role `ADMIN` và `EDITOR` ("Người đăng tin"), quyền dạng `PRODUCTS.CREATE`; admin gán role qua `PUT /api/users/{id}/roles` (xem 09-api-proposal §3).* | Must |
+| FR-081 | CRUD sản phẩm: tên, đường dẫn, mô tả ngắn, nội dung/thông số, ảnh đại diện, album nhiều ảnh, nhiều danh mục, trạng thái (nháp/chờ duyệt/xuất bản), ngày xuất bản *(code hiện có 2 trạng thái Nháp/Xuất bản — "chờ duyệt" chưa làm, xem Q-041)*; CRUD danh mục sản phẩm (tên, đường dẫn, cha, miêu tả, ảnh) — CMS-001, CMS-003 | Must |
 | FR-082 | CRUD bài viết (dự án, thiết kế, tin tức, chính sách): tiêu đề, nội dung HTML, mô tả ngắn, ảnh đại diện, nhiều danh mục, ghim; CRUD danh mục bài viết — CMS-004, CMS-005 | Must |
 | FR-083 | CRUD file download: tiêu đề, ảnh, file (upload hoặc URL), loại file (13 giá trị), dung lượng (tự tính khi upload), nhiều danh mục; lượt tải chỉ đọc; CRUD danh mục download — CMS-006, CMS-007, BR-040 | Must |
 | FR-084 | Quản lý banner trang chủ (danh sách ảnh, sắp xếp) và thư viện video (file + tiêu đề) — CMS-008, CMS-009 (Admin). Footer, thông tin liên hệ, chỉ số, khối trang chủ **cố định trong code, không có màn hình quản trị** (Q-027) | Should |

@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
@@ -16,7 +17,7 @@ public sealed class DeleteProductHandler(
     public async Task<Unit> Handle(DeleteProductCommand command, CancellationToken cancellationToken)
     {
         var product = await productRepository.GetByIdAsync(command.Id, cancellationToken)
-                      ?? throw new ContentNotFoundException("Product", command.Id);
+                      ?? throw new ContentNotFoundException(ErrorCodes.Product.NotFound);
         productRepository.Remove(product);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation(LogEvents.ContentDeleted, "Product deleted. Id={Id} Slug={Slug} By={UserId}",

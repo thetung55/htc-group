@@ -14,8 +14,8 @@ import { Input } from "@/components/ui/input";
 import { PageLoading } from "@/components/ui/loading";
 
 const loginSchema = z.object({
-  userNameOrEmail: z.string().min(1, "Username or email is required"),
-  password: z.string().min(1, "Password is required"),
+  userNameOrEmail: z.string().min(1, "Vui lòng nhập tên đăng nhập hoặc email"),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu"),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
@@ -23,7 +23,9 @@ type LoginForm = z.infer<typeof loginSchema>;
 function LoginForm_() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = searchParams.get("returnUrl") || "/";
+  const requested = searchParams.get("returnUrl") ?? "";
+  // Only return to admin pages on this site (no open redirect).
+  const returnUrl = /^\/admin(\/|$)/.test(requested) ? requested : "/admin/";
   const { isAuthenticated, setAuth } = useAuthStore();
   const [loading, setLoading] = useState(false);
 
@@ -47,10 +49,10 @@ function LoginForm_() {
         const { accessToken, refreshToken, user } = response.data;
         setAuth(user, accessToken, refreshToken);
         document.cookie = `auth-token=${accessToken}; path=/; max-age=${60 * 60 * 24 * 7}`;
-        toast.success("Access granted");
+        toast.success("Đăng nhập thành công");
         router.push(returnUrl);
       } else {
-        toast.error(response.message || "Authentication failed");
+        toast.error(response.message || "Đăng nhập thất bại");
       }
     } catch (error: unknown) {
       toast.error(extractErrorMessage(error));
@@ -86,7 +88,7 @@ function LoginForm_() {
         {/* Top label */}
         <div className="relative z-10">
           <span className="text-[10px] uppercase tracking-[0.25em] text-gold">
-            ProjectCore
+            HTC Group
           </span>
         </div>
 
@@ -96,18 +98,18 @@ function LoginForm_() {
             className="text-[120px] leading-none font-light text-chalk opacity-[0.04] absolute -top-10 -left-4 pointer-events-none"
             style={{ fontFamily: "var(--font-cormorant)" }}
           >
-            PC
+            HTC
           </p>
           <h2
             className="text-5xl leading-tight text-chalk"
             style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300 }}
           >
-            Administration
+            Trang
             <br />
-            <span className="text-gold italic">Console</span>
+            <span className="text-gold italic">quản trị</span>
           </h2>
           <p className="mt-4 text-sm text-dim max-w-xs leading-relaxed">
-            Manage users, roles, and permissions with precision and clarity.
+            Quản lý sản phẩm, bài viết, media và tài khoản của website.
           </p>
         </div>
 
@@ -116,8 +118,7 @@ function LoginForm_() {
           className="relative z-10 text-[10px] text-ash space-y-1"
           style={{ fontFamily: "var(--font-jetbrains)" }}
         >
-          <p>SYS · v2025.1</p>
-          <p>STATUS · ONLINE</p>
+          <p>HTC GROUP · CMS</p>
         </div>
       </div>
 
@@ -131,44 +132,45 @@ function LoginForm_() {
                 className="text-gold text-xs font-bold"
                 style={{ fontFamily: "var(--font-jetbrains)" }}
               >
-                PC
+                HTC
               </span>
             </div>
             <span
               className="text-chalk text-lg"
               style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
             >
-              ProjectCore
+              HTC Group
             </span>
           </div>
 
           {/* Heading */}
           <div className="mb-10">
             <p className="text-[10px] uppercase tracking-[0.2em] text-gold mb-3">
-              Authentication
+              Xác thực
             </p>
             <h1
               className="text-4xl text-chalk leading-none"
               style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
             >
-              Sign In
+              Đăng nhập
             </h1>
             <p className="text-sm text-dim mt-2">
-              Enter your credentials to access the console.
+              Nhập tài khoản để vào trang quản trị.
             </p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
             <Input
-              label="Username or Email"
-              placeholder="admin@example.com"
+              label="Tên đăng nhập hoặc email"
+              autoComplete="username"
               error={errors.userNameOrEmail?.message}
               {...register("userNameOrEmail")}
             />
 
             <Input
-              label="Password"
+              label="Mật khẩu"
+              autoComplete="current-password"
               type="password"
               placeholder="••••••••"
               error={errors.password?.message}
@@ -182,7 +184,7 @@ function LoginForm_() {
                 className="w-full"
                 size="lg"
               >
-                {loading ? "Authenticating" : "Sign In"}
+                {loading ? "Đang đăng nhập" : "Đăng nhập"}
               </Button>
             </div>
           </form>
@@ -192,7 +194,7 @@ function LoginForm_() {
             className="mt-10 text-[10px] text-ash text-center tracking-widest uppercase"
             style={{ fontFamily: "var(--font-jetbrains)" }}
           >
-            ProjectCore · Secure Access
+            HTC Group · Khu vực quản trị
           </p>
         </div>
       </div>

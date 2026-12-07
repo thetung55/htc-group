@@ -5,131 +5,177 @@ namespace ProjectCore.Presentation.API.Models.Requests;
 
 public class PagedRequest
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Page must be at least 1.")]
+    [Display(Name = "Trang")]
+    [Range(1, int.MaxValue)]
     public int Page { get; set; } = 1;
 
-    [Range(1, 100, ErrorMessage = "PageSize must be between 1 and 100.")]
+    [Display(Name = "Số mục mỗi trang")]
+    [Range(1, 100)]
     public int PageSize { get; set; } = 20;
 }
 
 public sealed class GetContentListRequest : PagedRequest
 {
+    [Display(Name = "Từ khóa")]
     public string? Keyword { get; set; }
+    [Display(Name = "Danh mục")]
     public Guid? CategoryId { get; set; }
+    [Display(Name = "Trạng thái xuất bản")]
     public PublishStatus? PublishStatus { get; set; }
     /// <summary>PublishedAt, CreatedDate, UpdatedDate, Name/Title, SortOrder. Default: newest created first.</summary>
+    [Display(Name = "Sắp xếp theo")]
     public string? SortBy { get; set; }
+    [Display(Name = "Sắp xếp giảm dần")]
     public bool SortDescending { get; set; } = true;
 }
 
 public sealed class GetProductsRequest : PagedRequest
 {
+    [Display(Name = "Từ khóa")]
     public string? Keyword { get; set; }
+    [Display(Name = "Danh mục")]
     public Guid? CategoryId { get; set; }
+    [Display(Name = "Trạng thái xuất bản")]
     public PublishStatus? PublishStatus { get; set; }
+    [Display(Name = "Hiển thị trang chủ")]
     public bool? ShowOnHome { get; set; }
+    [Display(Name = "Sắp xếp theo")]
     public string? SortBy { get; set; }
+    [Display(Name = "Sắp xếp giảm dần")]
     public bool SortDescending { get; set; } = true;
 }
 
 public sealed class GetPostsRequest : PagedRequest
 {
+    [Display(Name = "Từ khóa")]
     public string? Keyword { get; set; }
+    [Display(Name = "Loại bài viết")]
     public PostType? Type { get; set; }
+    [Display(Name = "Danh mục")]
     public Guid? CategoryId { get; set; }
+    [Display(Name = "Trạng thái xuất bản")]
     public PublishStatus? PublishStatus { get; set; }
+    [Display(Name = "Sắp xếp theo")]
     public string? SortBy { get; set; }
+    [Display(Name = "Sắp xếp giảm dần")]
     public bool SortDescending { get; set; } = true;
 }
 
 public sealed class SetShowOnHomeRequest
 {
+    [Display(Name = "Hiển thị trang chủ")]
     public bool ShowOnHome { get; set; }
 }
 
 public sealed class SaveCategoryRequest
 {
+    [Display(Name = "Tên danh mục")]
     [Required, StringLength(200)]
     public string Name { get; set; } = default!;
 
     /// <summary>Optional; built from the name when empty.</summary>
+    [Display(Name = "Đường dẫn (slug)")]
     [StringLength(200)]
     public string? Slug { get; set; }
 
+    [Display(Name = "Mô tả")]
     [StringLength(2000)]
     public string? Description { get; set; }
 
+    [Display(Name = "Danh mục cha")]
     public Guid? ParentId { get; set; }
+    [Display(Name = "Thứ tự")]
     public int SortOrder { get; set; }
 
     /// <summary>Product categories only.</summary>
+    [Display(Name = "Ảnh")]
     public Guid? ImageMediaId { get; set; }
 }
 
 public sealed class SaveBannerRequest
 {
+    [Display(Name = "Ảnh banner")]
     [Required]
     public Guid MediaId { get; set; }
 
+    [Display(Name = "Tiêu đề")]
     [StringLength(255)]
     public string? Title { get; set; }
 
+    [Display(Name = "Liên kết")]
     [StringLength(1000)]
     public string? LinkUrl { get; set; }
 
+    [Display(Name = "Thứ tự")]
     public int SortOrder { get; set; }
+    [Display(Name = "Đang hiển thị")]
     public bool IsActive { get; set; } = true;
 }
 
 public sealed class SaveVideoRequest
 {
+    [Display(Name = "Tiêu đề")]
     [Required, StringLength(255)]
     public string Title { get; set; } = default!;
 
+    [Display(Name = "Tệp video")]
     [Required]
     public Guid VideoMediaId { get; set; }
 
+    [Display(Name = "Ảnh đại diện video")]
     public Guid? ThumbnailMediaId { get; set; }
+    [Display(Name = "Thứ tự")]
     public int SortOrder { get; set; }
+    [Display(Name = "Đang hiển thị")]
     public bool IsActive { get; set; } = true;
 }
 
 public sealed class GetMediaRequest
 {
+    [Display(Name = "Từ khóa")]
     public string? Keyword { get; set; }
     /// <summary>e.g. "image/", "video/", "application/pdf".</summary>
+    [Display(Name = "Loại tệp")]
     public string? MimeTypePrefix { get; set; }
 
+    [Display(Name = "Trang")]
     [Range(1, int.MaxValue)]
     public int Page { get; set; } = 1;
 
+    [Display(Name = "Số mục mỗi trang")]
     [Range(1, 100)]
     public int PageSize { get; set; } = 30;
 }
 
 public sealed class UploadMediaRequest
 {
+    [Display(Name = "Tệp")]
     [Required]
     public IFormFile File { get; set; } = default!;
 
+    [Display(Name = "Mô tả ảnh (alt)")]
     [StringLength(500)]
     public string? AltText { get; set; }
 }
 
 public sealed class UpdateMediaRequest
 {
+    [Display(Name = "Mô tả ảnh (alt)")]
     [StringLength(500)]
     public string? AltText { get; set; }
 }
 
 public sealed class GetContactMessagesRequest : PagedRequest
 {
+    [Display(Name = "Từ khóa")]
     public string? Keyword { get; set; }
+    [Display(Name = "Trạng thái")]
     public ContactMessageStatus? MessageStatus { get; set; }
 }
 
 public sealed class UpdateContactMessageStatusRequest
 {
+    [Display(Name = "Trạng thái")]
     [Required]
     public ContactMessageStatus MessageStatus { get; set; }
 }
@@ -137,22 +183,28 @@ public sealed class UpdateContactMessageStatusRequest
 /// <summary>Contact form (BR-001…004): full name and e-mail required; phone, company and message optional.</summary>
 public sealed class SubmitContactMessageRequest
 {
-    [Required(ErrorMessage = "Vui lòng nhập họ và tên."), StringLength(150)]
+    [Display(Name = "Họ và tên")]
+    [Required, StringLength(150)]
     public string FullName { get; set; } = default!;
 
-    [Required(ErrorMessage = "Vui lòng nhập email."), EmailAddress(ErrorMessage = "Email không hợp lệ."), StringLength(150)]
+    [Display(Name = "Email")]
+    [Required, EmailAddress, StringLength(150)]
     public string Email { get; set; } = default!;
 
+    [Display(Name = "Số điện thoại")]
     [StringLength(30)]
     public string? Phone { get; set; }
 
+    [Display(Name = "Công ty")]
     [StringLength(200)]
     public string? Company { get; set; }
 
+    [Display(Name = "Nội dung")]
     [StringLength(4000)]
     public string? Message { get; set; }
 
     /// <summary>Page the form was sent from (e.g. "/lien-he").</summary>
+    [Display(Name = "Trang gửi")]
     [StringLength(500)]
     public string? SourcePage { get; set; }
 }

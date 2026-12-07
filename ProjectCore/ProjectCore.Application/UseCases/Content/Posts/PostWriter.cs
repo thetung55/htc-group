@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Entities.Content;
@@ -14,12 +15,12 @@ public sealed class PostWriter(
 {
     public async Task ApplyAsync(Post post, PostInput input, Guid userId, CancellationToken cancellationToken)
     {
-        if (!Enum.IsDefined(input.Type)) throw new ArgumentException("Invalid post type.");
+        if (!Enum.IsDefined(input.Type)) throw new DomainValidationException(ErrorCodes.Post.InvalidType);
         var slug = ContentSlugs.Resolve(input.Slug, input.Title);
         if (ContentSlugs.ReservedPostSlugs.Contains(slug.Value))
-            throw new ArgumentException($"Slug '{slug.Value}' is reserved by a page of the website.");
+            throw new BusinessRuleException(ErrorCodes.Post.SlugReserved, slug.Value);
         if (await postRepository.ExistsBySlugAsync(slug, post.Id, cancellationToken))
-            throw new SlugAlreadyExistsException("Post", slug.Value);
+            throw new SlugAlreadyExistsException(ErrorCodes.Post.SlugExists, slug.Value);
 
         await mediaRepository.EnsureMediaExistAsync([input.CoverMediaId], cancellationToken, imagesOnly: true);
         await categoryRepository.EnsureCategoriesExistAsync(input.CategoryIds.Distinct().ToList(), cancellationToken);

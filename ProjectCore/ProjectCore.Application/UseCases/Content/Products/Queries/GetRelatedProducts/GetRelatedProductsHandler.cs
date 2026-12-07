@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
@@ -14,7 +15,7 @@ public sealed class GetRelatedProductsHandler(IProductRepository productReposito
     {
         var product = await PublicSlug.FindAsync(query.Slug,
                           slug => productRepository.GetBySlugAsync(slug, publishedOnly: true, cancellationToken))
-                      ?? throw new ContentNotFoundException("Product", query.Slug);
+                      ?? throw new ContentNotFoundException(ErrorCodes.Product.NotFound);
         var related = await productRepository.GetRelatedAsync(product, Math.Clamp(query.Limit, 1, 12), cancellationToken);
         return related.Select(p => p.ToListItem()).ToList();
     }

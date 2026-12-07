@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.ValueObjects.User
 {
@@ -20,7 +22,7 @@ namespace ProjectCore.Domain.ValueObjects.User
         public static Avatar FromUrl(string url)
         {
             if (!Uri.IsWellFormedUriString(url, UriKind.Absolute))
-                throw new ArgumentException("Invalid avatar URL");
+                throw new DomainValidationException(ErrorCodes.Common.InvalidUrl, "Ảnh đại diện");
 
             return new Avatar(url.Trim());
         }
@@ -28,7 +30,7 @@ namespace ProjectCore.Domain.ValueObjects.User
         public static Avatar FromFile(string path)
         {
             if (string.IsNullOrWhiteSpace(path))
-                throw new ArgumentException("Invalid avatar file path");
+                throw new DomainValidationException(ErrorCodes.Common.InvalidFormat, "Ảnh đại diện");
 
             return new Avatar(path.Trim());
         }

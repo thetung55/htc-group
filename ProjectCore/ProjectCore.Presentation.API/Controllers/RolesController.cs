@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectCore.Application.UseCases.Roles.Commands.CreateRole;
 using ProjectCore.Application.UseCases.Roles.Commands.DeleteRole;
+using ProjectCore.Application.UseCases.Roles.Commands.SetRolePermissions;
 using ProjectCore.Application.UseCases.Roles.Commands.UpdateRole;
 using ProjectCore.Application.UseCases.Roles.Queries.GetDataRoles;
 using ProjectCore.Application.UseCases.Roles.Queries.GetRoleById;
@@ -67,7 +68,7 @@ public class RolesController : ControllerBase
         }, cancellationToken);
 
         return CreatedAtAction(nameof(GetById), new { id = roleId },
-            ApiResponse<object>.Ok(new { id = roleId }, "Role created successfully"));
+            ApiResponse<object>.Ok(new { id = roleId }, SuccessMessages.Role.Created));
     }
 
     /// <summary>Update an existing role.</summary>
@@ -83,10 +84,26 @@ public class RolesController : ControllerBase
             Name          = request.Name,
             Description   = request.Description,
             UpdatedBy     = CurrentUserId,
-            PermissionIds = request.PermissionIds,
         }, cancellationToken);
 
-        return Ok(ApiResponse.Ok("Role updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Role.Updated));
+    }
+
+    /// <summary>Replace all permissions of a role (not allowed on the administrator role).</summary>
+    [HttpPut("{id:guid}/permissions")]
+    public async Task<IActionResult> SetPermissions(
+        Guid id,
+        [FromBody] SetRolePermissionsRequest request,
+        CancellationToken cancellationToken)
+    {
+        await _mediator.Send(new SetRolePermissionsCommand
+        {
+            RoleId        = id,
+            PermissionIds = request.PermissionIds,
+            UpdatedBy     = CurrentUserId,
+        }, cancellationToken);
+
+        return Ok(ApiResponse.Ok(SuccessMessages.Role.PermissionsUpdated));
     }
 
     /// <summary>Delete a role.</summary>
@@ -94,6 +111,6 @@ public class RolesController : ControllerBase
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await _mediator.Send(new DeleteRoleCommand { Id = id }, cancellationToken);
-        return Ok(ApiResponse.Ok("Role deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Role.Deleted));
     }
 }

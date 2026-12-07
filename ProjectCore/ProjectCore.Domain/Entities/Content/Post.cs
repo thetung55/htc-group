@@ -1,5 +1,7 @@
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.ValueObjects.Content;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.Entities.Content;
 
@@ -27,7 +29,7 @@ public class Post : PublishableEntity
     public Post(Guid id, string title, Slug slug, PostType type, Guid createdBy, Guid? authorId = null, int? legacyId = null)
         : base(id, slug, createdBy)
     {
-        Title = Required(title, "Title", TitleMaxLength);
+        Title = Required(title, "Tiêu đề", TitleMaxLength);
         Type = type;
         AuthorId = authorId;
         LegacyId = legacyId;
@@ -35,10 +37,10 @@ public class Post : PublishableEntity
 
     public void UpdateDetails(string title, Slug slug, PostType type, string? excerpt, string? contentHtml, bool isSticky, Guid updatedBy)
     {
-        Title = Required(title, "Title", TitleMaxLength);
+        Title = Required(title, "Tiêu đề", TitleMaxLength);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         Type = type;
-        Excerpt = Clean(excerpt, 2000);
+        Excerpt = Clean(excerpt, "Tóm tắt", 2000);
         ContentHtml = string.IsNullOrWhiteSpace(contentHtml) ? null : contentHtml;
         IsSticky = isSticky;
         MarkUpdated(updatedBy);

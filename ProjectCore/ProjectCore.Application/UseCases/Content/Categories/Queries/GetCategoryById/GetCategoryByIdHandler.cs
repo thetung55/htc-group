@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
@@ -23,7 +24,7 @@ public sealed class GetCategoryByIdHandler(CategoryRepositories repositories) : 
         CancellationToken cancellationToken) where T : CategoryBase
     {
         var category = await repository.GetByIdAsync(query.Id, cancellationToken)
-                       ?? throw new ContentNotFoundException(CategoryRepositories.EntityName(query.Kind), query.Id);
+                       ?? throw new ContentNotFoundException(ErrorCodes.Category.NotFound, CategoryRepositories.EntityName(query.Kind));
         return category.ToDto(await repository.CountItemsAsync(category.Id, cancellationToken));
     }
 }

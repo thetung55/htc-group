@@ -32,7 +32,7 @@ public sealed class CreateRoleHandler : IRequestHandler<CreateRoleCommand, Guid>
     public async Task<Guid> Handle(CreateRoleCommand command, CancellationToken cancellationToken)
     {
         if (await _roleRepository.ExistsByNameAsync(new RoleName(command.RoleName), cancellationToken))
-            throw new RoleNameAlreadyExistsException($"Role '{command.RoleName}' already exists.");
+            throw new RoleNameAlreadyExistsException(command.RoleName.Trim());
 
         if (command.PermissionIds.Count > 0)
         {

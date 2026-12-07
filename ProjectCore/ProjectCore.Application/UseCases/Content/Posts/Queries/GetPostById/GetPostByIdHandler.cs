@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -11,7 +12,7 @@ public sealed class GetPostByIdHandler(IPostRepository postRepository) : IReques
     public async Task<PostDetailDto> Handle(GetPostByIdQuery query, CancellationToken cancellationToken)
     {
         var post = await postRepository.GetByIdAsync(query.Id, cancellationToken)
-                   ?? throw new ContentNotFoundException("Post", query.Id);
+                   ?? throw new ContentNotFoundException(ErrorCodes.Post.NotFound);
         return post.ToDetail();
     }
 }

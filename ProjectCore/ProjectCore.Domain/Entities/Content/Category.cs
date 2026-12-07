@@ -1,4 +1,6 @@
 using ProjectCore.Domain.ValueObjects.Content;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.Entities.Content;
 
@@ -27,7 +29,7 @@ public abstract class CategoryBase : DomainEntity<Guid>
 
     public void UpdateDetails(string name, Slug slug, string? description, Guid? parentId, int sortOrder, Guid updatedBy)
     {
-        if (parentId == Id) throw new ArgumentException("A category cannot be its own parent.");
+        if (parentId == Id) throw new BusinessRuleException(ErrorCodes.Category.CircularParent);
         SetName(name);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
@@ -38,8 +40,8 @@ public abstract class CategoryBase : DomainEntity<Guid>
 
     private void SetName(string name)
     {
-        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Category name is required.");
-        if (name.Trim().Length > NameMaxLength) throw new ArgumentException($"Category name must be at most {NameMaxLength} characters.");
+        if (string.IsNullOrWhiteSpace(name)) throw new DomainValidationException(ErrorCodes.Common.Required, "Tên danh mục");
+        if (name.Trim().Length > NameMaxLength) throw new DomainValidationException(ErrorCodes.Common.MaxLength, "Tên danh mục", NameMaxLength);
         Name = name.Trim();
     }
 }

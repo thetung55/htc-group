@@ -30,7 +30,7 @@ export function FormSkeleton({ fields = 4 }: { fields?: number }) {
       {Array.from({ length: fields }).map((_, i) => (
         <div key={i}>
           <Skeleton className="h-2 w-20 mb-3" />
-          <Skeleton className="h-px w-full" style={{ height: "1px" }} />
+          <Skeleton className="h-px w-full" />
           <Skeleton className="h-7 w-full" />
         </div>
       ))}

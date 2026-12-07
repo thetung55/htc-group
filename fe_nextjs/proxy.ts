@@ -1,31 +1,22 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const publicPaths = ["/login"];
-
+// Only the admin area needs a login; the public site is open to everyone.
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
   const token = request.cookies.get("auth-token")?.value;
 
-  const isPublicPath = publicPaths.some((path) => pathname.startsWith(path));
-
-  // Not authenticated + accessing protected route → redirect to login
-  if (!token && !isPublicPath) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("returnUrl", pathname);
+  if (!token) {
+    const loginUrl = new URL("/login/", request.url);
+    loginUrl.searchParams.set("returnUrl", request.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Do NOT redirect authenticated users away from public pages here.
+  // Do NOT redirect authenticated users away from /login here.
   // Cookie and Zustand store can be out of sync (cookie exists but store cleared).
-  // Let the client-side handle "already authenticated → go to dashboard" to avoid redirect loops.
-
+  // The client handles "already authenticated → go to the admin" to avoid redirect loops.
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    // Match all paths except Next.js internals and static files
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/admin", "/admin/:path*"],
 };

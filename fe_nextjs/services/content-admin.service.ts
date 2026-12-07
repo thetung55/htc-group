@@ -1,0 +1,107 @@
+import api from "@/lib/api";
+import type { ApiResponse, PagedResult } from "@/types/api";
+import type {
+  AdminBanner, AdminCategory, AdminDownloadFile, AdminPostDetail, AdminPostListItem, AdminProductDetail,
+  AdminProductListItem, AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
+  MediaItem, PostInput, ProductInput, PublishStatus, SaveBanner, SaveCategory, SaveVideo,
+} from "@/types/admin-content";
+import type { PostType } from "@/types/content";
+
+type Params = Record<string, string | number | boolean | undefined | null>;
+
+/** Drops empty values so the API applies its defaults. */
+const clean = (p: Params) =>
+  Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+
+const get = async <T,>(url: string, params: Params = {}) =>
+  (await api.get<ApiResponse<T>>(url, { params: clean(params) })).data;
+const post = async <T,>(url: string, body?: unknown) => (await api.post<ApiResponse<T>>(url, body)).data;
+const put = async (url: string, body: unknown) => (await api.put<ApiResponse>(url, body)).data;
+const patch = async (url: string, body: unknown) => (await api.patch<ApiResponse>(url, body)).data;
+const del = async (url: string) => (await api.delete<ApiResponse>(url)).data;
+
+/** Same base for Create/Update/Delete/GetById on a REST resource. */
+function crud<TDetail, TInput>(base: string) {
+  return {
+    getById: (id: string) => get<TDetail>(`${base}/${id}`),
+    create: (body: TInput) => post<{ id: string }>(base, body),
+    update: (id: string, body: TInput) => put(`${base}/${id}`, body),
+    remove: (id: string) => del(`${base}/${id}`),
+  };
+}
+
+export interface ContentListParams extends Params {
+  keyword?: string;
+  categoryId?: string;
+  publishStatus?: PublishStatus;
+  sortBy?: string;
+  sortDescending?: boolean;
+  page?: number;
+  pageSize?: number;
+}
+
+const categoryBase: Record<CategoryKind, string> = {
+  product: "/api/admin/product-categories",
+  post: "/api/admin/post-categories",
+  download: "/api/admin/download-categories",
+};
+
+export const productAdmin = {
+  ...crud<AdminProductDetail, ProductInput>("/api/admin/products"),
+  list: (p: ContentListParams & { showOnHome?: boolean }) => get<PagedResult<AdminProductListItem>>("/api/admin/products", p),
+  setShowOnHome: (id: string, showOnHome: boolean) => patch(`/api/admin/products/${id}/show-on-home`, { showOnHome }),
+};
+
+export const postAdmin = {
+  ...crud<AdminPostDetail, PostInput>("/api/admin/posts"),
+  list: (p: ContentListParams & { type?: PostType }) => get<PagedResult<AdminPostListItem>>("/api/admin/posts", p),
+};
+
+export const downloadAdmin = {
+  ...crud<AdminDownloadFile, DownloadFileInput>("/api/admin/download-files"),
+  list: (p: ContentListParams) => get<PagedResult<AdminDownloadFile>>("/api/admin/download-files", p),
+};
+
+export const categoryAdmin = (kind: CategoryKind) => ({
+  ...crud<AdminCategory, SaveCategory>(categoryBase[kind]),
+  list: () => get<AdminCategory[]>(categoryBase[kind]),
+});
+
+export const mediaAdmin = {
+  list: (p: { keyword?: string; mimeTypePrefix?: string; page?: number; pageSize?: number }) =>
+    get<PagedResult<MediaItem>>("/api/admin/media", p),
+  upload: async (file: File, altText?: string, onProgress?: (percent: number) => void) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (altText) form.append("altText", altText);
+    const res = await api.post<ApiResponse<MediaItem>>("/api/admin/media", form, {
+      headers: { "Content-Type": "multipart/form-data" },
+      onUploadProgress: (e) => e.total && onProgress?.(Math.round((e.loaded / e.total) * 100)),
+    });
+    return res.data;
+  },
+  updateAlt: (id: string, altText: string | null) => put(`/api/admin/media/${id}`, { altText }),
+  remove: (id: string) => del(`/api/admin/media/${id}`),
+};
+
+export const bannerAdmin = {
+  list: () => get<AdminBanner[]>("/api/admin/banners"),
+  create: (b: SaveBanner) => post<{ id: string }>("/api/admin/banners", b),
+  update: (id: string, b: SaveBanner) => put(`/api/admin/banners/${id}`, b),
+  remove: (id: string) => del(`/api/admin/banners/${id}`),
+};
+
+export const videoAdmin = {
+  list: () => get<AdminVideo[]>("/api/admin/videos"),
+  create: (v: SaveVideo) => post<{ id: string }>("/api/admin/videos", v),
+  update: (id: string, v: SaveVideo) => put(`/api/admin/videos/${id}`, v),
+  remove: (id: string) => del(`/api/admin/videos/${id}`),
+};
+
+export const contactAdmin = {
+  list: (p: { keyword?: string; messageStatus?: ContactMessageStatus; page?: number; pageSize?: number }) =>
+    get<PagedResult<ContactMessage>>("/api/admin/contact-messages", p),
+  getById: (id: string) => get<ContactMessage>(`/api/admin/contact-messages/${id}`),
+  setStatus: (id: string, messageStatus: ContactMessageStatus) =>
+    patch(`/api/admin/contact-messages/${id}/status`, { messageStatus }),
+};

@@ -69,6 +69,24 @@ namespace ProjectCore.Infrastructure.Repositories
             _context.Users.Remove(user);
         }
 
+        public async Task<int> CountByRoleAsync(Guid roleId, CancellationToken cancellationToken = default)
+        {
+            // Users has a global filter (active only).
+            return await _context.Users.CountAsync(u => u.UserRoles.Any(r => r.RoleId == roleId), cancellationToken);
+        }
+
+        public async Task<IReadOnlyDictionary<Guid, int>> CountByRolesAsync(IEnumerable<Guid> roleIds, CancellationToken cancellationToken = default)
+        {
+            var ids = roleIds.Distinct().ToList();
+            if (ids.Count == 0) return new Dictionary<Guid, int>();
+            return await _context.Users
+                .SelectMany(u => u.UserRoles)
+                .Where(r => ids.Contains(r.RoleId))
+                .GroupBy(r => r.RoleId)
+                .Select(g => new { RoleId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.RoleId, x => x.Count, cancellationToken);
+        }
+
         public Task<User?> GetByUserNameOrEmailAsync(string userNameOrEmail, CancellationToken cancellationToken = default)
         {
             return _context.Users

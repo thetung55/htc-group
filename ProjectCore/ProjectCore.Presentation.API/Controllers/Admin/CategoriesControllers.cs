@@ -36,7 +36,7 @@ public abstract class CategoriesControllerBase(IMediator mediator, CategoryKind 
             ImageMediaId = request.ImageMediaId,
             CreatedBy = CurrentUserId,
         }, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id }, ApiResponse<object>.Ok(new { id }, "Category created successfully"));
+        return CreatedAtAction(nameof(GetById), new { id }, ApiResponse<object>.Ok(new { id }, SuccessMessages.Category.Created));
     }
 
     [HttpPut("{id:guid}")]
@@ -54,7 +54,7 @@ public abstract class CategoriesControllerBase(IMediator mediator, CategoryKind 
             ImageMediaId = request.ImageMediaId,
             UpdatedBy = CurrentUserId,
         }, cancellationToken);
-        return Ok(ApiResponse.Ok("Category updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Category.Updated));
     }
 
     /// <summary>Only empty categories (no items, no sub-categories) can be deleted.</summary>
@@ -62,7 +62,7 @@ public abstract class CategoriesControllerBase(IMediator mediator, CategoryKind 
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeleteCategoryCommand { Kind = kind, Id = id, DeletedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Category deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Category.Deleted));
     }
 }
 

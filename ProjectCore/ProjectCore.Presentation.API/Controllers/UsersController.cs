@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using ProjectCore.Application.UseCases.Roles.Queries.GetAllRoles;
 using ProjectCore.Application.UseCases.Users.Commands.CreateUser;
 using ProjectCore.Application.UseCases.Users.Commands.DeleteUser;
+using ProjectCore.Application.UseCases.Users.Commands.SetUserRoles;
 using ProjectCore.Application.UseCases.Users.Commands.UpdateUser;
 using ProjectCore.Application.UseCases.Users.Queries.GetDataUsers;
 using ProjectCore.Application.UseCases.Users.Queries.GetUserById;
@@ -80,7 +81,7 @@ public class UsersController : ControllerBase
         }, cancellationToken);
 
         return CreatedAtAction(nameof(GetById), new { id = userId },
-            ApiResponse<object>.Ok(new { id = userId }, "User created successfully"));
+            ApiResponse<object>.Ok(new { id = userId }, SuccessMessages.User.Created));
     }
 
     /// <summary>Update an existing user's profile.</summary>
@@ -102,7 +103,24 @@ public class UsersController : ControllerBase
             UpdatedBy   = CurrentUserId,
         }, cancellationToken);
 
-        return Ok(ApiResponse.Ok("User updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.User.Updated));
+    }
+
+    /// <summary>Replace the user's roles (e.g. assign EDITOR = "Người đăng tin").</summary>
+    [HttpPut("{id:guid}/roles")]
+    public async Task<IActionResult> SetRoles(
+        Guid id,
+        [FromBody] SetUserRolesRequest request,
+        CancellationToken cancellationToken)
+    {
+        await _mediator.Send(new SetUserRolesCommand
+        {
+            UserId    = id,
+            RoleIds   = request.RoleIds,
+            UpdatedBy = CurrentUserId,
+        }, cancellationToken);
+
+        return Ok(ApiResponse.Ok(SuccessMessages.User.RolesUpdated));
     }
 
     /// <summary>Delete a user by ID.</summary>
@@ -110,6 +128,6 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await _mediator.Send(new DeleteUserCommand { Id = id }, cancellationToken);
-        return Ok(ApiResponse.Ok("User deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.User.Deleted));
     }
 }

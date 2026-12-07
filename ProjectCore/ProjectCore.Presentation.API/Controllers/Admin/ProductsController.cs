@@ -41,14 +41,14 @@ public sealed class ProductsController(IMediator mediator) : AdminControllerBase
     public async Task<IActionResult> Create([FromBody] ProductInput request, CancellationToken cancellationToken)
     {
         var id = await Mediator.Send(new CreateProductCommand { Input = request, CreatedBy = CurrentUserId }, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id }, ApiResponse<object>.Ok(new { id }, "Product created successfully"));
+        return CreatedAtAction(nameof(GetById), new { id }, ApiResponse<object>.Ok(new { id }, SuccessMessages.Product.Created));
     }
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] ProductInput request, CancellationToken cancellationToken)
     {
         await Mediator.Send(new UpdateProductCommand { Id = id, Input = request, UpdatedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Product updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Product.Updated));
     }
 
     /// <summary>Toggle "Hiển thị trên trang chủ".</summary>
@@ -56,13 +56,13 @@ public sealed class ProductsController(IMediator mediator) : AdminControllerBase
     public async Task<IActionResult> SetShowOnHome(Guid id, [FromBody] SetShowOnHomeRequest request, CancellationToken cancellationToken)
     {
         await Mediator.Send(new SetProductShowOnHomeCommand { Id = id, ShowOnHome = request.ShowOnHome, UpdatedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Product updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Product.ShowOnHomeUpdated));
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeleteProductCommand { Id = id, DeletedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Product deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Product.Deleted));
     }
 }

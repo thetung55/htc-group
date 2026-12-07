@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using ProjectCore.Domain.Enums;
 
 namespace ProjectCore.Application.Dtos.Content;
@@ -12,12 +13,14 @@ public sealed record CategoryDto(
 
 public sealed record ImageDto(Guid MediaId, string Url, int SortOrder);
 
-public sealed record SpecDto(string? Label, string Value);
+public sealed record SpecDto(
+    [Display(Name = "Tên thông số")] string? Label,
+    [Display(Name = "Giá trị thông số")] string Value);
 
 public sealed record ProductListItemDto(
     Guid Id, string Name, string Slug, string? CoverUrl, bool ShowOnHome,
     PublishStatus PublishStatus, DateTime? PublishedAt, DateTime? UpdatedDate,
-    IReadOnlyList<CategoryRefDto> Categories);
+    IReadOnlyList<CategoryRefDto> Categories, string? ShortDescription = null);
 
 public sealed record ProductDetailDto(
     Guid Id, string Name, string Slug, string? ShortDescription, string? ContentHtml,

@@ -15,9 +15,11 @@ public sealed class ProductRepository(ApplicationDbContext context) : IProductRe
         .Include(x => x.Specs)
         .AsSplitQuery();
 
+    // The first gallery image is loaded as the card image for products without a cover.
     private IQueryable<Product> ListQuery => context.Products
         .Include(x => x.CoverMedia)
         .Include(x => x.Categories).ThenInclude(c => c.Category)
+        .Include(x => x.Images.OrderBy(i => i.SortOrder).Take(1)).ThenInclude(i => i.Media)
         .AsSplitQuery()
         .AsNoTracking();
 

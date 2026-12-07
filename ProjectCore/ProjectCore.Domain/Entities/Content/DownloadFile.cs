@@ -1,5 +1,7 @@
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.ValueObjects.Content;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.Entities.Content;
 
@@ -28,13 +30,13 @@ public class DownloadFile : PublishableEntity
     public DownloadFile(Guid id, string title, Slug slug, Guid createdBy, int? legacyId = null)
         : base(id, slug, createdBy)
     {
-        Title = Required(title, "Title", 255);
+        Title = Required(title, "Tiêu đề", 255);
         LegacyId = legacyId;
     }
 
     public void UpdateDetails(string title, Slug slug, int sortOrder, Guid updatedBy)
     {
-        Title = Required(title, "Title", 255);
+        Title = Required(title, "Tiêu đề", 255);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         SortOrder = sortOrder;
         MarkUpdated(updatedBy);
@@ -45,9 +47,9 @@ public class DownloadFile : PublishableEntity
     public void SetFile(Guid? fileMediaId, long? fileSizeBytes, string? externalUrl, DownloadFileType fileType)
     {
         if (fileMediaId.HasValue && !string.IsNullOrWhiteSpace(externalUrl))
-            throw new ArgumentException("Choose either an uploaded file or an external URL, not both.");
+            throw new DomainValidationException(ErrorCodes.Download.FileAndUrl);
         if (!string.IsNullOrWhiteSpace(externalUrl) && !Uri.TryCreate(externalUrl, UriKind.Absolute, out _))
-            throw new ArgumentException("External URL must be an absolute URL.");
+            throw new DomainValidationException(ErrorCodes.Common.InvalidUrl, "Liên kết ngoài");
 
         FileMediaId = fileMediaId;
         FileSizeBytes = fileMediaId.HasValue ? fileSizeBytes : null;

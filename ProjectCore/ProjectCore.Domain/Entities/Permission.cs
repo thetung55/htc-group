@@ -26,6 +26,14 @@ namespace ProjectCore.Domain.Entities;
             Action = action;
             Code = new PermissionCode(module, action);
         }
+
+        /// <summary>Vietnamese display name kept in sync with the permission catalog on every scan.</summary>
+        public bool SetDescription(string? description)
+        {
+            if (Description == description) return false;
+            Description = description;
+            return true;
+        }
     }
 
 

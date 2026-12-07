@@ -1,11 +1,15 @@
-import axios from "axios";
+import { createHttpClient } from "@/lib/http";
 import { useAuthStore } from "@/stores/auth-store";
+import type { ApiResponse } from "@/types/api";
+import type { RefreshResponse } from "@/types/auth";
 
-const api = axios.create({
+const api = createHttpClient({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+});
+
+// Plain client (no auth/refresh interceptors) for token refresh; empty baseURL = same origin (Next rewrites).
+const refreshClient = createHttpClient({
+  baseURL: process.env.NEXT_PUBLIC_API_URL || undefined,
 });
 
 // Request interceptor: attach access token
@@ -17,69 +21,55 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Response interceptor: auto refresh on 401
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (value: unknown) => void;
-  reject: (reason: unknown) => void;
-}> = [];
+let refreshing: Promise<void> | null = null;
 
-const processQueue = (error: unknown) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(undefined);
+/**
+ * Exchanges the tokens for new ones. The API reads the user's permissions again from the database,
+ * so this also applies role / permission changes to the logged-in user (the menu updates at once).
+ * Concurrent calls share one request. Rejects (and logs out) when the session can no longer be refreshed.
+ */
+export function refreshSession(): Promise<void> {
+  refreshing ??= (async () => {
+    const { accessToken, refreshToken, setSession, logout } = useAuthStore.getState();
+    if (!accessToken || !refreshToken) {
+      logout();
+      throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
     }
+    try {
+      const response = await refreshClient.post<ApiResponse<RefreshResponse>>(
+        "/api/auth/refresh",
+        { accessToken, refreshToken },
+      );
+      const { accessToken: newAccess, refreshToken: newRefresh, user } = response.data.data;
+      setSession(user, newAccess, newRefresh);
+    } catch (error) {
+      logout();
+      throw error;
+    }
+  })().finally(() => {
+    refreshing = null;
   });
-  failedQueue = [];
-};
+  return refreshing;
+}
 
+// Response interceptor: refresh once on 401, then replay the request.
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        }).then(() => api(originalRequest));
-      }
-
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
-      isRefreshing = true;
-
-      const { accessToken, refreshToken, setTokens, logout } =
-        useAuthStore.getState();
-
-      if (!refreshToken) {
-        logout();
+      if (!useAuthStore.getState().refreshToken) {
+        useAuthStore.getState().logout();
         return Promise.reject(error);
       }
-
       try {
-        const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/refresh`,
-          {
-            accessToken,
-            refreshToken,
-          }
-        );
-
-        const { accessToken: newAccess, refreshToken: newRefresh } =
-          response.data.data;
-        setTokens(newAccess, newRefresh);
-
-        processQueue(null);
-        return api(originalRequest);
+        await refreshSession();
       } catch (refreshError) {
-        processQueue(refreshError);
-        logout();
         return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
       }
+      return api(originalRequest);
     }
 
     return Promise.reject(error);

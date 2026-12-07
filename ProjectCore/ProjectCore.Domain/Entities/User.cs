@@ -78,6 +78,21 @@ public class User : DomainEntity<Guid>
     }
 
     /// <summary>
+    /// Thay toàn bộ danh sách vai trò của người dùng (phải còn ít nhất một vai trò).
+    /// </summary>
+    public void SetRoles(IEnumerable<Guid> roleIds, Guid updatedBy)
+    {
+        var wanted = roleIds.Distinct().ToList();
+        if (wanted.Count == 0)
+            throw new UserMustHaveAtLeastOneRoleException();
+
+        _userRoles.RemoveAll(x => !wanted.Contains(x.RoleId));
+        foreach (var roleId in wanted)
+            AssignRole(roleId, updatedBy);
+        MarkUpdated(updatedBy);
+    }
+
+    /// <summary>
     /// Xóa vai trò khỏi người dùng
     /// </summary>
     /// <param name="roleId"></param>

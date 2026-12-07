@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
@@ -18,15 +19,15 @@ public sealed class SaveVideoHandler(
     public async Task<Guid> Handle(SaveVideoCommand command, CancellationToken cancellationToken)
     {
         var videoMedia = await mediaRepository.GetByIdAsync(command.VideoMediaId, cancellationToken)
-                         ?? throw new ContentNotFoundException("Media", command.VideoMediaId);
+                         ?? throw new ContentNotFoundException(ErrorCodes.Media.NotFound);
         if (!videoMedia.MimeType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidMediaException($"Media '{videoMedia.FileName}' is not a video.");
+            throw new InvalidMediaException(ErrorCodes.Media.NotVideo, videoMedia.FileName);
         await mediaRepository.EnsureMediaExistAsync([command.ThumbnailMediaId], cancellationToken, imagesOnly: true);
 
         Video video;
         if (command.Id is { } id)
         {
-            video = await videoRepository.GetByIdAsync(id, cancellationToken) ?? throw new ContentNotFoundException("Video", id);
+            video = await videoRepository.GetByIdAsync(id, cancellationToken) ?? throw new ContentNotFoundException(ErrorCodes.Video.NotFound);
         }
         else
         {

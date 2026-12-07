@@ -1,6 +1,7 @@
 import api from "@/lib/api";
 import type { ApiResponse, PagedResult } from "@/types/api";
 import type { User, CreateUserRequest, UpdateUserRequest } from "@/types/user";
+import type { Role } from "@/types/role";
 
 export interface UserSearchParams {
   keyword?: string;
@@ -49,8 +50,14 @@ export const userService = {
 
   getRoles: async () => {
     const response = await api.get<
-      ApiResponse<Array<{ id: string; name: string; description?: string }>>
+      ApiResponse<Role[]>
     >("/api/users/roles");
+    return response.data;
+  },
+
+  /** Replaces all roles of a user (USERS.SETROLES). At least one role is required by the API. */
+  setRoles: async (id: string, roleIds: string[]) => {
+    const response = await api.put<ApiResponse>(`/api/users/${id}/roles`, { roleIds });
     return response.data;
   },
 };

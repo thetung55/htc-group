@@ -1,0 +1,210 @@
+// Admin content API shapes (ProjectCore /api/admin/*). Enums arrive as strings and are accepted as strings.
+import type { CategoryRef, PostType } from "./content";
+
+export type PublishStatus = "Draft" | "Published";
+export type ContactMessageStatus = "New" | "Read" | "Handled";
+export type DownloadFileType =
+  | "Pdf" | "Doc" | "Docx" | "Xls" | "Xlsx" | "Ppt" | "Pptx" | "Zip" | "Rar" | "Exe" | "Mp4" | "Avi" | "Other";
+export type CategoryKind = "product" | "post" | "download";
+
+export interface MediaItem {
+  id: string;
+  fileName: string;
+  url: string;
+  mimeType: string;
+  sizeBytes: number;
+  altText: string | null;
+  createdDate: string;
+}
+
+export interface AdminCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  parentId: string | null;
+  sortOrder: number;
+  imageMediaId: string | null;
+  imageUrl: string | null;
+  itemCount: number;
+}
+
+export interface SaveCategory {
+  name: string;
+  slug?: string | null;
+  description?: string | null;
+  parentId?: string | null;
+  sortOrder: number;
+  imageMediaId?: string | null;
+}
+
+export interface AdminProductListItem {
+  id: string;
+  name: string;
+  slug: string;
+  coverUrl: string | null;
+  showOnHome: boolean;
+  publishStatus: PublishStatus;
+  publishedAt: string | null;
+  updatedDate: string | null;
+  categories: CategoryRef[];
+}
+
+export interface Spec {
+  label: string | null;
+  value: string;
+}
+
+export interface AdminProductDetail {
+  id: string;
+  name: string;
+  slug: string;
+  shortDescription: string | null;
+  contentHtml: string | null;
+  coverMediaId: string | null;
+  coverUrl: string | null;
+  showOnHome: boolean;
+  sortOrder: number;
+  publishStatus: PublishStatus;
+  publishedAt: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  categories: CategoryRef[];
+  images: { mediaId: string; url: string; sortOrder: number }[];
+  specs: Spec[];
+}
+
+export interface ProductInput {
+  name: string;
+  slug?: string | null;
+  shortDescription?: string | null;
+  contentHtml?: string | null;
+  coverMediaId?: string | null;
+  imageMediaIds: string[];
+  categoryIds: string[];
+  specs: Spec[];
+  showOnHome: boolean;
+  sortOrder: number;
+  publish: boolean;
+  publishedAt?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+}
+
+export interface AdminPostListItem {
+  id: string;
+  title: string;
+  slug: string;
+  type: PostType;
+  excerpt: string | null;
+  coverUrl: string | null;
+  isSticky: boolean;
+  viewCount: number;
+  publishStatus: PublishStatus;
+  publishedAt: string | null;
+  updatedDate: string | null;
+  categories: CategoryRef[];
+}
+
+export interface AdminPostDetail extends AdminPostListItem {
+  contentHtml: string | null;
+  coverMediaId: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+}
+
+export interface PostInput {
+  title: string;
+  slug?: string | null;
+  type: PostType;
+  excerpt?: string | null;
+  contentHtml?: string | null;
+  coverMediaId?: string | null;
+  categoryIds: string[];
+  isSticky: boolean;
+  publish: boolean;
+  publishedAt?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+}
+
+export interface AdminDownloadFile {
+  id: string;
+  title: string;
+  slug: string;
+  coverMediaId: string | null;
+  coverUrl: string | null;
+  fileMediaId: string | null;
+  externalUrl: string | null;
+  fileUrl: string | null;
+  fileType: DownloadFileType;
+  fileSizeBytes: number | null;
+  downloadCount: number;
+  sortOrder: number;
+  publishStatus: PublishStatus;
+  publishedAt: string | null;
+  categories: CategoryRef[];
+}
+
+export interface DownloadFileInput {
+  title: string;
+  slug?: string | null;
+  coverMediaId?: string | null;
+  fileMediaId?: string | null;
+  externalUrl?: string | null;
+  fileType?: DownloadFileType | null;
+  categoryIds: string[];
+  sortOrder: number;
+  publish: boolean;
+  publishedAt?: string | null;
+}
+
+export interface AdminBanner {
+  id: string;
+  mediaId: string;
+  imageUrl: string | null;
+  title: string | null;
+  linkUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface SaveBanner {
+  mediaId: string;
+  title?: string | null;
+  linkUrl?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminVideo {
+  id: string;
+  title: string;
+  videoMediaId: string;
+  videoUrl: string | null;
+  thumbnailMediaId: string | null;
+  thumbnailUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface SaveVideo {
+  title: string;
+  videoMediaId: string;
+  thumbnailMediaId?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface ContactMessage {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+  message: string | null;
+  messageStatus: ContactMessageStatus;
+  sourcePage: string | null;
+  createdDate: string;
+  updatedDate: string | null;
+}

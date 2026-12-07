@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
@@ -16,10 +17,10 @@ public sealed class DeleteMediaHandler(
     public async Task<Unit> Handle(DeleteMediaCommand command, CancellationToken cancellationToken)
     {
         var media = await mediaRepository.GetByIdAsync(command.Id, cancellationToken)
-                    ?? throw new ContentNotFoundException("Media", command.Id);
+                    ?? throw new ContentNotFoundException(ErrorCodes.Media.NotFound);
 
         if (await mediaRepository.IsInUseAsync(media, cancellationToken))
-            throw new ContentInUseException("Media", media.FileName, "it is used by other content");
+            throw new ContentInUseException(ErrorCodes.Media.InUse, media.FileName);
 
         mediaRepository.Remove(media);
         await unitOfWork.SaveChangesAsync(cancellationToken);

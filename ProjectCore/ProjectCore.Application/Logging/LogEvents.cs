@@ -32,6 +32,7 @@ public static class LogEvents
     public static readonly EventId RoleCreated        = new(2001, "ROLE_CREATED");
     public static readonly EventId RoleUpdated        = new(2002, "ROLE_UPDATED");
     public static readonly EventId RoleDeleted        = new(2003, "ROLE_DELETED");
+    public static readonly EventId RolePermissionsSet = new(2004, "ROLE_PERMISSIONS_SET");
 
     // ── Role Queries ──────────────────────────────────────────── 2100-2199 ──
     public static readonly EventId RoleQueried        = new(2101, "ROLE_QUERIED");

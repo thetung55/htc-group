@@ -23,21 +23,21 @@ public sealed class BannersController(IMediator mediator) : AdminControllerBase(
     public async Task<IActionResult> Create([FromBody] SaveBannerRequest request, CancellationToken cancellationToken)
     {
         var id = await Mediator.Send(ToCommand(null, request), cancellationToken);
-        return Ok(ApiResponse<object>.Ok(new { id }, "Banner created successfully"));
+        return Ok(ApiResponse<object>.Ok(new { id }, SuccessMessages.Banner.Created));
     }
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] SaveBannerRequest request, CancellationToken cancellationToken)
     {
         await Mediator.Send(ToCommand(id, request), cancellationToken);
-        return Ok(ApiResponse.Ok("Banner updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Banner.Updated));
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeleteBannerCommand { Id = id, DeletedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Banner deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Banner.Deleted));
     }
 
     private SaveBannerCommand ToCommand(Guid? id, SaveBannerRequest r) => new()
@@ -64,21 +64,21 @@ public sealed class VideosController(IMediator mediator) : AdminControllerBase(m
     public async Task<IActionResult> Create([FromBody] SaveVideoRequest request, CancellationToken cancellationToken)
     {
         var id = await Mediator.Send(ToCommand(null, request), cancellationToken);
-        return Ok(ApiResponse<object>.Ok(new { id }, "Video created successfully"));
+        return Ok(ApiResponse<object>.Ok(new { id }, SuccessMessages.Video.Created));
     }
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] SaveVideoRequest request, CancellationToken cancellationToken)
     {
         await Mediator.Send(ToCommand(id, request), cancellationToken);
-        return Ok(ApiResponse.Ok("Video updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Video.Updated));
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeleteVideoCommand { Id = id, DeletedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Video deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Video.Deleted));
     }
 
     private SaveVideoCommand ToCommand(Guid? id, SaveVideoRequest r) => new()

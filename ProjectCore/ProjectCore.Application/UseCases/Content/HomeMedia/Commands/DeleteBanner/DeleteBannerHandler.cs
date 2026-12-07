@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
@@ -12,7 +13,7 @@ public sealed class DeleteBannerHandler(IBannerRepository repository, IUnitOfWor
 {
     public async Task<Unit> Handle(DeleteBannerCommand command, CancellationToken cancellationToken)
     {
-        var banner = await repository.GetByIdAsync(command.Id, cancellationToken) ?? throw new ContentNotFoundException("Banner", command.Id);
+        var banner = await repository.GetByIdAsync(command.Id, cancellationToken) ?? throw new ContentNotFoundException(ErrorCodes.Banner.NotFound);
         repository.Remove(banner);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation(LogEvents.ContentDeleted, "Banner deleted. Id={Id} By={UserId}", banner.Id, command.DeletedBy);

@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.ValueObjects.User
 {
@@ -19,10 +21,10 @@ namespace ProjectCore.Domain.ValueObjects.User
         public PhoneNumber(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException("Phone number is required.");
+                throw new DomainValidationException(ErrorCodes.Common.Required, "Số điện thoại");
 
             if (!PhoneRegex.IsMatch(value))
-                throw new ArgumentException("Invalid phone number.");
+                throw new DomainValidationException(ErrorCodes.Common.InvalidFormat, "Số điện thoại");
 
             Value = value;
         }

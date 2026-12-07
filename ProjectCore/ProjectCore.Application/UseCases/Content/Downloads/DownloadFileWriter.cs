@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Enums;
@@ -15,7 +16,7 @@ public sealed class DownloadFileWriter(
     {
         var slug = ContentSlugs.Resolve(input.Slug, input.Title);
         if (await downloadFileRepository.ExistsBySlugAsync(slug, file.Id, cancellationToken))
-            throw new SlugAlreadyExistsException("Download file", slug.Value);
+            throw new SlugAlreadyExistsException(ErrorCodes.Download.SlugExists, slug.Value);
 
         await mediaRepository.EnsureMediaExistAsync([input.CoverMediaId], cancellationToken, imagesOnly: true);
         await categoryRepository.EnsureCategoriesExistAsync(input.CategoryIds.Distinct().ToList(), cancellationToken);
@@ -25,11 +26,11 @@ public sealed class DownloadFileWriter(
         if (input.FileMediaId is { } fileMediaId)
         {
             var media = await mediaRepository.GetByIdAsync(fileMediaId, cancellationToken)
-                        ?? throw new ContentNotFoundException("Media", fileMediaId);
+                        ?? throw new ContentNotFoundException(ErrorCodes.Media.NotFound);
             size = media.SizeBytes;
             type ??= MediaRules.ToDownloadFileType(media.FileName);
         }
-        if (type is { } t && !Enum.IsDefined(t)) throw new ArgumentException("Invalid file type.");
+        if (type is { } t && !Enum.IsDefined(t)) throw new DomainValidationException(ErrorCodes.Download.InvalidFileType);
 
         file.UpdateDetails(input.Title, slug, input.SortOrder, userId);
         file.SetCover(input.CoverMediaId);

@@ -45,14 +45,14 @@ public sealed class MediaController(IMediator mediator) : AdminControllerBase(me
             AltText = request.AltText,
             CreatedBy = CurrentUserId,
         }, cancellationToken);
-        return Ok(ApiResponse<object>.Ok(media, "File uploaded successfully"));
+        return Ok(ApiResponse<object>.Ok(media, SuccessMessages.Media.Uploaded));
     }
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateMediaRequest request, CancellationToken cancellationToken)
     {
         await Mediator.Send(new UpdateMediaCommand { Id = id, AltText = request.AltText, UpdatedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Media updated successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Media.Updated));
     }
 
     /// <summary>Refused while the file is used by any content.</summary>
@@ -60,6 +60,6 @@ public sealed class MediaController(IMediator mediator) : AdminControllerBase(me
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeleteMediaCommand { Id = id, DeletedBy = CurrentUserId }, cancellationToken);
-        return Ok(ApiResponse.Ok("Media deleted successfully"));
+        return Ok(ApiResponse.Ok(SuccessMessages.Media.Deleted));
     }
 }

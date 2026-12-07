@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
@@ -24,13 +25,13 @@ public sealed class UploadMediaHandler(
         ArgumentNullException.ThrowIfNull(command.Content);
         var mimeType = MediaRules.GetMimeType(command.FileName);
         if (mimeType is null)
-            Reject(command, $"File type not allowed. Allowed: {string.Join(", ", MediaRules.Extensions)}.");
+            Reject(command, ErrorCodes.Media.TypeNotAllowed, string.Join(", ", MediaRules.Extensions));
         if (command.Length <= 0)
-            Reject(command, "File is empty.");
+            Reject(command, ErrorCodes.Media.Empty);
         if (command.Length > uploadConfig.MaxFileSizeBytes)
-            Reject(command, $"File is larger than {uploadConfig.MaxFileSizeBytes / 1024 / 1024} MB.");
+            Reject(command, ErrorCodes.Media.TooLarge, uploadConfig.MaxFileSizeBytes / 1024 / 1024);
         if (!await FileSignature.MatchesAsync(command.Content, mimeType!, cancellationToken))
-            Reject(command, "File content does not match its extension.");
+            Reject(command, ErrorCodes.Media.ContentMismatch);
 
         var now = DateTime.UtcNow;
         var relativePath = $"{now:yyyy}/{now:MM}/{MediaRules.SanitizeFileName(command.FileName)}";
@@ -55,10 +56,10 @@ public sealed class UploadMediaHandler(
         }
     }
 
-    private void Reject(UploadMediaCommand command, string reason)
+    private void Reject(UploadMediaCommand command, ErrorDefinition error, params object?[] args)
     {
-        logger.LogWarning(LogEvents.MediaRejected, "Upload rejected. FileName={FileName} Reason={Reason} By={UserId}",
-            command.FileName, reason, command.CreatedBy);
-        throw new InvalidMediaException(reason);
+        logger.LogWarning(LogEvents.MediaRejected, "Upload rejected. FileName={FileName} ErrorCode={ErrorCode} By={UserId}",
+            command.FileName, error.Code, command.CreatedBy);
+        throw new InvalidMediaException(error, args);
     }
 }

@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
@@ -36,12 +37,12 @@ public sealed class DeleteCategoryHandler(
     {
         var entityName = CategoryRepositories.EntityName(command.Kind);
         var category = await repository.GetByIdAsync(command.Id, cancellationToken)
-                       ?? throw new ContentNotFoundException(entityName, command.Id);
+                       ?? throw new ContentNotFoundException(ErrorCodes.Category.NotFound, entityName);
         if (await repository.HasChildrenAsync(category.Id, cancellationToken))
-            throw new ContentInUseException(entityName, category.Name, "it has sub-categories");
+            throw new ContentInUseException(ErrorCodes.Category.HasChildren, entityName, category.Name);
         var count = await repository.CountItemsAsync(category.Id, cancellationToken);
         if (count > 0)
-            throw new ContentInUseException(entityName, category.Name, $"{count} item(s) still belong to it");
+            throw new ContentInUseException(ErrorCodes.Category.HasItems, entityName, category.Name, count);
         repository.Remove(category);
     }
 }

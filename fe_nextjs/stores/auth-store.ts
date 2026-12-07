@@ -10,6 +10,8 @@ interface AuthState {
 
   setAuth: (user: AuthUser, accessToken: string, refreshToken: string) => void;
   setTokens: (accessToken: string, refreshToken: string) => void;
+  /** After a token refresh: new tokens + identity/permissions as now in the database. */
+  setSession: (user: AuthUser, accessToken: string, refreshToken: string) => void;
   logout: () => void;
   hasPermission: (permission: string) => boolean;
 }
@@ -32,6 +34,9 @@ export const useAuthStore = create<AuthState>()(
 
       setTokens: (accessToken, refreshToken) =>
         set({ accessToken, refreshToken }),
+
+      setSession: (user, accessToken, refreshToken) =>
+        set({ user, accessToken, refreshToken }),
 
       logout: () =>
         set({

@@ -1,3 +1,5 @@
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Home-page hero banner (the original stores only an ordered list of images).</summary>
@@ -21,7 +23,7 @@ public class Banner : DomainEntity<Guid>
     public void Update(Guid mediaId, string? title, string? linkUrl, int sortOrder, bool isActive, Guid updatedBy)
     {
         if (!string.IsNullOrWhiteSpace(linkUrl) && !Uri.TryCreate(linkUrl, UriKind.RelativeOrAbsolute, out _))
-            throw new ArgumentException("Invalid banner link.");
+            throw new DomainValidationException(ErrorCodes.Banner.InvalidLink);
         MediaId = mediaId;
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
         LinkUrl = string.IsNullOrWhiteSpace(linkUrl) ? null : linkUrl.Trim();
@@ -63,8 +65,8 @@ public class Video : DomainEntity<Guid>
 
     private void SetTitle(string title)
     {
-        if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("Video title is required.");
-        if (title.Trim().Length > 255) throw new ArgumentException("Video title must be at most 255 characters.");
+        if (string.IsNullOrWhiteSpace(title)) throw new DomainValidationException(ErrorCodes.Common.Required, "Tiêu đề video");
+        if (title.Trim().Length > 255) throw new DomainValidationException(ErrorCodes.Common.MaxLength, "Tiêu đề video", 255);
         Title = title.Trim();
     }
 }

@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -11,7 +12,7 @@ public sealed class GetProductByIdHandler(IProductRepository productRepository) 
     public async Task<ProductDetailDto> Handle(GetProductByIdQuery query, CancellationToken cancellationToken)
     {
         var product = await productRepository.GetByIdAsync(query.Id, cancellationToken)
-                      ?? throw new ContentNotFoundException("Product", query.Id);
+                      ?? throw new ContentNotFoundException(ErrorCodes.Product.NotFound);
         return product.ToDetail();
     }
 }

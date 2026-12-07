@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.ValueObjects.Content;
 
@@ -17,13 +19,13 @@ public sealed record Slug
     public Slug(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("Slug is required.");
+            throw new DomainValidationException(ErrorCodes.Common.Required, "Đường dẫn (slug)");
 
         var normalized = value.Trim().ToLowerInvariant();
         if (normalized.Length > MaxLength)
-            throw new ArgumentException($"Slug must be at most {MaxLength} characters.");
+            throw new DomainValidationException(ErrorCodes.Common.MaxLength, "Đường dẫn (slug)", MaxLength);
         if (!Pattern.IsMatch(normalized))
-            throw new ArgumentException($"Invalid slug '{value}'. Use lowercase letters, digits and single dashes.");
+            throw new DomainValidationException(ErrorCodes.Common.InvalidSlug, value);
 
         Value = normalized;
     }
@@ -32,7 +34,7 @@ public sealed record Slug
     public static Slug FromText(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
-            throw new ArgumentException("Cannot build a slug from an empty text.");
+            throw new DomainValidationException(ErrorCodes.Common.Required, "Đường dẫn (slug)");
 
         var decomposed = text.Trim().ToLowerInvariant().Replace('đ', 'd').Normalize(NormalizationForm.FormD);
         var sb = new StringBuilder(decomposed.Length);

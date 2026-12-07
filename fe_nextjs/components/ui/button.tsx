@@ -44,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || loading}
         className={`
-          inline-flex items-center justify-center
+          inline-flex items-center justify-center gap-2
           transition-all duration-150 cursor-pointer
           focus:outline-none focus-visible:ring-1 focus-visible:ring-gold focus-visible:ring-offset-1 focus-visible:ring-offset-void
           disabled:opacity-40 disabled:cursor-not-allowed
@@ -56,7 +56,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading && (
-          <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
         )}
         {children}
       </button>

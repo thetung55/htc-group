@@ -1,15 +1,15 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ProjectCore.Presentation.API.Models.Requests;
 
+/// <summary>Name / description only (null = unchanged). Permissions: PUT api/roles/{id}/permissions.</summary>
 public sealed class UpdateRoleRequest
 {
+    [Display(Name = "Tên vai trò")]
+    [StringLength(50)]
     public string? Name { get; set; }
-    public string? Description { get; set; }
 
-    /// <summary>
-    /// Danh sách permission ID mới cho role.
-    /// - null = không thay đổi permissions hiện tại.
-    /// - [] (empty) = xóa toàn bộ permissions.
-    /// - [id1, id2] = sync: thêm thiếu, xóa thừa.
-    /// </summary>
-    public List<Guid>? PermissionIds { get; set; }
+    [Display(Name = "Mô tả")]
+    [StringLength(500)]
+    public string? Description { get; set; }
 }

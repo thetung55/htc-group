@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Logging;
-using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
 
 namespace ProjectCore.Application.UseCases.Permissions.Scan;
@@ -28,24 +27,12 @@ public sealed class SyncPermissionsHandler : IRequestHandler<SyncPermissionsComm
 
     public async Task<Unit> Handle(SyncPermissionsCommand command, CancellationToken cancellationToken)
     {
-        var permissions = _scanner.Scan().ToList();
-        var newCount = 0;
-
-        foreach (var p in permissions)
-        {
-            if (await _repository.ExistsAsync(p.Module, p.Action, cancellationToken))
-                continue;
-
-            var permission = new Permission(Guid.NewGuid(), p.Module, p.Action, command.IssuedByUserId);
-            await _repository.AddAsync(permission, cancellationToken);
-            newCount++;
-        }
-
+        var result = await PermissionSynchronizer.SyncAsync(_scanner, _repository, command.IssuedByUserId, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(LogEvents.PermissionsSynced,
-            "Permissions synced. ScannedCount={ScannedCount} NewCount={NewCount} IssuedBy={IssuedBy}",
-            permissions.Count, newCount, command.IssuedByUserId);
+            "Permissions synced. ScannedCount={ScannedCount} NewCount={NewCount} RenamedCount={RenamedCount} IssuedBy={IssuedBy}",
+            result.Scanned, result.Added, result.Renamed, command.IssuedByUserId);
 
         return Unit.Value;
     }

@@ -1,0 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import { Download, FileText, FolderOpen, Loader2 } from "lucide-react";
+import { postPublic } from "@/lib/site-client";
+import type { Category, PublicDownloadFile } from "@/types/content";
+
+function formatSize(bytes: number | null) {
+  if (bytes === null || bytes === undefined) return "N/A";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** UI-016 — category tabs filter in place and keep ?category= in the URL (FR-030). */
+export function DownloadBrowser({ categories, files, initialCategory }: {
+  categories: Category[];
+  files: PublicDownloadFile[];
+  initialCategory?: string;
+}) {
+  const [active, setActive] = useState<string | undefined>(initialCategory);
+  const [items, setItems] = useState(files);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const select = (slug?: string) => {
+    setActive(slug);
+    setError(null);
+    const url = new URL(window.location.href);
+    if (slug) url.searchParams.set("category", slug);
+    else url.searchParams.delete("category");
+    window.history.replaceState(null, "", url);
+  };
+
+  const download = async (file: PublicDownloadFile) => {
+    setBusyId(file.id);
+    setError(null);
+    const r = await postPublic<{ url: string; downloadCount: number }>(`/downloads/${file.id}/download`);
+    setBusyId(null);
+    if (!r.success || !r.data?.url) {
+      setError(r.message || "Không tải được tài liệu. Vui lòng thử lại.");
+      return;
+    }
+    setItems((list) => list.map((f) => (f.id === file.id ? { ...f, downloadCount: r.data!.downloadCount } : f)));
+    // A new window opened after an await is often blocked as a popup, so download via a link click instead.
+    const a = document.createElement("a");
+    a.href = r.data.url;
+    a.download = "";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const visible = active ? items.filter((f) => f.categories.some((c) => c.slug === active)) : items;
+  const tabs = [{ slug: undefined as string | undefined, name: "Tất cả" }, ...categories.map((c) => ({ slug: c.slug as string | undefined, name: c.name }))];
+
+  return (
+    <div>
+      <div role="tablist" aria-label="Danh mục tài liệu" className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {tabs.map((t) => {
+          const selected = t.slug === active;
+          return (
+            <button
+              key={t.slug ?? "all"}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => select(t.slug)}
+              className={`flex flex-col items-center gap-2 rounded-lg border px-3 py-4 text-center text-sm transition-colors ${
+                selected ? "border-site-accent bg-site-accent text-site-ink" : "border-site-line bg-site-surface text-white hover:border-site-accent"
+              }`}
+            >
+              <FolderOpen size={22} aria-hidden />
+              <span className="font-medium">{t.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {error && <p role="alert" className="mb-4 rounded bg-red-900/40 px-4 py-3 text-sm text-red-200">{error}</p>}
+
+      {visible.length === 0 ? (
+        <p className="py-12 text-center text-site-muted">Chưa có tài liệu trong danh mục này.</p>
+      ) : (
+        <ul role="tabpanel" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((f) => (
+            <li key={f.id} className="flex flex-col rounded-lg border border-site-line bg-site-surface p-5">
+              <div className="flex gap-3">
+                <FileText size={36} className="shrink-0 text-[#FF6B35]" aria-hidden />
+                <div className="min-w-0">
+                  <h3 className="font-medium text-white">{f.title}</h3>
+                  <p className="mt-1 text-xs text-site-muted">
+                    {f.fileType.toUpperCase()} · {formatSize(f.fileSizeBytes)}
+                  </p>
+                  <p className="mt-1 text-xs text-site-muted">{f.downloadCount.toLocaleString("vi-VN")} lượt tải</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => download(f)}
+                disabled={!f.hasFile || busyId === f.id}
+                className="mt-4 flex items-center justify-center gap-2 rounded-[7px] bg-site-accent2 px-4 py-2.5 text-sm font-medium text-site-ink hover:bg-site-accent disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busyId === f.id ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Download size={16} aria-hidden />}
+                {f.hasFile ? "Tải xuống" : "Chưa có file"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

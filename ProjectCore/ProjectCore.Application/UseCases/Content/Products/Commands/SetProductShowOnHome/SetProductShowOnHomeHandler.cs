@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Exceptions;
@@ -11,7 +12,7 @@ public sealed class SetProductShowOnHomeHandler(IProductRepository productReposi
     public async Task<Unit> Handle(SetProductShowOnHomeCommand command, CancellationToken cancellationToken)
     {
         var product = await productRepository.GetByIdAsync(command.Id, cancellationToken)
-                      ?? throw new ContentNotFoundException("Product", command.Id);
+                      ?? throw new ContentNotFoundException(ErrorCodes.Product.NotFound);
         product.SetShowOnHome(command.ShowOnHome, command.UpdatedBy);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Unit.Value;

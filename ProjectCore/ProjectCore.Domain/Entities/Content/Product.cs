@@ -1,4 +1,6 @@
 using ProjectCore.Domain.ValueObjects.Content;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.Entities.Content;
 
@@ -31,15 +33,15 @@ public class Product : PublishableEntity
     public Product(Guid id, string name, Slug slug, Guid createdBy, int? legacyId = null)
         : base(id, slug, createdBy)
     {
-        Name = Required(name, "Product name", NameMaxLength);
+        Name = Required(name, "Tên sản phẩm", NameMaxLength);
         LegacyId = legacyId;
     }
 
     public void UpdateDetails(string name, Slug slug, string? shortDescription, string? contentHtml, int sortOrder, Guid updatedBy)
     {
-        Name = Required(name, "Product name", NameMaxLength);
+        Name = Required(name, "Tên sản phẩm", NameMaxLength);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
-        ShortDescription = Clean(shortDescription, 2000);
+        ShortDescription = Clean(shortDescription, "Mô tả ngắn", 2000);
         ContentHtml = string.IsNullOrWhiteSpace(contentHtml) ? null : contentHtml;
         SortOrder = sortOrder;
         MarkUpdated(updatedBy);

@@ -50,5 +50,11 @@ public interface IUserRepository
     
     Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Number of (active) users having the role.</summary>
+    Task<int> CountByRoleAsync(Guid roleId, CancellationToken cancellationToken = default);
+
+    /// <summary>Number of (active) users per role; roles without users are absent.</summary>
+    Task<IReadOnlyDictionary<Guid, int>> CountByRolesAsync(IEnumerable<Guid> roleIds, CancellationToken cancellationToken = default);
+
     Task<(IEnumerable<User> Data, int TotalCount)> GetDataAsync(UserSearch seach, CancellationToken cancellationToken = default);
 }
