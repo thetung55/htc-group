@@ -3,6 +3,7 @@ using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.ValueObjects.Content;
 using ProjectCore.Infrastructure.Persistence;
+using ProjectCore.Infrastructure.Repositories;
 
 namespace ProjectCore.Infrastructure.Repositories.Content;
 
@@ -35,8 +36,8 @@ public sealed class DownloadFileRepository(ApplicationDbContext context) : IDown
         }
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
-            var k = search.Keyword.Trim();
-            query = query.Where(x => x.Title.Contains(k));
+            var k = SearchPattern.Contains(search.Keyword.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.Title, k));
         }
 
         IQueryable<DownloadFile> sorted = search.SortBy switch
@@ -101,10 +102,10 @@ public sealed class ContactMessageRepository(ApplicationDbContext context) : ICo
         if (search.MessageStatus is { } status) query = query.Where(x => x.MessageStatus == status);
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
-            var k = search.Keyword.Trim();
-            query = query.Where(x => x.FullName.Contains(k) || x.Email.Contains(k)
-                                     || (x.Phone != null && x.Phone.Contains(k))
-                                     || (x.Company != null && x.Company.Contains(k)));
+            var k = SearchPattern.Contains(search.Keyword.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.FullName, k) || EF.Functions.ILike(x.Email, k)
+                                     || (x.Phone != null && EF.Functions.ILike(x.Phone, k))
+                                     || (x.Company != null && EF.Functions.ILike(x.Company, k)));
         }
         var (data, total) = await query.OrderByDescending(x => x.CreatedDate).ThenBy(x => x.Id).PageAsync(search, cancellationToken);
         return (data, total);

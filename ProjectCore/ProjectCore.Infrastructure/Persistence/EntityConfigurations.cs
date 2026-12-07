@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Enums;
@@ -49,6 +49,7 @@ public sealed class RoleConfiguration
         {
             u.Property(p => p.Value)
              .HasColumnName("Name")
+             .HasColumnType("citext")
              .IsRequired()
              .HasMaxLength(100);
             u.HasIndex(p => p.Value).IsUnique();
@@ -140,6 +141,7 @@ public sealed class UserConfiguration
         {
             u.Property(p => p.Value)
              .HasColumnName("UserName")
+             .HasColumnType("citext")
              .IsRequired()
              .HasMaxLength(100);
         });
@@ -149,6 +151,7 @@ public sealed class UserConfiguration
         {
             e.Property(p => p.Value)
              .HasColumnName("Email")
+             .HasColumnType("citext")
              .IsRequired()
              .HasMaxLength(150);
 

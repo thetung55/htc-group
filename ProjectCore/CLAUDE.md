@@ -13,7 +13,7 @@ Tài liệu này là **bộ quy tắc chính** cho Claude Code khi làm việc v
 | **Mục đích** | User & Role Management API — nền tảng quản lý người dùng, phân quyền theo role/permission |
 | **Kiến trúc** | Clean Architecture + CQRS (MediatR) + DDD tactical patterns |
 | **Framework** | ASP.NET Core 9 (Presentation), .NET 8 (Domain/Application/Infrastructure) |
-| **Database** | SQL Server (EF Core 9) |
+| **Database** | PostgreSQL 16 (EF Core 9 + Npgsql) |
 | **Auth** | JWT Bearer (HS256) + Refresh Token |
 | **Frontend** | Next.js (localhost:3000) |
 
@@ -315,7 +315,7 @@ Có thể đặt trong file `.env` ở root project (DotNetEnv load lúc startup
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=...;Database=ProjectCore;..."
+    "DefaultConnection": "Host=127.0.0.1;Port=5432;Database=htc_group;Username=...;Password=..."
   },
   "JwtSettings": {
     "SecretKey": "...",

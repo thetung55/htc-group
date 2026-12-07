@@ -68,15 +68,17 @@ namespace ProjectCore.Infrastructure.Repositories
 
             if (!string.IsNullOrWhiteSpace(search.Name))
             {
+                var name = SearchPattern.Contains(search.Name);
                 query = query.Where(x =>
-                    x.Name.Value.Contains(search.Name));
+                    EF.Functions.ILike(x.Name.Value, name));
             }
 
             if (!string.IsNullOrWhiteSpace(search.Keyword))
             {
+                var keyword = SearchPattern.Contains(search.Keyword);
                 query = query.Where(x => 
-                    x.Name.Value.Contains(search.Keyword) ||
-                    (x.Description != null && x.Description.Contains(search.Keyword)));
+                    EF.Functions.ILike(x.Name.Value, keyword) ||
+                    (x.Description != null && EF.Functions.ILike(x.Description, keyword)));
             }
 
             query = ApplySorting(query, search);

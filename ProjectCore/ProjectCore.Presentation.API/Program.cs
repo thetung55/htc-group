@@ -14,6 +14,8 @@ using ProjectCore.Application.UseCases.Content.Import.Commands.ImportLegacyConte
 using ProjectCore.Application.UseCases.Permissions.Scan;
 using ProjectCore.Application.UseCases.SeedData;
 using ProjectCore.Infrastructure;
+using ProjectCore.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using ProjectCore.Infrastructure.Services;
 using ProjectCore.Presentation.API.Authentication;
 using ProjectCore.Domain.Errors;
@@ -262,6 +264,31 @@ if (catalogProblems.Count > 0)
     throw new InvalidOperationException("Error catalog is invalid: " + string.Join(" ", catalogProblems));
 
 var app = builder.Build();
+
+// ========== Database migration (auto, DatabaseMigration:RunOnStartup) ==========
+// Applies pending EF Core migrations before seeding / importing. Fails fast: the API cannot run on an outdated schema.
+if (builder.Configuration.GetValue("DatabaseMigration:RunOnStartup", false))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    try
+    {
+        var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+        Log.Information("Database migration: {Count} pending migration(s) {Migrations}", pending.Count, pending);
+        await db.Database.MigrateAsync();
+        Log.Information("Database migration completed.");
+    }
+    catch (Exception ex)
+    {
+        Log.Fatal(ex, "Database migration FAILED on startup");
+        await Log.CloseAndFlushAsync();
+        return 1;
+    }
+}
+else
+{
+    Log.Information("Database migration on startup is disabled (DatabaseMigration:RunOnStartup=false).");
+}
 
 if (importMode)
 {

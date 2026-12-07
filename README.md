@@ -4,7 +4,7 @@ Hệ thống quản lý người dùng, vai trò và quyền (RBAC) theo **Clean
 
 [![.NET](https://img.shields.io/badge/.NET-9-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org/)
-[![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![License](https://img.shields.io/badge/license-private-lightgrey)](#)
 
 **Repo GitHub:** [tungk36dl/dotNetCore_API](https://github.com/tungk36dl/dotNetCore_API)
@@ -44,7 +44,7 @@ Hệ thống quản lý người dùng, vai trò và quyền (RBAC) theo **Clean
 
 | Thành phần | Stack |
 |------------|--------|
-| Backend | ASP.NET Core 9, CQRS (MediatR), EF Core 9, SQL Server |
+| Backend | ASP.NET Core 9, CQRS (MediatR), EF Core 9, PostgreSQL (Npgsql) |
 | Domain / Application / Infrastructure | .NET 8 |
 | Auth | JWT Bearer (HS256), BCrypt |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zustand, Axios, Zod |
@@ -67,7 +67,7 @@ flowchart LR
   API --> APP[Application<br/>MediatR CQRS]
   APP --> DOM[Domain]
   APP --> INF[Infrastructure]
-  INF --> DB[(SQL Server)]
+  INF --> DB[(PostgreSQL)]
   API --> OBS[Loki / Tempo / Prometheus]
   OBS --> GRAF[Grafana :3001]
 ```
@@ -99,14 +99,14 @@ Chi tiết convention: [PROJECT_RULES.md](./PROJECT_RULES.md).
 
 - [Git](https://git-scm.com/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) **hoặc**
-  - [.NET 9 SDK](https://dotnet.microsoft.com/download) + SQL Server
+  - [.NET 9 SDK](https://dotnet.microsoft.com/download) + PostgreSQL 16
   - [Node.js 20+](https://nodejs.org/) (khuyến nghị LTS)
 
 ---
 
 ## Chạy nhanh bằng Docker
 
-Khởi động API, SQL Server và stack quan sát từ thư mục `ProjectCore`:
+Khởi động API, PostgreSQL và stack quan sát từ thư mục `ProjectCore`:
 
 ```bash
 git clone https://github.com/tungk36dl/dotNetCore_API.git
@@ -118,7 +118,7 @@ docker compose up --build
 |---------|-----|
 | API | http://localhost:5036 |
 | Swagger | http://localhost:5036/swagger |
-| SQL Server | `localhost:1433` (sa / `YourStrong@Passw0rd`) |
+| PostgreSQL | `localhost:5433` (`htc` / `htc@2026`, DB `htc_group`) |
 | Grafana | http://localhost:3001 |
 | Prometheus | http://localhost:9090 |
 
@@ -146,7 +146,7 @@ Mở http://localhost:3000 — `NEXT_PUBLIC_API_URL` phải trỏ tới `http://
 
 ### 1. Database
 
-Tạo database (ví dụ `office_games`) trên SQL Server. Cập nhật connection string trong `appsettings.Development.json` **hoặc** biến môi trường `ConnectionStrings__DefaultConnection`.
+Tạo database (ví dụ `htc_group`) trên PostgreSQL. Cập nhật connection string trong `appsettings.Development.json` **hoặc** biến môi trường `DATABASE_URL` (`postgres://user:pass@host:5432/db`) / `ConnectionStrings__DefaultConnection`.
 
 Lần đầu clone, tạo file cấu hình local từ template:
 
@@ -202,7 +202,7 @@ ASP.NET Core merge theo thứ tự: `appsettings.json` → `appsettings.{Environ
 
 | Key | Mô tả |
 |-----|--------|
-| `ConnectionStrings:DefaultConnection` | SQL Server |
+| `DATABASE_URL` / `ConnectionStrings:DefaultConnection` | PostgreSQL (ưu tiên `DATABASE_URL` dạng `postgres://...`) |
 | `JwtSettings:SecretKey` | Khóa HS256 (≥ 32 ký tự) |
 | `JwtSettings:Issuer` / `Audience` | Issuer / audience JWT |
 | `JwtSettings:AccessTokenExpirationMinutes` | TTL access token |
@@ -212,7 +212,7 @@ ASP.NET Core merge theo thứ tự: `appsettings.json` → `appsettings.{Environ
 | `Loki:Uri` | Loki (để trống nếu không dùng) |
 | `Otel:Endpoint` | OTLP gRPC Tempo (ví dụ `http://localhost:4317`) |
 
-Biến môi trường kiểu Docker: `JwtSettings__SecretKey`, `ConnectionStrings__DefaultConnection`.
+Biến môi trường kiểu Docker: `JwtSettings__SecretKey`, `DATABASE_URL` hoặc `ConnectionStrings__DefaultConnection`.
 
 Có thể đặt file `.env` cạnh API (DotNetEnv): `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, …
 

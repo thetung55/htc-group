@@ -24,7 +24,7 @@ internal static class ContentMapping
         builder.Property(x => x.PublishStatus).IsRequired();
         builder.Property(x => x.SeoTitle).HasMaxLength(255);
         builder.Property(x => x.SeoDescription).HasMaxLength(500);
-        builder.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
+        builder.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
         builder.HasIndex(x => new { x.PublishStatus, x.PublishedAt });
     }
 
@@ -35,7 +35,7 @@ internal static class ContentMapping
         builder.Property(x => x.Name).HasMaxLength(CategoryBase.NameMaxLength).IsRequired();
         builder.MapSlug(x => x.Slug);
         builder.Property(x => x.Description).HasMaxLength(2000);
-        builder.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
+        builder.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
         builder.HasOne<T>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
     }
 }

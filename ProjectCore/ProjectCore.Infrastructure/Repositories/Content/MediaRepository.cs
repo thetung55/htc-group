@@ -3,6 +3,7 @@ using ProjectCore.Application.Common.Content;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Infrastructure.Persistence;
+using ProjectCore.Infrastructure.Repositories;
 
 namespace ProjectCore.Infrastructure.Repositories.Content;
 
@@ -45,9 +46,15 @@ public sealed class MediaRepository(ApplicationDbContext context) : IMediaReposi
     {
         var query = context.Media.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search.Keyword))
-            query = query.Where(x => x.FileName.Contains(search.Keyword) || (x.AltText != null && x.AltText.Contains(search.Keyword)));
+        {
+            var k = SearchPattern.Contains(search.Keyword);
+            query = query.Where(x => EF.Functions.ILike(x.FileName, k) || (x.AltText != null && EF.Functions.ILike(x.AltText, k)));
+        }
         if (!string.IsNullOrWhiteSpace(search.MimeTypePrefix))
-            query = query.Where(x => x.MimeType.StartsWith(search.MimeTypePrefix));
+        {
+            var prefix = SearchPattern.StartsWith(search.MimeTypePrefix);
+            query = query.Where(x => EF.Functions.ILike(x.MimeType, prefix));
+        }
         var (data, total) = await query.OrderByDescending(x => x.CreatedDate).ThenBy(x => x.Id).PageAsync(search, cancellationToken);
         return (data, total);
     }

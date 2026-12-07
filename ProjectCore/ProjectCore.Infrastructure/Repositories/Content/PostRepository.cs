@@ -3,6 +3,7 @@ using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.ValueObjects.Content;
 using ProjectCore.Infrastructure.Persistence;
+using ProjectCore.Infrastructure.Repositories;
 
 namespace ProjectCore.Infrastructure.Repositories.Content;
 
@@ -39,10 +40,10 @@ public sealed class PostRepository(ApplicationDbContext context) : IPostReposito
         }
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
-            var k = search.Keyword.Trim();
-            query = query.Where(x => x.Title.Contains(k)
-                                     || (x.Excerpt != null && x.Excerpt.Contains(k))
-                                     || (x.ContentHtml != null && x.ContentHtml.Contains(k)));
+            var k = SearchPattern.Contains(search.Keyword.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.Title, k)
+                                     || (x.Excerpt != null && EF.Functions.ILike(x.Excerpt, k))
+                                     || (x.ContentHtml != null && EF.Functions.ILike(x.ContentHtml, k)));
         }
 
         IQueryable<Post> sorted = search.SortBy == "Title"

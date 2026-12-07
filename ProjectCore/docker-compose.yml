@@ -1,20 +1,20 @@
 version: "3.9"
 
-# ─────────────────────────────────────────────────────────────────────────────
-#  ProjectCore — Full Observability Stack
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+#  ProjectCore â€” Full Observability Stack
 #
 #  Services:
-#    api         → ASP.NET Core 9 API   :5036
-#    sqlserver   → SQL Server 2022      :1433
-#    loki        → Log storage          :3100
-#    tempo       → Trace storage        :3200 (UI), :4317 (OTLP gRPC)
-#    prometheus  → Metrics storage      :9090
-#    grafana     → Dashboards           :3001   ← not 3000 (NextJS)
-# ─────────────────────────────────────────────────────────────────────────────
+#    api         â†’ ASP.NET Core 9 API   :5036
+#    postgres    â†’ PostgreSQL 16        :5433
+#    loki        â†’ Log storage          :3100
+#    tempo       â†’ Trace storage        :3200 (UI), :4317 (OTLP gRPC)
+#    prometheus  â†’ Metrics storage      :9090
+#    grafana     â†’ Dashboards           :3001   â† not 3000 (NextJS)
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 services:
 
-  # ── API ─────────────────────────────────────────────────────────────────────
+  # â”€â”€ API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   api:
     build:
       context: .
@@ -25,10 +25,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       # Database
-      ConnectionStrings__DefaultConnection: >-
-        Server=sqlserver,1433;Database=office_games;
-        User Id=sa;Password=YourStrong@Passw0rd;
-        TrustServerCertificate=True;MultipleActiveResultSets=True
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=htc_group;Username=htc;Password=htc@2026"
+      DatabaseMigration__RunOnStartup: "true"
       # JWT
       JwtSettings__SecretKey: "YourSuperSecretKeyThatIsAtLeast32CharactersLong!@#$2026"
       JwtSettings__Issuer: "ProjectCore.API"
@@ -48,7 +46,7 @@ services:
       Cors__AllowedOrigins__0: "http://localhost:3000"
       Cors__AllowedOrigins__1: "https://localhost:3000"
     depends_on:
-      sqlserver:
+      postgres:
         condition: service_healthy
       loki:
         condition: service_started
@@ -58,29 +56,29 @@ services:
     networks:
       - observability
 
-  # ── SQL Server ───────────────────────────────────────────────────────────────
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: projectcore-sqlserver
+  # â”€â”€ PostgreSQL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  postgres:
+    image: postgres:16
+    container_name: projectcore-postgres-htc
     ports:
-      - "1433:1433"
+      - "5433:5432"   # 5433 host â€” 5432 is used by the local Postgres container
     environment:
-      SA_PASSWORD: "YourStrong@Passw0rd"
-      ACCEPT_EULA: "Y"
-      MSSQL_PID: "Express"
+      POSTGRES_DB: htc_group
+      POSTGRES_USER: htc
+      POSTGRES_PASSWORD: "htc@2026"
     volumes:
-      - sqlserver_data:/var/opt/mssql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "YourStrong@Passw0rd" -Q "SELECT 1" -No
+      test: ["CMD-SHELL", "pg_isready -U htc -d htc_group"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+      start_period: 10s
     restart: unless-stopped
     networks:
       - observability
 
-  # ── Grafana Loki (log storage) ───────────────────────────────────────────────
+  # â”€â”€ Grafana Loki (log storage) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   loki:
     image: grafana/loki:3.0.0
     container_name: projectcore-loki
@@ -94,7 +92,7 @@ services:
     networks:
       - observability
 
-  # ── Grafana Tempo (trace storage) ────────────────────────────────────────────
+  # â”€â”€ Grafana Tempo (trace storage) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   tempo:
     image: grafana/tempo:latest
     container_name: projectcore-tempo
@@ -110,7 +108,7 @@ services:
     networks:
       - observability
 
-  # ── Prometheus (metrics storage) ─────────────────────────────────────────────
+  # â”€â”€ Prometheus (metrics storage) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   prometheus:
     image: prom/prometheus:latest
     container_name: projectcore-prometheus
@@ -126,12 +124,12 @@ services:
     networks:
       - observability
 
-  # ── Grafana (dashboards) ─────────────────────────────────────────────────────
+  # â”€â”€ Grafana (dashboards) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   grafana:
     image: grafana/grafana:latest
     container_name: projectcore-grafana
     ports:
-      - "3001:3000"   # 3001 host — avoids conflict with NextJS on 3000
+      - "3001:3000"   # 3001 host â€” avoids conflict with NextJS on 3000
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
@@ -148,15 +146,15 @@ services:
     networks:
       - observability
 
-# ── Volumes ──────────────────────────────────────────────────────────────────
+# â”€â”€ Volumes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 volumes:
-  sqlserver_data:
+  postgres_data:
   loki_data:
   tempo_data:
   prometheus_data:
   grafana_data:
 
-# ── Networks ─────────────────────────────────────────────────────────────────
+# â”€â”€ Networks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 networks:
   observability:
     driver: bridge

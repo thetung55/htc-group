@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Interfaces;
 using ProjectCore.Domain.Interfaces.UserRepository;
@@ -122,21 +122,24 @@ namespace ProjectCore.Infrastructure.Repositories
 
             if (!string.IsNullOrWhiteSpace(search.UserName))
             {
+                var userName = SearchPattern.Contains(search.UserName);
                 query = query.Where(x =>
-                    x.UserName.Value.Contains(search.UserName));
+                    EF.Functions.ILike(x.UserName.Value, userName));
             }
 
             if (!string.IsNullOrWhiteSpace(search.Email))
             {
+                var email = SearchPattern.Contains(search.Email);
                 query = query.Where(x =>
-                    x.Email.Value.Contains(search.Email));
+                    EF.Functions.ILike(x.Email.Value, email));
             }
 
             if (!string.IsNullOrWhiteSpace(search.FullName))
             {
+                var fullName = SearchPattern.Contains(search.FullName);
                 query = query.Where(x =>
                     x.FullName != null &&
-                    x.FullName.Value.Contains(search.FullName));
+                    EF.Functions.ILike(x.FullName.Value, fullName));
             }
 
             if (!string.IsNullOrWhiteSpace(search.Gender) &&
@@ -147,9 +150,10 @@ namespace ProjectCore.Infrastructure.Repositories
 
             if (!string.IsNullOrWhiteSpace(search.Keyword))
             {
-                query = query.Where(x => x.UserName.Value.Contains(search.Keyword)
-                                      || x.Email.Value.Contains(search.Keyword)
-                                      || (x.FullName != null && x.FullName.Value.Contains(search.Keyword)));
+                var keyword = SearchPattern.Contains(search.Keyword);
+                query = query.Where(x => EF.Functions.ILike(x.UserName.Value, keyword)
+                                      || EF.Functions.ILike(x.Email.Value, keyword)
+                                      || (x.FullName != null && EF.Functions.ILike(x.FullName.Value, keyword)));
             }
 
             if (search.RoleId.HasValue)

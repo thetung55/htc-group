@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,8 +26,8 @@ namespace ProjectCore.Infrastructure
             string? contentRootPath = null)
         {
             services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(
-                    configuration.GetConnectionString("DefaultConnection"),
+                options.UseNpgsql(
+                    PostgresConnectionString.Resolve(configuration),
                     b => b.MigrationsAssembly("ProjectCore.Infrastructure")
                     ));
 

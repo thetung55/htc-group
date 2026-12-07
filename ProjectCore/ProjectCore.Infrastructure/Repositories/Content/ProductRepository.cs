@@ -3,6 +3,7 @@ using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.ValueObjects.Content;
 using ProjectCore.Infrastructure.Persistence;
+using ProjectCore.Infrastructure.Repositories;
 
 namespace ProjectCore.Infrastructure.Repositories.Content;
 
@@ -48,10 +49,10 @@ public sealed class ProductRepository(ApplicationDbContext context) : IProductRe
         }
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
-            var k = search.Keyword.Trim();
-            query = query.Where(x => x.Name.Contains(k)
-                                     || (x.ShortDescription != null && x.ShortDescription.Contains(k))
-                                     || (x.ContentHtml != null && x.ContentHtml.Contains(k)));
+            var k = SearchPattern.Contains(search.Keyword.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.Name, k)
+                                     || (x.ShortDescription != null && EF.Functions.ILike(x.ShortDescription, k))
+                                     || (x.ContentHtml != null && EF.Functions.ILike(x.ContentHtml, k)));
         }
 
         IQueryable<Product> sorted = search.SortBy switch
