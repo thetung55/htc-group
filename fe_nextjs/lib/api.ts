@@ -1,15 +1,17 @@
-import { createHttpClient } from "@/lib/http";
+import { createHttpClient, normalizeBaseUrl } from "@/lib/http";
 import { useAuthStore } from "@/stores/auth-store";
 import type { ApiResponse } from "@/types/api";
 import type { RefreshResponse } from "@/types/auth";
 
+const apiBaseUrl = normalizeBaseUrl(process.env.NEXT_PUBLIC_API_URL) || undefined;
+
 const api = createHttpClient({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: apiBaseUrl,
 });
 
 // Plain client (no auth/refresh interceptors) for token refresh; empty baseURL = same origin (Next rewrites).
 const refreshClient = createHttpClient({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || undefined,
+  baseURL: apiBaseUrl,
 });
 
 // Request interceptor: attach access token

@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using DotNetEnv;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
@@ -192,10 +193,23 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
+// ========== Forwarded Headers (reverse proxy: Cloud Run / Render / Nginx / Azure) ==========
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Cloud proxies sit on dynamic internal IPs, so clear the loopback-only defaults.
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // ========== CORS ==========
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>();
+    .Get<string[]>()
+    ?.Select(o => o.Trim().TrimEnd('/'))
+    .Where(o => !string.IsNullOrEmpty(o))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
 
 if (allowedOrigins is null or { Length: 0 })
 {
@@ -332,6 +346,9 @@ using (var scope = app.Services.CreateScope())
 }
 
 // ========== Middleware Pipeline ==========
+// Must run first so Request.Scheme and RemoteIpAddress reflect X-Forwarded-Proto/For behind a reverse proxy.
+app.UseForwardedHeaders();
+
 app.UseSerilogRequestLogging(o =>
 {
     o.EnrichDiagnosticContext = (diag, http) =>
@@ -355,11 +372,11 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseMiddleware<ExceptionMiddleware>();
-
-// CORS before HttpsRedirection — preflight OPTIONS must receive CORS headers,
-// not a 307 redirect, or the browser will reject the response.
+// CORS before ExceptionMiddleware and HttpsRedirection:
+// - preflight OPTIONS must receive CORS headers, not a 307 redirect
+// - error responses from ExceptionMiddleware retain the CORS headers already set here
 app.UseCors("NextJs");
+app.UseMiddleware<ExceptionMiddleware>();
 
 // ========== Uploaded media: /uploads/... ==========
 var uploadsRoot = app.Services.GetRequiredService<LocalFileStorage>().RootPath;

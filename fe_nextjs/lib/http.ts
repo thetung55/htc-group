@@ -3,8 +3,13 @@ import type { ApiResponse } from "@/types/api";
 
 export const DEFAULT_API_URL = "http://localhost:5036";
 
+/** Strips whitespace and trailing slashes from an API base URL. */
+export function normalizeBaseUrl(url?: string | null): string {
+  return (url ?? "").trim().replace(/\/+$/, "");
+}
+
 /** Browser-facing API origin (used for public browser calls that hit the API directly). */
-export const PUBLIC_API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_URL;
+export const PUBLIC_API_BASE_URL = normalizeBaseUrl(process.env.NEXT_PUBLIC_API_URL) || DEFAULT_API_URL;
 
 const NETWORK_ERROR_MESSAGE = "Không kết nối được máy chủ. Vui lòng thử lại sau.";
 const UNKNOWN_ERROR_MESSAGE = "Đã xảy ra lỗi không xác định. Vui lòng thử lại.";

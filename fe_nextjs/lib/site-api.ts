@@ -3,7 +3,7 @@
 import "server-only";
 import axios from "axios";
 import { unstable_cache } from "next/cache";
-import { cleanQueryParams, createHttpClient, DEFAULT_API_URL, type QueryParams } from "@/lib/http";
+import { cleanQueryParams, createHttpClient, DEFAULT_API_URL, normalizeBaseUrl, type QueryParams } from "@/lib/http";
 import type { ApiResponse, PagedResult } from "@/types/api";
 import type {
   Banner,
@@ -18,7 +18,10 @@ import type {
   Video,
 } from "@/types/content";
 
-const SERVER_API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_URL;
+const SERVER_API_URL =
+  normalizeBaseUrl(process.env.API_URL) ||
+  normalizeBaseUrl(process.env.NEXT_PUBLIC_API_URL) ||
+  DEFAULT_API_URL;
 const REVALIDATE_SECONDS = 60;
 
 /** Server-only Axios instance for `/api/public/*` (prefers internal `API_URL` over `NEXT_PUBLIC_API_URL`). */

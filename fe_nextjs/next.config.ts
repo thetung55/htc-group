@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5036";
+const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5036").trim().replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   // The original site's URLs end with "/" (e.g. /ve-chung-toi/) — keep them unchanged for SEO (Q-025).

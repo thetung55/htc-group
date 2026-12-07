@@ -53,7 +53,17 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
                 context.Request.Path, context.Request.Method, exception.GetType().Name, error.Code, message);
 
         if (context.Response.HasStarted) return;
+
+        // Preserve CORS headers added before this middleware so browsers can read error JSON on cross-origin requests.
+        var preservedHeaders = context.Response.Headers
+            .Where(h => h.Key.StartsWith("Access-Control-", StringComparison.OrdinalIgnoreCase)
+                     || h.Key.Equals("Vary", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
         context.Response.Clear();
+        foreach (var header in preservedHeaders)
+            context.Response.Headers[header.Key] = header.Value;
+
         context.Response.StatusCode = status;
         // Same serializer settings as the JWT/429 responses (camelCase, Vietnamese written as-is).
         await context.Response.WriteAsJsonAsync(ApiResponse.Fail(error, message));
