@@ -6,7 +6,17 @@ namespace ProjectCore.Application.Common.Content;
 /// <summary>Upload whitelist. SVG and executables are not accepted (script/malware risk).</summary>
 public static class MediaRules
 {
-    public const string PublicUrlPrefix = "/uploads/";
+    public const string DefaultPublicUrlPrefix = "/uploads/";
+
+    /// <summary>Public URL prefix prepended to stored paths. Defaults to "/uploads/" for local storage, or R2 PublicBaseUrl when using R2.</summary>
+    public static string PublicUrlPrefix { get; private set; } = DefaultPublicUrlPrefix;
+
+    public static void ConfigurePublicUrlPrefix(string? baseUrl)
+    {
+        PublicUrlPrefix = string.IsNullOrWhiteSpace(baseUrl)
+            ? DefaultPublicUrlPrefix
+            : baseUrl.Trim().TrimEnd('/') + "/";
+    }
 
     private static readonly Dictionary<string, string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -33,7 +43,7 @@ public static class MediaRules
     public static string? GetMimeType(string fileName)
         => AllowedExtensions.TryGetValue(Path.GetExtension(fileName), out var mime) ? mime : null;
 
-    public static string ToPublicUrl(string storagePath) => PublicUrlPrefix + storagePath;
+    public static string ToPublicUrl(string storagePath) => PublicUrlPrefix + storagePath.TrimStart('/');
 
     public static DownloadFileType ToDownloadFileType(string? extensionOrName)
     {

@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/Logs/
+**/uploads/
+**/TestResults/
+.vs/
+.vscode/
+.idea/
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.*
+docker-compose.yml

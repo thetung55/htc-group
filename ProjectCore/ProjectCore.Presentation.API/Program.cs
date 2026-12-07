@@ -81,6 +81,12 @@ builder.Host.UseSerilog((context, services, cfg) =>
         .Enrich.WithProperty("Application", "ProjectCore.API")
         .Enrich.WithProperty("Environment", context.HostingEnvironment.EnvironmentName);
 
+    // Ensure stdout logging works in containers where appsettings.json is not present (e.g. Render / Cloud Run).
+    if (!context.Configuration.GetSection("Serilog:WriteTo").GetChildren().Any())
+    {
+        cfg.WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}");
+    }
+
     // Push logs to Grafana Loki when configured (docker / production)
     var lokiUri = context.Configuration["Loki:Uri"];
     if (!string.IsNullOrEmpty(lokiUri))
@@ -379,17 +385,19 @@ app.UseCors("NextJs");
 app.UseMiddleware<ExceptionMiddleware>();
 
 // ========== Uploaded media: /uploads/... ==========
-var uploadsRoot = app.Services.GetRequiredService<LocalFileStorage>().RootPath;
-app.UseStaticFiles(new StaticFileOptions
+if (app.Services.GetService<LocalFileStorage>() is { } localStorage)
 {
-    FileProvider = new PhysicalFileProvider(uploadsRoot),
-    RequestPath = "/uploads",
-    OnPrepareResponse = ctx =>
+    app.UseStaticFiles(new StaticFileOptions
     {
-        ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-        ctx.Context.Response.Headers.CacheControl = "public, max-age=2592000";
-    },
-});
+        FileProvider = new PhysicalFileProvider(localStorage.RootPath),
+        RequestPath = "/uploads",
+        OnPrepareResponse = ctx =>
+        {
+            ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=2592000";
+        },
+    });
+}
 if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
@@ -403,6 +411,13 @@ app.UseRateLimiter();
 // Place after auth so /metrics is accessible without JWT (standard practice).
 app.UseHttpMetrics();
 app.MapMetrics();          // GET /metrics
+
+// When using Cloudflare R2 / S3, redirect legacy /uploads/... URLs (e.g. inside imported ContentHtml) to the public CDN URL.
+if (app.Services.GetService<S3FileStorage>() is { } s3Storage)
+{
+    app.MapMethods("/uploads/{**path}", ["GET", "HEAD"], (string path) =>
+        Results.Redirect(s3Storage.PublicBaseUrl + path.TrimStart('/'), permanent: false));
+}
 
 app.MapControllers();
 

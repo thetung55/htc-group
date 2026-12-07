@@ -45,12 +45,19 @@ public static class PostgresConnectionString
             if (parts.Length > 1) builder.Password = Uri.UnescapeDataString(parts[1]);
         }
 
-        // Extra query parameters (sslmode, pooling, ...) are passed through as Npgsql keywords.
+        // Extra query parameters (sslmode, channel_binding, pooling, ...) mapped to Npgsql keywords.
         foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             var kv = pair.Split('=', 2);
-            var name = Uri.UnescapeDataString(kv[0]);
+            var rawName = Uri.UnescapeDataString(kv[0]);
             var value = kv.Length > 1 ? Uri.UnescapeDataString(kv[1]) : string.Empty;
+            var name = rawName.ToLowerInvariant() switch
+            {
+                "channel_binding" => "Channel Binding",
+                "connect_timeout" => "Timeout",
+                "application_name" => "Application Name",
+                _ => rawName,
+            };
             builder[name] = value;
         }
 

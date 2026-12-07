@@ -23,13 +23,15 @@ FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 
 # Non-root user (security best practice)
-RUN adduser --disabled-password --gecos "" appuser && chown -R appuser /app
+RUN adduser --disabled-password --gecos "" appuser \
+    && mkdir -p /app/uploads /app/Logs \
+    && chown -R appuser:appuser /app
+
+COPY --from=build --chown=appuser:appuser /app/publish .
 USER appuser
 
-COPY --from=build /app/publish .
-
-# ASP.NET Core listens on 8080 inside the container (default non-root port)
-ENV ASPNETCORE_URLS=http://+:8080
+# Honor Render / Cloud Run $PORT when injected; default to 8080.
+ENV PORT=8080
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "ProjectCore.Presentation.API.dll"]
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://+:${PORT:-8080} exec dotnet ProjectCore.Presentation.API.dll \"$@\"", "--"]

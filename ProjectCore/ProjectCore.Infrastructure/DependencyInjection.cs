@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ProjectCore.Application.Common.Configuration;
+using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Interfaces.Content;
@@ -54,14 +55,40 @@ namespace ProjectCore.Infrastructure
             services.AddSingleton<IRecentActionGuard, MemoryRecentActionGuard>();
             services.AddSingleton<ProjectCore.Application.Interfaces.IHtmlSanitizer, GanssHtmlSanitizer>();
 
-            // Uploads folder: Storage:UploadsPath (absolute, or relative to the content root). Default: "<content root>/uploads".
-            var uploadsPath = configuration["Storage:UploadsPath"];
-            if (string.IsNullOrWhiteSpace(uploadsPath)) uploadsPath = "uploads";
-            if (!Path.IsPathRooted(uploadsPath))
-                uploadsPath = Path.Combine(contentRootPath ?? Directory.GetCurrentDirectory(), uploadsPath);
-            var fileStorage = new LocalFileStorage(uploadsPath);
-            services.AddSingleton(fileStorage);
-            services.AddSingleton<IFileStorage>(fileStorage);
+            // File storage: Storage:Provider = "R2" (Cloudflare R2 / S3) or "Local" (default).
+            var storageProvider = (Environment.GetEnvironmentVariable("STORAGE_PROVIDER")
+                ?? configuration["Storage:Provider"]
+                ?? "Local").Trim();
+
+            if (storageProvider.Equals("R2", StringComparison.OrdinalIgnoreCase)
+                || storageProvider.Equals("S3", StringComparison.OrdinalIgnoreCase))
+            {
+                var r2Options = new R2StorageOptions
+                {
+                    AccountId = Environment.GetEnvironmentVariable("R2_ACCOUNT_ID") ?? configuration["Storage:R2:AccountId"],
+                    Endpoint = Environment.GetEnvironmentVariable("R2_ENDPOINT") ?? configuration["Storage:R2:Endpoint"],
+                    BucketName = Environment.GetEnvironmentVariable("R2_BUCKET_NAME") ?? configuration["Storage:R2:BucketName"],
+                    AccessKeyId = Environment.GetEnvironmentVariable("R2_ACCESS_KEY_ID") ?? configuration["Storage:R2:AccessKeyId"],
+                    SecretAccessKey = Environment.GetEnvironmentVariable("R2_SECRET_ACCESS_KEY") ?? configuration["Storage:R2:SecretAccessKey"],
+                    PublicBaseUrl = Environment.GetEnvironmentVariable("R2_PUBLIC_BASE_URL") ?? configuration["Storage:R2:PublicBaseUrl"],
+                };
+                var s3Storage = new S3FileStorage(r2Options);
+                services.AddSingleton(s3Storage);
+                services.AddSingleton<IFileStorage>(s3Storage);
+                MediaRules.ConfigurePublicUrlPrefix(s3Storage.PublicBaseUrl);
+            }
+            else
+            {
+                // Uploads folder: Storage:UploadsPath (absolute, or relative to the content root). Default: "<content root>/uploads".
+                var uploadsPath = configuration["Storage:UploadsPath"];
+                if (string.IsNullOrWhiteSpace(uploadsPath)) uploadsPath = "uploads";
+                if (!Path.IsPathRooted(uploadsPath))
+                    uploadsPath = Path.Combine(contentRootPath ?? Directory.GetCurrentDirectory(), uploadsPath);
+                var fileStorage = new LocalFileStorage(uploadsPath);
+                services.AddSingleton(fileStorage);
+                services.AddSingleton<IFileStorage>(fileStorage);
+                MediaRules.ConfigurePublicUrlPrefix(null);
+            }
 
             var maxUploadMb = long.TryParse(configuration["Storage:MaxUploadSizeMB"], out var mb) && mb > 0 ? mb : 100;
             services.AddSingleton<IMediaUploadConfig>(new MediaUploadConfig { MaxFileSizeBytes = maxUploadMb * 1024 * 1024 });
