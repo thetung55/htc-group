@@ -276,6 +276,12 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy(RateLimitPolicies.Counter, http => RateLimitPartition.GetFixedWindowLimiter(
         ClientFingerprint.ClientIp(http),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy(RateLimitPolicies.AuthLogin, http => RateLimitPartition.GetFixedWindowLimiter(
+        ClientFingerprint.ClientIp(http),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 }));
+    options.AddPolicy(RateLimitPolicies.AuthPasswordReset, http => RateLimitPartition.GetFixedWindowLimiter(
+        ClientFingerprint.ClientIp(http),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 }));
 });
 
 // The error catalog must be consistent (unique codes inside each module range) — fail fast otherwise.

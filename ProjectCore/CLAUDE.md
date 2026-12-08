@@ -224,14 +224,14 @@ Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`; mọi message (lỗi
 ### JWT
 
 - Access token: HS256, claims = `NameIdentifier(userId)`, `Name(userName)`, `Email`, `permission` (multi-value)
-- Refresh token: 64-byte random base64, TTL = 7 ngày. `POST /api/auth/refresh` đọc lại user + quyền từ DB (user đã xóa/khóa → 401 mã 1104); refresh token phải thuộc đúng user của access token
+- Refresh token: 64-byte random (base64url), lưu **SHA-256 hash** trong bảng `RefreshTokens`, TTL = `JwtSettings:RefreshTokenExpirationDays`. Xoay vòng mỗi lần refresh; dùng lại token đã xoay → thu hồi mọi phiên của user. `POST /api/auth/refresh` đọc lại user + quyền từ DB (user đã xóa/khóa → 401 mã 1104); refresh token phải thuộc đúng user của access token
+- Luồng tài khoản (`AuthController`, `UseCases/Auth`): register, profile, change-password, forgot/reset-password. Cấu hình `AuthFlow:*`; email qua `IEmailSender` (hàng đợi trong bộ nhớ → `EmailDispatcher` → SMTP/MailKit, cấu hình `Smtp:*`; `Smtp:Host` rỗng = chỉ log). Đổi/đặt lại mật khẩu thu hồi mọi refresh token.
 
 ### Phân quyền
 
 - Quyền = `{CONTROLLER}.{ACTION}` sinh tự động (`ApiPermissionScanner`), đồng bộ vào DB mỗi lần khởi động kèm tên tiếng Việt.
 - **Thêm controller/action mới:** khai báo tên tiếng Việt (và quyền phụ thuộc nếu có) trong `ProjectCore.Application/Common/Security/PermissionCatalog.cs` — unit test `Every_scanned_permission_has_a_Vietnamese_name` sẽ fail nếu thiếu.
 - Vai trò ADMIN (tên từ cấu hình) luôn toàn quyền, khóa sửa/xóa (`AdminRoleRules`); phải còn ≥ 1 user ADMIN. EDITOR chỉ seed khi khởi tạo DB mới.
-- **CRITICAL TODO:** Refresh token đang lưu `static ConcurrentDictionary` — phải migrate sang DB/Redis trước production
 
 ---
 
@@ -271,14 +271,12 @@ Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`; mọi message (lỗi
 | # | Mức độ | Vị trí | Vấn đề |
 |---|--------|--------|---------|
 | 1 | 🔴 Critical | `GetAllUsersHandler` | Không implement `IRequestHandler<,>` — không dispatch được qua MediatR |
-| 2 | 🔴 Critical | `AuthController._refreshTokens` | `static ConcurrentDictionary` — mất token khi restart, không scale ngang |
 | 3 | 🟠 High | `IPermissionScanner` | Đặt ở Application nhưng là Presentation concern — vi phạm layer boundary |
 | 4 | 🟠 High | `Program.cs` SeedDataHandler | `GetRequiredService<SeedDataHandler>()` cần có DI registration rõ ràng |
 | 5 | 🟡 Medium | DI naming | `DependencyInjection.cs` → `*LayerExtension.cs`, `AddApplication()` → `AddApplicationLayer()` |
 | 6 | 🟡 Medium | TFM | Domain/Application/Infrastructure target `net8.0`, Presentation.API target `net9.0` — nên đồng nhất |
 | 7 | 🟡 Medium | `UserNotFoundException` | Không truyền userId vào message — không nhất quán với `RoleNotFoundException(id)` |
 | 8 | 🟡 Medium | DI order | `Program.cs` gọi `AddInfrastructure` trước `AddApplication` — nên đảo lại |
-| 9 | 🟢 Low | Unused file | `UpdateUserProfileHandler.cs` — deprecated placeholder, có thể xóa |
 | 10 | 🟢 Low | Thừa `using` | `IPermissionScanner.cs`, `GetAllUsersHandler.cs`, các DTO files — có ImplicitUsings nhưng vẫn còn using thủ công |
 
 ---
@@ -305,6 +303,9 @@ Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`; mọi message (lỗi
 | `ADMIN_FULLNAME` | ❌ | Full name của admin seed |
 | `ADMIN_ROLE_NAME` | ❌ | Tên role admin (default: `ADMIN`) |
 | `ADMIN_ROLE_DESCRIPTION` | ❌ | Mô tả role admin |
+| `Smtp__Host`, `Smtp__Port`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromEmail` | ❌ | SMTP gửi email (Host rỗng = không gửi, chỉ log) |
+| `AuthFlow__ResetPasswordUrl` | ❌ | Trang FE nhận `?token=` để đặt lại mật khẩu |
+| `AuthFlow__RegistrationEnabled`, `AuthFlow__DefaultRoleName` | ❌ | Bật/tắt tự đăng ký, role mặc định (`USER`) |
 
 Có thể đặt trong file `.env` ở root project (DotNetEnv load lúc startup).
 

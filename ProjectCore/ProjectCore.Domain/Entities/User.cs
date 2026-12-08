@@ -65,6 +65,18 @@ public class User : DomainEntity<Guid>
     }
 
     /// <summary>
+    /// Đổi mật khẩu (nhận mật khẩu đã băm — việc băm thuộc Application/Infrastructure).
+    /// </summary>
+    public void ChangePassword(string newPasswordHash, Guid updatedBy)
+    {
+        if (string.IsNullOrWhiteSpace(newPasswordHash))
+            throw new ArgumentException("Password hash is required.", nameof(newPasswordHash));
+
+        PasswordHash = newPasswordHash;
+        MarkUpdated(updatedBy);
+    }
+
+    /// <summary>
     /// Thêm vai trò cho người dùng
     /// </summary>
     /// <param name="roleId"></param>

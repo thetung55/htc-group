@@ -27,6 +27,13 @@ public static class LogEvents
     public static readonly EventId AuthLoginFailed    = new(1002, "AUTH_LOGIN_FAILED");
     public static readonly EventId AuthTokenRefreshed = new(1003, "AUTH_TOKEN_REFRESHED");
     public static readonly EventId AuthLogout         = new(1004, "AUTH_LOGOUT");
+    public static readonly EventId AuthRegistered     = new(1005, "AUTH_REGISTERED");
+    public static readonly EventId AuthPasswordChanged = new(1006, "AUTH_PASSWORD_CHANGED");
+    public static readonly EventId AuthPasswordResetRequested = new(1007, "AUTH_PASSWORD_RESET_REQUESTED");
+    public static readonly EventId AuthPasswordReset  = new(1008, "AUTH_PASSWORD_RESET");
+    public static readonly EventId AuthRefreshTokenReuse = new(1009, "AUTH_REFRESH_TOKEN_REUSE");
+    public static readonly EventId EmailSent          = new(1010, "EMAIL_SENT");
+    public static readonly EventId EmailFailed        = new(1011, "EMAIL_FAILED");
 
     // ── Role Commands ─────────────────────────────────────────── 2000-2099 ──
     public static readonly EventId RoleCreated        = new(2001, "ROLE_CREATED");

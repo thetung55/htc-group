@@ -11,5 +11,9 @@ public static partial class ErrorCodes
         public static readonly ErrorDefinition InvalidRefreshToken = E(1104, ErrorKind.Unauthorized, "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
         /// <summary>{0} = required permission code.</summary>
         public static readonly ErrorDefinition PermissionDenied = E(1105, ErrorKind.Forbidden, "Bạn không có quyền thực hiện thao tác này ({0}).");
+        public static readonly ErrorDefinition InvalidResetToken = E(1106, ErrorKind.BusinessRule, "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới.");
+        public static readonly ErrorDefinition WrongCurrentPassword = E(1107, ErrorKind.BusinessRule, "Mật khẩu hiện tại không đúng.");
+        public static readonly ErrorDefinition SamePassword = E(1108, ErrorKind.BusinessRule, "Mật khẩu mới phải khác mật khẩu hiện tại.");
+        public static readonly ErrorDefinition RegistrationDisabled = E(1109, ErrorKind.Forbidden, "Chức năng đăng ký tài khoản đang tạm tắt.");
     }
 }
