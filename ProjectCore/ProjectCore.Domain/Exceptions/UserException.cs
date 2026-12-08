@@ -20,3 +20,13 @@ public sealed class LastAdminException() : UserDomainException(ErrorCodes.User.L
 public sealed class UserNotFoundException() : UserDomainException(ErrorCodes.User.NotFound);
 
 public sealed class InvalidLoginException() : DomainException(ErrorCodes.Auth.InvalidLogin);
+
+public sealed class InvalidRefreshTokenException() : DomainException(ErrorCodes.Auth.InvalidRefreshToken);
+
+public sealed class InvalidPasswordResetTokenException() : DomainException(ErrorCodes.Auth.InvalidResetToken);
+
+public sealed class WrongCurrentPasswordException() : DomainException(ErrorCodes.Auth.WrongCurrentPassword);
+
+public sealed class SamePasswordException() : DomainException(ErrorCodes.Auth.SamePassword);
+
+public sealed class RegistrationDisabledException() : DomainException(ErrorCodes.Auth.RegistrationDisabled);

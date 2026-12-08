@@ -10,6 +10,11 @@ public static class SuccessMessages
         public const string LoggedIn = "Đăng nhập thành công.";
         public const string Refreshed = "Đã làm mới phiên đăng nhập.";
         public const string LoggedOut = "Đã đăng xuất.";
+        public const string Registered = "Đăng ký tài khoản thành công.";
+        public const string ProfileUpdated = "Đã cập nhật thông tin cá nhân.";
+        public const string PasswordChanged = "Đã đổi mật khẩu. Các phiên đăng nhập khác đã bị đăng xuất.";
+        public const string ResetEmailSent = "Nếu email đã được đăng ký, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.";
+        public const string PasswordReset = "Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.";
     }
 
     public static class User

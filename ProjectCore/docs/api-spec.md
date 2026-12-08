@@ -236,7 +236,7 @@ Hủy refresh token hiện tại (invalidate).
 }
 ```
 
-> **Lưu ý:** `refreshToken` là optional. Nếu không truyền, access token vẫn hết hiệu lực sau TTL nhưng refresh token không bị hủy khỏi store.
+> **Lưu ý:** `refreshToken` là optional. Nếu không truyền, refresh token không bị thu hồi trong DB (vẫn hết hạn sau `RefreshTokenExpirationDays`).
 
 ### Response `200 OK`
 
@@ -248,6 +248,56 @@ Hủy refresh token hiện tại (invalidate).
   "errors": []
 }
 ```
+
+## POST /api/auth/register
+
+Tự đăng ký tài khoản (bật/tắt bằng `AuthFlow:RegistrationEnabled`). Gán role `AuthFlow:DefaultRoleName` (mặc định `USER`, không có quyền nào). Đăng ký xong là đăng nhập luôn.
+
+**Auth:** Không yêu cầu · Rate limit: 10 lần / 5 phút / IP (chung với login)
+
+```json
+{ "userName": "alice", "email": "alice@example.com", "password": "8-72 ký tự", "fullName": "Alice (tùy chọn)" }
+```
+
+`201` → `data` giống login (`accessToken`, `refreshToken`, `user`). Lỗi: `409` 1202/1203 (trùng email/tên đăng nhập), `403` 1109 (đăng ký đang tắt), `400` 1001 (validation).
+
+## GET /api/auth/profile · PUT /api/auth/profile
+
+Xem / sửa hồ sơ của chính người đăng nhập (id lấy từ token, không cần quyền `Users.*`).
+
+**Auth:** Yêu cầu Bearer Token
+
+`GET` → `data` = `UserDto`. `PUT` body giống `PUT /api/users/{id}`: `fullName`, `phoneNumber`, `gender`, `dateOfBirth`, `address`, `avatarUrl` (trường null = xóa giá trị).
+
+## POST /api/auth/change-password
+
+**Auth:** Yêu cầu Bearer Token
+
+```json
+{ "currentPassword": "...", "newPassword": "8-72 ký tự" }
+```
+
+`200` → `data` = cặp token mới (như login): mọi refresh token cũ của user bị thu hồi, thiết bị hiện tại dùng cặp mới. Gửi email thông báo. Lỗi: `400` 1107 (sai mật khẩu hiện tại), `400` 1108 (trùng mật khẩu cũ).
+
+## POST /api/auth/forgot-password
+
+**Auth:** Không yêu cầu · Rate limit: 5 lần / 15 phút / IP
+
+```json
+{ "email": "alice@example.com" }
+```
+
+Luôn trả `200` cùng một message dù email có tồn tại hay không. Nếu có: gửi email chứa link `AuthFlow:ResetPasswordUrl?token=...` (hiệu lực `ResetTokenLifetimeMinutes`, mặc định 30 phút, dùng 1 lần; link cũ bị vô hiệu).
+
+## POST /api/auth/reset-password
+
+**Auth:** Không yêu cầu · Rate limit: 5 lần / 15 phút / IP
+
+```json
+{ "token": "token từ link email", "newPassword": "8-72 ký tự" }
+```
+
+`200` → đặt mật khẩu mới, thu hồi mọi phiên đăng nhập, gửi email thông báo. Lỗi: `400` 1106 (token sai / hết hạn / đã dùng).
 
 ---
 

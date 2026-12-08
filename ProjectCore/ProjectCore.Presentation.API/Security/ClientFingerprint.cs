@@ -9,6 +9,10 @@ public static class RateLimitPolicies
     public const string ContactForm = "contact-form";
     /// <summary>View/download counters: 60 calls per minute per IP.</summary>
     public const string Counter = "counter";
+    /// <summary>Login / register: 10 calls per 5 minutes per IP.</summary>
+    public const string AuthLogin = "auth-login";
+    /// <summary>Forgot / reset password: 5 calls per 15 minutes per IP.</summary>
+    public const string AuthPasswordReset = "auth-password-reset";
 }
 
 /// <summary>

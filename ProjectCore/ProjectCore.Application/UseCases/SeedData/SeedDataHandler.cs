@@ -24,6 +24,7 @@ public sealed class SeedDataHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAdminSeedConfig _adminSeedConfig;
     private readonly IAdminRoleSeedConfig _adminRoleSeedConfig;
+    private readonly IAuthFlowConfig _authFlowConfig;
 
     public SeedDataHandler(
         ILogger<SeedDataHandler> logger,
@@ -34,7 +35,8 @@ public sealed class SeedDataHandler
         IPasswordHasher passwordHasher,
         IUnitOfWork unitOfWork,
         IAdminSeedConfig adminSeedConfig,
-        IAdminRoleSeedConfig adminRoleSeedConfig)
+        IAdminRoleSeedConfig adminRoleSeedConfig,
+        IAuthFlowConfig authFlowConfig)
     {
         _logger = logger;
         _userRepository = userRepository;
@@ -45,6 +47,7 @@ public sealed class SeedDataHandler
         _unitOfWork = unitOfWork;
         _adminSeedConfig = adminSeedConfig;
         _adminRoleSeedConfig = adminRoleSeedConfig;
+        _authFlowConfig = authFlowConfig;
     }
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
@@ -89,6 +92,9 @@ public sealed class SeedDataHandler
                 await CreateEditorRoleAsync(systemUserId, cancellationToken);
             else
                 _logger.LogInformation("[Step 5/5] Existing database: editor role is not seeded.");
+
+            // 6. Role given to self-registered users: created (without permissions) if missing.
+            await EnsureRegistrationRoleAsync(systemUserId, cancellationToken);
 
             _logger.LogInformation("Committing transaction...");
             await _unitOfWork.CommitAsync(cancellationToken);
@@ -211,6 +217,26 @@ public sealed class SeedDataHandler
         await _roleRepository.AddAsync(role, ct);
         _logger.LogInformation("[Step 5/5] Done. Created '{RoleName}' (Id={RoleId}) with {Count} permission(s).",
             EditorRoleName, role.Id, permissions.Count);
+    }
+
+    // ========================== REGISTRATION ROLE ==========================
+
+    /// <summary>Default role of self-registered users (AuthFlow:DefaultRoleName). Never granted anything here.</summary>
+    private async Task EnsureRegistrationRoleAsync(Guid systemUserId, CancellationToken ct)
+    {
+        var name = _authFlowConfig.DefaultRoleName;
+        if (!_authFlowConfig.RegistrationEnabled || string.IsNullOrWhiteSpace(name))
+            return;
+        if (string.Equals(name, _adminRoleSeedConfig.Name, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("AuthFlow:DefaultRoleName must not be the administrator role.");
+
+        var roleName = new RoleName(name);
+        if (await _roleRepository.ExistsByNameAsync(roleName, ct))
+            return;
+
+        var role = new Role(Guid.NewGuid(), roleName, "Thành viên (tự đăng ký)", systemUserId);
+        await _roleRepository.AddAsync(role, ct);
+        _logger.LogInformation("[Step 6] Created registration role '{RoleName}' (Id={RoleId}) without permissions.", name, role.Id);
     }
 
     // ========================== USER ==========================

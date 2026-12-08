@@ -1,0 +1,47 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using ProjectCore.Application.Common.Configuration;
+using ProjectCore.Application.Common.Security;
+using ProjectCore.Application.Interfaces;
+using ProjectCore.Application.Logging;
+using ProjectCore.Application.UseCases.Auth.Emails;
+using ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.Interfaces.AuthRepository;
+using ProjectCore.Domain.Interfaces.UserRepository;
+
+namespace ProjectCore.Application.UseCases.Auth.Commands.ChangePassword;
+
+public sealed class ChangePasswordHandler(
+    IUserRepository userRepository,
+    IRefreshTokenRepository refreshTokenRepository,
+    IPasswordHasher passwordHasher,
+    IUnitOfWork unitOfWork,
+    IEmailSender emailSender,
+    IAuthFlowConfig config,
+    ILogger<ChangePasswordHandler> logger) : IRequestHandler<ChangePasswordCommand, Unit>
+{
+    public async Task<Unit> Handle(ChangePasswordCommand command, CancellationToken cancellationToken)
+    {
+        var user = await userRepository.GetByIdAsync(command.UserId, cancellationToken)
+            ?? throw new UserNotFoundException();
+
+        if (!passwordHasher.Verify(user.PasswordHash, command.CurrentPassword))
+            throw new WrongCurrentPasswordException();
+        if (passwordHasher.Verify(user.PasswordHash, command.NewPassword))
+            throw new SamePasswordException();
+
+        var now = DateTime.UtcNow;
+        user.ChangePassword(passwordHasher.Hash(command.NewPassword), user.Id);
+        var revoked = await refreshTokenRepository.RevokeAllAsync(user.Id, now, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation(LogEvents.AuthPasswordChanged,
+            "Password changed. UserId={UserId} RevokedSessions={Revoked}", user.Id, revoked);
+
+        await emailSender.SendAsync(
+            AuthEmailTemplates.PasswordChanged(user.Email.Value, user.FullName?.Value, config.AppName, now),
+            cancellationToken);
+
+        return Unit.Value;
+    }
+}

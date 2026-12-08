@@ -14,6 +14,17 @@ version: "3.9"
 
 services:
 
+  # Mailpit: local SMTP catcher for development (SMTP :1025, web UI :8025)
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: projectcore-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    restart: unless-stopped
+    networks:
+      - observability
+
   # â”€â”€ API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   api:
     build:
@@ -45,6 +56,14 @@ services:
       # CORS
       Cors__AllowedOrigins__0: "http://localhost:3000"
       Cors__AllowedOrigins__1: "https://localhost:3000"
+      # Account flows + SMTP (dev: Mailpit catches every email, UI at http://localhost:8025)
+      AuthFlow__RegistrationEnabled: "false"
+      AuthFlow__ResetPasswordUrl: "http://localhost:3000/reset-password"
+      Smtp__Host: "mailpit"
+      Smtp__Port: "1025"
+      Smtp__Security: "None"
+      Smtp__FromEmail: "no-reply@projectcore.local"
+      Smtp__FromName: "ProjectCore"
     depends_on:
       postgres:
         condition: service_healthy

@@ -78,6 +78,10 @@ Xác thực — dải 1100–1199.
 | 1103 | `ErrorCodes.Auth.InvalidAccessToken` | Unauthorized | 401 | Mã truy cập (access token) không hợp lệ. |
 | 1104 | `ErrorCodes.Auth.InvalidRefreshToken` | Unauthorized | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 | 1105 | `ErrorCodes.Auth.PermissionDenied` | Forbidden | 403 | Bạn không có quyền thực hiện thao tác này ({0}). |
+| 1106 | `ErrorCodes.Auth.InvalidResetToken` | BusinessRule | 400 | Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới. |
+| 1107 | `ErrorCodes.Auth.WrongCurrentPassword` | BusinessRule | 400 | Mật khẩu hiện tại không đúng. |
+| 1108 | `ErrorCodes.Auth.SamePassword` | BusinessRule | 400 | Mật khẩu mới phải khác mật khẩu hiện tại. |
+| 1109 | `ErrorCodes.Auth.RegistrationDisabled` | Forbidden | 403 | Chức năng đăng ký tài khoản đang tạm tắt. |
 
 ## User
 

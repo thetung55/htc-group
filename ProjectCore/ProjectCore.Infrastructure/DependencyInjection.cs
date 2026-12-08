@@ -6,11 +6,14 @@ using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Interfaces.AuthRepository;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
 using ProjectCore.Domain.Interfaces.UserRepository;
 using ProjectCore.Domain.Interfaces.RoleRepository;
 using ProjectCore.Infrastructure.Configuration;
+using ProjectCore.Infrastructure.Mailing;
+using ProjectCore.Infrastructure.Repositories.Auth;
 using ProjectCore.Infrastructure.Persistence;
 using ProjectCore.Infrastructure.Repositories;
 using ProjectCore.Infrastructure.Repositories.Content;
@@ -38,6 +41,23 @@ namespace ProjectCore.Infrastructure
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IPermissionQueryRepository, PermissionQueryRepository>();
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
+
+            // ===== Auth flows: refresh / reset tokens, SMTP email =====
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+            services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+            services.AddSingleton<IAuthFlowConfig>(
+                configuration.GetSection("AuthFlow").Get<AuthFlowConfig>() ?? new AuthFlowConfig());
+
+            var smtpOptions = configuration.GetSection("Smtp").Get<SmtpOptions>() ?? new SmtpOptions();
+            services.AddSingleton(smtpOptions);
+            if (smtpOptions.IsConfigured)
+                services.AddSingleton<IEmailTransport, SmtpEmailTransport>();
+            else
+                services.AddSingleton<IEmailTransport, LogOnlyEmailTransport>();
+            services.AddSingleton<QueuedEmailSender>();
+            services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<QueuedEmailSender>());
+            services.AddHostedService<EmailDispatcher>();
+            services.AddHostedService<AuthTokenCleanupService>();
 
             // ===== Content (CMS) =====
             services.AddScoped<IMediaRepository, MediaRepository>();
