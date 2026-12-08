@@ -1,29 +1,36 @@
+import type { CSSProperties } from "react";
 import { Mail, Phone } from "lucide-react";
 import { FacebookIcon, ZaloIcon } from "./icons";
 import { company } from "@/lib/site-config";
 
 const buttons = [
-  { label: "Facebook", href: company.facebookUrl, color: "#00029E", icon: <FacebookIcon size={22} />, external: true },
-  { label: "Zalo", href: company.zaloUrl, color: "#2B8CFF", icon: <ZaloIcon size={30} />, external: true },
-  { label: `Gọi ${company.hotline.phone}`, href: `tel:${company.hotline.phone}`, color: "#DB2525", icon: <Phone size={20} />, external: false },
-  { label: "Gửi email", href: `mailto:${company.email}`, color: "#DD8C00", icon: <Mail size={20} />, external: false },
+  { label: "Facebook", href: company.facebookUrl, color: "#00029E", icon: <FacebookIcon size={22} />, external: true, ring: false },
+  { label: "Zalo", href: company.zaloUrl, color: "#2B8CFF", icon: <ZaloIcon size={30} />, external: true, ring: false },
+  { label: `Gọi ${company.hotline.phone}`, href: `tel:${company.hotline.phone}`, color: "#DB2525", icon: <Phone size={20} />, external: false, ring: true },
+  { label: "Gửi email", href: `mailto:${company.email}`, color: "#DD8C00", icon: <Mail size={20} />, external: false, ring: false },
 ];
 
 /** UI-019 — floating contact buttons, bottom right. Smaller on mobile so they cover less content. */
 export function FloatingContact() {
   return (
-    <div className="fixed bottom-4 right-3 z-30 flex flex-col gap-3 md:bottom-[30px] md:right-[30px]">
-      {buttons.map((b) => (
+    <div className="fixed bottom-4 right-3 z-30 flex flex-col gap-3 md:bottom-[30px] md:right-[30px] md:gap-4">
+      {buttons.map((b, i) => (
         <a
           key={b.label}
           href={b.href}
           aria-label={b.label}
           title={b.label}
           {...(b.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform hover:scale-110 md:h-14 md:w-14"
-          style={{ backgroundColor: b.color, boxShadow: `0 0 0 6px ${b.color}33, 0 0 16px ${b.color}88` }}
+          className="floating-contact-btn flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform hover:scale-110 md:h-14 md:w-14"
+          style={
+            {
+              backgroundColor: b.color,
+              "--contact-color": b.color,
+              "--contact-delay": `${i * 0.4}s`,
+            } as CSSProperties
+          }
         >
-          {b.icon}
+          <span className={b.ring ? "floating-contact-ring" : "inline-flex"}>{b.icon}</span>
         </a>
       ))}
     </div>

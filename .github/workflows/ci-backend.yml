@@ -1,0 +1,67 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Build, Test & Docker (Backend)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check backend changes
+        id: changes
+        if: github.event_name != 'workflow_dispatch'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            backend:
+              - 'ProjectCore/**'
+              - '.github/workflows/ci-backend.yml'
+
+      - name: Setup .NET 8 & 9
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.backend == 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+          cache: true
+          cache-dependency-path: ProjectCore/**/*.csproj
+
+      - name: Restore dependencies
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.backend == 'true'
+        run: dotnet restore ProjectCore/ProjectCore.sln
+
+      - name: Build solution
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.backend == 'true'
+        run: dotnet build ProjectCore/ProjectCore.sln -c Release --no-restore
+
+      - name: Run unit tests
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.backend == 'true'
+        run: dotnet test ProjectCore/ProjectCore.sln -c Release --no-build --verbosity normal
+
+      - name: Setup Docker Buildx
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.backend == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Verify Docker image build
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.backend == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ProjectCore
+          file: ProjectCore/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

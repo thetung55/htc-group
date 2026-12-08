@@ -163,3 +163,73 @@
 .admin-rich hr { border-color: var(--rim-hi); margin: 1.5em 0; }
 .admin-rich img.ProseMirror-selectednode { outline: 2px solid var(--gold); }
 .admin-rich:focus { outline: none; }
+
+/* Floating contact pulse/ripple & phone ring animations */
+@keyframes contact-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  70%, 100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes contact-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--contact-color) 25%, transparent),
+      0 0 12px color-mix(in srgb, var(--contact-color) 55%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px color-mix(in srgb, var(--contact-color) 45%, transparent),
+      0 0 24px var(--contact-color);
+  }
+}
+
+@keyframes contact-ring {
+  0%, 35%, 100% { transform: rotate(0deg); }
+  5%  { transform: rotate(-14deg); }
+  10% { transform: rotate(14deg); }
+  15% { transform: rotate(-12deg); }
+  20% { transform: rotate(12deg); }
+  25% { transform: rotate(-6deg); }
+  30% { transform: rotate(6deg); }
+}
+
+.floating-contact-btn {
+  position: relative;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--contact-color) 25%, transparent),
+    0 0 12px color-mix(in srgb, var(--contact-color) 55%, transparent);
+  animation: contact-glow 2.4s ease-in-out infinite;
+  animation-delay: var(--contact-delay, 0s);
+}
+
+.floating-contact-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--contact-color);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  animation: contact-ripple 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+  animation-delay: var(--contact-delay, 0s);
+}
+
+.floating-contact-ring {
+  display: inline-flex;
+  animation: contact-ring 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-contact-btn,
+  .floating-contact-btn::before,
+  .floating-contact-ring {
+    animation: none;
+  }
+}
