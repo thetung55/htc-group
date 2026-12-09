@@ -9,6 +9,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, nn } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
+import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
@@ -106,6 +107,16 @@ function TestimonialDialog({ initial, onClose, onSaved }: { initial: AdminTestim
     isActive: initial?.isActive ?? true,
   });
 
+  const qt = useQuickTranslate({
+    resource: "testimonial",
+    id: initial?.id ?? null,
+    getPairs: () => [
+      { sourceKey: "roleOrCompany", targetKey: "roleOrCompanyEn", sourceValue: f.roleOrCompany, targetValue: f.roleOrCompanyEn },
+      { sourceKey: "quote", targetKey: "quoteEn", sourceValue: f.quote, targetValue: f.quoteEn },
+    ],
+    applyFields: (translated) => setF((s) => ({ ...s, ...translated })),
+  });
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
@@ -139,16 +150,49 @@ function TestimonialDialog({ initial, onClose, onSaved }: { initial: AdminTestim
   return (
     <Modal title={initial ? "Sửa nhận xét" : "Thêm nhận xét"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="space-y-5">
+        <div className="flex justify-end">
+          <TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />
+        </div>
         <TextField id="t-author" label="Tên người nhận xét" required value={f.authorName} onChange={(v) => setF({ ...f, authorName: v })} error={errors.authorName} maxLength={150} />
         <TextField id="t-role" label="Công ty / chức danh" value={f.roleOrCompany} onChange={(v) => setF({ ...f, roleOrCompany: v })} error={errors.roleOrCompany} maxLength={200} />
-        <TextField id="t-role-en" label="Công ty / chức danh (EN)" value={f.roleOrCompanyEn} onChange={(v) => setF({ ...f, roleOrCompanyEn: v })} maxLength={200} />
+        <TextField
+          id="t-role-en"
+          label="Công ty / chức danh (EN)"
+          value={f.roleOrCompanyEn}
+          onChange={(v) => setF({ ...f, roleOrCompanyEn: v })}
+          maxLength={200}
+          labelAction={
+            <RetranslateFieldButton
+              fieldLabel="Công ty / chức danh (EN)"
+              loading={qt.translatingField === "roleOrCompany"}
+              disabled={!f.roleOrCompany.trim() || qt.translating}
+              onClick={() => qt.retranslateField("roleOrCompany")}
+            />
+          }
+        />
         <div>
           <FieldLabel>Ảnh đại diện (tùy chọn)</FieldLabel>
           <MediaField value={f.avatarMediaId} url={f.avatarUrl} onChange={(id, m) => setF({ ...f, avatarMediaId: id, avatarUrl: m?.url ?? null })} />
           {errors.avatar && <p className="mt-1 text-xs text-danger">{errors.avatar}</p>}
         </div>
         <TextField id="t-quote" label="Nội dung nhận xét" required multiline rows={4} value={f.quote} onChange={(v) => setF({ ...f, quote: v })} error={errors.quote} maxLength={2000} />
-        <TextField id="t-quote-en" label="Nội dung nhận xét (EN)" multiline rows={4} value={f.quoteEn} onChange={(v) => setF({ ...f, quoteEn: v })} maxLength={2000} />
+        <TextField
+          id="t-quote-en"
+          label="Nội dung nhận xét (EN)"
+          multiline
+          rows={4}
+          value={f.quoteEn}
+          onChange={(v) => setF({ ...f, quoteEn: v })}
+          maxLength={2000}
+          labelAction={
+            <RetranslateFieldButton
+              fieldLabel="Nội dung nhận xét (EN)"
+              loading={qt.translatingField === "quote"}
+              disabled={!f.quote.trim() || qt.translating}
+              onClick={() => qt.retranslateField("quote")}
+            />
+          }
+        />
         <NumberField id="t-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} />
         <Checkbox label="Hiển thị trên trang chủ" checked={f.isActive} onChange={(v) => setF({ ...f, isActive: v })} />
         <FormActions saving={saving} onCancel={onClose} />

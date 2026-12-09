@@ -19,6 +19,12 @@ public enum ErrorKind
     Forbidden,
     /// <summary>Rate limit hit → 429.</summary>
     TooManyRequests,
+    /// <summary>Upstream provider returned an invalid or failed response → 502.</summary>
+    BadGateway,
+    /// <summary>Optional server feature/provider not configured → 503.</summary>
+    ServiceUnavailable,
+    /// <summary>Upstream provider timed out → 504.</summary>
+    GatewayTimeout,
     /// <summary>Unexpected server error → 500.</summary>
     Internal,
 }

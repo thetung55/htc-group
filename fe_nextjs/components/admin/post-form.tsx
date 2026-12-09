@@ -12,6 +12,7 @@ import { Checkbox, FieldLabel, FormActions, Panel, boxInput } from "./admin-ui";
 import { CategoryChecklist, LangTabs, PublishFields, SeoFields, TextField, enField, nn, useCategories } from "./content-fields";
 import { MediaField } from "./media-picker";
 import { RichEditor } from "./rich-editor";
+import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "./translation-tools";
 
 export const POST_TYPES: { value: PostType; label: string }[] = [
   { value: "News", label: "Tin tức" },
@@ -50,6 +51,20 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
     setF((s) => ({ ...s, [k]: v }));
     setErrors((e) => (k in e ? Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)) : e));
   };
+
+  const qt = useQuickTranslate({
+    resource: "post",
+    id: initial?.id ?? null,
+    getPairs: () => [
+      { sourceKey: "title", targetKey: "titleEn", sourceValue: f.title, targetValue: f.titleEn },
+      { sourceKey: "excerpt", targetKey: "excerptEn", sourceValue: f.excerpt, targetValue: f.excerptEn },
+      { sourceKey: "contentHtml", targetKey: "contentHtmlEn", sourceValue: f.contentHtml, targetValue: f.contentHtmlEn },
+      { sourceKey: "seoTitle", targetKey: "seoTitleEn", sourceValue: f.seoTitle, targetValue: f.seoTitleEn },
+      { sourceKey: "seoDescription", targetKey: "seoDescriptionEn", sourceValue: f.seoDescription, targetValue: f.seoDescriptionEn },
+    ],
+    applyFields: (translated) => setF((s) => ({ ...s, ...translated })),
+    onApplied: () => setLang("en"),
+  });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,7 +118,11 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
     <form onSubmit={submit} noValidate className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-6">
         <Panel>
-          <LangTabs lang={lang} onChange={setLang} />
+          <LangTabs
+            lang={lang}
+            onChange={setLang}
+            right={<TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />}
+          />
           {lang === "vi" ? (
             <>
               <TextField id="title" label="Tiêu đề" required value={f.title} onChange={(v) => set("title", v)} error={errors.title} maxLength={255} />
@@ -118,10 +137,51 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
             </>
           ) : (
             <>
-              <TextField id="titleEn" label="Tiêu đề (EN)" value={f.titleEn} onChange={(v) => set("titleEn", v)} error={errors.titleEn} maxLength={255} hint="Để trống để dùng tiếng Việt làm dự phòng trên bản EN." />
-              <TextField id="excerptEn" label="Tóm tắt (EN)" value={f.excerptEn} onChange={(v) => set("excerptEn", v)} error={errors.excerptEn} multiline rows={3} maxLength={2000} />
+              <TextField
+                id="titleEn"
+                label="Tiêu đề (EN)"
+                value={f.titleEn}
+                onChange={(v) => set("titleEn", v)}
+                error={errors.titleEn}
+                maxLength={255}
+                hint="Để trống để dùng tiếng Việt làm dự phòng trên bản EN."
+                labelAction={
+                  <RetranslateFieldButton
+                    fieldLabel="Tiêu đề (EN)"
+                    loading={qt.translatingField === "title"}
+                    disabled={!f.title.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("title")}
+                  />
+                }
+              />
+              <TextField
+                id="excerptEn"
+                label="Tóm tắt (EN)"
+                value={f.excerptEn}
+                onChange={(v) => set("excerptEn", v)}
+                error={errors.excerptEn}
+                multiline
+                rows={3}
+                maxLength={2000}
+                labelAction={
+                  <RetranslateFieldButton
+                    fieldLabel="Tóm tắt (EN)"
+                    loading={qt.translatingField === "excerpt"}
+                    disabled={!f.excerpt.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("excerpt")}
+                  />
+                }
+              />
               <div>
-                <FieldLabel>Nội dung (EN)</FieldLabel>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">Nội dung (EN)</span>
+                  <RetranslateFieldButton
+                    fieldLabel="Nội dung (EN)"
+                    loading={qt.translatingField === "contentHtml"}
+                    disabled={!f.contentHtml.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("contentHtml")}
+                  />
+                </div>
                 <RichEditor key="post-en" value={f.contentHtmlEn} onChange={(v) => set("contentHtmlEn", v)} minHeight={420} />
               </div>
             </>
@@ -132,8 +192,39 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
             <SeoFields title={f.seoTitle} description={f.seoDescription} onTitle={(v) => set("seoTitle", v)} onDescription={(v) => set("seoDescription", v)} />
           ) : (
             <>
-              <TextField id="seoTitleEn" label="Tiêu đề SEO (EN)" value={f.seoTitleEn} onChange={(v) => set("seoTitleEn", v)} maxLength={255} hint="Để trống: ưu tiên tiêu đề EN rồi tiêu đề SEO VN." />
-              <TextField id="seoDescriptionEn" label="Mô tả SEO (EN)" value={f.seoDescriptionEn} onChange={(v) => set("seoDescriptionEn", v)} multiline maxLength={500} hint="Để trống: ưu tiên tóm tắt EN rồi mô tả SEO VN." />
+              <TextField
+                id="seoTitleEn"
+                label="Tiêu đề SEO (EN)"
+                value={f.seoTitleEn}
+                onChange={(v) => set("seoTitleEn", v)}
+                maxLength={255}
+                hint="Để trống: ưu tiên tiêu đề EN rồi tiêu đề SEO VN."
+                labelAction={
+                  <RetranslateFieldButton
+                    fieldLabel="Tiêu đề SEO (EN)"
+                    loading={qt.translatingField === "seoTitle"}
+                    disabled={!f.seoTitle.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("seoTitle")}
+                  />
+                }
+              />
+              <TextField
+                id="seoDescriptionEn"
+                label="Mô tả SEO (EN)"
+                value={f.seoDescriptionEn}
+                onChange={(v) => set("seoDescriptionEn", v)}
+                multiline
+                maxLength={500}
+                hint="Để trống: ưu tiên tóm tắt EN rồi mô tả SEO VN."
+                labelAction={
+                  <RetranslateFieldButton
+                    fieldLabel="Mô tả SEO (EN)"
+                    loading={qt.translatingField === "seoDescription"}
+                    disabled={!f.seoDescription.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("seoDescription")}
+                  />
+                }
+              />
             </>
           )}
         </Panel>

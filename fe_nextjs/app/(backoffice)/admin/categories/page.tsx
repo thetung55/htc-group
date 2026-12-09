@@ -9,10 +9,11 @@ import {
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, flattenTree, nn } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
+import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
-import { categoryAdmin } from "@/services/content-admin.service";
+import { categoryAdmin, type TranslationResource } from "@/services/content-admin.service";
 import type { AdminCategory, CategoryKind, SaveCategory } from "@/types/admin-content";
 
 const TABS: { kind: CategoryKind; label: string; perm: Record<"list" | "create" | "update" | "delete", string>; publicPrefix: string | null }[] = [
@@ -165,6 +166,19 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
   const excluded = initial ? selfAndDescendants(all, initial.id) : new Set<string>();
   const parents = flattenTree(all).filter(({ cat }) => !excluded.has(cat.id));
 
+  const translationResource: TranslationResource =
+    kind === "product" ? "productCategory" : kind === "post" ? "postCategory" : "downloadCategory";
+
+  const qt = useQuickTranslate({
+    resource: translationResource,
+    id: initial?.id ?? null,
+    getPairs: () => [
+      { sourceKey: "name", targetKey: "nameEn", sourceValue: f.name, targetValue: f.nameEn },
+      { sourceKey: "description", targetKey: "descriptionEn", sourceValue: f.description, targetValue: f.descriptionEn },
+    ],
+    applyFields: (translated) => setF((s) => ({ ...s, ...translated })),
+  });
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.name.trim()) return setErrors({ name: "Vui lòng nhập tên danh mục" });
@@ -198,8 +212,26 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
   return (
     <Modal title={initial ? `Sửa danh mục: ${initial.name}` : "Thêm danh mục"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="space-y-5">
+        <div className="flex justify-end">
+          <TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />
+        </div>
         <TextField id="cat-name" label="Tên danh mục" required value={f.name} onChange={(v) => setF({ ...f, name: v })} error={errors.name} maxLength={200} />
-        <TextField id="cat-name-en" label="Tên danh mục (EN)" value={f.nameEn} onChange={(v) => setF({ ...f, nameEn: v })} error={errors.nameEn} maxLength={200} />
+        <TextField
+          id="cat-name-en"
+          label="Tên danh mục (EN)"
+          value={f.nameEn}
+          onChange={(v) => setF({ ...f, nameEn: v })}
+          error={errors.nameEn}
+          maxLength={200}
+          labelAction={
+            <RetranslateFieldButton
+              fieldLabel="Tên danh mục (EN)"
+              loading={qt.translatingField === "name"}
+              disabled={!f.name.trim() || qt.translating}
+              onClick={() => qt.retranslateField("name")}
+            />
+          }
+        />
         <TextField id="cat-slug" label="Đường dẫn (slug)" value={f.slug} onChange={(v) => setF({ ...f, slug: v })} error={errors.slug} hint="Để trống để tạo tự động." maxLength={255} />
         <div>
           <FieldLabel htmlFor="cat-parent">Danh mục cha</FieldLabel>
@@ -211,7 +243,22 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
           </select>
         </div>
         <TextField id="cat-desc" label="Mô tả" value={f.description} onChange={(v) => setF({ ...f, description: v })} multiline rows={3} />
-        <TextField id="cat-desc-en" label="Mô tả (EN)" value={f.descriptionEn} onChange={(v) => setF({ ...f, descriptionEn: v })} multiline rows={3} />
+        <TextField
+          id="cat-desc-en"
+          label="Mô tả (EN)"
+          value={f.descriptionEn}
+          onChange={(v) => setF({ ...f, descriptionEn: v })}
+          multiline
+          rows={3}
+          labelAction={
+            <RetranslateFieldButton
+              fieldLabel="Mô tả (EN)"
+              loading={qt.translatingField === "description"}
+              disabled={!f.description.trim() || qt.translating}
+              onClick={() => qt.retranslateField("description")}
+            />
+          }
+        />
         <NumberField id="cat-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} hint="Số nhỏ đứng trước." />
         {kind === "product" && (
           <div>

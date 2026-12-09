@@ -15,3 +15,6 @@ public sealed class ContentInUseException(ErrorDefinition error, params object?[
 
 /// <summary>Uploaded / selected file rejected (type, size, not an image…) → 400.</summary>
 public sealed class InvalidMediaException(ErrorDefinition error, params object?[] args) : ContentException(error, args);
+
+/// <summary>AI translation provider/configuration/output failure (502/503/504 according to ErrorKind).</summary>
+public sealed class TranslationException(ErrorDefinition error, params object?[] args) : ContentException(error, args);

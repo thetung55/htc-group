@@ -142,3 +142,21 @@ export const contactAdmin = {
   setStatus: (id: string, messageStatus: ContactMessageStatus) =>
     patch(`/api/admin/contact-messages/${id}/status`, { messageStatus }),
 };
+
+export type TranslationResource =
+  | "project"
+  | "post"
+  | "product"
+  | "projectType"
+  | "productCategory"
+  | "postCategory"
+  | "downloadCategory"
+  | "download"
+  | "banner"
+  | "video"
+  | "testimonial";
+
+export const translationAdmin = {
+  preview: (body: { resource: TranslationResource; id?: string | null; fields: Record<string, string> }) =>
+    post<{ fields: Record<string, string> }>("/api/admin/translations/preview", body),
+};

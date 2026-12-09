@@ -70,6 +70,9 @@ public sealed class ErrorCatalogTests
     [InlineData(ErrorKind.Unauthorized, 401)]
     [InlineData(ErrorKind.Forbidden, 403)]
     [InlineData(ErrorKind.TooManyRequests, 429)]
+    [InlineData(ErrorKind.BadGateway, 502)]
+    [InlineData(ErrorKind.ServiceUnavailable, 503)]
+    [InlineData(ErrorKind.GatewayTimeout, 504)]
     [InlineData(ErrorKind.Internal, 500)]
     public void Kind_maps_to_http_status(ErrorKind kind, int status)
         => Assert.Equal(status, ErrorHttp.StatusOf(kind));

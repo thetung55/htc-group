@@ -12,6 +12,7 @@ import {
 } from "./content-fields";
 import { GalleryField, MediaField } from "./media-picker";
 import { RichEditor } from "./rich-editor";
+import { RetranslateFieldButton, TranslateAllButton, type TranslationFieldPair, useQuickTranslate } from "./translation-tools";
 
 export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail; onSaved?: () => void }) {
   const router = useRouter();
@@ -45,6 +46,60 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
     setF((s) => ({ ...s, [k]: v }));
     setErrors((e) => (k in e ? Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)) : e));
   };
+
+  const qt = useQuickTranslate({
+    resource: "product",
+    id: initial?.id ?? null,
+    getPairs: () => {
+      const pairs: TranslationFieldPair[] = [
+        { sourceKey: "name", targetKey: "nameEn", sourceValue: f.name, targetValue: f.nameEn },
+        { sourceKey: "shortDescription", targetKey: "shortDescriptionEn", sourceValue: f.shortDescription, targetValue: f.shortDescriptionEn },
+        { sourceKey: "contentHtml", targetKey: "contentHtmlEn", sourceValue: f.contentHtml, targetValue: f.contentHtmlEn },
+        { sourceKey: "seoTitle", targetKey: "seoTitleEn", sourceValue: f.seoTitle, targetValue: f.seoTitleEn },
+        { sourceKey: "seoDescription", targetKey: "seoDescriptionEn", sourceValue: f.seoDescription, targetValue: f.seoDescriptionEn },
+      ];
+      f.specs.forEach((s, i) => {
+        pairs.push(
+          { sourceKey: `specLabel_${i}`, targetKey: `specLabelEn_${i}`, sourceValue: s.label ?? "", targetValue: s.labelEn ?? "" },
+          { sourceKey: `specValue_${i}`, targetKey: `specValueEn_${i}`, sourceValue: s.value, targetValue: s.valueEn ?? "" },
+        );
+      });
+      return pairs;
+    },
+    applyFields: (translated) => {
+      setF((s) => {
+        const next = { ...s };
+        let specsCopied = false;
+        let nextSpecs = s.specs;
+        for (const [k, v] of Object.entries(translated)) {
+          const specMatch = /^spec(Label|Value)En_(\d+)$/.exec(k);
+          if (specMatch) {
+            const idx = Number(specMatch[2]);
+            if (idx >= 0 && idx < nextSpecs.length) {
+              if (!specsCopied) {
+                nextSpecs = nextSpecs.map((item) => ({ ...item }));
+                specsCopied = true;
+              }
+              if (specMatch[1] === "Label") nextSpecs[idx].labelEn = v;
+              else nextSpecs[idx].valueEn = v;
+            }
+          } else if (k === "nameEn" || k === "shortDescriptionEn" || k === "contentHtmlEn" || k === "seoTitleEn" || k === "seoDescriptionEn") {
+            next[k] = v;
+          }
+        }
+        if (specsCopied) next.specs = nextSpecs;
+        return next;
+      });
+    },
+    onApplied: (translated) => {
+      if (Object.keys(translated).some((k) => !k.startsWith("spec"))) setLang("en");
+    },
+  });
+
+  const retranslatingSpecRow =
+    qt.translatingField && qt.translatingField.startsWith("spec_")
+      ? Number(qt.translatingField.slice(5))
+      : null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,7 +162,11 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
     <form onSubmit={submit} noValidate className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-6">
         <Panel>
-          <LangTabs lang={lang} onChange={setLang} />
+          <LangTabs
+            lang={lang}
+            onChange={setLang}
+            right={<TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />}
+          />
           {lang === "vi" ? (
             <>
               <TextField id="name" label="Tên sản phẩm" required value={f.name} onChange={(v) => set("name", v)} error={errors.name} maxLength={255} />
@@ -121,17 +180,62 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
             </>
           ) : (
             <>
-              <TextField id="nameEn" label="Tên sản phẩm (EN)" value={f.nameEn} onChange={(v) => set("nameEn", v)} error={errors.nameEn} maxLength={255} />
-              <TextField id="shortDescriptionEn" label="Mô tả ngắn (EN)" value={f.shortDescriptionEn} onChange={(v) => set("shortDescriptionEn", v)} multiline rows={3} maxLength={2000} />
+              <TextField
+                id="nameEn"
+                label="Tên sản phẩm (EN)"
+                value={f.nameEn}
+                onChange={(v) => set("nameEn", v)}
+                error={errors.nameEn}
+                maxLength={255}
+                labelAction={
+                  <RetranslateFieldButton
+                    fieldLabel="Tên sản phẩm (EN)"
+                    loading={qt.translatingField === "name"}
+                    disabled={!f.name.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("name")}
+                  />
+                }
+              />
+              <TextField
+                id="shortDescriptionEn"
+                label="Mô tả ngắn (EN)"
+                value={f.shortDescriptionEn}
+                onChange={(v) => set("shortDescriptionEn", v)}
+                multiline
+                rows={3}
+                maxLength={2000}
+                labelAction={
+                  <RetranslateFieldButton
+                    fieldLabel="Mô tả ngắn (EN)"
+                    loading={qt.translatingField === "shortDescription"}
+                    disabled={!f.shortDescription.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("shortDescription")}
+                  />
+                }
+              />
               <div>
-                <FieldLabel>Nội dung chi tiết (EN)</FieldLabel>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">Nội dung chi tiết (EN)</span>
+                  <RetranslateFieldButton
+                    fieldLabel="Nội dung chi tiết (EN)"
+                    loading={qt.translatingField === "contentHtml"}
+                    disabled={!f.contentHtml.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("contentHtml")}
+                  />
+                </div>
                 <RichEditor key="prod-en" value={f.contentHtmlEn} onChange={(v) => set("contentHtmlEn", v)} />
               </div>
             </>
           )}
         </Panel>
         <Panel title="Thông số kỹ thuật">
-          <SpecsEditor value={f.specs} onChange={(v) => set("specs", v)} />
+          <SpecsEditor
+            value={f.specs}
+            onChange={(v) => set("specs", v)}
+            translatingAll={qt.translating}
+            retranslatingRow={retranslatingSpecRow}
+            onRetranslateRow={(i) => qt.retranslateFields([`specLabel_${i}`, `specValue_${i}`], `spec_${i}`)}
+          />
         </Panel>
         <Panel title="Thư viện ảnh">
           <GalleryField value={f.images} onChange={(v) => set("images", v)} />
@@ -141,8 +245,37 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
             <SeoFields title={f.seoTitle} description={f.seoDescription} onTitle={(v) => set("seoTitle", v)} onDescription={(v) => set("seoDescription", v)} />
           ) : (
             <>
-              <TextField id="seoTitleEn" label="Tiêu đề SEO (EN)" value={f.seoTitleEn} onChange={(v) => set("seoTitleEn", v)} maxLength={255} />
-              <TextField id="seoDescriptionEn" label="Mô tả SEO (EN)" value={f.seoDescriptionEn} onChange={(v) => set("seoDescriptionEn", v)} multiline maxLength={500} />
+              <TextField
+                id="seoTitleEn"
+                label="Tiêu đề SEO (EN)"
+                value={f.seoTitleEn}
+                onChange={(v) => set("seoTitleEn", v)}
+                maxLength={255}
+                labelAction={
+                  <RetranslateFieldButton
+                    fieldLabel="Tiêu đề SEO (EN)"
+                    loading={qt.translatingField === "seoTitle"}
+                    disabled={!f.seoTitle.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("seoTitle")}
+                  />
+                }
+              />
+              <TextField
+                id="seoDescriptionEn"
+                label="Mô tả SEO (EN)"
+                value={f.seoDescriptionEn}
+                onChange={(v) => set("seoDescriptionEn", v)}
+                multiline
+                maxLength={500}
+                labelAction={
+                  <RetranslateFieldButton
+                    fieldLabel="Mô tả SEO (EN)"
+                    loading={qt.translatingField === "seoDescription"}
+                    disabled={!f.seoDescription.trim() || qt.translating}
+                    onClick={() => qt.retranslateField("seoDescription")}
+                  />
+                }
+              />
             </>
           )}
         </Panel>

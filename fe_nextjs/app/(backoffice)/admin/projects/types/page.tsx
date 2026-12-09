@@ -8,6 +8,7 @@ import {
   AdminPage, Checkbox, DataTable, FormActions, IconButton, Modal, RequirePermission, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, nn } from "@/components/admin/content-fields";
+import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
@@ -112,6 +113,15 @@ function ProjectTypeDialog({ initial, onClose, onSaved }: {
     isActive: initial?.isActive ?? true,
   });
 
+  const qt = useQuickTranslate({
+    resource: "projectType",
+    id: initial?.id ?? null,
+    getPairs: () => [
+      { sourceKey: "name", targetKey: "nameEn", sourceValue: f.name, targetValue: f.nameEn },
+    ],
+    applyFields: (translated) => setF((s) => ({ ...s, ...translated })),
+  });
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
@@ -144,8 +154,26 @@ function ProjectTypeDialog({ initial, onClose, onSaved }: {
   return (
     <Modal title={initial ? `Sửa loại dự án: ${initial.name}` : "Thêm loại dự án"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="space-y-5">
+        <div className="flex justify-end">
+          <TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />
+        </div>
         <TextField id="pt-name" label="Tên loại dự án" required value={f.name} onChange={(v) => setF({ ...f, name: v })} error={errors.name} maxLength={200} />
-        <TextField id="pt-name-en" label="Tên loại dự án (EN)" value={f.nameEn} onChange={(v) => setF({ ...f, nameEn: v })} error={errors.nameEn} maxLength={200} />
+        <TextField
+          id="pt-name-en"
+          label="Tên loại dự án (EN)"
+          value={f.nameEn}
+          onChange={(v) => setF({ ...f, nameEn: v })}
+          error={errors.nameEn}
+          maxLength={200}
+          labelAction={
+            <RetranslateFieldButton
+              fieldLabel="Tên loại dự án (EN)"
+              loading={qt.translatingField === "name"}
+              disabled={!f.name.trim() || qt.translating}
+              onClick={() => qt.retranslateField("name")}
+            />
+          }
+        />
         <TextField id="pt-slug" label="Đường dẫn (slug)" value={f.slug} onChange={(v) => setF({ ...f, slug: v })} error={errors.slug} hint="Để trống để tạo tự động." maxLength={200} />
         <NumberField id="pt-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} hint="Số nhỏ đứng trước." />
         <Checkbox label="Hiển thị trong bộ lọc công khai" checked={f.isActive} onChange={(v) => setF({ ...f, isActive: v })} />

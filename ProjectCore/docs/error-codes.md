@@ -23,6 +23,9 @@ Mọi lỗi trả về cùng một dạng:
 | Unauthorized | 401 |
 | Forbidden | 403 |
 | TooManyRequests | 429 |
+| BadGateway | 502 |
+| ServiceUnavailable | 503 |
+| GatewayTimeout | 504 |
 | Internal | 500 |
 
 ## Mục lục
@@ -45,6 +48,7 @@ Mọi lỗi trả về cùng một dạng:
 | 2800–2899 | [Import](#import) | Nhập dữ liệu |
 | 2900–2999 | [Project](#project) | Dự án |
 | 3000–3099 | [HomeContent](#homecontent) | Trang chủ & Giao diện |
+| 3100–3199 | [Translation](#translation) | Dịch thuật |
 
 ## Common
 
@@ -249,3 +253,18 @@ Trang chủ & Giao diện — dải 3000–3099.
 | 3003 | `ErrorCodes.HomeContent.TestimonialNotFound` | NotFound | 404 | Không tìm thấy nhận xét khách hàng. |
 | 3004 | `ErrorCodes.HomeContent.InvalidColorHex` | Validation | 400 | Mã màu '{0}' không hợp lệ (cần định dạng #RRGGBB). |
 | 3005 | `ErrorCodes.HomeContent.UnsupportedFont` | Validation | 400 | Phông chữ '{0}' không nằm trong danh sách được hỗ trợ. |
+
+## Translation
+
+Dịch thuật — dải 3100–3199.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 3101 | `ErrorCodes.Translation.UnsupportedResource` | Validation | 400 | Nhóm tài nguyên '{0}' không hỗ trợ dịch tự động. |
+| 3102 | `ErrorCodes.Translation.UnsupportedField` | Validation | 400 | Trường '{0}' không được hỗ trợ dịch cho tài nguyên này. |
+| 3103 | `ErrorCodes.Translation.NoSourceContent` | Validation | 400 | Vui lòng cung cấp ít nhất một trường văn bản nguồn cần dịch. |
+| 3104 | `ErrorCodes.Translation.InputTooLarge` | Validation | 400 | Nội dung cần dịch vượt quá giới hạn cho phép ({0} ký tự). |
+| 3105 | `ErrorCodes.Translation.NotConfigured` | ServiceUnavailable | 503 | Dịch vụ dịch tự động chưa được cấu hình trên máy chủ. |
+| 3106 | `ErrorCodes.Translation.ProviderTimeout` | GatewayTimeout | 504 | Yêu cầu dịch đã quá thời gian chờ. Vui lòng thử lại hoặc nhập thủ công. |
+| 3107 | `ErrorCodes.Translation.ProviderFailed` | BadGateway | 502 | Không thể kết nối nhà cung cấp dịch tự động. Vui lòng thử lại hoặc nhập thủ công. |
+| 3108 | `ErrorCodes.Translation.IncompleteResult` | BadGateway | 502 | Kết quả dịch trả về chưa đầy đủ các trường yêu cầu. Vui lòng thử lại. |

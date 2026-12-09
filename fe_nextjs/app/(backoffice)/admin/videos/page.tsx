@@ -9,6 +9,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
+import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
@@ -94,6 +95,15 @@ function VideoDialog({ initial, onClose, onSaved }: { initial: AdminVideo | null
     isActive: initial?.isActive ?? true,
   });
 
+  const qt = useQuickTranslate({
+    resource: "video",
+    id: initial?.id ?? null,
+    getPairs: () => [
+      { sourceKey: "title", targetKey: "titleEn", sourceValue: f.title, targetValue: f.titleEn },
+    ],
+    applyFields: (translated) => setF((s) => ({ ...s, ...translated })),
+  });
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
@@ -114,8 +124,25 @@ function VideoDialog({ initial, onClose, onSaved }: { initial: AdminVideo | null
   return (
     <Modal title={initial ? "Sửa video" : "Thêm video"} onClose={onClose}>
       <form onSubmit={submit} noValidate className="space-y-5">
+        <div className="flex justify-end">
+          <TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />
+        </div>
         <TextField id="v-title" label="Tiêu đề" required value={f.title} onChange={(v) => setF({ ...f, title: v })} error={errors.title} maxLength={255} />
-        <TextField id="v-title-en" label="Tiêu đề (EN)" value={f.titleEn} onChange={(v) => setF({ ...f, titleEn: v })} maxLength={255} />
+        <TextField
+          id="v-title-en"
+          label="Tiêu đề (EN)"
+          value={f.titleEn}
+          onChange={(v) => setF({ ...f, titleEn: v })}
+          maxLength={255}
+          labelAction={
+            <RetranslateFieldButton
+              fieldLabel="Tiêu đề (EN)"
+              loading={qt.translatingField === "title"}
+              disabled={!f.title.trim() || qt.translating}
+              onClick={() => qt.retranslateField("title")}
+            />
+          }
+        />
         <div>
           <FieldLabel required>Tệp video</FieldLabel>
           <MediaField accept="video/" label="Chọn video" value={f.videoMediaId} url={f.videoUrl}

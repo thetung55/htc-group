@@ -94,7 +94,7 @@ export function PublishFields({ status, publish, publishedAt, onPublish, onPubli
   );
 }
 
-export function TextField({ id, label, value, onChange, required, placeholder, hint, error, multiline, rows = 3, maxLength }: {
+export function TextField({ id, label, value, onChange, required, placeholder, hint, error, multiline, rows = 3, maxLength, labelAction }: {
   id: string;
   label: string;
   value: string;
@@ -106,11 +106,22 @@ export function TextField({ id, label, value, onChange, required, placeholder, h
   multiline?: boolean;
   rows?: number;
   maxLength?: number;
+  labelAction?: React.ReactNode;
 }) {
   const cls = `${boxInput} ${error ? "border-danger" : ""}`;
   return (
     <div>
-      <FieldLabel htmlFor={id} required={required}>{label}</FieldLabel>
+      {labelAction ? (
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <label htmlFor={id} className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">
+            {label}
+            {required && <span className="text-gold" aria-hidden> *</span>}
+          </label>
+          {labelAction}
+        </div>
+      ) : (
+        <FieldLabel htmlFor={id} required={required}>{label}</FieldLabel>
+      )}
       {multiline ? (
         <textarea id={id} rows={rows} aria-required={required || undefined} className={cls} value={value} placeholder={placeholder} maxLength={maxLength}
           aria-invalid={!!error} onChange={(e) => onChange(e.target.value)} />
@@ -177,28 +188,55 @@ export function LangTabs({ lang, onChange, right }: {
 }
 
 /** Product specification rows: label (optional) + value, plus optional English label/value. */
-export function SpecsEditor({ value, onChange }: { value: Spec[]; onChange: (v: Spec[]) => void }) {
+export function SpecsEditor({
+  value,
+  onChange,
+  onRetranslateRow,
+  retranslatingRow,
+  translatingAll,
+}: {
+  value: Spec[];
+  onChange: (v: Spec[]) => void;
+  onRetranslateRow?: (index: number) => void;
+  retranslatingRow?: number | null;
+  translatingAll?: boolean;
+}) {
   const set = (i: number, patch: Partial<Spec>) => onChange(value.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   return (
     <div className="space-y-3">
-      {value.map((s, i) => (
-        <div key={i} className="space-y-1.5 border border-rim/60 bg-void/40 p-2.5">
-          <div className="flex gap-2">
-            <input aria-label={`Tên thông số ${i + 1}`} placeholder="Tên VI (vd: Công suất)" className={`${boxInput} max-w-[40%]`}
-              value={s.label ?? ""} onChange={(e) => set(i, { label: e.target.value })} />
-            <input aria-label={`Giá trị thông số ${i + 1}`} placeholder="Giá trị VI" className={boxInput}
-              value={s.value} onChange={(e) => set(i, { value: e.target.value })} />
-            <button type="button" aria-label="Xóa dòng" onClick={() => onChange(value.filter((_, j) => j !== i))}
-              className="px-2 text-dim hover:text-danger"><X className="h-4 w-4" /></button>
+      {value.map((s, i) => {
+        const hasSource = Boolean((s.label ?? "").trim() || s.value.trim());
+        const busy = retranslatingRow === i;
+        return (
+          <div key={i} className="space-y-1.5 border border-rim/60 bg-void/40 p-2.5">
+            <div className="flex gap-2">
+              <input aria-label={`Tên thông số ${i + 1}`} placeholder="Tên VI (vd: Công suất)" className={`${boxInput} max-w-[40%]`}
+                value={s.label ?? ""} onChange={(e) => set(i, { label: e.target.value })} />
+              <input aria-label={`Giá trị thông số ${i + 1}`} placeholder="Giá trị VI" className={boxInput}
+                value={s.value} onChange={(e) => set(i, { value: e.target.value })} />
+              <button type="button" aria-label="Xóa dòng" onClick={() => onChange(value.filter((_, j) => j !== i))}
+                className="px-2 text-dim hover:text-danger"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="flex items-center gap-2 pr-8">
+              <input aria-label={`Tên thông số EN ${i + 1}`} placeholder="Label EN (e.g. Power)" className={`${boxInput} max-w-[40%]`}
+                value={s.labelEn ?? ""} onChange={(e) => set(i, { labelEn: e.target.value })} />
+              <input aria-label={`Giá trị thông số EN ${i + 1}`} placeholder="Value EN (optional)" className={boxInput}
+                value={s.valueEn ?? ""} onChange={(e) => set(i, { valueEn: e.target.value })} />
+              {onRetranslateRow && (
+                <button
+                  type="button"
+                  aria-label={`Dịch lại thông số ${i + 1}`}
+                  disabled={!hasSource || busy || Boolean(translatingAll)}
+                  onClick={() => onRetranslateRow(i)}
+                  className="shrink-0 text-[11px] font-medium text-gold transition-colors hover:text-gold-hi disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {busy ? "Đang dịch…" : "Dịch lại"}
+                </button>
+              )}
+            </div>
           </div>
-          <div className="flex gap-2 pr-8">
-            <input aria-label={`Tên thông số EN ${i + 1}`} placeholder="Label EN (e.g. Power)" className={`${boxInput} max-w-[40%]`}
-              value={s.labelEn ?? ""} onChange={(e) => set(i, { labelEn: e.target.value })} />
-            <input aria-label={`Giá trị thông số EN ${i + 1}`} placeholder="Value EN (optional)" className={boxInput}
-              value={s.valueEn ?? ""} onChange={(e) => set(i, { valueEn: e.target.value })} />
-          </div>
-        </div>
-      ))}
+        );
+      })}
       <Button type="button" size="sm" variant="secondary" onClick={() => onChange([...value, { label: "", value: "", labelEn: "", valueEn: "" }])}>
         <Plus className="h-3.5 w-3.5" /> Thêm thông số
       </Button>

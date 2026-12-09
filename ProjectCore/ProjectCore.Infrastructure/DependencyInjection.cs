@@ -81,6 +81,16 @@ namespace ProjectCore.Infrastructure
             services.AddMemoryCache();
             services.AddSingleton<IRecentActionGuard, MemoryRecentActionGuard>();
             services.AddSingleton<ProjectCore.Application.Interfaces.IHtmlSanitizer, GanssHtmlSanitizer>();
+            services.AddSingleton<IHtmlTranslationProcessor, HtmlTranslationProcessor>();
+
+            var translationOptions = configuration.GetSection(TranslationOptions.SectionName).Get<TranslationOptions>() ?? new TranslationOptions();
+            services.AddSingleton(translationOptions);
+            services.AddSingleton<IContentTranslator>(sp =>
+            {
+                var opts = sp.GetRequiredService<TranslationOptions>();
+                var client = new HttpClient { Timeout = TimeSpan.FromSeconds(opts.EffectiveTimeoutSeconds + 5) };
+                return new HttpContentTranslator(client, opts, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<HttpContentTranslator>>());
+            });
 
             // File storage: Storage:Provider = "R2" (Cloudflare R2 / S3) or "Local" (default).
             var storageProvider = (Environment.GetEnvironmentVariable("STORAGE_PROVIDER")

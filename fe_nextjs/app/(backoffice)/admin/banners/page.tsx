@@ -9,6 +9,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, nn } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
+import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage } from "@/lib/error";
@@ -100,6 +101,15 @@ function BannerDialog({ initial, onClose, onSaved }: { initial: AdminBanner | nu
     isActive: initial?.isActive ?? true,
   });
 
+  const qt = useQuickTranslate({
+    resource: "banner",
+    id: initial?.id ?? null,
+    getPairs: () => [
+      { sourceKey: "title", targetKey: "titleEn", sourceValue: f.title, targetValue: f.titleEn },
+    ],
+    applyFields: (translated) => setF((s) => ({ ...s, ...translated })),
+  });
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.mediaId) return setError("Vui lòng chọn ảnh banner");
@@ -122,8 +132,25 @@ function BannerDialog({ initial, onClose, onSaved }: { initial: AdminBanner | nu
           <MediaField value={f.mediaId} url={f.imageUrl} onChange={(id, m) => setF({ ...f, mediaId: id, imageUrl: m?.url ?? null })} />
           {error && <p className="mt-1 text-xs text-danger">{error}</p>}
         </div>
+        <div className="flex justify-end">
+          <TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />
+        </div>
         <TextField id="b-title" label="Tiêu đề" value={f.title} onChange={(v) => setF({ ...f, title: v })} maxLength={255} hint="Dùng làm mô tả ảnh (alt)." />
-        <TextField id="b-title-en" label="Tiêu đề (EN)" value={f.titleEn} onChange={(v) => setF({ ...f, titleEn: v })} maxLength={255} />
+        <TextField
+          id="b-title-en"
+          label="Tiêu đề (EN)"
+          value={f.titleEn}
+          onChange={(v) => setF({ ...f, titleEn: v })}
+          maxLength={255}
+          labelAction={
+            <RetranslateFieldButton
+              fieldLabel="Tiêu đề (EN)"
+              loading={qt.translatingField === "title"}
+              disabled={!f.title.trim() || qt.translating}
+              onClick={() => qt.retranslateField("title")}
+            />
+          }
+        />
         <TextField id="b-link" label="Liên kết khi bấm" value={f.linkUrl} onChange={(v) => setF({ ...f, linkUrl: v })} placeholder="/du-an/ hoặc https://…" maxLength={1000} />
         <NumberField id="b-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} />
         <Checkbox label="Hiển thị trên trang chủ" checked={f.isActive} onChange={(v) => setF({ ...f, isActive: v })} />
