@@ -8,6 +8,7 @@ public class Banner : DomainEntity<Guid>
     public Guid MediaId { get; private set; }
     public Media? Media { get; private set; }
     public string? Title { get; private set; }
+    public string? TitleEn { get; private set; }
     public string? LinkUrl { get; private set; }
     public int SortOrder { get; private set; }
     public bool IsActive { get; private set; } = true;
@@ -20,12 +21,13 @@ public class Banner : DomainEntity<Guid>
         SortOrder = sortOrder;
     }
 
-    public void Update(Guid mediaId, string? title, string? linkUrl, int sortOrder, bool isActive, Guid updatedBy)
+    public void Update(Guid mediaId, string? title, string? linkUrl, int sortOrder, bool isActive, Guid updatedBy, string? titleEn = null)
     {
         if (!string.IsNullOrWhiteSpace(linkUrl) && !Uri.TryCreate(linkUrl, UriKind.RelativeOrAbsolute, out _))
             throw new DomainValidationException(ErrorCodes.Banner.InvalidLink);
         MediaId = mediaId;
         Title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+        TitleEn = LocalizedField.Resolve(titleEn, TitleEn, "Tiêu đề (EN)", 255);
         LinkUrl = string.IsNullOrWhiteSpace(linkUrl) ? null : linkUrl.Trim();
         SortOrder = sortOrder;
         IsActive = isActive;
@@ -37,6 +39,7 @@ public class Banner : DomainEntity<Guid>
 public class Video : DomainEntity<Guid>
 {
     public string Title { get; private set; } = default!;
+    public string? TitleEn { get; private set; }
     public Guid VideoMediaId { get; private set; }
     public Media? VideoMedia { get; private set; }
     public Guid? ThumbnailMediaId { get; private set; }
@@ -53,9 +56,10 @@ public class Video : DomainEntity<Guid>
         SortOrder = sortOrder;
     }
 
-    public void Update(string title, Guid videoMediaId, Guid? thumbnailMediaId, int sortOrder, bool isActive, Guid updatedBy)
+    public void Update(string title, Guid videoMediaId, Guid? thumbnailMediaId, int sortOrder, bool isActive, Guid updatedBy, string? titleEn = null)
     {
         SetTitle(title);
+        TitleEn = LocalizedField.Resolve(titleEn, TitleEn, "Tiêu đề video (EN)", 255);
         VideoMediaId = videoMediaId;
         ThumbnailMediaId = thumbnailMediaId;
         SortOrder = sortOrder;

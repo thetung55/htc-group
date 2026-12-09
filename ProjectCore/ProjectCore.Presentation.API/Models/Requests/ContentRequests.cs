@@ -61,6 +61,64 @@ public sealed class GetPostsRequest : PagedRequest
     public bool SortDescending { get; set; } = true;
 }
 
+public sealed class GetProjectsRequest : PagedRequest
+{
+    [Display(Name = "Từ khóa")]
+    public string? Keyword { get; set; }
+    [Display(Name = "Phân loại")]
+    public ProjectKind? Kind { get; set; }
+    [Display(Name = "Loại dự án")]
+    public Guid? ProjectTypeId { get; set; }
+    [Display(Name = "Trạng thái xuất bản")]
+    public PublishStatus? PublishStatus { get; set; }
+    [Display(Name = "Sắp xếp theo")]
+    public string? SortBy { get; set; }
+    [Display(Name = "Sắp xếp giảm dần")]
+    public bool SortDescending { get; set; } = true;
+}
+
+public sealed class SaveProjectTypeRequest
+{
+    [Display(Name = "Tên loại dự án")]
+    [Required, StringLength(200)]
+    public string Name { get; set; } = default!;
+
+    [Display(Name = "Tên loại dự án (EN)")]
+    [StringLength(200)]
+    public string? NameEn { get; set; }
+
+    [Display(Name = "Đường dẫn (slug)")]
+    [StringLength(200)]
+    public string? Slug { get; set; }
+
+    [Display(Name = "Thứ tự")]
+    public int SortOrder { get; set; }
+
+    [Display(Name = "Hiển thị trong bộ lọc")]
+    public bool IsActive { get; set; } = true;
+}
+
+public sealed class SaveProjectAreaRangeRequest
+{
+    [Display(Name = "Loại dự án")]
+    [Required]
+    public Guid ProjectTypeId { get; set; }
+
+    [Display(Name = "Diện tích tối thiểu (m²)")]
+    [Required]
+    public decimal MinSqm { get; set; }
+
+    [Display(Name = "Diện tích tối đa (m²)")]
+    [Required]
+    public decimal MaxSqm { get; set; }
+
+    [Display(Name = "Thứ tự")]
+    public int SortOrder { get; set; }
+
+    [Display(Name = "Hiển thị trong bộ lọc")]
+    public bool IsActive { get; set; } = true;
+}
+
 public sealed class SetShowOnHomeRequest
 {
     [Display(Name = "Hiển thị trang chủ")]
@@ -73,6 +131,10 @@ public sealed class SaveCategoryRequest
     [Required, StringLength(200)]
     public string Name { get; set; } = default!;
 
+    [Display(Name = "Tên danh mục (EN)")]
+    [StringLength(200)]
+    public string? NameEn { get; set; }
+
     /// <summary>Optional; built from the name when empty.</summary>
     [Display(Name = "Đường dẫn (slug)")]
     [StringLength(200)]
@@ -81,6 +143,10 @@ public sealed class SaveCategoryRequest
     [Display(Name = "Mô tả")]
     [StringLength(2000)]
     public string? Description { get; set; }
+
+    [Display(Name = "Mô tả (EN)")]
+    [StringLength(2000)]
+    public string? DescriptionEn { get; set; }
 
     [Display(Name = "Danh mục cha")]
     public Guid? ParentId { get; set; }
@@ -102,6 +168,10 @@ public sealed class SaveBannerRequest
     [StringLength(255)]
     public string? Title { get; set; }
 
+    [Display(Name = "Tiêu đề (EN)")]
+    [StringLength(255)]
+    public string? TitleEn { get; set; }
+
     [Display(Name = "Liên kết")]
     [StringLength(1000)]
     public string? LinkUrl { get; set; }
@@ -118,6 +188,10 @@ public sealed class SaveVideoRequest
     [Required, StringLength(255)]
     public string Title { get; set; } = default!;
 
+    [Display(Name = "Tiêu đề (EN)")]
+    [StringLength(255)]
+    public string? TitleEn { get; set; }
+
     [Display(Name = "Tệp video")]
     [Required]
     public Guid VideoMediaId { get; set; }
@@ -128,6 +202,96 @@ public sealed class SaveVideoRequest
     public int SortOrder { get; set; }
     [Display(Name = "Đang hiển thị")]
     public bool IsActive { get; set; } = true;
+}
+
+public sealed class SavePartnerRequest
+{
+    [Display(Name = "Tên đối tác")]
+    [Required, StringLength(200)]
+    public string Name { get; set; } = default!;
+
+    [Display(Name = "Logo đối tác")]
+    [Required]
+    public Guid LogoMediaId { get; set; }
+
+    [Display(Name = "Liên kết website")]
+    [StringLength(1000)]
+    public string? WebsiteUrl { get; set; }
+
+    [Display(Name = "Thứ tự")]
+    public int SortOrder { get; set; }
+
+    [Display(Name = "Đang hiển thị")]
+    public bool IsActive { get; set; } = true;
+}
+
+public sealed class SaveTestimonialRequest
+{
+    [Display(Name = "Tên người nhận xét")]
+    [Required, StringLength(150)]
+    public string AuthorName { get; set; } = default!;
+
+    [Display(Name = "Công ty / chức danh")]
+    [StringLength(200)]
+    public string? RoleOrCompany { get; set; }
+
+    [Display(Name = "Công ty / chức danh (EN)")]
+    [StringLength(200)]
+    public string? RoleOrCompanyEn { get; set; }
+
+    [Display(Name = "Ảnh đại diện")]
+    public Guid? AvatarMediaId { get; set; }
+
+    [Display(Name = "Nội dung nhận xét")]
+    [Required, StringLength(2000)]
+    public string Quote { get; set; } = default!;
+
+    [Display(Name = "Nội dung nhận xét (EN)")]
+    [StringLength(2000)]
+    public string? QuoteEn { get; set; }
+
+    [Display(Name = "Thứ tự")]
+    public int SortOrder { get; set; }
+
+    [Display(Name = "Đang hiển thị")]
+    public bool IsActive { get; set; } = true;
+}
+
+public sealed class UpdateSiteAppearanceRequest
+{
+    [Display(Name = "Logo chế độ sáng")]
+    public Guid? LightLogoMediaId { get; set; }
+
+    [Display(Name = "Logo chế độ tối")]
+    public Guid? DarkLogoMediaId { get; set; }
+
+    [Display(Name = "Phông chữ")]
+    [Required, StringLength(80)]
+    public string FontFamily { get; set; } = default!;
+
+    [Display(Name = "Màu chủ đạo (Sáng)")]
+    [Required, StringLength(16)]
+    public string LightPrimaryColor { get; set; } = default!;
+
+    [Display(Name = "Màu nền (Sáng)")]
+    [Required, StringLength(16)]
+    public string LightBackgroundColor { get; set; } = default!;
+
+    [Display(Name = "Màu chữ (Sáng)")]
+    [Required, StringLength(16)]
+    public string LightTextColor { get; set; } = default!;
+
+    [Display(Name = "Màu chủ đạo (Tối)")]
+    [Required, StringLength(16)]
+    public string DarkPrimaryColor { get; set; } = default!;
+
+    [Display(Name = "Màu nền (Tối)")]
+    [Required, StringLength(16)]
+    public string DarkBackgroundColor { get; set; } = default!;
+
+    [Display(Name = "Màu chữ (Tối)")]
+    [Required, StringLength(16)]
+    public string DarkTextColor { get; set; } = default!;
 }
 
 public sealed class GetMediaRequest

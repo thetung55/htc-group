@@ -7,4 +7,5 @@ namespace ProjectCore.Application.UseCases.Content.Posts.Queries.GetPublicPostBy
 public sealed class GetPublicPostBySlugQuery : IRequest<PostDetailDto>
 {
     public string Slug { get; init; } = default!;
+    public string? Locale { get; init; }
 }

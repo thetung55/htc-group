@@ -35,7 +35,7 @@ public sealed class SaveVideoHandler(
             await videoRepository.AddAsync(video, cancellationToken);
         }
 
-        video.Update(command.Title, command.VideoMediaId, command.ThumbnailMediaId, command.SortOrder, command.IsActive, command.UserId);
+        video.Update(command.Title, command.VideoMediaId, command.ThumbnailMediaId, command.SortOrder, command.IsActive, command.UserId, command.TitleEn);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation(command.Id is null ? LogEvents.ContentCreated : LogEvents.ContentUpdated,
             "Video saved. Id={Id} By={UserId}", video.Id, command.UserId);

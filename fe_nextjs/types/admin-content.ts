@@ -1,5 +1,5 @@
 // Admin content API shapes (ProjectCore /api/admin/*). Enums arrive as strings and are accepted as strings.
-import type { CategoryRef, PostType } from "./content";
+import type { CategoryRef, PostType, ProjectKind, ProjectTypeRef } from "./content";
 
 export type PublishStatus = "Draft" | "Published";
 export type ContactMessageStatus = "New" | "Read" | "Handled";
@@ -20,8 +20,10 @@ export interface MediaItem {
 export interface AdminCategory {
   id: string;
   name: string;
+  nameEn?: string | null;
   slug: string;
   description: string | null;
+  descriptionEn?: string | null;
   parentId: string | null;
   sortOrder: number;
   imageMediaId: string | null;
@@ -31,8 +33,10 @@ export interface AdminCategory {
 
 export interface SaveCategory {
   name: string;
+  nameEn?: string | null;
   slug?: string | null;
   description?: string | null;
+  descriptionEn?: string | null;
   parentId?: string | null;
   sortOrder: number;
   imageMediaId?: string | null;
@@ -41,6 +45,7 @@ export interface SaveCategory {
 export interface AdminProductListItem {
   id: string;
   name: string;
+  nameEn?: string | null;
   slug: string;
   coverUrl: string | null;
   showOnHome: boolean;
@@ -53,14 +58,19 @@ export interface AdminProductListItem {
 export interface Spec {
   label: string | null;
   value: string;
+  labelEn?: string | null;
+  valueEn?: string | null;
 }
 
 export interface AdminProductDetail {
   id: string;
   name: string;
+  nameEn?: string | null;
   slug: string;
   shortDescription: string | null;
+  shortDescriptionEn?: string | null;
   contentHtml: string | null;
+  contentHtmlEn?: string | null;
   coverMediaId: string | null;
   coverUrl: string | null;
   showOnHome: boolean;
@@ -68,7 +78,9 @@ export interface AdminProductDetail {
   publishStatus: PublishStatus;
   publishedAt: string | null;
   seoTitle: string | null;
+  seoTitleEn?: string | null;
   seoDescription: string | null;
+  seoDescriptionEn?: string | null;
   categories: CategoryRef[];
   images: { mediaId: string; url: string; sortOrder: number }[];
   specs: Spec[];
@@ -76,9 +88,12 @@ export interface AdminProductDetail {
 
 export interface ProductInput {
   name: string;
+  nameEn?: string | null;
   slug?: string | null;
   shortDescription?: string | null;
+  shortDescriptionEn?: string | null;
   contentHtml?: string | null;
+  contentHtmlEn?: string | null;
   coverMediaId?: string | null;
   imageMediaIds: string[];
   categoryIds: string[];
@@ -88,12 +103,15 @@ export interface ProductInput {
   publish: boolean;
   publishedAt?: string | null;
   seoTitle?: string | null;
+  seoTitleEn?: string | null;
   seoDescription?: string | null;
+  seoDescriptionEn?: string | null;
 }
 
 export interface AdminPostListItem {
   id: string;
   title: string;
+  titleEn?: string | null;
   slug: string;
   type: PostType;
   excerpt: string | null;
@@ -107,30 +125,128 @@ export interface AdminPostListItem {
 }
 
 export interface AdminPostDetail extends AdminPostListItem {
+  excerptEn?: string | null;
   contentHtml: string | null;
+  contentHtmlEn?: string | null;
   coverMediaId: string | null;
   seoTitle: string | null;
+  seoTitleEn?: string | null;
   seoDescription: string | null;
+  seoDescriptionEn?: string | null;
 }
 
 export interface PostInput {
   title: string;
+  titleEn?: string | null;
   slug?: string | null;
   type: PostType;
   excerpt?: string | null;
+  excerptEn?: string | null;
   contentHtml?: string | null;
+  contentHtmlEn?: string | null;
   coverMediaId?: string | null;
   categoryIds: string[];
   isSticky: boolean;
   publish: boolean;
   publishedAt?: string | null;
   seoTitle?: string | null;
+  seoTitleEn?: string | null;
   seoDescription?: string | null;
+  seoDescriptionEn?: string | null;
+}
+
+export interface AdminProjectType {
+  id: string;
+  name: string;
+  nameEn?: string | null;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  projectCount: number;
+  areaRangeCount: number;
+}
+
+export interface SaveProjectType {
+  name: string;
+  nameEn?: string | null;
+  slug?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminProjectAreaRange {
+  id: string;
+  projectTypeId: string;
+  projectTypeName: string;
+  projectTypeSlug: string;
+  minSqm: number;
+  maxSqm: number;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface SaveProjectAreaRange {
+  projectTypeId: string;
+  minSqm: number;
+  maxSqm: number;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminProjectListItem {
+  id: string;
+  title: string;
+  titleEn?: string | null;
+  slug: string;
+  kind: ProjectKind;
+  excerpt: string | null;
+  coverUrl: string | null;
+  projectTypeId: string | null;
+  projectType: ProjectTypeRef | null;
+  areaSqm: number | null;
+  isSticky: boolean;
+  viewCount: number;
+  publishStatus: PublishStatus;
+  publishedAt: string | null;
+  updatedDate: string | null;
+}
+
+export interface AdminProjectDetail extends AdminProjectListItem {
+  excerptEn?: string | null;
+  contentHtml: string | null;
+  contentHtmlEn?: string | null;
+  coverMediaId: string | null;
+  seoTitle: string | null;
+  seoTitleEn?: string | null;
+  seoDescription: string | null;
+  seoDescriptionEn?: string | null;
+}
+
+export interface ProjectInput {
+  title: string;
+  titleEn?: string | null;
+  slug?: string | null;
+  kind: ProjectKind;
+  excerpt?: string | null;
+  excerptEn?: string | null;
+  contentHtml?: string | null;
+  contentHtmlEn?: string | null;
+  coverMediaId?: string | null;
+  projectTypeId?: string | null;
+  areaSqm?: number | null;
+  isSticky: boolean;
+  publish: boolean;
+  publishedAt?: string | null;
+  seoTitle?: string | null;
+  seoTitleEn?: string | null;
+  seoDescription?: string | null;
+  seoDescriptionEn?: string | null;
 }
 
 export interface AdminDownloadFile {
   id: string;
   title: string;
+  titleEn?: string | null;
   slug: string;
   coverMediaId: string | null;
   coverUrl: string | null;
@@ -148,6 +264,7 @@ export interface AdminDownloadFile {
 
 export interface DownloadFileInput {
   title: string;
+  titleEn?: string | null;
   slug?: string | null;
   coverMediaId?: string | null;
   fileMediaId?: string | null;
@@ -164,6 +281,7 @@ export interface AdminBanner {
   mediaId: string;
   imageUrl: string | null;
   title: string | null;
+  titleEn?: string | null;
   linkUrl: string | null;
   sortOrder: number;
   isActive: boolean;
@@ -172,6 +290,7 @@ export interface AdminBanner {
 export interface SaveBanner {
   mediaId: string;
   title?: string | null;
+  titleEn?: string | null;
   linkUrl?: string | null;
   sortOrder: number;
   isActive: boolean;
@@ -180,6 +299,7 @@ export interface SaveBanner {
 export interface AdminVideo {
   id: string;
   title: string;
+  titleEn?: string | null;
   videoMediaId: string;
   videoUrl: string | null;
   thumbnailMediaId: string | null;
@@ -190,10 +310,80 @@ export interface AdminVideo {
 
 export interface SaveVideo {
   title: string;
+  titleEn?: string | null;
   videoMediaId: string;
   thumbnailMediaId?: string | null;
   sortOrder: number;
   isActive: boolean;
+}
+
+export interface AdminPartner {
+  id: string;
+  name: string;
+  logoMediaId: string;
+  logoUrl: string | null;
+  websiteUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface SavePartner {
+  name: string;
+  logoMediaId: string;
+  websiteUrl?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminTestimonial {
+  id: string;
+  authorName: string;
+  roleOrCompany: string | null;
+  roleOrCompanyEn?: string | null;
+  avatarMediaId: string | null;
+  avatarUrl: string | null;
+  quote: string;
+  quoteEn?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface SaveTestimonial {
+  authorName: string;
+  roleOrCompany?: string | null;
+  roleOrCompanyEn?: string | null;
+  avatarMediaId?: string | null;
+  quote: string;
+  quoteEn?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminSiteAppearance {
+  lightLogoMediaId: string | null;
+  lightLogoUrl: string | null;
+  darkLogoMediaId: string | null;
+  darkLogoUrl: string | null;
+  fontFamily: string;
+  lightPrimaryColor: string;
+  lightBackgroundColor: string;
+  lightTextColor: string;
+  darkPrimaryColor: string;
+  darkBackgroundColor: string;
+  darkTextColor: string;
+  supportedFonts: string[];
+}
+
+export interface SaveSiteAppearance {
+  lightLogoMediaId?: string | null;
+  darkLogoMediaId?: string | null;
+  fontFamily: string;
+  lightPrimaryColor: string;
+  lightBackgroundColor: string;
+  lightTextColor: string;
+  darkPrimaryColor: string;
+  darkBackgroundColor: string;
+  darkTextColor: string;
 }
 
 export interface ContactMessage {

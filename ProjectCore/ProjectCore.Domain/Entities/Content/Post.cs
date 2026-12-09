@@ -11,9 +11,12 @@ public class Post : PublishableEntity
     public const int TitleMaxLength = 255;
 
     public string Title { get; private set; } = default!;
+    public string? TitleEn { get; private set; }
     public PostType Type { get; private set; }
     public string? Excerpt { get; private set; }
+    public string? ExcerptEn { get; private set; }
     public string? ContentHtml { get; private set; }
+    public string? ContentHtmlEn { get; private set; }
     public Guid? CoverMediaId { get; private set; }
     public Media? CoverMedia { get; private set; }
     public bool IsSticky { get; private set; }
@@ -35,13 +38,17 @@ public class Post : PublishableEntity
         LegacyId = legacyId;
     }
 
-    public void UpdateDetails(string title, Slug slug, PostType type, string? excerpt, string? contentHtml, bool isSticky, Guid updatedBy)
+    public void UpdateDetails(string title, Slug slug, PostType type, string? excerpt, string? contentHtml, bool isSticky, Guid updatedBy,
+        string? titleEn = null, string? excerptEn = null, string? contentHtmlEn = null)
     {
         Title = Required(title, "Tiêu đề", TitleMaxLength);
+        TitleEn = LocalizedField.Resolve(titleEn, TitleEn, "Tiêu đề (EN)", TitleMaxLength);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         Type = type;
         Excerpt = Clean(excerpt, "Tóm tắt", 2000);
+        ExcerptEn = LocalizedField.Resolve(excerptEn, ExcerptEn, "Tóm tắt (EN)", 2000);
         ContentHtml = string.IsNullOrWhiteSpace(contentHtml) ? null : contentHtml;
+        ContentHtmlEn = LocalizedField.ResolveHtml(contentHtmlEn, ContentHtmlEn);
         IsSticky = isSticky;
         MarkUpdated(updatedBy);
     }

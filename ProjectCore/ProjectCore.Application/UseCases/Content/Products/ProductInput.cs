@@ -40,4 +40,18 @@ public sealed class ProductInput
     public string? SeoTitle { get; init; }
     [Display(Name = "Mô tả SEO")]
     public string? SeoDescription { get; init; }
+    [Display(Name = "Tên sản phẩm (EN)")]
+    [StringLength(255)]
+    public string? NameEn { get; init; }
+    [Display(Name = "Mô tả ngắn (EN)")]
+    [StringLength(2000)]
+    public string? ShortDescriptionEn { get; init; }
+    [Display(Name = "Nội dung (EN)")]
+    public string? ContentHtmlEn { get; init; }
+    [Display(Name = "Tiêu đề SEO (EN)")]
+    [StringLength(255)]
+    public string? SeoTitleEn { get; init; }
+    [Display(Name = "Mô tả SEO (EN)")]
+    [StringLength(500)]
+    public string? SeoDescriptionEn { get; init; }
 }

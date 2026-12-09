@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Download, ExternalLink, FileText, FolderTree, Images, LayoutDashboard, LogOut, Mail, Package,
-  Shield, SlidersHorizontal, UserCog, Users, Video, type LucideIcon,
+  Briefcase, Download, ExternalLink, FileText, FolderTree, Handshake, Images, Layers, LayoutDashboard, LogOut, Mail,
+  MessageSquareQuote, Package, Palette, Ruler, Shield, SlidersHorizontal, UserCog, Users, Video, type LucideIcon,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
@@ -19,8 +19,11 @@ const groups: { title: string; items: NavItem[] }[] = [
   {
     title: "Nội dung",
     items: [
-      { href: "/admin/products/", label: "Sản phẩm", icon: Package, perm: P.products.list },
+      { href: "/admin/projects/", label: "Dự án", icon: Briefcase, perm: P.projects.list },
+      { href: "/admin/projects/types/", label: "Loại dự án", icon: Layers, perm: P.projectTypes.list },
+      { href: "/admin/projects/area-ranges/", label: "Khoảng diện tích", icon: Ruler, perm: P.projectAreaRanges.list },
       { href: "/admin/posts/", label: "Bài viết", icon: FileText, perm: P.posts.list },
+      { href: "/admin/products/", label: "Sản phẩm", icon: Package, perm: P.products.list },
       { href: "/admin/categories/", label: "Danh mục", icon: FolderTree,
         perm: [P.productCategories.list, P.postCategories.list, P.downloadCategories.list] },
       { href: "/admin/downloads/", label: "Tài liệu tải về", icon: Download, perm: P.downloads.list },
@@ -32,6 +35,9 @@ const groups: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/banners/", label: "Banner", icon: SlidersHorizontal, perm: P.banners.list },
       { href: "/admin/videos/", label: "Video", icon: Video, perm: P.videos.list },
+      { href: "/admin/partners/", label: "Đối tác", icon: Handshake, perm: P.partners.list },
+      { href: "/admin/testimonials/", label: "Nhận xét khách hàng", icon: MessageSquareQuote, perm: P.testimonials.list },
+      { href: "/admin/appearance/", label: "Giao diện", icon: Palette, perm: P.siteAppearance.get },
     ],
   },
   { title: "Khách hàng", items: [{ href: "/admin/contacts/", label: "Tin nhắn liên hệ", icon: Mail, perm: P.contacts.list }] },
@@ -93,7 +99,11 @@ export function Sidebar() {
                 {items.map((item) => {
                   const isActive = item.href === "/admin/"
                     ? pathname === "/admin" || pathname === "/admin/"
-                    : pathname.startsWith(item.href.replace(/\/$/, ""));
+                    : item.href === "/admin/projects/"
+                      ? pathname.startsWith("/admin/projects")
+                        && !pathname.startsWith("/admin/projects/types")
+                        && !pathname.startsWith("/admin/projects/area-ranges")
+                      : pathname.startsWith(item.href.replace(/\/$/, ""));
                   return (
                     <li key={item.href}>
                       <Link

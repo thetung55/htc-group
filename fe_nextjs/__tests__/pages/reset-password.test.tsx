@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => navigationMock);
 vi.mock("react-hot-toast", () => toastMock);
 vi.mock("@/services/auth.service", () => ({ authService: { resetPassword: vi.fn() } }));
 
-import ResetPasswordPage from "@/app/(auth)/reset-password/page";
+import ResetPasswordPage from "@/app/(backoffice)/(auth)/reset-password/page";
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth-store";
 

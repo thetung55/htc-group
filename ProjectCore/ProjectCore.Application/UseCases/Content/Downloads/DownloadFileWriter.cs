@@ -32,7 +32,7 @@ public sealed class DownloadFileWriter(
         }
         if (type is { } t && !Enum.IsDefined(t)) throw new DomainValidationException(ErrorCodes.Download.InvalidFileType);
 
-        file.UpdateDetails(input.Title, slug, input.SortOrder, userId);
+        file.UpdateDetails(input.Title, slug, input.SortOrder, userId, input.TitleEn);
         file.SetCover(input.CoverMediaId);
         file.SetFile(input.FileMediaId, size, input.ExternalUrl, type ?? DownloadFileType.Other);
         file.SetCategories(input.CategoryIds);

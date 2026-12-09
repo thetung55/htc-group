@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.ValueObjects.Content;
 using ProjectCore.Infrastructure.Persistence;
@@ -9,7 +10,10 @@ namespace ProjectCore.Infrastructure.Repositories.Content;
 
 public sealed class PostRepository(ApplicationDbContext context) : IPostRepository
 {
-    private IQueryable<Post> Full => context.Posts
+    private IQueryable<Post> EditorialPosts => context.Posts
+        .Where(x => x.Type != PostType.Project && x.Type != PostType.Design);
+
+    private IQueryable<Post> Full => EditorialPosts
         .Include(x => x.CoverMedia)
         .Include(x => x.Categories).ThenInclude(c => c.Category)
         .AsSplitQuery();
@@ -41,9 +45,18 @@ public sealed class PostRepository(ApplicationDbContext context) : IPostReposito
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var k = SearchPattern.Contains(search.Keyword.Trim());
-            query = query.Where(x => EF.Functions.ILike(x.Title, k)
-                                     || (x.Excerpt != null && EF.Functions.ILike(x.Excerpt, k))
-                                     || (x.ContentHtml != null && EF.Functions.ILike(x.ContentHtml, k)));
+            if (string.Equals(search.SearchLocale, "en", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(x => EF.Functions.ILike(x.TitleEn ?? x.Title, k)
+                                         || ((x.ExcerptEn ?? x.Excerpt) != null && EF.Functions.ILike((x.ExcerptEn ?? x.Excerpt)!, k))
+                                         || ((x.ContentHtmlEn ?? x.ContentHtml) != null && EF.Functions.ILike((x.ContentHtmlEn ?? x.ContentHtml)!, k)));
+            }
+            else
+            {
+                query = query.Where(x => EF.Functions.ILike(x.Title, k)
+                                         || (x.Excerpt != null && EF.Functions.ILike(x.Excerpt, k))
+                                         || (x.ContentHtml != null && EF.Functions.ILike(x.ContentHtml, k)));
+            }
         }
 
         IQueryable<Post> sorted = search.SortBy == "Title"
@@ -56,7 +69,7 @@ public sealed class PostRepository(ApplicationDbContext context) : IPostReposito
     public async Task<(Post? Previous, Post? Next)> GetAdjacentAsync(Post post, CancellationToken cancellationToken = default)
     {
         if (post.PublishedAt is not { } at) return (null, null);
-        var published = context.Posts.AsNoTracking().WherePublished().Where(x => x.Id != post.Id);
+        var published = EditorialPosts.AsNoTracking().WherePublished().Where(x => x.Id != post.Id);
         var previous = await published.Where(x => x.PublishedAt < at)
             .OrderByDescending(x => x.PublishedAt).ThenBy(x => x.Id).FirstOrDefaultAsync(cancellationToken);
         var next = await published.Where(x => x.PublishedAt > at)

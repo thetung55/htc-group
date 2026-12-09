@@ -10,9 +10,12 @@ public class Product : PublishableEntity
     public const int NameMaxLength = 255;
 
     public string Name { get; private set; } = default!;
+    public string? NameEn { get; private set; }
     public string? ShortDescription { get; private set; }
+    public string? ShortDescriptionEn { get; private set; }
     /// <summary>Rich-text body (HTML). The original site writes specifications here as a bullet list.</summary>
     public string? ContentHtml { get; private set; }
+    public string? ContentHtmlEn { get; private set; }
     public Guid? CoverMediaId { get; private set; }
     public Media? CoverMedia { get; private set; }
     /// <summary>"Hiển thị trên trang chủ" — shown in the home-page product block (BR-036).</summary>
@@ -37,12 +40,16 @@ public class Product : PublishableEntity
         LegacyId = legacyId;
     }
 
-    public void UpdateDetails(string name, Slug slug, string? shortDescription, string? contentHtml, int sortOrder, Guid updatedBy)
+    public void UpdateDetails(string name, Slug slug, string? shortDescription, string? contentHtml, int sortOrder, Guid updatedBy,
+        string? nameEn = null, string? shortDescriptionEn = null, string? contentHtmlEn = null)
     {
         Name = Required(name, "Tên sản phẩm", NameMaxLength);
+        NameEn = LocalizedField.Resolve(nameEn, NameEn, "Tên sản phẩm (EN)", NameMaxLength);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         ShortDescription = Clean(shortDescription, "Mô tả ngắn", 2000);
+        ShortDescriptionEn = LocalizedField.Resolve(shortDescriptionEn, ShortDescriptionEn, "Mô tả ngắn (EN)", 2000);
         ContentHtml = string.IsNullOrWhiteSpace(contentHtml) ? null : contentHtml;
+        ContentHtmlEn = LocalizedField.ResolveHtml(contentHtmlEn, ContentHtmlEn);
         SortOrder = sortOrder;
         MarkUpdated(updatedBy);
     }
@@ -77,17 +84,28 @@ public class Product : PublishableEntity
         }
     }
 
-    /// <summary>Replace the specification lines. Label may be null for free-text feature lines.</summary>
-    public void SetSpecs(IEnumerable<(string? Label, string Value)> specs)
+    /// <summary>Replace the specification lines. Preserves existing English labels/values when omitted (null) on matching rows.</summary>
+    public void SetSpecs(IEnumerable<(string? Label, string Value, string? LabelEn, string? ValueEn)> specs)
     {
+        var previous = _specs.OrderBy(s => s.SortOrder).ToList();
         _specs.Clear();
         var order = 1;
-        foreach (var (label, value) in specs)
+        foreach (var (label, value, labelEn, valueEn) in specs)
         {
             if (string.IsNullOrWhiteSpace(value)) continue;
-            _specs.Add(new ProductSpec(Guid.NewGuid(), Id, label, value, order++));
+            var cleanLabel = string.IsNullOrWhiteSpace(label) ? null : label.Trim();
+            var cleanValue = value.Trim();
+            var prev = previous.FirstOrDefault(p =>
+                string.Equals(p.Label, cleanLabel, StringComparison.Ordinal)
+                && string.Equals(p.Value, cleanValue, StringComparison.Ordinal));
+            var resolvedLabelEn = LocalizedField.Resolve(labelEn, prev?.LabelEn, "Tên thông số (EN)", 255);
+            var resolvedValueEn = LocalizedField.Resolve(valueEn, prev?.ValueEn, "Giá trị thông số (EN)", 2000);
+            _specs.Add(new ProductSpec(Guid.NewGuid(), Id, cleanLabel, cleanValue, resolvedLabelEn, resolvedValueEn, order++));
         }
     }
+
+    public void SetSpecs(IEnumerable<(string? Label, string Value)> specs)
+        => SetSpecs(specs.Select(s => (s.Label, s.Value, (string?)null, (string?)null)));
 }
 
 public class ProductCategoryLink
@@ -129,17 +147,21 @@ public class ProductSpec
     public Guid Id { get; private set; }
     public Guid ProductId { get; private set; }
     public string? Label { get; private set; }
+    public string? LabelEn { get; private set; }
     public string Value { get; private set; } = default!;
+    public string? ValueEn { get; private set; }
     public int SortOrder { get; private set; }
 
     protected ProductSpec() { }
 
-    internal ProductSpec(Guid id, Guid productId, string? label, string value, int sortOrder)
+    internal ProductSpec(Guid id, Guid productId, string? label, string value, string? labelEn, string? valueEn, int sortOrder)
     {
         Id = id;
         ProductId = productId;
         Label = string.IsNullOrWhiteSpace(label) ? null : label.Trim();
+        LabelEn = string.IsNullOrWhiteSpace(labelEn) ? null : labelEn.Trim();
         Value = value.Trim();
+        ValueEn = string.IsNullOrWhiteSpace(valueEn) ? null : valueEn.Trim();
         SortOrder = sortOrder;
     }
 }

@@ -36,10 +36,18 @@ namespace ProjectCore.Infrastructure.Persistence
         public DbSet<ProductImage> ProductImages => Set<ProductImage>();
         public DbSet<Post> Posts => Set<Post>();
         public DbSet<PostCategoryLink> PostCategoryLinks => Set<PostCategoryLink>();
+        public DbSet<ProjectType> ProjectTypes => Set<ProjectType>();
+        public DbSet<ProjectAreaRange> ProjectAreaRanges => Set<ProjectAreaRange>();
+        public DbSet<Project> Projects => Set<Project>();
+        public DbSet<ProjectLegacySlug> ProjectLegacySlugs => Set<ProjectLegacySlug>();
+        public DbSet<ProjectLegacyCategoryLink> ProjectLegacyCategoryLinks => Set<ProjectLegacyCategoryLink>();
         public DbSet<DownloadFile> DownloadFiles => Set<DownloadFile>();
         public DbSet<DownloadFileCategoryLink> DownloadFileCategoryLinks => Set<DownloadFileCategoryLink>();
         public DbSet<Banner> Banners => Set<Banner>();
         public DbSet<Video> Videos => Set<Video>();
+        public DbSet<Partner> Partners => Set<Partner>();
+        public DbSet<Testimonial> Testimonials => Set<Testimonial>();
+        public DbSet<SiteAppearance> SiteAppearances => Set<SiteAppearance>();
         public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

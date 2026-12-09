@@ -49,7 +49,8 @@ public sealed class UpdateCategoryHandler(
                        ?? throw new ContentNotFoundException(ErrorCodes.Category.NotFound, entityName);
         var slug = ContentSlugs.Resolve(command.Slug, command.Name);
         await CategoryRepositories.ValidateAsync(repository, entityName, command.Id, slug, command.ParentId, cancellationToken);
-        category.UpdateDetails(command.Name, slug, command.Description, command.ParentId, command.SortOrder, command.UpdatedBy);
+        category.UpdateDetails(command.Name, slug, command.Description, command.ParentId, command.SortOrder, command.UpdatedBy,
+            command.NameEn, command.DescriptionEn);
         return category;
     }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -105,8 +105,8 @@ function Toolbar({ editor, source, onToggleSource, onImage }: {
 }
 
 /**
- * HTML rich text editor (TipTap). Uncontrolled after mount: `value` is the initial HTML,
- * every change is reported through onChange. Re-mount (key) to load different content.
+ * HTML rich text editor (TipTap). Reports edits via onChange and safely syncs
+ * programmatic external `value` replacements (e.g., AI quick translation drafts).
  */
 export function RichEditor({ value, onChange, placeholder = "Nhập nội dung…", minHeight = 320 }: {
   value: string;
@@ -115,8 +115,8 @@ export function RichEditor({ value, onChange, placeholder = "Nhập nội dung�
   minHeight?: number;
 }) {
   const [source, setSource] = useState(false);
-  const [html, setHtml] = useState(value);
   const [picker, setPicker] = useState(false);
+  const lastEmittedRef = useRef(value);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -136,15 +136,27 @@ export function RichEditor({ value, onChange, placeholder = "Nhập nội dung�
     },
     onUpdate: ({ editor: e }) => {
       const out = e.isEmpty ? "" : e.getHTML();
-      setHtml(out);
+      lastEmittedRef.current = out;
       onChange(out);
     },
   });
 
+  useEffect(() => {
+    if (value === lastEmittedRef.current) return;
+    if (!editor || editor.isDestroyed) return;
+    lastEmittedRef.current = value;
+    const current = editor.isEmpty ? "" : editor.getHTML();
+    if (current !== value) {
+      editor.commands.setContent(value || "", { emitUpdate: false });
+    }
+  }, [value, editor]);
+
   const toggleSource = () => {
     if (!editor) return;
-    if (source) editor.commands.setContent(html, { emitUpdate: true });
-    else setHtml(editor.isEmpty ? "" : editor.getHTML());
+    if (source) {
+      lastEmittedRef.current = value;
+      editor.commands.setContent(value || "", { emitUpdate: true });
+    }
     setSource(!source);
   };
 
@@ -157,8 +169,11 @@ export function RichEditor({ value, onChange, placeholder = "Nhập nội dung�
       )}
       {source ? (
         <textarea
-          value={html}
-          onChange={(e) => { setHtml(e.target.value); onChange(e.target.value); }}
+          value={value}
+          onChange={(e) => {
+            lastEmittedRef.current = e.target.value;
+            onChange(e.target.value);
+          }}
           spellCheck={false}
           aria-label="Mã HTML"
           className="block w-full resize-y bg-void px-4 py-3 font-mono text-xs text-mist outline-none"

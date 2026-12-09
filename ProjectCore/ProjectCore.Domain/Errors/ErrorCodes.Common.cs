@@ -32,6 +32,8 @@ public static partial class ErrorCodes
         public static readonly ErrorDefinition MinValue = E(1013, ErrorKind.Validation, "{0} phải lớn hơn hoặc bằng {1}.");
         /// <summary>{0} = given slug.</summary>
         public static readonly ErrorDefinition InvalidSlug = E(1014, ErrorKind.Validation, "Đường dẫn (slug) '{0}' không hợp lệ: chỉ dùng chữ thường không dấu, chữ số và dấu gạch ngang đơn.");
+        /// <summary>{0} = given locale.</summary>
+        public static readonly ErrorDefinition InvalidLocale = E(1015, ErrorKind.Validation, "Ngôn ngữ '{0}' không được hỗ trợ. Chỉ chấp nhận 'vi' hoặc 'en'.");
         public static readonly ErrorDefinition TooManyRequests = E(1090, ErrorKind.TooManyRequests, "Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.");
         public static readonly ErrorDefinition Internal = E(1099, ErrorKind.Internal, "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.");
     }

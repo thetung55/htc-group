@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.ValueObjects.Content;
 
 namespace ProjectCore.Infrastructure.Persistence;
@@ -23,7 +25,9 @@ internal static class ContentMapping
         builder.MapSlug(x => x.Slug);
         builder.Property(x => x.PublishStatus).IsRequired();
         builder.Property(x => x.SeoTitle).HasMaxLength(255);
+        builder.Property(x => x.SeoTitleEn).HasMaxLength(255);
         builder.Property(x => x.SeoDescription).HasMaxLength(500);
+        builder.Property(x => x.SeoDescriptionEn).HasMaxLength(500);
         builder.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
         builder.HasIndex(x => new { x.PublishStatus, x.PublishedAt });
     }
@@ -33,8 +37,10 @@ internal static class ContentMapping
         builder.ToTable(table);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Name).HasMaxLength(CategoryBase.NameMaxLength).IsRequired();
+        builder.Property(x => x.NameEn).HasMaxLength(CategoryBase.NameMaxLength);
         builder.MapSlug(x => x.Slug);
         builder.Property(x => x.Description).HasMaxLength(2000);
+        builder.Property(x => x.DescriptionEn).HasMaxLength(2000);
         builder.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
         builder.HasOne<T>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
     }
@@ -93,8 +99,11 @@ public sealed class ProductConfiguration : BaseEntityConfiguration<Product, Guid
         builder.ToTable("Products");
         builder.MapPublishable();
         builder.Property(x => x.Name).HasMaxLength(Product.NameMaxLength).IsRequired();
+        builder.Property(x => x.NameEn).HasMaxLength(Product.NameMaxLength);
         builder.Property(x => x.ShortDescription).HasMaxLength(2000);
+        builder.Property(x => x.ShortDescriptionEn).HasMaxLength(2000);
         builder.Property(x => x.ContentHtml);
+        builder.Property(x => x.ContentHtmlEn);
         builder.HasIndex(x => x.ShowOnHome);
         builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.Ignore(x => x.IsPublished);
@@ -136,7 +145,9 @@ public sealed class ProductSpecConfiguration : IEntityTypeConfiguration<ProductS
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Label).HasMaxLength(255);
+        builder.Property(x => x.LabelEn).HasMaxLength(255);
         builder.Property(x => x.Value).HasMaxLength(2000).IsRequired();
+        builder.Property(x => x.ValueEn).HasMaxLength(2000);
     }
 }
 
@@ -148,8 +159,11 @@ public sealed class PostConfiguration : BaseEntityConfiguration<Post, Guid>
         builder.ToTable("Posts");
         builder.MapPublishable();
         builder.Property(x => x.Title).HasMaxLength(Post.TitleMaxLength).IsRequired();
+        builder.Property(x => x.TitleEn).HasMaxLength(Post.TitleMaxLength);
         builder.Property(x => x.Excerpt).HasMaxLength(2000);
+        builder.Property(x => x.ExcerptEn).HasMaxLength(2000);
         builder.Property(x => x.ContentHtml);
+        builder.Property(x => x.ContentHtmlEn);
         builder.HasIndex(x => x.Type);
         builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.Ignore(x => x.IsPublished);
@@ -168,6 +182,107 @@ public sealed class PostCategoryLinkConfiguration : IEntityTypeConfiguration<Pos
     }
 }
 
+public sealed class ProjectTypeConfiguration : BaseEntityConfiguration<ProjectType, Guid>
+{
+    private static readonly DateTime SeedDate = new(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc);
+
+    public override void Configure(EntityTypeBuilder<ProjectType> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("ProjectTypes");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.Name).HasMaxLength(ProjectType.NameMaxLength).IsRequired();
+        builder.Property(x => x.NameEn).HasMaxLength(ProjectType.NameMaxLength);
+        builder.MapSlug(x => x.Slug);
+        builder.Property(x => x.SortOrder).IsRequired();
+        builder.Property(x => x.IsActive).IsRequired();
+        builder.HasIndex(x => new { x.IsActive, x.SortOrder });
+        builder.HasMany(x => x.AreaRanges).WithOne(x => x.ProjectType).HasForeignKey(x => x.ProjectTypeId).OnDelete(DeleteBehavior.NoAction);
+        builder.Navigation(x => x.AreaRanges).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasData(ProjectType.SeededDefaults.Select(s => new
+        {
+            s.Id,
+            s.Name,
+            Slug = new Slug(s.Slug),
+            s.SortOrder,
+            IsActive = true,
+            CreatedDate = SeedDate,
+            CreatedBy = SystemAccount.Id,
+            UpdatedDate = (DateTime?)null,
+            UpdatedBy = (Guid?)null,
+            Status = EntityStatus.Active,
+        }));
+    }
+}
+
+public sealed class ProjectAreaRangeConfiguration : BaseEntityConfiguration<ProjectAreaRange, Guid>
+{
+    public override void Configure(EntityTypeBuilder<ProjectAreaRange> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("ProjectAreaRanges");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.MinSqm).HasPrecision(12, 2).IsRequired();
+        builder.Property(x => x.MaxSqm).HasPrecision(12, 2).IsRequired();
+        builder.Property(x => x.SortOrder).IsRequired();
+        builder.Property(x => x.IsActive).IsRequired();
+        builder.HasIndex(x => new { x.ProjectTypeId, x.IsActive, x.SortOrder });
+    }
+}
+
+public sealed class ProjectConfiguration : BaseEntityConfiguration<Project, Guid>
+{
+    public override void Configure(EntityTypeBuilder<Project> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("Projects");
+        builder.MapPublishable();
+        builder.Property(x => x.Title).HasMaxLength(Project.TitleMaxLength).IsRequired();
+        builder.Property(x => x.TitleEn).HasMaxLength(Project.TitleMaxLength);
+        builder.Property(x => x.Kind).IsRequired();
+        builder.Property(x => x.Excerpt).HasMaxLength(2000);
+        builder.Property(x => x.ExcerptEn).HasMaxLength(2000);
+        builder.Property(x => x.ContentHtml);
+        builder.Property(x => x.ContentHtmlEn);
+        builder.Property(x => x.AreaSqm).HasPrecision(12, 2);
+        builder.HasIndex(x => x.Kind);
+        builder.HasIndex(x => x.ProjectTypeId);
+        builder.HasIndex(x => new { x.ProjectTypeId, x.AreaSqm });
+        builder.HasIndex(x => x.SourcePostId).IsUnique().HasFilter("\"SourcePostId\" IS NOT NULL");
+        builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.ProjectType).WithMany().HasForeignKey(x => x.ProjectTypeId).OnDelete(DeleteBehavior.NoAction);
+        builder.Ignore(x => x.IsPublished);
+
+        builder.HasMany(x => x.LegacySlugs).WithOne(x => x.Project).HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.LegacySlugs).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasMany(x => x.LegacyCategories).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.LegacyCategories).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+public sealed class ProjectLegacySlugConfiguration : IEntityTypeConfiguration<ProjectLegacySlug>
+{
+    public void Configure(EntityTypeBuilder<ProjectLegacySlug> builder)
+    {
+        builder.ToTable("ProjectLegacySlugs");
+        builder.Property(x => x.Slug).HasConversion(ContentMapping.SlugConverter).HasMaxLength(Slug.MaxLength).IsRequired();
+        builder.HasKey(x => x.Slug);
+        builder.Property(x => x.CreatedDate).IsRequired();
+        builder.HasIndex(x => x.ProjectId);
+    }
+}
+
+public sealed class ProjectLegacyCategoryLinkConfiguration : IEntityTypeConfiguration<ProjectLegacyCategoryLink>
+{
+    public void Configure(EntityTypeBuilder<ProjectLegacyCategoryLink> builder)
+    {
+        builder.ToTable("ProjectLegacyCategoryLinks");
+        builder.HasKey(x => new { x.ProjectId, x.CategoryId });
+        builder.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
 public sealed class DownloadFileConfiguration : BaseEntityConfiguration<DownloadFile, Guid>
 {
     public override void Configure(EntityTypeBuilder<DownloadFile> builder)
@@ -176,6 +291,7 @@ public sealed class DownloadFileConfiguration : BaseEntityConfiguration<Download
         builder.ToTable("DownloadFiles");
         builder.MapPublishable();
         builder.Property(x => x.Title).HasMaxLength(255).IsRequired();
+        builder.Property(x => x.TitleEn).HasMaxLength(255);
         builder.Property(x => x.ExternalUrl).HasMaxLength(1000);
         builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(x => x.FileMedia).WithMany().HasForeignKey(x => x.FileMediaId).OnDelete(DeleteBehavior.NoAction);
@@ -204,6 +320,7 @@ public sealed class BannerConfiguration : BaseEntityConfiguration<Banner, Guid>
         builder.ToTable("Banners");
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Title).HasMaxLength(255);
+        builder.Property(x => x.TitleEn).HasMaxLength(255);
         builder.Property(x => x.LinkUrl).HasMaxLength(1000);
         builder.HasOne(x => x.Media).WithMany().HasForeignKey(x => x.MediaId).OnDelete(DeleteBehavior.NoAction);
     }
@@ -217,8 +334,59 @@ public sealed class VideoConfiguration : BaseEntityConfiguration<Video, Guid>
         builder.ToTable("Videos");
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Title).HasMaxLength(255).IsRequired();
+        builder.Property(x => x.TitleEn).HasMaxLength(255);
         builder.HasOne(x => x.VideoMedia).WithMany().HasForeignKey(x => x.VideoMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(x => x.ThumbnailMedia).WithMany().HasForeignKey(x => x.ThumbnailMediaId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public sealed class PartnerConfiguration : BaseEntityConfiguration<Partner, Guid>
+{
+    public override void Configure(EntityTypeBuilder<Partner> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("Partners");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.Name).HasMaxLength(Partner.NameMaxLength).IsRequired();
+        builder.Property(x => x.WebsiteUrl).HasMaxLength(1000);
+        builder.HasIndex(x => new { x.IsActive, x.SortOrder });
+        builder.HasOne(x => x.LogoMedia).WithMany().HasForeignKey(x => x.LogoMediaId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public sealed class TestimonialConfiguration : BaseEntityConfiguration<Testimonial, Guid>
+{
+    public override void Configure(EntityTypeBuilder<Testimonial> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("Testimonials");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.AuthorName).HasMaxLength(Testimonial.AuthorNameMaxLength).IsRequired();
+        builder.Property(x => x.RoleOrCompany).HasMaxLength(Testimonial.RoleMaxLength);
+        builder.Property(x => x.RoleOrCompanyEn).HasMaxLength(Testimonial.RoleMaxLength);
+        builder.Property(x => x.Quote).HasMaxLength(Testimonial.QuoteMaxLength).IsRequired();
+        builder.Property(x => x.QuoteEn).HasMaxLength(Testimonial.QuoteMaxLength);
+        builder.HasIndex(x => new { x.IsActive, x.SortOrder });
+        builder.HasOne(x => x.AvatarMedia).WithMany().HasForeignKey(x => x.AvatarMediaId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public sealed class SiteAppearanceConfiguration : BaseEntityConfiguration<SiteAppearance, Guid>
+{
+    public override void Configure(EntityTypeBuilder<SiteAppearance> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("SiteAppearances");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.FontFamily).HasMaxLength(80).IsRequired();
+        builder.Property(x => x.LightPrimaryColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.LightBackgroundColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.LightTextColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.DarkPrimaryColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.DarkBackgroundColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.DarkTextColor).HasMaxLength(16).IsRequired();
+        builder.HasOne(x => x.LightLogoMedia).WithMany().HasForeignKey(x => x.LightLogoMediaId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.DarkLogoMedia).WithMany().HasForeignKey(x => x.DarkLogoMediaId).OnDelete(DeleteBehavior.NoAction);
     }
 }
 

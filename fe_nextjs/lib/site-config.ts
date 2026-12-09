@@ -34,17 +34,10 @@ export interface NavItem {
   children?: NavItem[];
 }
 
-const productMenu: NavItem[] = [
-  { label: "Effect Light", href: "/danh-muc-san-pham/effect-light/" },
-  { label: "Laser Light", href: "/danh-muc-san-pham/laser-light/" },
-  { label: "Moving Head Light", href: "/danh-muc-san-pham/moving-head-light/" },
-  { label: "KTV", href: "/danh-muc-san-pham/ktv/" },
-];
-
 export const mainNav: NavItem[] = [
   { label: "Trang chủ", href: "/" },
   { label: "Về chúng tôi", href: "/ve-chung-toi/" },
-  { label: "Sản phẩm", href: "/san-pham/", children: productMenu },
+  { label: "Dự án", href: "/du-an/" },
   { label: "Thi công", href: "/category/du-an/" },
   { label: "Thiết kế", href: "/category/du-an-thiet-ke/" },
   { label: "Tin tức", href: "/category/tin-tuc/" },
@@ -58,13 +51,6 @@ export const footerPolicyLinks: NavItem[] = [
   { label: "Chính sách vận chuyển hàng", href: "/chinh-sach-van-chuyen-hang/" },
   { label: "Chính sách mua hàng", href: "/chinh-sach-mua-hang/" },
   { label: "Chính sách bảo mật", href: "/chinh-sach-bao-mat/" },
-];
-
-export const footerProductLinks: NavItem[] = [
-  { label: "Effect Light", href: "/danh-muc-san-pham/effect-light/" },
-  { label: "KTV", href: "/danh-muc-san-pham/ktv/" },
-  { label: "Moving Head Light", href: "/danh-muc-san-pham/moving-head-light/" },
-  { label: "Moving Head Wash Light", href: "/danh-muc-san-pham/moving-head-wash-light/" },
 ];
 
 /** Post categories shown as a card grid ("Xem dự án"); the others use the list + sidebar layout. */

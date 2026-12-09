@@ -47,7 +47,8 @@ public sealed class CreateCategoryHandler(
         await CategoryRepositories.ValidateAsync(repository, CategoryRepositories.EntityName(command.Kind), null, slug,
             command.ParentId, cancellationToken);
         var category = await factory();
-        category.UpdateDetails(command.Name, slug, command.Description, command.ParentId, command.SortOrder, command.CreatedBy);
+        category.UpdateDetails(command.Name, slug, command.Description, command.ParentId, command.SortOrder, command.CreatedBy,
+            command.NameEn, command.DescriptionEn);
         await repository.AddAsync(category, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return category.Id;

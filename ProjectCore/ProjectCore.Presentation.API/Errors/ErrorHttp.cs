@@ -14,6 +14,9 @@ public static class ErrorHttp
         ErrorKind.Unauthorized => StatusCodes.Status401Unauthorized,
         ErrorKind.Forbidden => StatusCodes.Status403Forbidden,
         ErrorKind.TooManyRequests => StatusCodes.Status429TooManyRequests,
+        ErrorKind.BadGateway => StatusCodes.Status502BadGateway,
+        ErrorKind.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
+        ErrorKind.GatewayTimeout => StatusCodes.Status504GatewayTimeout,
         _ => StatusCodes.Status500InternalServerError,
     };
 

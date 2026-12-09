@@ -7,8 +7,9 @@ import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/err
 import { downloadAdmin } from "@/services/content-admin.service";
 import type { AdminDownloadFile, DownloadFileInput, DownloadFileType } from "@/types/admin-content";
 import { FieldLabel, FormActions, Panel, boxInput, formatBytes } from "./admin-ui";
-import { CategoryChecklist, NumberField, PublishFields, TextField, nn, useCategories } from "./content-fields";
+import { CategoryChecklist, NumberField, PublishFields, TextField, enField, nn, useCategories } from "./content-fields";
 import { MediaField } from "./media-picker";
+import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "./translation-tools";
 
 export const FILE_TYPES: DownloadFileType[] = ["Pdf", "Doc", "Docx", "Xls", "Xlsx", "Ppt", "Pptx", "Zip", "Rar", "Exe", "Mp4", "Avi", "Other"];
 
@@ -19,6 +20,7 @@ export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [f, setF] = useState({
     title: initial?.title ?? "",
+    titleEn: initial?.titleEn ?? "",
     slug: initial?.slug ?? "",
     coverMediaId: initial?.coverMediaId ?? (null as string | null),
     coverUrl: initial?.coverUrl ?? (null as string | null),
@@ -38,6 +40,15 @@ export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile
     setErrors((e) => (k in e ? Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)) : e));
   };
 
+  const qt = useQuickTranslate({
+    resource: "download",
+    id: initial?.id ?? null,
+    getPairs: () => [
+      { sourceKey: "title", targetKey: "titleEn", sourceValue: f.title, targetValue: f.titleEn },
+    ],
+    applyFields: (translated) => setF((s) => ({ ...s, ...translated })),
+  });
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
@@ -53,6 +64,7 @@ export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile
 
     const body: DownloadFileInput = {
       title: f.title.trim(),
+      titleEn: enField(f.titleEn),
       slug: nn(f.slug),
       coverMediaId: f.coverMediaId,
       fileMediaId: f.source === "media" ? f.fileMediaId : null,
@@ -88,7 +100,27 @@ export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile
     <form onSubmit={submit} noValidate className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-6">
         <Panel>
+          <div className="flex justify-end">
+            <TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />
+          </div>
           <TextField id="title" label="Tên tài liệu" required value={f.title} onChange={(v) => set("title", v)} error={errors.title} maxLength={255} />
+          <TextField
+            id="titleEn"
+            label="Tên tài liệu (EN)"
+            value={f.titleEn}
+            onChange={(v) => set("titleEn", v)}
+            error={errors.titleEn}
+            maxLength={255}
+            hint="Để trống: dùng tên tiếng Việt trên bản EN."
+            labelAction={
+              <RetranslateFieldButton
+                fieldLabel="Tên tài liệu (EN)"
+                loading={qt.translatingField === "title"}
+                disabled={!f.title.trim() || qt.translating}
+                onClick={() => qt.retranslateField("title")}
+              />
+            }
+          />
           <TextField id="slug" label="Đường dẫn (slug)" value={f.slug} onChange={(v) => set("slug", v)} error={errors.slug} hint="Để trống để tạo tự động." maxLength={255} />
         </Panel>
         <Panel title="Tệp tải về">

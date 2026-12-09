@@ -1,0 +1,163 @@
+"use client";
+
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, td, th, useConfirm,
+} from "@/components/admin/admin-ui";
+import { NumberField, TextField, enField } from "@/components/admin/content-fields";
+import { MediaField } from "@/components/admin/media-picker";
+import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
+import { useApi } from "@/components/admin/use-api";
+import { P, useCan } from "@/lib/permissions";
+import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
+import { videoAdmin } from "@/services/content-admin.service";
+import type { AdminVideo } from "@/types/admin-content";
+
+export default function VideosPage() {
+  return (
+    <RequirePermission code={P.videos.list}>
+      <VideoList />
+    </RequirePermission>
+  );
+}
+
+function VideoList() {
+  const can = useCan();
+  const [dialog, confirm] = useConfirm();
+  const { data, loading, error, reload } = useApi("videos", () => videoAdmin.list());
+  const [editing, setEditing] = useState<AdminVideo | "new" | null>(null);
+  const rows = (data ?? []).slice().sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const remove = async (v: AdminVideo) => {
+    if (!(await confirm(`Xóa video "${v.title}"? Tệp video vẫn còn trong thư viện media.`))) return;
+    try {
+      const r = await videoAdmin.remove(v.id);
+      if (!r.success) return toast.error(apiErrorText(r));
+      toast.success("Đã xóa video");
+      reload();
+    } catch (e) { toast.error(extractErrorMessage(e)); }
+  };
+
+  return (
+    <AdminPage title="Video trang chủ" subtitle="Trang chủ"
+      actions={can(P.videos.create) && <Button size="sm" onClick={() => setEditing("new")}><Plus className="h-3.5 w-3.5" /> Thêm video</Button>}>
+      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
+      <DataTable
+        colSpan={5}
+        data={rows}
+        loading={loading}
+        empty="Chưa có video."
+        head={<>
+          <th className={th}>Video</th>
+          <th className={th}>Tệp</th>
+          <th className={`${th} text-right`}>Thứ tự</th>
+          <th className={th}>Hiển thị</th>
+          <th className={`${th} text-right`}>Thao tác</th>
+        </>}
+        rows={(items) => items.map((v) => (
+          <tr key={v.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
+            <td className={td}><div className="flex items-center gap-3"><Thumb src={v.thumbnailUrl} /><span className="text-chalk">{v.title}</span></div></td>
+            <td className={`${td} text-xs text-dim`}>{v.videoUrl ? <a href={v.videoUrl} target="_blank" rel="noopener" className="hover:text-gold">{v.videoUrl.split("/").pop()}</a> : "—"}</td>
+            <td className={`${td} text-right text-xs text-mist`}>{v.sortOrder}</td>
+            <td className={`${td} text-xs`}>{v.isActive ? <span className="text-ok">Đang bật</span> : <span className="text-dim">Tắt</span>}</td>
+            <td className={td}>
+              <div className="flex justify-end gap-1">
+                {can(P.videos.update) && <IconButton title="Sửa" onClick={() => setEditing(v)}><Pencil className="h-3 w-3" /></IconButton>}
+                {can(P.videos.delete) && <IconButton title="Xóa" danger onClick={() => remove(v)}><Trash2 className="h-3 w-3" /></IconButton>}
+              </div>
+            </td>
+          </tr>
+        ))}
+      />
+      {editing && (
+        <VideoDialog initial={editing === "new" ? null : editing} onClose={() => setEditing(null)}
+          onSaved={() => { setEditing(null); reload(); }} />
+      )}
+      {dialog}
+    </AdminPage>
+  );
+}
+
+function VideoDialog({ initial, onClose, onSaved }: { initial: AdminVideo | null; onClose: () => void; onSaved: () => void }) {
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [f, setF] = useState({
+    title: initial?.title ?? "",
+    titleEn: initial?.titleEn ?? "",
+    videoMediaId: initial?.videoMediaId ?? (null as string | null),
+    videoUrl: initial?.videoUrl ?? (null as string | null),
+    thumbnailMediaId: initial?.thumbnailMediaId ?? (null as string | null),
+    thumbnailUrl: initial?.thumbnailUrl ?? (null as string | null),
+    sortOrder: initial?.sortOrder ?? 0,
+    isActive: initial?.isActive ?? true,
+  });
+
+  const qt = useQuickTranslate({
+    resource: "video",
+    id: initial?.id ?? null,
+    getPairs: () => [
+      { sourceKey: "title", targetKey: "titleEn", sourceValue: f.title, targetValue: f.titleEn },
+    ],
+    applyFields: (translated) => setF((s) => ({ ...s, ...translated })),
+  });
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (!f.title.trim()) errs.title = "Vui lòng nhập tiêu đề";
+    if (!f.videoMediaId) errs.video = "Vui lòng chọn tệp video";
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    const body = { title: f.title.trim(), titleEn: enField(f.titleEn), videoMediaId: f.videoMediaId!, thumbnailMediaId: f.thumbnailMediaId, sortOrder: f.sortOrder, isActive: f.isActive };
+    setSaving(true);
+    try {
+      const r = initial ? await videoAdmin.update(initial.id, body) : await videoAdmin.create(body);
+      if (!r.success) return toast.error(apiErrorText(r));
+      toast.success(initial ? "Đã lưu video" : "Đã thêm video");
+      onSaved();
+    } catch (err) { setErrors(extractFieldErrors(err, { videoMediaId: "video" })); toast.error(extractErrorMessage(err)); } finally { setSaving(false); }
+  };
+
+  return (
+    <Modal title={initial ? "Sửa video" : "Thêm video"} onClose={onClose}>
+      <form onSubmit={submit} noValidate className="space-y-5">
+        <div className="flex justify-end">
+          <TranslateAllButton loading={qt.translating} disabled={!qt.hasAnySource} onClick={qt.translateMissing} />
+        </div>
+        <TextField id="v-title" label="Tiêu đề" required value={f.title} onChange={(v) => setF({ ...f, title: v })} error={errors.title} maxLength={255} />
+        <TextField
+          id="v-title-en"
+          label="Tiêu đề (EN)"
+          value={f.titleEn}
+          onChange={(v) => setF({ ...f, titleEn: v })}
+          maxLength={255}
+          labelAction={
+            <RetranslateFieldButton
+              fieldLabel="Tiêu đề (EN)"
+              loading={qt.translatingField === "title"}
+              disabled={!f.title.trim() || qt.translating}
+              onClick={() => qt.retranslateField("title")}
+            />
+          }
+        />
+        <div>
+          <FieldLabel required>Tệp video</FieldLabel>
+          <MediaField accept="video/" label="Chọn video" value={f.videoMediaId} url={f.videoUrl}
+            onChange={(id, m) => setF({ ...f, videoMediaId: id, videoUrl: m?.url ?? null })} />
+          {errors.video && <p className="mt-1 text-xs text-danger">{errors.video}</p>}
+        </div>
+        <div>
+          <FieldLabel>Ảnh đại diện</FieldLabel>
+          <MediaField value={f.thumbnailMediaId} url={f.thumbnailUrl}
+            onChange={(id, m) => setF({ ...f, thumbnailMediaId: id, thumbnailUrl: m?.url ?? null })} />
+        </div>
+        <NumberField id="v-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} />
+        <Checkbox label="Hiển thị trên trang chủ" checked={f.isActive} onChange={(v) => setF({ ...f, isActive: v })} />
+        <FormActions saving={saving} onCancel={onClose} />
+      </form>
+    </Modal>
+  );
+}

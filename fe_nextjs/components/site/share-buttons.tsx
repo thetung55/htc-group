@@ -14,7 +14,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
     { label: "Chia sẻ lên X (Twitter)", href: `https://twitter.com/intent/tweet?url=${u}&text=${t}`, icon: <XIcon size={16} /> },
     { label: "Chia sẻ lên LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, icon: <LinkedinIcon /> },
   ];
-  const btn = "flex h-9 w-9 items-center justify-center rounded-full bg-neutral-800 text-white hover:bg-site-accent hover:text-site-ink";
+  const btn = "flex h-9 w-9 items-center justify-center rounded-full border border-site-line bg-site-surface text-site-text hover:bg-site-accent hover:text-site-ink";
 
   return (
     <div className="flex items-center gap-2">

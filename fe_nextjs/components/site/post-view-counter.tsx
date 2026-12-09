@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { postPublic } from "@/lib/site-client";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
-/** "Lượt xem: N" — registers the view once per page load (the API de-duplicates per visitor for 30 minutes). */
-export function PostViewCounter({ slug, initial }: { slug: string; initial: number }) {
+/** "Lượt xem: N" / "Views: N" — registers the view once per page load (the API de-duplicates per visitor for 30 minutes). */
+export function PostViewCounter({ slug, initial, locale = "vi" }: { slug: string; initial: number; locale?: Locale }) {
   const [count, setCount] = useState(initial);
   const sent = useRef(false);
+  const d = getDictionary(locale);
+  const numLocale = locale === "en" ? "en-US" : "vi-VN";
 
   useEffect(() => {
     if (sent.current) return;
@@ -16,5 +19,5 @@ export function PostViewCounter({ slug, initial }: { slug: string; initial: numb
     });
   }, [slug]);
 
-  return <p className="text-sm text-site-muted">Lượt xem: {count.toLocaleString("vi-VN")}</p>;
+  return <p className="text-sm text-site-muted">{d.posts.views(count.toLocaleString(numLocale))}</p>;
 }

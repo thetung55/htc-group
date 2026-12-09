@@ -12,6 +12,7 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using ProjectCore.Application;
 using ProjectCore.Application.UseCases.Content.Import.Commands.ImportLegacyContent;
+using ProjectCore.Application.UseCases.Content.Projects.Commands.MigrateProjects;
 using ProjectCore.Application.UseCases.Permissions.Scan;
 using ProjectCore.Application.UseCases.SeedData;
 using ProjectCore.Infrastructure;
@@ -70,7 +71,28 @@ if (importMode)
     }
 }
 
-var builder = WebApplication.CreateBuilder(importMode ? [] : args);
+// ========== CLI mode: migrate legacy Project/Design posts into Projects ==========
+//   dotnet run --project ProjectCore.Presentation.API -- migrate-projects --dry-run|--apply|--verify
+var migrateProjectsMode = args.Length > 0 && args[0] == "migrate-projects";
+MigrateProjectsMode? migrateProjectsAction = null;
+if (migrateProjectsMode)
+{
+    var modeArg = args.Length > 1 ? args[1] : null;
+    migrateProjectsAction = modeArg switch
+    {
+        "--dry-run" => MigrateProjectsMode.DryRun,
+        "--apply" => MigrateProjectsMode.Apply,
+        "--verify" => MigrateProjectsMode.Verify,
+        _ => null,
+    };
+    if (migrateProjectsAction is null)
+    {
+        Console.Error.WriteLine("Usage: migrate-projects <--dry-run|--apply|--verify>");
+        return 1;
+    }
+}
+
+var builder = WebApplication.CreateBuilder((importMode || migrateProjectsMode) ? [] : args);
 
 // ========== Serilog (full config: Console + File + Loki) ==========
 builder.Host.UseSerilog((context, services, cfg) =>
@@ -293,7 +315,9 @@ var app = builder.Build();
 
 // ========== Database migration (auto, DatabaseMigration:RunOnStartup) ==========
 // Applies pending EF Core migrations before seeding / importing. Fails fast: the API cannot run on an outdated schema.
-if (builder.Configuration.GetValue("DatabaseMigration:RunOnStartup", false))
+// Skip auto-migration during read-only CLI modes (--dry-run, --verify) so they never mutate schema.
+var skipStartupMigration = migrateProjectsMode && migrateProjectsAction is MigrateProjectsMode.DryRun or MigrateProjectsMode.Verify;
+if (!skipStartupMigration && builder.Configuration.GetValue("DatabaseMigration:RunOnStartup", false))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -339,6 +363,45 @@ if (importMode)
     foreach (var warning in result.Warnings) Console.WriteLine("  - " + warning);
     await Log.CloseAndFlushAsync();
     return 0;
+}
+
+if (migrateProjectsMode)
+{
+    using var scope = app.Services.CreateScope();
+    var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+    MigrateProjectsResult result;
+    try
+    {
+        result = await mediator.Send(new MigrateProjectsCommand { Mode = migrateProjectsAction!.Value });
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine("Project migration FAILED: " + ex.Message);
+        Log.Error(ex, "Project migration failed");
+        await Log.CloseAndFlushAsync();
+        return 1;
+    }
+
+    Console.WriteLine($"Project migration ({result.Mode}):");
+    Console.WriteLine($"  Source rows:         {result.SourceCount}");
+    Console.WriteLine($"  Already migrated:    {result.AlreadyMigratedCount}");
+    Console.WriteLine($"  Created / ToCreate:  {result.CreatedCount}");
+    Console.WriteLine($"  Skipped:             {result.SkippedCount}");
+    Console.WriteLine($"  Slug links:          {result.LegacySlugLinksCount}");
+    Console.WriteLine($"  Category links:      {result.LegacyCategoryLinksCount}");
+    Console.WriteLine($"  Verified:            {result.VerifiedCount}");
+    Console.WriteLine($"  Conflicts:           {result.Conflicts.Count}");
+    foreach (var c in result.Conflicts)
+        Console.WriteLine($"  [CONFLICT] source={c.SourcePostId} slug={c.SourceSlug} target={c.ConflictingProjectId} reason={c.Reason}");
+    Console.WriteLine($"  Missing IDs:         {result.MissingSourceIds.Count}");
+    foreach (var id in result.MissingSourceIds)
+        Console.WriteLine($"  [MISSING]  source={id}");
+    Console.WriteLine($"  Mismatches:          {result.Mismatches.Count}");
+    foreach (var m in result.Mismatches)
+        Console.WriteLine($"  [MISMATCH] source={m.SourcePostId} slug={m.SourceSlug} field={m.Field} detail={m.Detail}");
+
+    await Log.CloseAndFlushAsync();
+    return result.IsClean ? 0 : 1;
 }
 
 // ========== Seed Data ==========

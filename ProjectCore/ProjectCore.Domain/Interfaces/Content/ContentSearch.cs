@@ -21,6 +21,18 @@ public sealed class PostSearch : PublishableSearch
 {
     public PostType? Type { get; set; }
     public Guid? AuthorId { get; set; }
+    /// <summary>When "en", keyword matches displayed English text or Vietnamese fallback where *En is null.</summary>
+    public string? SearchLocale { get; set; }
+}
+
+public sealed class ProjectSearch : PublishableSearch
+{
+    public ProjectKind? Kind { get; set; }
+    public Guid? ProjectTypeId { get; set; }
+    public decimal? MinSqm { get; set; }
+    public decimal? MaxSqm { get; set; }
+    /// <summary>When "en", keyword matches displayed English text or Vietnamese fallback where *En is null.</summary>
+    public string? SearchLocale { get; set; }
 }
 
 public sealed class DownloadFileSearch : PublishableSearch

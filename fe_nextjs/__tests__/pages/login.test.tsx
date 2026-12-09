@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => navigationMock);
 vi.mock("react-hot-toast", () => toastMock);
 vi.mock("@/services/auth.service", () => ({ authService: { login: vi.fn() } }));
 
-import LoginPage from "@/app/(auth)/login/page";
+import LoginPage from "@/app/(backoffice)/(auth)/login/page";
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth-store";
 

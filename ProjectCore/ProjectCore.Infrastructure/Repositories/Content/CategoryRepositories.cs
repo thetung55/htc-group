@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.ValueObjects.Content;
 using ProjectCore.Infrastructure.Persistence;
@@ -66,13 +67,14 @@ public sealed class ProductCategoryRepository(ApplicationDbContext context)
 public sealed class PostCategoryRepository(ApplicationDbContext context)
     : CategoryRepository<PostCategory>(context), IPostCategoryRepository
 {
-    public override Task<int> CountItemsAsync(Guid id, CancellationToken cancellationToken = default)
-        => Context.PostCategoryLinks.CountAsync(x => x.CategoryId == id, cancellationToken);
+    public override async Task<int> CountItemsAsync(Guid id, CancellationToken cancellationToken = default)
+        => await Context.PostCategoryLinks.CountAsync(x => x.CategoryId == id, cancellationToken)
+           + await Context.ProjectLegacyCategoryLinks.CountAsync(x => x.CategoryId == id, cancellationToken);
 
     public override Task<IReadOnlyDictionary<Guid, int>> CountPublishedItemsAsync(CancellationToken cancellationToken = default)
         => ToCountsAsync(
             from l in Context.PostCategoryLinks
-            join p in Context.Posts.WherePublished() on l.PostId equals p.Id
+            join p in Context.Posts.Where(x => x.Type != PostType.Project && x.Type != PostType.Design).WherePublished() on l.PostId equals p.Id
             select l.CategoryId, cancellationToken);
 }
 

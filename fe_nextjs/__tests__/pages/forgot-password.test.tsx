@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => navigationMock);
 vi.mock("react-hot-toast", () => toastMock);
 vi.mock("@/services/auth.service", () => ({ authService: { forgotPassword: vi.fn() } }));
 
-import ForgotPasswordPage from "@/app/(auth)/forgot-password/page";
+import ForgotPasswordPage from "@/app/(backoffice)/(auth)/forgot-password/page";
 import { authService } from "@/services/auth.service";
 import { AxiosError, AxiosHeaders } from "axios";
 

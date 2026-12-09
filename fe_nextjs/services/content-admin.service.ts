@@ -1,11 +1,13 @@
 import api from "@/lib/api";
 import type { ApiResponse, PagedResult } from "@/types/api";
 import type {
-  AdminBanner, AdminCategory, AdminDownloadFile, AdminPostDetail, AdminPostListItem, AdminProductDetail,
-  AdminProductListItem, AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
-  MediaItem, PostInput, ProductInput, PublishStatus, SaveBanner, SaveCategory, SaveVideo,
+  AdminBanner, AdminCategory, AdminDownloadFile, AdminPartner, AdminPostDetail, AdminPostListItem, AdminProductDetail,
+  AdminProductListItem, AdminProjectAreaRange, AdminProjectDetail, AdminProjectListItem, AdminProjectType,
+  AdminSiteAppearance, AdminTestimonial, AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
+  MediaItem, PostInput, ProductInput, ProjectInput, PublishStatus, SaveBanner, SaveCategory, SavePartner,
+  SaveProjectAreaRange, SaveProjectType, SaveSiteAppearance, SaveTestimonial, SaveVideo,
 } from "@/types/admin-content";
-import type { PostType } from "@/types/content";
+import type { PostType, ProjectKind } from "@/types/content";
 
 type Params = Record<string, string | number | boolean | undefined | null>;
 
@@ -57,6 +59,22 @@ export const postAdmin = {
   list: (p: ContentListParams & { type?: PostType }) => get<PagedResult<AdminPostListItem>>("/api/admin/posts", p),
 };
 
+export const projectAdmin = {
+  ...crud<AdminProjectDetail, ProjectInput>("/api/admin/projects"),
+  list: (p: ContentListParams & { kind?: ProjectKind; projectTypeId?: string }) =>
+    get<PagedResult<AdminProjectListItem>>("/api/admin/projects", p),
+};
+
+export const projectTypeAdmin = {
+  ...crud<AdminProjectType, SaveProjectType>("/api/admin/project-types"),
+  list: () => get<AdminProjectType[]>("/api/admin/project-types"),
+};
+
+export const projectAreaRangeAdmin = {
+  ...crud<AdminProjectAreaRange, SaveProjectAreaRange>("/api/admin/project-area-ranges"),
+  list: (projectTypeId?: string) => get<AdminProjectAreaRange[]>("/api/admin/project-area-ranges", { projectTypeId }),
+};
+
 export const downloadAdmin = {
   ...crud<AdminDownloadFile, DownloadFileInput>("/api/admin/download-files"),
   list: (p: ContentListParams) => get<PagedResult<AdminDownloadFile>>("/api/admin/download-files", p),
@@ -98,10 +116,47 @@ export const videoAdmin = {
   remove: (id: string) => del(`/api/admin/videos/${id}`),
 };
 
+export const partnerAdmin = {
+  list: () => get<AdminPartner[]>("/api/admin/partners"),
+  create: (p: SavePartner) => post<{ id: string }>("/api/admin/partners", p),
+  update: (id: string, p: SavePartner) => put(`/api/admin/partners/${id}`, p),
+  remove: (id: string) => del(`/api/admin/partners/${id}`),
+};
+
+export const testimonialAdmin = {
+  list: () => get<AdminTestimonial[]>("/api/admin/testimonials"),
+  create: (t: SaveTestimonial) => post<{ id: string }>("/api/admin/testimonials", t),
+  update: (id: string, t: SaveTestimonial) => put(`/api/admin/testimonials/${id}`, t),
+  remove: (id: string) => del(`/api/admin/testimonials/${id}`),
+};
+
+export const siteAppearanceAdmin = {
+  get: () => get<AdminSiteAppearance>("/api/admin/site-appearance"),
+  update: (a: SaveSiteAppearance) => put("/api/admin/site-appearance", a),
+};
+
 export const contactAdmin = {
   list: (p: { keyword?: string; messageStatus?: ContactMessageStatus; page?: number; pageSize?: number }) =>
     get<PagedResult<ContactMessage>>("/api/admin/contact-messages", p),
   getById: (id: string) => get<ContactMessage>(`/api/admin/contact-messages/${id}`),
   setStatus: (id: string, messageStatus: ContactMessageStatus) =>
     patch(`/api/admin/contact-messages/${id}/status`, { messageStatus }),
+};
+
+export type TranslationResource =
+  | "project"
+  | "post"
+  | "product"
+  | "projectType"
+  | "productCategory"
+  | "postCategory"
+  | "downloadCategory"
+  | "download"
+  | "banner"
+  | "video"
+  | "testimonial";
+
+export const translationAdmin = {
+  preview: (body: { resource: TranslationResource; id?: string | null; fields: Record<string, string> }) =>
+    post<{ fields: Record<string, string> }>("/api/admin/translations/preview", body),
 };

@@ -66,14 +66,32 @@ namespace ProjectCore.Infrastructure
             services.AddScoped<IDownloadCategoryRepository, DownloadCategoryRepository>();
             services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<IPostRepository, PostRepository>();
+            services.AddScoped<IProjectRepository, ProjectRepository>();
+            services.AddScoped<IProjectTypeRepository, ProjectTypeRepository>();
+            services.AddScoped<IProjectAreaRangeRepository, ProjectAreaRangeRepository>();
+            services.AddScoped<IProjectMigrationStore, ProjectMigrationStore>();
             services.AddScoped<IDownloadFileRepository, DownloadFileRepository>();
             services.AddScoped<IBannerRepository, BannerRepository>();
             services.AddScoped<IVideoRepository, VideoRepository>();
+            services.AddScoped<IPartnerRepository, PartnerRepository>();
+            services.AddScoped<ITestimonialRepository, TestimonialRepository>();
+            services.AddScoped<ISiteAppearanceRepository, SiteAppearanceRepository>();
             services.AddScoped<IContactMessageRepository, ContactMessageRepository>();
 
             services.AddMemoryCache();
             services.AddSingleton<IRecentActionGuard, MemoryRecentActionGuard>();
             services.AddSingleton<ProjectCore.Application.Interfaces.IHtmlSanitizer, GanssHtmlSanitizer>();
+            services.AddSingleton<IHtmlTranslationProcessor, HtmlTranslationProcessor>();
+
+            var translationOptions = configuration.GetSection(TranslationOptions.SectionName).Get<TranslationOptions>() ?? new TranslationOptions();
+            services.AddSingleton(translationOptions);
+            services.AddSingleton<IContentTranslator>(sp =>
+            {
+                var opts = sp.GetRequiredService<TranslationOptions>();
+                var handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(2) };
+                var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(opts.EffectiveTimeoutSeconds + 5) };
+                return new HttpContentTranslator(client, opts, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<HttpContentTranslator>>());
+            });
 
             // File storage: Storage:Provider = "R2" (Cloudflare R2 / S3) or "Local" (default).
             var storageProvider = (Environment.GetEnvironmentVariable("STORAGE_PROVIDER")

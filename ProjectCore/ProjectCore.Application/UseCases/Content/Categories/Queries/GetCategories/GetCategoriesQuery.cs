@@ -8,4 +8,5 @@ namespace ProjectCore.Application.UseCases.Content.Categories.Queries.GetCategor
 public sealed class GetCategoriesQuery : IRequest<IReadOnlyList<CategoryDto>>
 {
     public CategoryKind Kind { get; init; }
+    public string? Locale { get; init; }
 }

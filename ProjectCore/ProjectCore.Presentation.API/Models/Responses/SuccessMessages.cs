@@ -60,6 +60,27 @@ public static class SuccessMessages
         public const string Deleted = "Đã xóa bài viết.";
     }
 
+    public static class Project
+    {
+        public const string Created = "Đã tạo dự án.";
+        public const string Updated = "Đã cập nhật dự án.";
+        public const string Deleted = "Đã xóa dự án.";
+    }
+
+    public static class ProjectType
+    {
+        public const string Created = "Đã tạo loại dự án.";
+        public const string Updated = "Đã cập nhật loại dự án.";
+        public const string Deleted = "Đã xóa loại dự án.";
+    }
+
+    public static class ProjectAreaRange
+    {
+        public const string Created = "Đã tạo khoảng diện tích.";
+        public const string Updated = "Đã cập nhật khoảng diện tích.";
+        public const string Deleted = "Đã xóa khoảng diện tích.";
+    }
+
     public static class Media
     {
         public const string Uploaded = "Đã tải tệp lên.";
@@ -86,6 +107,25 @@ public static class SuccessMessages
         public const string Created = "Đã tạo video.";
         public const string Updated = "Đã cập nhật video.";
         public const string Deleted = "Đã xóa video.";
+    }
+
+    public static class Partner
+    {
+        public const string Created = "Đã thêm đối tác.";
+        public const string Updated = "Đã cập nhật đối tác.";
+        public const string Deleted = "Đã xóa đối tác.";
+    }
+
+    public static class Testimonial
+    {
+        public const string Created = "Đã thêm nhận xét khách hàng.";
+        public const string Updated = "Đã cập nhật nhận xét khách hàng.";
+        public const string Deleted = "Đã xóa nhận xét khách hàng.";
+    }
+
+    public static class SiteAppearance
+    {
+        public const string Updated = "Đã lưu cấu hình giao diện.";
     }
 
     public static class Contact

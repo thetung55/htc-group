@@ -13,10 +13,11 @@ public sealed class GetPublicPostBySlugHandler(IPostRepository postRepository)
 {
     public async Task<PostDetailDto> Handle(GetPublicPostBySlugQuery query, CancellationToken cancellationToken)
     {
+        var isEn = ContentLocale.IsEn(query.Locale);
         var post = await PublicSlug.FindAsync(query.Slug,
                        slug => postRepository.GetBySlugAsync(slug, publishedOnly: true, cancellationToken))
                    ?? throw new ContentNotFoundException(ErrorCodes.Post.NotFound);
         var (previous, next) = await postRepository.GetAdjacentAsync(post, cancellationToken);
-        return post.ToDetail(previous, next);
+        return post.ToDetail(previous, next, isEn);
     }
 }

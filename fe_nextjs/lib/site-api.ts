@@ -1,5 +1,5 @@
 // Server-side reads of the public content API, used by the public site's Server Components.
-// Responses are cached via Next.js `unstable_cache` for REVALIDATE_SECONDS, so new content appears within a minute.
+// Responses are cached via Next.js `unstable_cache` for REVALIDATE_SECONDS, keyed by locale + path + normalized query.
 import "server-only";
 import axios from "axios";
 import { unstable_cache } from "next/cache";
@@ -8,15 +8,21 @@ import type { ApiResponse, PagedResult } from "@/types/api";
 import type {
   Banner,
   Category,
+  HomeContentData,
   PostDetail,
   PostListItem,
   PostType,
-  ProductDetail,
-  ProductListItem,
+  ProjectDetail,
+  ProjectKind,
+  ProjectListItem,
   PublicDownloadFile,
+  PublicProjectTypeFilter,
   SearchResultItem,
+  SiteAppearance,
   Video,
 } from "@/types/content";
+import { DEFAULT_SITE_APPEARANCE } from "@/lib/site-theme";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 
 const SERVER_API_URL =
   normalizeBaseUrl(process.env.API_URL) ||
@@ -40,7 +46,8 @@ function serializeQuery(query: QueryParams = {}): string {
   return qs.toString();
 }
 
-async function fetchPublicRaw(path: string, serializedQuery: string): Promise<unknown | null> {
+async function fetchPublicRaw(localeKey: string, path: string, serializedQuery: string): Promise<unknown | null> {
+  void localeKey;
   const url = serializedQuery ? `${path}?${serializedQuery}` : path;
   try {
     const res = await publicServerApi.get<ApiResponse<unknown>>(url, {
@@ -76,12 +83,14 @@ const cachedFetchPublic = unstable_cache(fetchPublicRaw, ["site-api-public"], {
 });
 
 /** GET /api/public{path}. Returns null on 404/400 (unknown slug), throws on any other failure. */
-async function get<T>(path: string, query: QueryParams = {}): Promise<T | null> {
-  return (await cachedFetchPublic(path, serializeQuery(query))) as T | null;
+async function get<T>(path: string, query: QueryParams = {}, locale?: Locale): Promise<T | null> {
+  const effectiveQuery: QueryParams = locale ? { ...query, locale } : query;
+  const localeKey = locale ?? "shared";
+  return (await cachedFetchPublic(localeKey, path, serializeQuery(effectiveQuery))) as T | null;
 }
 
-async function getOr<T>(path: string, fallback: T, query?: QueryParams): Promise<T> {
-  return (await get<T>(path, query)) ?? fallback;
+async function getOr<T>(path: string, fallback: T, query?: QueryParams, locale?: Locale): Promise<T> {
+  return (await get<T>(path, query, locale)) ?? fallback;
 }
 
 const emptyPage = <T,>(): PagedResult<T> => ({
@@ -95,27 +104,41 @@ const emptyPage = <T,>(): PagedResult<T> => ({
 });
 
 export const siteApi = {
-  productCategories: () => getOr<Category[]>("/product-categories", []),
-  postCategories: () => getOr<Category[]>("/post-categories", []),
-  downloadCategories: () => getOr<Category[]>("/download-categories", []),
+  postCategories: (locale: Locale = DEFAULT_LOCALE) =>
+    getOr<Category[]>("/post-categories", [], undefined, locale),
+  downloadCategories: (locale: Locale = DEFAULT_LOCALE) =>
+    getOr<Category[]>("/download-categories", [], undefined, locale),
 
-  products: (q: { category?: string; page?: number; pageSize?: number; keyword?: string }) =>
-    getOr<PagedResult<ProductListItem>>("/products", emptyPage(), q),
-  featuredProducts: (limit = 24) => getOr<ProductListItem[]>("/products/featured", [], { limit }),
-  product: (slug: string) => get<ProductDetail>(`/products/${encodeURIComponent(slug)}`),
-  relatedProducts: (slug: string, limit = 8) =>
-    getOr<ProductListItem[]>(`/products/${encodeURIComponent(slug)}/related`, [], { limit }),
+  posts: (q: { type?: PostType; category?: string; page?: number; pageSize?: number; locale?: Locale }) => {
+    const { locale = DEFAULT_LOCALE, ...rest } = q;
+    return getOr<PagedResult<PostListItem>>("/posts", emptyPage(), rest, locale);
+  },
+  post: (slug: string, locale: Locale = DEFAULT_LOCALE) =>
+    get<PostDetail>(`/posts/${encodeURIComponent(slug)}`, undefined, locale),
 
-  posts: (q: { type?: PostType; category?: string; page?: number; pageSize?: number }) =>
-    getOr<PagedResult<PostListItem>>("/posts", emptyPage(), q),
-  post: (slug: string) => get<PostDetail>(`/posts/${encodeURIComponent(slug)}`),
+  projects: (q: { kind?: ProjectKind; type?: string; range?: string; keyword?: string; page?: number; pageSize?: number; locale?: Locale } = {}) => {
+    const { locale = DEFAULT_LOCALE, ...rest } = q;
+    return getOr<PagedResult<ProjectListItem>>("/projects", emptyPage(), rest, locale);
+  },
+  projectFilters: (locale: Locale = DEFAULT_LOCALE) =>
+    getOr<PublicProjectTypeFilter[]>("/projects/filters", [], undefined, locale),
+  project: (slug: string, locale: Locale = DEFAULT_LOCALE) =>
+    get<ProjectDetail>(`/projects/${encodeURIComponent(slug)}`, undefined, locale),
+  projectLegacyRedirect: (slug: string) =>
+    get<{ slug: string }>(`/projects/legacy-slug/${encodeURIComponent(slug)}`),
 
-  downloads: (category?: string) =>
-    getOr<PagedResult<PublicDownloadFile>>("/downloads", emptyPage(), { category, pageSize: 100 }),
+  downloads: (category?: string, locale: Locale = DEFAULT_LOCALE) =>
+    getOr<PagedResult<PublicDownloadFile>>("/downloads", emptyPage(), { category, pageSize: 100 }, locale),
 
-  banners: () => getOr<Banner[]>("/banners", []),
-  videos: () => getOr<Video[]>("/videos", []),
+  banners: (locale: Locale = DEFAULT_LOCALE) =>
+    getOr<Banner[]>("/banners", [], undefined, locale),
+  videos: (locale: Locale = DEFAULT_LOCALE) =>
+    getOr<Video[]>("/videos", [], undefined, locale),
+  homeContent: (locale: Locale = DEFAULT_LOCALE) =>
+    getOr<HomeContentData>("/home-content", { partners: [], testimonials: [] }, undefined, locale),
+  siteAppearance: () =>
+    getOr<SiteAppearance>("/site-appearance", DEFAULT_SITE_APPEARANCE),
 
-  search: (q: string, page = 1) =>
-    getOr<PagedResult<SearchResultItem>>("/search", emptyPage(), { q, page, pageSize: 10 }),
+  search: (q: string, page = 1, locale: Locale = DEFAULT_LOCALE) =>
+    getOr<PagedResult<SearchResultItem>>("/search", emptyPage(), { q, page, pageSize: 10 }, locale),
 };

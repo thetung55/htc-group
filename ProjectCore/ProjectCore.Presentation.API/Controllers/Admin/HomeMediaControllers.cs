@@ -45,6 +45,7 @@ public sealed class BannersController(IMediator mediator) : AdminControllerBase(
         Id = id,
         MediaId = r.MediaId,
         Title = r.Title,
+        TitleEn = r.TitleEn,
         LinkUrl = r.LinkUrl,
         SortOrder = r.SortOrder,
         IsActive = r.IsActive,
@@ -85,6 +86,7 @@ public sealed class VideosController(IMediator mediator) : AdminControllerBase(m
     {
         Id = id,
         Title = r.Title,
+        TitleEn = r.TitleEn,
         VideoMediaId = r.VideoMediaId,
         ThumbnailMediaId = r.ThumbnailMediaId,
         SortOrder = r.SortOrder,

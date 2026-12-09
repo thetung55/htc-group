@@ -29,13 +29,23 @@ public sealed class MediaRepository(ApplicationDbContext context) : IMediaReposi
         var id = media.Id;
         var url = MediaRules.ToPublicUrl(media.StoragePath);
         var legacyUrl = MediaRules.DefaultPublicUrlPrefix + media.StoragePath.TrimStart('/');
-        return await context.Products.AnyAsync(x => x.CoverMediaId == id || (x.ContentHtml != null && (x.ContentHtml.Contains(url) || x.ContentHtml.Contains(legacyUrl))), cancellationToken)
+        return await context.Products.AnyAsync(x => x.CoverMediaId == id
+                || (x.ContentHtml != null && (x.ContentHtml.Contains(url) || x.ContentHtml.Contains(legacyUrl)))
+                || (x.ContentHtmlEn != null && (x.ContentHtmlEn.Contains(url) || x.ContentHtmlEn.Contains(legacyUrl))), cancellationToken)
             || await context.ProductImages.AnyAsync(x => x.MediaId == id, cancellationToken)
             || await context.ProductCategories.AnyAsync(x => x.ImageMediaId == id, cancellationToken)
-            || await context.Posts.AnyAsync(x => x.CoverMediaId == id || (x.ContentHtml != null && (x.ContentHtml.Contains(url) || x.ContentHtml.Contains(legacyUrl))), cancellationToken)
+            || await context.Posts.AnyAsync(x => x.CoverMediaId == id
+                || (x.ContentHtml != null && (x.ContentHtml.Contains(url) || x.ContentHtml.Contains(legacyUrl)))
+                || (x.ContentHtmlEn != null && (x.ContentHtmlEn.Contains(url) || x.ContentHtmlEn.Contains(legacyUrl))), cancellationToken)
+            || await context.Projects.AnyAsync(x => x.CoverMediaId == id
+                || (x.ContentHtml != null && (x.ContentHtml.Contains(url) || x.ContentHtml.Contains(legacyUrl)))
+                || (x.ContentHtmlEn != null && (x.ContentHtmlEn.Contains(url) || x.ContentHtmlEn.Contains(legacyUrl))), cancellationToken)
             || await context.DownloadFiles.AnyAsync(x => x.CoverMediaId == id || x.FileMediaId == id, cancellationToken)
             || await context.Banners.AnyAsync(x => x.MediaId == id, cancellationToken)
-            || await context.Videos.AnyAsync(x => x.VideoMediaId == id || x.ThumbnailMediaId == id, cancellationToken);
+            || await context.Videos.AnyAsync(x => x.VideoMediaId == id || x.ThumbnailMediaId == id, cancellationToken)
+            || await context.Partners.AnyAsync(x => x.LogoMediaId == id, cancellationToken)
+            || await context.Testimonials.AnyAsync(x => x.AvatarMediaId == id, cancellationToken)
+            || await context.SiteAppearances.AnyAsync(x => x.LightLogoMediaId == id || x.DarkLogoMediaId == id, cancellationToken);
     }
 
     public async Task AddAsync(Media media, CancellationToken cancellationToken = default)

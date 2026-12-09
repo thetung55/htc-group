@@ -10,8 +10,10 @@ public abstract class CategoryBase : DomainEntity<Guid>
     public const int NameMaxLength = 200;
 
     public string Name { get; private set; } = default!;
+    public string? NameEn { get; private set; }
     public Slug Slug { get; private set; } = default!;
     public string? Description { get; private set; }
+    public string? DescriptionEn { get; private set; }
     public Guid? ParentId { get; private set; }
     public int SortOrder { get; private set; }
     /// <summary>Term ID on the legacy WordPress site (set by the importer).</summary>
@@ -27,12 +29,15 @@ public abstract class CategoryBase : DomainEntity<Guid>
         LegacyId = legacyId;
     }
 
-    public void UpdateDetails(string name, Slug slug, string? description, Guid? parentId, int sortOrder, Guid updatedBy)
+    public void UpdateDetails(string name, Slug slug, string? description, Guid? parentId, int sortOrder, Guid updatedBy,
+        string? nameEn = null, string? descriptionEn = null)
     {
         if (parentId == Id) throw new BusinessRuleException(ErrorCodes.Category.CircularParent);
         SetName(name);
+        NameEn = LocalizedField.Resolve(nameEn, NameEn, "Tên danh mục (EN)", NameMaxLength);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        DescriptionEn = LocalizedField.Resolve(descriptionEn, DescriptionEn, "Mô tả (EN)", 2000);
         ParentId = parentId;
         SortOrder = sortOrder;
         MarkUpdated(updatedBy);

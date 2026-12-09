@@ -24,13 +24,22 @@ public sealed class ProductWriter(
         await mediaRepository.EnsureMediaExistAsync(input.ImageMediaIds.Select(x => (Guid?)x), cancellationToken, imagesOnly: true);
         await categoryRepository.EnsureCategoriesExistAsync(input.CategoryIds.Distinct().ToList(), cancellationToken);
 
-        product.UpdateDetails(input.Name, slug, input.ShortDescription, htmlSanitizer.Sanitize(input.ContentHtml), input.SortOrder, userId);
+        product.UpdateDetails(
+            input.Name,
+            slug,
+            input.ShortDescription,
+            htmlSanitizer.Sanitize(input.ContentHtml),
+            input.SortOrder,
+            userId,
+            input.NameEn,
+            input.ShortDescriptionEn,
+            ContentLocale.SanitizeOptionalEnHtml(input.ContentHtmlEn, htmlSanitizer));
         product.SetCover(input.CoverMediaId);
         product.SetImages(input.ImageMediaIds);
         product.SetCategories(input.CategoryIds);
-        product.SetSpecs(input.Specs.Select(s => (s.Label, s.Value)));
+        product.SetSpecs(input.Specs.Select(s => (s.Label, s.Value, s.LabelEn, s.ValueEn)));
         product.SetShowOnHome(input.ShowOnHome, userId);
-        product.SetSeo(input.SeoTitle, input.SeoDescription);
+        product.SetSeo(input.SeoTitle, input.SeoDescription, input.SeoTitleEn, input.SeoDescriptionEn);
         product.ApplyPublishing(input.Publish, input.PublishedAt, userId);
     }
 }

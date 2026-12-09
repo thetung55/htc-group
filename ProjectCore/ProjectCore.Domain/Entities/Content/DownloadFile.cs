@@ -9,6 +9,7 @@ namespace ProjectCore.Domain.Entities.Content;
 public class DownloadFile : PublishableEntity
 {
     public string Title { get; private set; } = default!;
+    public string? TitleEn { get; private set; }
     public Guid? CoverMediaId { get; private set; }
     public Media? CoverMedia { get; private set; }
     /// <summary>Uploaded file. Either this or <see cref="ExternalUrl"/> may be set; both empty = no file yet.</summary>
@@ -34,9 +35,10 @@ public class DownloadFile : PublishableEntity
         LegacyId = legacyId;
     }
 
-    public void UpdateDetails(string title, Slug slug, int sortOrder, Guid updatedBy)
+    public void UpdateDetails(string title, Slug slug, int sortOrder, Guid updatedBy, string? titleEn = null)
     {
         Title = Required(title, "Tiêu đề", 255);
+        TitleEn = LocalizedField.Resolve(titleEn, TitleEn, "Tiêu đề (EN)", 255);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         SortOrder = sortOrder;
         MarkUpdated(updatedBy);

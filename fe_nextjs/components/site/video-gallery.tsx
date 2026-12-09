@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Play, X } from "lucide-react";
 import { Carousel } from "./carousel";
 import type { Video } from "@/types/content";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 /** UI-020 — video cards opening an MP4 player in a modal. */
-export function VideoGallery({ videos }: { videos: Video[] }) {
+export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; locale?: Locale }) {
+  const d = getDictionary(locale);
   const playable = videos.filter((v) => v.videoUrl);
   const [open, setOpen] = useState<Video | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -29,12 +31,12 @@ export function VideoGallery({ videos }: { videos: Video[] }) {
 
   return (
     <>
-      <Carousel label="Video HTC Light">
+      <Carousel label={d.home.videos} locale={locale}>
         {playable.map((v) => (
           <button
             key={v.id}
             type="button"
-            aria-label={`Xem video ${v.title}`}
+            aria-label={d.video.watchAria(v.title)}
             onClick={(e) => {
               opener.current = e.currentTarget;
               setOpen(v);
@@ -55,7 +57,7 @@ export function VideoGallery({ videos }: { videos: Video[] }) {
                 </span>
               </span>
             </span>
-            <span className="mt-3 block text-sm font-medium uppercase text-white group-hover:text-site-accent">{v.title}</span>
+            <span className="mt-3 block text-sm font-medium uppercase text-site-text group-hover:text-site-accent">{v.title}</span>
           </button>
         ))}
       </Carousel>
@@ -77,7 +79,7 @@ export function VideoGallery({ videos }: { videos: Video[] }) {
                 onClick={() => setOpen(null)}
                 className="flex items-center gap-1 rounded bg-site-accent px-3 py-1.5 text-sm font-medium text-site-ink"
               >
-                <X size={16} aria-hidden /> Đóng
+                <X size={16} aria-hidden /> {d.video.close}
               </button>
             </div>
             <video src={open.videoUrl!} controls autoPlay playsInline className="max-h-[75vh] w-full bg-black" />

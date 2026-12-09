@@ -11,22 +11,25 @@ public sealed class GetCategoriesHandler(CategoryRepositories repositories)
     : IRequestHandler<GetCategoriesQuery, IReadOnlyList<CategoryDto>>
 {
     public Task<IReadOnlyList<CategoryDto>> Handle(GetCategoriesQuery query, CancellationToken cancellationToken)
-        => query.Kind switch
+    {
+        var isEn = ContentLocale.IsEn(query.Locale);
+        return query.Kind switch
         {
-            CategoryKind.Product => ListAsync(repositories.Products, cancellationToken),
-            CategoryKind.Post => ListAsync(repositories.Posts, cancellationToken),
-            CategoryKind.Download => ListAsync(repositories.Downloads, cancellationToken),
+            CategoryKind.Product => ListAsync(repositories.Products, isEn, cancellationToken),
+            CategoryKind.Post => ListAsync(repositories.Posts, isEn, cancellationToken),
+            CategoryKind.Download => ListAsync(repositories.Downloads, isEn, cancellationToken),
             _ => throw new ArgumentOutOfRangeException(nameof(query.Kind)),
         };
+    }
 
-    private static async Task<IReadOnlyList<CategoryDto>> ListAsync<T>(ICategoryRepository<T> repository,
+    private static async Task<IReadOnlyList<CategoryDto>> ListAsync<T>(ICategoryRepository<T> repository, bool isEn,
         CancellationToken cancellationToken) where T : CategoryBase
     {
         var categories = await repository.GetAllAsync(cancellationToken);
         var counts = await repository.CountPublishedItemsAsync(cancellationToken);
         return categories
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
-            .Select(c => c.ToDto(counts.TryGetValue(c.Id, out var n) ? n : 0))
+            .Select(c => c.ToDto(counts.TryGetValue(c.Id, out var n) ? n : 0, isEn))
             .ToList();
     }
 }

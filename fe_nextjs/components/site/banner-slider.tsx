@@ -4,15 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Banner } from "@/types/content";
+import { isRemovedProductUrl } from "@/lib/public-product-guard";
+import { getDictionary, localizedHref, type Locale } from "@/lib/i18n";
 
 /* eslint-disable @next/next/no-img-element */
 
 /** UI-005 banner variant: one slide per frame, round arrows, dots; autoplay 5 s. */
-export function BannerSlider({ banners }: { banners: Banner[] }) {
+export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; locale?: Locale }) {
   const slides = banners.filter((b) => b.imageUrl);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = slides.length;
+  const d = getDictionary(locale);
 
   useEffect(() => {
     if (count < 2 || paused) return;
@@ -29,7 +32,7 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Banner"
-      className="relative overflow-hidden bg-black"
+      className="relative overflow-hidden bg-site-surface"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -44,19 +47,24 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
               className="block w-full shrink-0 object-cover"
             />
           );
+          const trimmedLink = b.linkUrl?.trim() ?? "";
+          const safeLink =
+            trimmedLink && !trimmedLink.startsWith("//") && !isRemovedProductUrl(trimmedLink)
+              ? localizedHref(trimmedLink, locale)
+              : null;
           return (
             <div key={b.id} className="w-full shrink-0" aria-hidden={i !== index}>
-              {b.linkUrl ? <Link href={b.linkUrl} tabIndex={i === index ? 0 : -1}>{img}</Link> : img}
+              {safeLink ? <Link href={safeLink} tabIndex={i === index ? 0 : -1}>{img}</Link> : img}
             </div>
           );
         })}
       </div>
       {count > 1 && (
         <>
-          <button type="button" aria-label="Banner trước" onClick={() => go(index - 1)} className={`${arrow} left-3 md:left-6`}>
+          <button type="button" aria-label={d.carousel.bannerPrev} onClick={() => go(index - 1)} className={`${arrow} left-3 md:left-6`}>
             <ChevronLeft />
           </button>
-          <button type="button" aria-label="Banner sau" onClick={() => go(index + 1)} className={`${arrow} right-3 md:right-6`}>
+          <button type="button" aria-label={d.carousel.bannerNext} onClick={() => go(index + 1)} className={`${arrow} right-3 md:right-6`}>
             <ChevronRight />
           </button>
           <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
