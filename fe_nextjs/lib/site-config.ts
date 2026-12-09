@@ -37,6 +37,7 @@ export interface NavItem {
 export const mainNav: NavItem[] = [
   { label: "Trang chủ", href: "/" },
   { label: "Về chúng tôi", href: "/ve-chung-toi/" },
+  { label: "Dự án", href: "/du-an/" },
   { label: "Thi công", href: "/category/du-an/" },
   { label: "Thiết kế", href: "/category/du-an-thiet-ke/" },
   { label: "Tin tức", href: "/category/tin-tuc/" },

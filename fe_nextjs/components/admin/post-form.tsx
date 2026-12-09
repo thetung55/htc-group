@@ -14,8 +14,6 @@ import { MediaField } from "./media-picker";
 import { RichEditor } from "./rich-editor";
 
 export const POST_TYPES: { value: PostType; label: string }[] = [
-  { value: "Project", label: "Dự án" },
-  { value: "Design", label: "Thiết kế" },
   { value: "News", label: "Tin tức" },
   { value: "Policy", label: "Chính sách" },
   { value: "Other", label: "Khác" },

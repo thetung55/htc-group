@@ -11,6 +11,9 @@ import { useAuthStore } from "@/stores/auth-store";
 export const P = {
   products: { list: "PRODUCTS.GETALL", get: "PRODUCTS.GETBYID", create: "PRODUCTS.CREATE", update: "PRODUCTS.UPDATE", delete: "PRODUCTS.DELETE", showOnHome: "PRODUCTS.SETSHOWONHOME" },
   posts: { list: "POSTS.GETALL", get: "POSTS.GETBYID", create: "POSTS.CREATE", update: "POSTS.UPDATE", delete: "POSTS.DELETE" },
+  projects: { list: "PROJECTS.GETALL", get: "PROJECTS.GETBYID", create: "PROJECTS.CREATE", update: "PROJECTS.UPDATE", delete: "PROJECTS.DELETE" },
+  projectTypes: { list: "PROJECTTYPES.GETALL", get: "PROJECTTYPES.GETBYID", create: "PROJECTTYPES.CREATE", update: "PROJECTTYPES.UPDATE", delete: "PROJECTTYPES.DELETE" },
+  projectAreaRanges: { list: "PROJECTAREARANGES.GETALL", get: "PROJECTAREARANGES.GETBYID", create: "PROJECTAREARANGES.CREATE", update: "PROJECTAREARANGES.UPDATE", delete: "PROJECTAREARANGES.DELETE" },
   productCategories: { list: "PRODUCTCATEGORIES.GETALL", create: "PRODUCTCATEGORIES.CREATE", update: "PRODUCTCATEGORIES.UPDATE", delete: "PRODUCTCATEGORIES.DELETE" },
   postCategories: { list: "POSTCATEGORIES.GETALL", create: "POSTCATEGORIES.CREATE", update: "POSTCATEGORIES.UPDATE", delete: "POSTCATEGORIES.DELETE" },
   downloadCategories: { list: "DOWNLOADCATEGORIES.GETALL", create: "DOWNLOADCATEGORIES.CREATE", update: "DOWNLOADCATEGORIES.UPDATE", delete: "DOWNLOADCATEGORIES.DELETE" },

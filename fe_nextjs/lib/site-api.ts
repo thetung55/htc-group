@@ -11,7 +11,11 @@ import type {
   PostDetail,
   PostListItem,
   PostType,
+  ProjectDetail,
+  ProjectKind,
+  ProjectListItem,
   PublicDownloadFile,
+  PublicProjectTypeFilter,
   SearchResultItem,
   Video,
 } from "@/types/content";
@@ -99,6 +103,12 @@ export const siteApi = {
   posts: (q: { type?: PostType; category?: string; page?: number; pageSize?: number }) =>
     getOr<PagedResult<PostListItem>>("/posts", emptyPage(), q),
   post: (slug: string) => get<PostDetail>(`/posts/${encodeURIComponent(slug)}`),
+
+  projects: (q: { kind?: ProjectKind; type?: string; range?: string; keyword?: string; page?: number; pageSize?: number } = {}) =>
+    getOr<PagedResult<ProjectListItem>>("/projects", emptyPage(), q),
+  projectFilters: () => getOr<PublicProjectTypeFilter[]>("/projects/filters", []),
+  project: (slug: string) => get<ProjectDetail>(`/projects/${encodeURIComponent(slug)}`),
+  projectLegacyRedirect: (slug: string) => get<{ slug: string }>(`/projects/legacy-slug/${encodeURIComponent(slug)}`),
 
   downloads: (category?: string) =>
     getOr<PagedResult<PublicDownloadFile>>("/downloads", emptyPage(), { category, pageSize: 100 }),

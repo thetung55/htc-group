@@ -11,7 +11,7 @@ export function NotFoundContent() {
       <SearchForm className="mx-auto mt-8 max-w-md" />
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <ButtonLink href="/">Về trang chủ</ButtonLink>
-        <ButtonLink href="/category/du-an/" variant="light">Xem dự án</ButtonLink>
+        <ButtonLink href="/du-an/" variant="light">Xem dự án</ButtonLink>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { BannerSlider } from "@/components/site/banner-slider";
 import { Carousel } from "@/components/site/carousel";
 import { VideoGallery } from "@/components/site/video-gallery";
 import { ReasonsFader, StatsCounter } from "@/components/site/widgets";
-import { ButtonLink, MediaImage, PostCard, SectionTitle } from "@/components/site/ui";
+import { ButtonLink, MediaImage, ProjectCard, SectionTitle } from "@/components/site/ui";
 import { SearchResults } from "./search-results";
 
 type Props = { searchParams: Promise<{ s?: string | string[]; page?: string }> };
@@ -33,7 +33,7 @@ export default async function HomePage({ searchParams }: Props) {
 
   const [banners, projects, news, videos] = await Promise.all([
     siteApi.banners(),
-    siteApi.posts({ category: "du-an", pageSize: 24 }),
+    siteApi.projects({ pageSize: 24 }),
     siteApi.posts({ category: "tin-tuc", pageSize: 12 }),
     siteApi.videos(),
   ]);
@@ -45,11 +45,11 @@ export default async function HomePage({ searchParams }: Props) {
 
       {projects.items.length > 0 && (
         <section className="site-container py-14">
-          <SectionTitle>Dự án đã thi công</SectionTitle>
-          <Carousel rows={2} autoplayMs={5000} label="Dự án đã thi công">
-            {projects.items.map((p) => <PostCard key={p.id} post={p} variant="home" />)}
+          <SectionTitle>Dự án đã triển khai</SectionTitle>
+          <Carousel rows={2} autoplayMs={5000} label="Dự án đã triển khai">
+            {projects.items.map((p) => <ProjectCard key={p.id} project={p} variant="home" />)}
           </Carousel>
-          <div className="mt-8 text-center"><ButtonLink href="/category/du-an/">Xem tất cả</ButtonLink></div>
+          <div className="mt-8 text-center"><ButtonLink href="/du-an/">Xem tất cả</ButtonLink></div>
         </section>
       )}
 

@@ -16,15 +16,19 @@ async function allPages<T>(load: (page: number) => Promise<{ items: T[]; totalPa
 /** SYS-002 / API-018 — every public URL that has content. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = (path: string) => `${SITE_URL}${path}`;
-  const [posts, postCategories] = await Promise.all([
+  const [projects, posts, postCategories] = await Promise.all([
+    allPages((page) => siteApi.projects({ page, pageSize: PAGE_SIZE })),
     allPages((page) => siteApi.posts({ page, pageSize: PAGE_SIZE })),
     siteApi.postCategories(),
   ]);
 
-  const fixed = ["/", "/ve-chung-toi/", "/download/", "/lien-he/"].map((p) => ({ url: url(p) }));
+  const fixed = ["/", "/ve-chung-toi/", "/du-an/", "/download/", "/lien-he/"].map((p) => ({ url: url(p) }));
   return [
     ...fixed,
-    ...postCategories.filter((c) => c.itemCount > 0 && c.slug !== "uncategorized").map((c) => ({ url: url(`/category/${c.slug}/`) })),
+    ...postCategories
+      .filter((c) => c.itemCount > 0 && c.slug !== "uncategorized" && c.slug !== "du-an" && c.slug !== "du-an-thiet-ke")
+      .map((c) => ({ url: url(`/category/${c.slug}/`) })),
+    ...projects.map((p) => ({ url: url(`/du-an/${p.slug}/`), lastModified: p.updatedDate ?? p.publishedAt ?? undefined })),
     ...posts.map((p) => ({ url: url(`/${p.slug}/`), lastModified: p.publishedAt ?? undefined })),
   ];
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { siteApi } from "@/lib/site-api";
 import { assertSlug } from "@/lib/route-params";
 import { isRemovedProductSegment } from "@/lib/public-product-guard";
@@ -37,8 +37,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** PAGE-009/010/011/022 — post detail at the site root (/{slug}/), as on the original site. */
 export default async function PostDetailPage({ params }: Props) {
-  const post = await getPost((await params).slug);
-  if (!post) notFound();
+  const rawSlug = (await params).slug;
+  const slug = assertSlug(rawSlug);
+  if (isRemovedProductSegment(slug)) notFound();
+
+  const post = await getPost(rawSlug);
+  if (!post) {
+    const legacyProject = await siteApi.projectLegacyRedirect(slug);
+    if (legacyProject) permanentRedirect(`/du-an/${legacyProject.slug}/`);
+    notFound();
+  }
 
   const category = post.categories[0];
   const crumbs = [

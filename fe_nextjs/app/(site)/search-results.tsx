@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { siteApi } from "@/lib/site-api";
 import { SearchForm } from "@/components/site/search-form";
-import { Breadcrumb, EmptyState, MediaImage, postHref } from "@/components/site/ui";
+import { Breadcrumb, EmptyState, MediaImage, postHref, projectHref } from "@/components/site/ui";
 
 /** PAGE-023 — /?s={keyword}[&page=n]. */
 export async function SearchResults({ query, page }: { query: string; page: number }) {
@@ -20,20 +20,21 @@ export async function SearchResults({ query, page }: { query: string; page: numb
 
         {!result || visibleItems.length === 0 ? (
           <EmptyState title="Không tìm thấy kết quả phù hợp.">
-            Vui lòng thử lại với từ khóa khác, hoặc xem <Link href="/category/du-an/" className="text-site-accent underline">các dự án đã thi công</Link>.
+            Vui lòng thử lại với từ khóa khác, hoặc xem <Link href="/du-an/" className="text-site-accent underline">tất cả dự án</Link>.
           </EmptyState>
         ) : (
           <>
             <ul className="mt-8 space-y-6">
               {visibleItems.map((it) => {
-                const href = postHref(it.slug);
+                const isProject = it.type === "project";
+                const href = isProject ? projectHref(it.slug) : postHref(it.slug);
                 return (
                   <li key={`${it.type}-${it.slug}`} className="flex gap-4 border-b border-site-line pb-6">
                     <Link href={href} className="block w-28 shrink-0 overflow-hidden rounded bg-black sm:w-40">
                       <MediaImage src={it.coverUrl} alt={it.title} className="aspect-square h-full w-full object-cover" />
                     </Link>
                     <div className="min-w-0">
-                      <p className="text-xs uppercase text-site-muted">Bài viết</p>
+                      <p className="text-xs uppercase text-site-muted">{isProject ? "Dự án" : "Bài viết"}</p>
                       <h2 className="mt-1 text-lg font-medium text-white">
                         <Link href={href} className="hover:text-site-accent">{it.title}</Link>
                       </h2>

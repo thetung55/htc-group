@@ -1,5 +1,5 @@
 // Admin content API shapes (ProjectCore /api/admin/*). Enums arrive as strings and are accepted as strings.
-import type { CategoryRef, PostType } from "./content";
+import type { CategoryRef, PostType, ProjectKind, ProjectTypeRef } from "./content";
 
 export type PublishStatus = "Draft" | "Published";
 export type ContactMessageStatus = "New" | "Read" | "Handled";
@@ -121,6 +121,82 @@ export interface PostInput {
   contentHtml?: string | null;
   coverMediaId?: string | null;
   categoryIds: string[];
+  isSticky: boolean;
+  publish: boolean;
+  publishedAt?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+}
+
+export interface AdminProjectType {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  projectCount: number;
+  areaRangeCount: number;
+}
+
+export interface SaveProjectType {
+  name: string;
+  slug?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminProjectAreaRange {
+  id: string;
+  projectTypeId: string;
+  projectTypeName: string;
+  projectTypeSlug: string;
+  minSqm: number;
+  maxSqm: number;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface SaveProjectAreaRange {
+  projectTypeId: string;
+  minSqm: number;
+  maxSqm: number;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminProjectListItem {
+  id: string;
+  title: string;
+  slug: string;
+  kind: ProjectKind;
+  excerpt: string | null;
+  coverUrl: string | null;
+  projectTypeId: string | null;
+  projectType: ProjectTypeRef | null;
+  areaSqm: number | null;
+  isSticky: boolean;
+  viewCount: number;
+  publishStatus: PublishStatus;
+  publishedAt: string | null;
+  updatedDate: string | null;
+}
+
+export interface AdminProjectDetail extends AdminProjectListItem {
+  contentHtml: string | null;
+  coverMediaId: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+}
+
+export interface ProjectInput {
+  title: string;
+  slug?: string | null;
+  kind: ProjectKind;
+  excerpt?: string | null;
+  contentHtml?: string | null;
+  coverMediaId?: string | null;
+  projectTypeId?: string | null;
+  areaSqm?: number | null;
   isSticky: boolean;
   publish: boolean;
   publishedAt?: string | null;

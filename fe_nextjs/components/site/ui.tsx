@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
-import type { Category, PostListItem } from "@/types/content";
+import type { Category, PostListItem, ProjectListItem } from "@/types/content";
 import { stripProductLinksFromHtml } from "@/lib/public-product-guard";
+import { formatAreaSqm } from "@/lib/project-filter-url";
 
 /* eslint-disable @next/next/no-img-element -- media are pre-sized WebP files served by the API under /uploads */
 
@@ -84,6 +85,42 @@ export function ButtonLink({ href, children, variant = "primary", className = ""
 }
 
 export const postHref = (slug: string) => `/${slug}/`;
+export const projectHref = (slug: string) => `/du-an/${slug}/`;
+
+/** Project card: image, title, optional type & area badge, and link to /du-an/{slug}/. */
+export function ProjectCard({ project, variant = "grid" }: { project: ProjectListItem; variant?: "home" | "grid" }) {
+  const href = projectHref(project.slug);
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-site-line bg-site-surface">
+      <Link href={href} className="block aspect-square overflow-hidden bg-black">
+        <MediaImage src={project.coverUrl} alt={project.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+      </Link>
+      <div className="flex flex-1 flex-col p-4">
+        {(project.projectType || project.areaSqm != null) && (
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+            {project.projectType && (
+              <span className="rounded bg-site-accent/15 px-2 py-0.5 font-medium text-site-accent">
+                {project.projectType.name}
+              </span>
+            )}
+            {project.areaSqm != null && (
+              <span className="text-site-muted">{formatAreaSqm(project.areaSqm)}</span>
+            )}
+          </div>
+        )}
+        <h3 className="text-base font-medium leading-snug text-white">
+          <Link href={href} className="hover:text-site-accent">{project.title}</Link>
+        </h3>
+        {variant === "home" && project.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{project.excerpt}</p>}
+        <div className="mt-auto pt-4">
+          <ButtonLink href={href} variant={variant === "home" ? "light" : "primary"}>
+            {variant === "home" ? "Xem thêm" : "Xem dự án"}
+          </ButtonLink>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 /** UI-008. Variants: home (excerpt + "Xem thêm"), project (grid + "Xem dự án"), list (image + title). */
 export function PostCard({ post, variant }: { post: PostListItem; variant: "home" | "project" | "list" }) {

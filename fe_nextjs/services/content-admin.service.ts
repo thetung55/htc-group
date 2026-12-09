@@ -2,10 +2,12 @@ import api from "@/lib/api";
 import type { ApiResponse, PagedResult } from "@/types/api";
 import type {
   AdminBanner, AdminCategory, AdminDownloadFile, AdminPostDetail, AdminPostListItem, AdminProductDetail,
-  AdminProductListItem, AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
-  MediaItem, PostInput, ProductInput, PublishStatus, SaveBanner, SaveCategory, SaveVideo,
+  AdminProductListItem, AdminProjectAreaRange, AdminProjectDetail, AdminProjectListItem, AdminProjectType,
+  AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
+  MediaItem, PostInput, ProductInput, ProjectInput, PublishStatus, SaveBanner, SaveCategory,
+  SaveProjectAreaRange, SaveProjectType, SaveVideo,
 } from "@/types/admin-content";
-import type { PostType } from "@/types/content";
+import type { PostType, ProjectKind } from "@/types/content";
 
 type Params = Record<string, string | number | boolean | undefined | null>;
 
@@ -55,6 +57,22 @@ export const productAdmin = {
 export const postAdmin = {
   ...crud<AdminPostDetail, PostInput>("/api/admin/posts"),
   list: (p: ContentListParams & { type?: PostType }) => get<PagedResult<AdminPostListItem>>("/api/admin/posts", p),
+};
+
+export const projectAdmin = {
+  ...crud<AdminProjectDetail, ProjectInput>("/api/admin/projects"),
+  list: (p: ContentListParams & { kind?: ProjectKind; projectTypeId?: string }) =>
+    get<PagedResult<AdminProjectListItem>>("/api/admin/projects", p),
+};
+
+export const projectTypeAdmin = {
+  ...crud<AdminProjectType, SaveProjectType>("/api/admin/project-types"),
+  list: () => get<AdminProjectType[]>("/api/admin/project-types"),
+};
+
+export const projectAreaRangeAdmin = {
+  ...crud<AdminProjectAreaRange, SaveProjectAreaRange>("/api/admin/project-area-ranges"),
+  list: (projectTypeId?: string) => get<AdminProjectAreaRange[]>("/api/admin/project-area-ranges", { projectTypeId }),
 };
 
 export const downloadAdmin = {

@@ -309,4 +309,96 @@ public sealed class ProjectApiTests(AuthApiFactory factory)
             await _client.DeleteApiAsync($"/api/admin/media/{inlineId}", adminToken);
         }
     }
+
+    [Fact]
+    public async Task Search_includes_projects_once_without_legacy_post_duplicates_and_legacy_slugs_are_reserved()
+    {
+        var adminToken = await LoginAdminAsync();
+        var token = $"prjsearch{Guid.NewGuid():N}"[..20];
+        var migratedSlug = Unique("legproj");
+        var sharedSlug = Unique("sharedslug");
+
+        // Seed a legacy Post (Type=Project) directly in DB and migrate it via MigrateProjectsHandler
+        Guid migratedId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var post = new ProjectCore.Domain.Entities.Content.Post(
+                Guid.NewGuid(),
+                $"Du an legacy {token}",
+                new ProjectCore.Domain.ValueObjects.Content.Slug(migratedSlug),
+                PostType.Project,
+                ProjectCore.Domain.Entities.SystemAccount.Id);
+            post.Publish(DateTime.UtcNow.AddMinutes(-10), ProjectCore.Domain.Entities.SystemAccount.Id);
+            db.Posts.Add(post);
+            await db.SaveChangesAsync();
+            migratedId = post.Id;
+
+            var mediator = scope.ServiceProvider.GetRequiredService<MediatR.IMediator>();
+            var mig = await mediator.Send(new ProjectCore.Application.UseCases.Content.Projects.Commands.MigrateProjects.MigrateProjectsCommand
+            {
+                Mode = ProjectCore.Application.UseCases.Content.Projects.Commands.MigrateProjects.MigrateProjectsMode.Apply,
+            });
+            Assert.True(mig.IsClean);
+        }
+
+        // Also create a News post and a brand-new Project with the SAME slug to verify independent resolution
+        var newsRes = await _client.PostApiAsync("/api/admin/posts", new
+        {
+            title = $"Tin tuc {token}",
+            slug = sharedSlug,
+            type = PostType.News,
+            publish = true,
+            publishedAt = DateTime.UtcNow.AddMinutes(-5),
+        }, adminToken);
+        Assert.Equal(HttpStatusCode.Created, newsRes.Status);
+        var newsId = newsRes.Data!["id"]!.GetValue<Guid>();
+
+        var newProjRes = await _client.PostApiAsync("/api/admin/projects", new
+        {
+            title = $"Du an moi {token}",
+            slug = sharedSlug,
+            kind = "Design",
+            publish = true,
+            publishedAt = DateTime.UtcNow.AddMinutes(-3),
+        }, adminToken);
+        Assert.Equal(HttpStatusCode.Created, newProjRes.Status);
+        var newProjId = newProjRes.Data!["id"]!.GetValue<Guid>();
+
+        try
+        {
+            // Search returns exactly 3 items: migrated project (once!), new project (once), news post (once)
+            var search = await _client.GetApiAsync($"/api/public/search?q={token}&page=1&pageSize=10");
+            Assert.Equal(HttpStatusCode.OK, search.Status);
+            Assert.Equal(3, search.Data!["totalCount"]!.GetValue<int>());
+            var items = search.Data!["items"]!.AsArray();
+            Assert.Equal(1, items.Count(i => i!["slug"]!.GetValue<string>() == migratedSlug && i["type"]!.GetValue<string>() == "project"));
+            Assert.Equal(1, items.Count(i => i!["slug"]!.GetValue<string>() == sharedSlug && i["type"]!.GetValue<string>() == "project"));
+            Assert.Equal(1, items.Count(i => i!["slug"]!.GetValue<string>() == sharedSlug && i["type"]!.GetValue<string>() == "post"));
+
+            // Legacy slug endpoint resolves migrated project, but NOT non-legacy new project
+            var legacyLookup = await _client.GetApiAsync($"/api/public/projects/legacy-slug/{migratedSlug}");
+            Assert.Equal(HttpStatusCode.OK, legacyLookup.Status);
+            Assert.Equal(migratedSlug, legacyLookup.Data!["slug"]!.GetValue<string>());
+
+            var nonLegacyLookup = await _client.GetApiAsync($"/api/public/projects/legacy-slug/{sharedSlug}");
+            Assert.Equal(HttpStatusCode.NotFound, nonLegacyLookup.Status);
+
+            // Creating a Post reusing a reserved legacy project slug is blocked
+            var reservedAttempt = await _client.PostApiAsync("/api/admin/posts", new
+            {
+                title = "Collide legacy slug",
+                slug = migratedSlug,
+                type = PostType.News,
+                publish = true,
+            }, adminToken);
+            Assert.Equal(HttpStatusCode.Conflict, reservedAttempt.Status);
+        }
+        finally
+        {
+            await _client.DeleteApiAsync($"/api/admin/projects/{newProjId}", adminToken);
+            await _client.DeleteApiAsync($"/api/admin/projects/{migratedId}", adminToken);
+            await _client.DeleteApiAsync($"/api/admin/posts/{newsId}", adminToken);
+        }
+    }
 }

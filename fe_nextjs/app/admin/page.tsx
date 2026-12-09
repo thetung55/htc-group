@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Download, FileText, FolderTree, Images, Mail, Package, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Download, FileText, FolderTree, Images, Layers, Mail, Package, Ruler, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { Header } from "@/components/layout/header";
 import { P, useCan } from "@/lib/permissions";
-import { contactAdmin, downloadAdmin, mediaAdmin, postAdmin, productAdmin } from "@/services/content-admin.service";
+import { contactAdmin, downloadAdmin, mediaAdmin, postAdmin, productAdmin, projectAdmin } from "@/services/content-admin.service";
 
 interface Card {
   key: string;
@@ -25,10 +25,16 @@ const total = async (p: Promise<{ success: boolean; data: { totalCount: number }
 };
 
 const cards: Card[] = [
+  { key: "projects", title: "Dự án", description: "Dự án thi công, thiết kế, phân loại công trình và diện tích.",
+    icon: Briefcase, href: "/admin/projects/", perm: P.projects.list, count: () => total(projectAdmin.list({ pageSize: 1 })), countLabel: "dự án" },
+  { key: "projectTypes", title: "Loại dự án", description: "Cấu hình danh sách loại công trình hiển thị trong bộ lọc Dự án.",
+    icon: Layers, href: "/admin/projects/types/", perm: P.projectTypes.list },
+  { key: "projectAreaRanges", title: "Khoảng diện tích", description: "Cấu hình khoảng diện tích theo từng loại dự án.",
+    icon: Ruler, href: "/admin/projects/area-ranges/", perm: P.projectAreaRanges.list },
+  { key: "posts", title: "Bài viết", description: "Tin tức, chính sách và các bài viết biên tập.",
+    icon: FileText, href: "/admin/posts/", perm: P.posts.list, count: () => total(postAdmin.list({ pageSize: 1 })), countLabel: "bài viết" },
   { key: "products", title: "Sản phẩm", description: "Quản lý nội bộ danh mục, thông tin, ảnh và thông số kỹ thuật sản phẩm.",
     icon: Package, href: "/admin/products/", perm: P.products.list, count: () => total(productAdmin.list({ pageSize: 1 })), countLabel: "sản phẩm" },
-  { key: "posts", title: "Bài viết", description: "Dự án, thiết kế, tin tức và các trang chính sách.",
-    icon: FileText, href: "/admin/posts/", perm: P.posts.list, count: () => total(postAdmin.list({ pageSize: 1 })), countLabel: "bài viết" },
   { key: "categories", title: "Danh mục", description: "Danh mục sản phẩm, bài viết và tài liệu tải về.",
     icon: FolderTree, href: "/admin/categories/", perm: [P.productCategories.list, P.postCategories.list, P.downloadCategories.list] },
   { key: "downloads", title: "Tài liệu tải về", description: "Catalogue, bảng giá, phần mềm cho trang Download.",

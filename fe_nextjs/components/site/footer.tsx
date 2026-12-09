@@ -3,6 +3,7 @@ import { Clock, Headphones, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "./logo";
 import { FacebookIcon, ZaloIcon } from "./icons";
 import { company, footerPolicyLinks, mainNav } from "@/lib/site-config";
+import type { PublicProjectTypeFilter } from "@/types/content";
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -14,7 +15,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 }
 
 /** UI-023. Visitor counters of the original are not rebuilt (Q-024 still open). */
-export function Footer() {
+export function Footer({ projectTypes = [] }: { projectTypes?: PublicProjectTypeFilter[] }) {
   const contactRows = [
     { icon: MapPin, label: "Địa chỉ", value: company.address },
     { icon: Headphones, label: "CSKH", value: `${company.customerCare.phone} ${company.customerCare.contact}`, href: `tel:${company.customerCare.phone}` },
@@ -25,7 +26,7 @@ export function Footer() {
 
   return (
     <footer className="mt-16 border-t-[3px] border-site-accent bg-black text-sm">
-      <div className="site-container grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-3">
+      <div className="site-container grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4">
         <Column title={company.name}>
           <ul className="space-y-3 text-site-muted">
             {contactRows.map(({ icon: Icon, label, value, href }) => (
@@ -44,6 +45,25 @@ export function Footer() {
             {footerPolicyLinks.map((l) => (
               <li key={l.href}><Link href={l.href} className="text-site-muted hover:text-site-accent">{l.label}</Link></li>
             ))}
+          </ul>
+        </Column>
+        <Column title="Loại dự án">
+          <ul className="space-y-2">
+            {projectTypes.length > 0 ? (
+              projectTypes.map((t) => (
+                <li key={t.id}>
+                  <Link href={`/du-an/?type=${encodeURIComponent(t.slug)}`} className="text-site-muted hover:text-site-accent">
+                    {t.name}
+                  </Link>
+                </li>
+              ))
+            ) : (
+              <li>
+                <Link href="/du-an/" className="text-site-muted hover:text-site-accent">
+                  Tất cả dự án
+                </Link>
+              </li>
+            )}
           </ul>
         </Column>
         <Column title="Liên hệ với chúng tôi">

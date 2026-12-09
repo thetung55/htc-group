@@ -122,7 +122,7 @@ function BannerDialog({ initial, onClose, onSaved }: { initial: AdminBanner | nu
           {error && <p className="mt-1 text-xs text-danger">{error}</p>}
         </div>
         <TextField id="b-title" label="Tiêu đề" value={f.title} onChange={(v) => setF({ ...f, title: v })} maxLength={255} hint="Dùng làm mô tả ảnh (alt)." />
-        <TextField id="b-link" label="Liên kết khi bấm" value={f.linkUrl} onChange={(v) => setF({ ...f, linkUrl: v })} placeholder="/category/du-an/ hoặc https://…" maxLength={1000} />
+        <TextField id="b-link" label="Liên kết khi bấm" value={f.linkUrl} onChange={(v) => setF({ ...f, linkUrl: v })} placeholder="/du-an/ hoặc https://…" maxLength={1000} />
         <NumberField id="b-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} />
         <Checkbox label="Hiển thị trên trang chủ" checked={f.isActive} onChange={(v) => setF({ ...f, isActive: v })} />
         <FormActions saving={saving} onCancel={onClose} />

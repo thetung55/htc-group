@@ -11,6 +11,10 @@ const { notFoundMock, mockSiteApi } = vi.hoisted(() => ({
     posts: vi.fn(),
     post: vi.fn(),
     postCategories: vi.fn(),
+    projects: vi.fn(),
+    projectFilters: vi.fn(),
+    project: vi.fn(),
+    projectLegacyRedirect: vi.fn(),
     videos: vi.fn(),
     search: vi.fn(),
     // Legacy methods kept on mock so the RED test can run before they are removed from siteApi
@@ -85,6 +89,15 @@ describe("Step 1 — Public product visibility removal", () => {
       hasNextPage: false,
     });
     mockSiteApi.post.mockResolvedValue(null);
+    mockSiteApi.projects.mockResolvedValue({
+      items: [
+        { id: "prj1", title: "Dự án Bar A", slug: "du-an-bar-a", kind: "Project", excerpt: "Mô tả", coverUrl: "/uploads/p1.webp", projectTypeId: null, projectType: null, areaSqm: null, isSticky: false, viewCount: 5, publishedAt: "2026-12-01T00:00:00Z", updatedDate: null },
+      ],
+      totalCount: 1, pageIndex: 1, pageSize: 12, totalPages: 1, hasPreviousPage: false, hasNextPage: false,
+    });
+    mockSiteApi.projectFilters.mockResolvedValue([]);
+    mockSiteApi.project.mockResolvedValue(null);
+    mockSiteApi.projectLegacyRedirect.mockResolvedValue(null);
     mockSiteApi.postCategories.mockResolvedValue([
       { id: "c1", name: "Dự án", slug: "du-an", description: null, imageUrl: null, parentId: null, sortOrder: 1, itemCount: 1 },
     ]);
