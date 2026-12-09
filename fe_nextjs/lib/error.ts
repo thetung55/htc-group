@@ -11,6 +11,8 @@ const CODE_FIELDS: Record<number, string> = {
   2402: "slug", // tài liệu: slug trùng
   1202: "email", // email đã dùng
   1203: "userName", // tên đăng nhập đã dùng
+  1107: "currentPassword", // mật khẩu hiện tại không đúng
+  1108: "newPassword", // mật khẩu mới trùng mật khẩu cũ
 };
 
 const NETWORK_ERROR = "Không kết nối được máy chủ. Vui lòng thử lại sau.";

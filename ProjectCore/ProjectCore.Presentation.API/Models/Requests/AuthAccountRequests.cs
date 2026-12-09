@@ -1,13 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using ProjectCore.Presentation.API.Validation;
 
 namespace ProjectCore.Presentation.API.Models.Requests;
-
-/// <summary>Password length rules shared by the account endpoints (BCrypt reads at most 72 bytes).</summary>
-internal static class PasswordRules
-{
-    public const int MinLength = 8;
-    public const int MaxLength = 72;
-}
 
 public sealed class RegisterRequest
 {
@@ -24,7 +18,7 @@ public sealed class RegisterRequest
 
     [Display(Name = "Mật khẩu")]
     [Required]
-    [StringLength(PasswordRules.MaxLength, MinimumLength = PasswordRules.MinLength)]
+    [PasswordLength]
     public string Password { get; set; } = string.Empty;
 
     [Display(Name = "Họ và tên")]
@@ -40,7 +34,7 @@ public sealed class ChangePasswordRequest
 
     [Display(Name = "Mật khẩu mới")]
     [Required]
-    [StringLength(PasswordRules.MaxLength, MinimumLength = PasswordRules.MinLength)]
+    [PasswordLength]
     public string NewPassword { get; set; } = string.Empty;
 }
 
@@ -62,6 +56,6 @@ public sealed class ResetPasswordRequest
 
     [Display(Name = "Mật khẩu mới")]
     [Required]
-    [StringLength(PasswordRules.MaxLength, MinimumLength = PasswordRules.MinLength)]
+    [PasswordLength]
     public string NewPassword { get; set; } = string.Empty;
 }

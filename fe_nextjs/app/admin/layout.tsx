@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { Sidebar } from "@/components/layout/sidebar";
 import { PageLoading } from "@/components/ui/loading";
+import { clearAuthCookie } from "@/lib/auth-cookie";
 
 /** True once the persisted auth state (localStorage) has been restored; false on the server. */
 function useAuthHydrated() {
@@ -22,7 +23,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) {
-      document.cookie = "auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+      clearAuthCookie();
       router.replace(`/login/?returnUrl=${encodeURIComponent(window.location.pathname)}`);
     }
   }, [hydrated, isAuthenticated, router]);

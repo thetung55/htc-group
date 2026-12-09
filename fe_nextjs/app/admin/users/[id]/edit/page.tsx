@@ -10,6 +10,7 @@ import { ArrowLeft } from "lucide-react";
 import { userService } from "@/services/user.service";
 import { permissionService } from "@/services/role.service";
 import { refreshSession } from "@/lib/api";
+import { toUpdateUserRequest } from "@/lib/profile-form";
 import { apiErrorText, applyFieldErrors, extractErrorMessage } from "@/lib/error";
 import { P, useCan } from "@/lib/permissions";
 import { useAuthStore } from "@/stores/auth-store";
@@ -78,7 +79,8 @@ function ProfileForm({ user }: { user: User }) {
   const onSubmit = async (form: FormData) => {
     setSaving(true);
     try {
-      const res = await userService.update(user.id, form);
+      // Empty inputs are sent as "not set" ("" is rejected); the avatar is not on this form, keep it.
+      const res = await userService.update(user.id, toUpdateUserRequest(form, { avatarUrl: user.avatarUrl }));
       if (!res.success) return toast.error(apiErrorText(res));
       toast.success("Đã lưu thông tin người dùng");
       router.push("/admin/users/");

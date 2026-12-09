@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Download, ExternalLink, FileText, FolderTree, Images, LayoutDashboard, LogOut, Mail, Package,
-  Shield, SlidersHorizontal, Users, Video, type LucideIcon,
+  Shield, SlidersHorizontal, UserCog, Users, Video, type LucideIcon,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { P, useCan } from "@/lib/permissions";
+import { clearAuthCookie } from "@/lib/auth-cookie";
 
 interface NavItem { href: string; label: string; icon: LucideIcon; perm?: string | string[] }
 
@@ -47,19 +48,23 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const can = useCan();
-  const { user, refreshToken, logout } = useAuthStore();
+  const { user, logout } = useAuthStore();
 
   const allowed = (item: NavItem) =>
     !item.perm || (Array.isArray(item.perm) ? item.perm.some(can) : can(item.perm));
 
   const handleLogout = async () => {
     try {
-      await authService.logout(refreshToken);
+      await authService.logout();
     } catch {
       // token may already be invalid; log out locally anyway
     }
+    await useAuthStore.persist.rehydrate();
+    const currentUser = useAuthStore.getState().user;
+    if (currentUser && currentUser.id !== user?.id) return;
+
     logout();
-    document.cookie = "auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    clearAuthCookie();
     router.push("/login/");
   };
 
@@ -117,7 +122,11 @@ export function Sidebar() {
           <ExternalLink className="h-4 w-4 text-ash group-hover:text-dim" />
           <span className="text-xs tracking-wide">Xem trang web</span>
         </a>
-        <div className="mb-1 flex items-center gap-2.5 px-3 py-2">
+        <Link href="/admin/profile/" title="Tài khoản của tôi"
+          aria-current={pathname.startsWith("/admin/profile") ? "page" : undefined}
+          className={`mb-1 flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-surface ${
+            pathname.startsWith("/admin/profile") ? "bg-surface-hi" : ""
+          }`}>
           <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-gold-dim bg-gold-ghost">
             <span className="text-xs font-semibold text-gold" style={{ fontFamily: "var(--font-jetbrains)" }}>
               {user?.userName?.[0]?.toUpperCase() ?? "?"}
@@ -127,7 +136,8 @@ export function Sidebar() {
             <p className="truncate text-xs font-medium text-chalk">{user?.userName ?? "—"}</p>
             <p className="mt-0.5 truncate text-[10px] text-dim">{user?.email ?? "—"}</p>
           </div>
-        </div>
+          <UserCog className="h-4 w-4 shrink-0 text-ash" />
+        </Link>
         <button onClick={handleLogout}
           className="group flex w-full items-center gap-3 px-3 py-2 text-dim transition-colors duration-150 hover:bg-surface hover:text-chalk">
           <LogOut className="h-4 w-4 text-ash group-hover:text-dim" />

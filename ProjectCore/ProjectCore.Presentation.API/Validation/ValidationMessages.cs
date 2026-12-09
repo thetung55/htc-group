@@ -108,6 +108,8 @@ public sealed class VietnameseValidationMetadataProvider : IValidationMetadataPr
     {
         RequiredAttribute => ValidationMessages.Encode(ErrorCodes.Common.Required),
         // StringLength: {1} = max, {2} = min
+        PasswordLengthAttribute => ValidationMessages.Encode(ErrorCodes.Common.LengthBetween,
+            "{0} phải có ít nhất {2} ký tự và tối đa {1} byte UTF-8."),
         StringLengthAttribute { MinimumLength: > 0 } => ValidationMessages.Encode(ErrorCodes.Common.LengthBetween,
             "{0} phải từ {2} đến {1} ký tự."),
         StringLengthAttribute => ValidationMessages.Encode(ErrorCodes.Common.MaxLength),

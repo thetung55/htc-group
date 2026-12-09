@@ -62,3 +62,11 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+// Keep every tab on the same session: another tab that logs in, refreshes (the refresh token is rotated)
+// or logs out writes localStorage; reload the state here so this tab never sends a rotated token.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key === "auth-storage") void useAuthStore.persist.rehydrate();
+  });
+}
