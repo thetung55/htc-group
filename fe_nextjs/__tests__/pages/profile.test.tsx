@@ -11,7 +11,7 @@ vi.mock("@/services/auth.service", () => ({
   authService: { getProfile: vi.fn(), updateProfile: vi.fn(), changePassword: vi.fn(), logout: vi.fn() },
 }));
 
-import ProfilePage from "@/app/admin/profile/page";
+import ProfilePage from "@/app/(backoffice)/admin/profile/page";
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth-store";
 import type { User } from "@/types/user";

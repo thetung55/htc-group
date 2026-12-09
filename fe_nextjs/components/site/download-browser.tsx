@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Download, FileText, FolderOpen, Loader2 } from "lucide-react";
 import { postPublic } from "@/lib/site-client";
 import type { Category, PublicDownloadFile } from "@/types/content";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 function formatSize(bytes: number | null) {
   if (bytes === null || bytes === undefined) return "N/A";
@@ -13,15 +14,18 @@ function formatSize(bytes: number | null) {
 }
 
 /** UI-016 — category tabs filter in place and keep ?category= in the URL (FR-030). */
-export function DownloadBrowser({ categories, files, initialCategory }: {
+export function DownloadBrowser({ categories, files, initialCategory, locale = "vi" }: {
   categories: Category[];
   files: PublicDownloadFile[];
   initialCategory?: string;
+  locale?: Locale;
 }) {
   const [active, setActive] = useState<string | undefined>(initialCategory);
   const [items, setItems] = useState(files);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const d = getDictionary(locale);
+  const numLocale = locale === "en" ? "en-US" : "vi-VN";
 
   const select = (slug?: string) => {
     setActive(slug);
@@ -38,11 +42,10 @@ export function DownloadBrowser({ categories, files, initialCategory }: {
     const r = await postPublic<{ url: string; downloadCount: number }>(`/downloads/${file.id}/download`);
     setBusyId(null);
     if (!r.success || !r.data?.url) {
-      setError(r.message || "Không tải được tài liệu. Vui lòng thử lại.");
+      setError(r.message || d.downloads.errorFallback);
       return;
     }
     setItems((list) => list.map((f) => (f.id === file.id ? { ...f, downloadCount: r.data!.downloadCount } : f)));
-    // A new window opened after an await is often blocked as a popup, so download via a link click instead.
     const a = document.createElement("a");
     a.href = r.data.url;
     a.download = "";
@@ -53,11 +56,11 @@ export function DownloadBrowser({ categories, files, initialCategory }: {
   };
 
   const visible = active ? items.filter((f) => f.categories.some((c) => c.slug === active)) : items;
-  const tabs = [{ slug: undefined as string | undefined, name: "Tất cả" }, ...categories.map((c) => ({ slug: c.slug as string | undefined, name: c.name }))];
+  const tabs = [{ slug: undefined as string | undefined, name: d.downloads.all }, ...categories.map((c) => ({ slug: c.slug as string | undefined, name: c.name }))];
 
   return (
     <div>
-      <div role="tablist" aria-label="Danh mục tài liệu" className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <div role="tablist" aria-label={d.downloads.tabsAria} className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {tabs.map((t) => {
           const selected = t.slug === active;
           return (
@@ -81,7 +84,7 @@ export function DownloadBrowser({ categories, files, initialCategory }: {
       {error && <p role="alert" className="mb-4 rounded border border-red-500/40 bg-red-500/15 px-4 py-3 text-sm text-red-500">{error}</p>}
 
       {visible.length === 0 ? (
-        <p className="py-12 text-center text-site-muted">Chưa có tài liệu trong danh mục này.</p>
+        <p className="py-12 text-center text-site-muted">{d.downloads.empty}</p>
       ) : (
         <ul role="tabpanel" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((f) => (
@@ -93,7 +96,7 @@ export function DownloadBrowser({ categories, files, initialCategory }: {
                   <p className="mt-1 text-xs text-site-muted">
                     {f.fileType.toUpperCase()} · {formatSize(f.fileSizeBytes)}
                   </p>
-                  <p className="mt-1 text-xs text-site-muted">{f.downloadCount.toLocaleString("vi-VN")} lượt tải</p>
+                  <p className="mt-1 text-xs text-site-muted">{d.downloads.downloadCount(f.downloadCount.toLocaleString(numLocale))}</p>
                 </div>
               </div>
               <button
@@ -103,7 +106,7 @@ export function DownloadBrowser({ categories, files, initialCategory }: {
                 className="mt-4 flex items-center justify-center gap-2 rounded-[7px] bg-site-accent2 px-4 py-2.5 text-sm font-medium text-site-ink hover:bg-site-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busyId === f.id ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Download size={16} aria-hidden />}
-                {f.hasFile ? "Tải xuống" : "Chưa có file"}
+                {f.hasFile ? d.downloads.downloadBtn : d.downloads.noFile}
               </button>
             </li>
           ))}

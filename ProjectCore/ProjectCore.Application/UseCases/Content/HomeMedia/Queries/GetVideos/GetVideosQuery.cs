@@ -6,4 +6,5 @@ namespace ProjectCore.Application.UseCases.Content.HomeMedia.Queries.GetVideos;
 public sealed class GetVideosQuery : IRequest<IReadOnlyList<VideoDto>>
 {
     public bool ActiveOnly { get; init; }
+    public string? Locale { get; init; }
 }

@@ -10,4 +10,5 @@ public sealed class GetPublicDownloadFilesQuery : IRequest<PagedResult<PublicDow
     public string? CategorySlug { get; init; }
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 50;
+    public string? Locale { get; init; }
 }

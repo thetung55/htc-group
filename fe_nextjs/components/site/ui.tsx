@@ -3,6 +3,7 @@ import { ImageOff } from "lucide-react";
 import type { Category, PostListItem, ProjectListItem } from "@/types/content";
 import { stripProductLinksFromHtml } from "@/lib/public-product-guard";
 import { formatAreaSqm } from "@/lib/project-filter-url";
+import { getDictionary, localizedHref, type Locale } from "@/lib/i18n";
 
 /* eslint-disable @next/next/no-img-element -- media are pre-sized WebP files served by the API under /uploads */
 
@@ -22,7 +23,7 @@ export function MediaImage({ src, alt, className = "", eager = false }: {
   return <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={className} />;
 }
 
-/** UI-004 replacement: page title band (the original per-page banner photos were not exported). */
+/** UI-004 replacement: page title band. */
 export function PageHero({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="border-b border-site-line site-hero-bg">
@@ -40,8 +41,9 @@ export interface Crumb {
 }
 
 /** UI-011 */
-export function Breadcrumb({ items }: { items: Crumb[] }) {
-  const all: Crumb[] = [{ label: "Trang chủ", href: "/" }, ...items];
+export function Breadcrumb({ items, locale = "vi" }: { items: Crumb[]; locale?: Locale }) {
+  const d = getDictionary(locale);
+  const all: Crumb[] = [{ label: d.nav.home, href: localizedHref("/", locale) }, ...items];
   return (
     <nav aria-label="Breadcrumb" className="border-b border-site-line">
       <ol className="site-container flex flex-wrap items-center gap-1 py-4 text-sm text-site-muted">
@@ -84,12 +86,13 @@ export function ButtonLink({ href, children, variant = "primary", className = ""
   );
 }
 
-export const postHref = (slug: string) => `/${slug}/`;
-export const projectHref = (slug: string) => `/du-an/${slug}/`;
+export const postHref = (slug: string, locale: Locale = "vi") => localizedHref(`/${slug}/`, locale);
+export const projectHref = (slug: string, locale: Locale = "vi") => localizedHref(`/du-an/${slug}/`, locale);
 
-/** Project card: image, title, optional type & area badge, and link to /du-an/{slug}/. */
-export function ProjectCard({ project, variant = "grid" }: { project: ProjectListItem; variant?: "home" | "grid" }) {
-  const href = projectHref(project.slug);
+/** Project card: image, title, optional type & area badge, and link to /du-an/{slug}/ (or /en/du-an/{slug}/). */
+export function ProjectCard({ project, variant = "grid", locale = "vi" }: { project: ProjectListItem; variant?: "home" | "grid"; locale?: Locale }) {
+  const href = projectHref(project.slug, locale);
+  const d = getDictionary(locale);
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-site-line bg-site-surface">
       <Link href={href} className="block aspect-square overflow-hidden bg-site-bg">
@@ -104,7 +107,7 @@ export function ProjectCard({ project, variant = "grid" }: { project: ProjectLis
               </span>
             )}
             {project.areaSqm != null && (
-              <span className="text-site-muted">{formatAreaSqm(project.areaSqm)}</span>
+              <span className="text-site-muted">{formatAreaSqm(project.areaSqm, locale)}</span>
             )}
           </div>
         )}
@@ -114,7 +117,7 @@ export function ProjectCard({ project, variant = "grid" }: { project: ProjectLis
         {variant === "home" && project.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{project.excerpt}</p>}
         <div className="mt-auto pt-4">
           <ButtonLink href={href} variant={variant === "home" ? "light" : "primary"}>
-            {variant === "home" ? "Xem thêm" : "Xem dự án"}
+            {variant === "home" ? d.projects.readMore : d.projects.viewProject}
           </ButtonLink>
         </div>
       </div>
@@ -122,9 +125,10 @@ export function ProjectCard({ project, variant = "grid" }: { project: ProjectLis
   );
 }
 
-/** UI-008. Variants: home (excerpt + "Xem thêm"), project (grid + "Xem dự án"), list (image + title). */
-export function PostCard({ post, variant }: { post: PostListItem; variant: "home" | "project" | "list" }) {
-  const href = postHref(post.slug);
+/** UI-008. Variants: home, project, list. */
+export function PostCard({ post, variant, locale = "vi" }: { post: PostListItem; variant: "home" | "project" | "list"; locale?: Locale }) {
+  const href = postHref(post.slug, locale);
+  const d = getDictionary(locale);
   if (variant === "list") {
     return (
       <article className="flex gap-4 border-b border-site-line pb-4">
@@ -152,7 +156,7 @@ export function PostCard({ post, variant }: { post: PostListItem; variant: "home
         {variant === "home" && post.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{post.excerpt}</p>}
         <div className="mt-auto pt-4">
           <ButtonLink href={href} variant={variant === "home" ? "light" : "primary"}>
-            {variant === "home" ? "Xem thêm" : "Xem dự án"}
+            {variant === "home" ? d.projects.readMore : d.projects.viewProject}
           </ButtonLink>
         </div>
       </div>
@@ -161,14 +165,16 @@ export function PostCard({ post, variant }: { post: PostListItem; variant: "home
 }
 
 /** UI-010 */
-export function CategorySidebar({ title, categories, activeSlug, hrefFor, allHref, allLabel }: {
+export function CategorySidebar({ title, categories, activeSlug, hrefFor, allHref, allLabel, locale = "vi" }: {
   title: string;
   categories: Category[];
   activeSlug?: string;
   hrefFor: (slug: string) => string;
   allHref?: string;
   allLabel?: string;
+  locale?: Locale;
 }) {
+  const d = getDictionary(locale);
   const item = (label: string, href: string, active: boolean, count?: number) => (
     <li key={href}>
       <Link
@@ -187,29 +193,31 @@ export function CategorySidebar({ title, categories, activeSlug, hrefFor, allHre
     <aside>
       <h2 className="mb-4 text-[22px] font-bold text-site-accent md:text-[26px]">{title}</h2>
       <ul>
-        {allHref && item(allLabel ?? "Tất cả", allHref, !activeSlug)}
+        {allHref && item(allLabel ?? d.posts.allCategories, allHref, !activeSlug)}
         {categories.map((c) => item(c.name, hrefFor(c.slug), c.slug === activeSlug, c.itemCount))}
       </ul>
     </aside>
   );
 }
 
-/** UI-012 — links to {base} for page 1 and {base}page/{n}/ for the others (WordPress URL shape). */
-export function Pagination({ base, page, totalPages, query = "" }: {
+/** UI-012 — links to {base} for page 1 and {base}page/{n}/ for the others. */
+export function Pagination({ base, page, totalPages, query = "", locale = "vi" }: {
   base: string;
   page: number;
   totalPages: number;
   query?: string;
+  locale?: Locale;
 }) {
   if (totalPages <= 1) return null;
+  const d = getDictionary(locale);
   const href = (n: number) => `${n <= 1 ? base : `${base}page/${n}/`}${query}`;
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
     (n) => n === 1 || n === totalPages || Math.abs(n - page) <= 2,
   );
   const cell = "flex min-w-10 items-center justify-center rounded px-3 py-2 text-sm";
   return (
-    <nav aria-label="Phân trang" className="mt-10 flex flex-wrap items-center justify-center gap-2">
-      {page > 1 && <Link href={href(page - 1)} className={`${cell} bg-site-accent text-site-ink`}>← Trước</Link>}
+    <nav aria-label={d.pagination.aria} className="mt-10 flex flex-wrap items-center justify-center gap-2">
+      {page > 1 && <Link href={href(page - 1)} className={`${cell} bg-site-accent text-site-ink`}>{d.pagination.prev}</Link>}
       {pages.map((n, i) => (
         <span key={n} className="flex items-center gap-2">
           {i > 0 && n - pages[i - 1] > 1 && <span className="text-site-muted">…</span>}
@@ -220,7 +228,7 @@ export function Pagination({ base, page, totalPages, query = "" }: {
           )}
         </span>
       ))}
-      {page < totalPages && <Link href={href(page + 1)} className={`${cell} bg-site-accent text-site-ink`}>Sau →</Link>}
+      {page < totalPages && <Link href={href(page + 1)} className={`${cell} bg-site-accent text-site-ink`}>{d.pagination.next}</Link>}
     </nav>
   );
 }

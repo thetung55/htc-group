@@ -13,6 +13,7 @@ public sealed class UpdateProjectTypeCommand : IRequest<Unit>
 {
     public Guid Id { get; init; }
     public string Name { get; init; } = default!;
+    public string? NameEn { get; init; }
     public string? Slug { get; init; }
     public int SortOrder { get; init; }
     public bool IsActive { get; init; } = true;
@@ -33,7 +34,7 @@ public sealed class UpdateProjectTypeHandler(
         if (await repository.ExistsBySlugAsync(slug, entity.Id, cancellationToken))
             throw new SlugAlreadyExistsException(ErrorCodes.Project.TypeSlugExists, slug.Value);
 
-        entity.Update(command.Name, slug, command.SortOrder, command.IsActive, command.UpdatedBy);
+        entity.Update(command.Name, slug, command.SortOrder, command.IsActive, command.UpdatedBy, command.NameEn);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(LogEvents.ContentUpdated, "ProjectType updated. Id={Id} Slug={Slug} By={UserId}",

@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -11,6 +12,9 @@ public sealed class SearchContentHandler(IPostRepository postRepository, IProjec
 {
     public async Task<PagedResult<SearchResultItemDto>> Handle(SearchContentQuery query, CancellationToken cancellationToken)
     {
+        var locale = ContentLocale.Normalize(query.Locale);
+        var isEn = locale == ContentLocale.En;
+
         var keyword = query.Keyword?.Trim();
         if (string.IsNullOrEmpty(keyword))
             return new PagedResult<SearchResultItemDto>([], 0, query.Page, query.PageSize);
@@ -20,6 +24,7 @@ public sealed class SearchContentHandler(IPostRepository postRepository, IProjec
         {
             PublishedOnly = true,
             Keyword = keyword,
+            SearchLocale = locale,
             SortBy = "PublishedAt",
             SortDescending = true,
             Page = 1,
@@ -30,6 +35,7 @@ public sealed class SearchContentHandler(IPostRepository postRepository, IProjec
         {
             PublishedOnly = true,
             Keyword = keyword,
+            SearchLocale = locale,
             SortBy = "PublishedAt",
             SortDescending = true,
             Page = 1,
@@ -37,8 +43,20 @@ public sealed class SearchContentHandler(IPostRepository postRepository, IProjec
         }, cancellationToken);
 
         var items = projects
-            .Select(p => new SearchResultItemDto("project", p.Title, p.Slug.Value, p.Excerpt, ContentMapper.Url(p.CoverMedia), p.PublishedAt))
-            .Concat(posts.Select(p => new SearchResultItemDto("post", p.Title, p.Slug.Value, p.Excerpt, ContentMapper.Url(p.CoverMedia), p.PublishedAt)))
+            .Select(p => new SearchResultItemDto(
+                "project",
+                ContentLocale.Pick(p.Title, p.TitleEn, isEn),
+                p.Slug.Value,
+                ContentLocale.PickOptional(p.Excerpt, p.ExcerptEn, isEn),
+                ContentMapper.Url(p.CoverMedia),
+                p.PublishedAt))
+            .Concat(posts.Select(p => new SearchResultItemDto(
+                "post",
+                ContentLocale.Pick(p.Title, p.TitleEn, isEn),
+                p.Slug.Value,
+                ContentLocale.PickOptional(p.Excerpt, p.ExcerptEn, isEn),
+                ContentMapper.Url(p.CoverMedia),
+                p.PublishedAt)))
             .OrderByDescending(x => x.PublishedAt)
             .ThenBy(x => x.Type, StringComparer.Ordinal)
             .ThenBy(x => x.Slug, StringComparer.Ordinal)

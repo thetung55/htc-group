@@ -2,17 +2,20 @@
 
 import { Children, useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 /**
  * UI-005 card carousel: scroll-snap track with arrow buttons; `rows` stacks items in columns (2×4 on the home page),
  * `autoplayMs` advances one page at a time and loops back to the start. Autoplay pauses on hover/focus.
  */
-export function Carousel({ children, rows = 1, autoplayMs, label }: {
+export function Carousel({ children, rows = 1, autoplayMs, label, locale = "vi" }: {
   children: React.ReactNode;
   rows?: 1 | 2;
   autoplayMs?: number;
   label: string;
+  locale?: Locale;
 }) {
+  const d = getDictionary(locale);
   const track = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
   const [canPrev, setCanPrev] = useState(false);
@@ -69,7 +72,7 @@ export function Carousel({ children, rows = 1, autoplayMs, label }: {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <button type="button" aria-label="Trước" onClick={() => scroll(-1)} disabled={!canPrev} className={`${arrow} -left-3 xl:-left-6`}>
+      <button type="button" aria-label={d.carousel.prev} onClick={() => scroll(-1)} disabled={!canPrev} className={`${arrow} -left-3 xl:-left-6`}>
         <ChevronLeft />
       </button>
       <div
@@ -82,7 +85,7 @@ export function Carousel({ children, rows = 1, autoplayMs, label }: {
           </div>
         ))}
       </div>
-      <button type="button" aria-label="Sau" onClick={() => scroll(1)} disabled={!canNext} className={`${arrow} -right-3 xl:-right-6`}>
+      <button type="button" aria-label={d.carousel.next} onClick={() => scroll(1)} disabled={!canNext} className={`${arrow} -right-3 xl:-right-6`}>
         <ChevronRight />
       </button>
     </div>

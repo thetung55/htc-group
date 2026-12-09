@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Domain.Interfaces.Content;
 
@@ -11,6 +12,7 @@ public sealed class GetPublicProjectFiltersHandler(
 {
     public async Task<IReadOnlyList<PublicProjectTypeFilterDto>> Handle(GetPublicProjectFiltersQuery query, CancellationToken cancellationToken)
     {
+        var isEn = ContentLocale.IsEn(query.Locale);
         var types = await projectTypeRepository.GetAllAsync(activeOnly: true, cancellationToken);
         var ranges = await areaRangeRepository.GetAllAsync(projectTypeId: null, activeOnly: true, cancellationToken);
         var rangesByType = ranges
@@ -29,7 +31,7 @@ public sealed class GetPublicProjectFiltersHandler(
             .ThenBy(t => t.Id)
             .Select(t => new PublicProjectTypeFilterDto(
                 t.Id,
-                t.Name,
+                ContentLocale.Pick(t.Name, t.NameEn, isEn),
                 t.Slug.Value,
                 t.SortOrder,
                 rangesByType.GetValueOrDefault(t.Id, [])))

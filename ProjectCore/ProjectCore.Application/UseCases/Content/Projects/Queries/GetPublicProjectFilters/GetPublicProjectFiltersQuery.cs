@@ -5,4 +5,5 @@ namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetPublicPro
 
 public sealed class GetPublicProjectFiltersQuery : IRequest<IReadOnlyList<PublicProjectTypeFilterDto>>
 {
+    public string? Locale { get; init; }
 }

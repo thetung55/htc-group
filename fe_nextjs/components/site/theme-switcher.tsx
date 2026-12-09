@@ -3,12 +3,7 @@
 import { useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { THEME_COOKIE_NAME, VALID_THEME_MODES, type ThemeMode } from "@/lib/site-theme";
-
-const OPTIONS: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Sáng", icon: Sun },
-  { value: "dark", label: "Tối", icon: Moon },
-  { value: "system", label: "Theo hệ thống", icon: Monitor },
-];
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 function persistThemeCookie(mode: ThemeMode) {
   if (!VALID_THEME_MODES.includes(mode)) return;
@@ -17,14 +12,23 @@ function persistThemeCookie(mode: ThemeMode) {
 
 export function ThemeSwitcher({
   initialTheme = "system",
+  locale = "vi",
   compact = false,
   className = "",
 }: {
   initialTheme?: ThemeMode;
+  locale?: Locale;
   compact?: boolean;
   className?: string;
 }) {
   const [mode, setMode] = useState<ThemeMode>(initialTheme);
+  const d = getDictionary(locale);
+
+  const options: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
+    { value: "light", label: d.theme.light, icon: Sun },
+    { value: "dark", label: d.theme.dark, icon: Moon },
+    { value: "system", label: d.theme.system, icon: Monitor },
+  ];
 
   const select = (next: ThemeMode) => {
     if (!VALID_THEME_MODES.includes(next)) return;
@@ -37,10 +41,10 @@ export function ThemeSwitcher({
   return (
     <div
       role="group"
-      aria-label="Chế độ giao diện"
+      aria-label={d.theme.groupAria}
       className={`inline-flex items-center rounded-full border border-site-line bg-site-surface p-0.5 ${className}`}
     >
-      {OPTIONS.map(({ value, label, icon: Icon }) => {
+      {options.map(({ value, label, icon: Icon }) => {
         const active = mode === value;
         return (
           <button

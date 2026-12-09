@@ -44,13 +44,13 @@ import { Footer } from "@/components/site/footer";
 import { BannerSlider } from "@/components/site/banner-slider";
 import { RichContent } from "@/components/site/ui";
 import { NotFoundContent } from "@/components/site/not-found-content";
-import HomePage from "@/app/(site)/page";
-import { SearchResults } from "@/app/(site)/search-results";
-import PostDetailPage from "@/app/(site)/[slug]/page";
-import RemovedProductsPage from "@/app/(site)/san-pham/page";
-import RemovedProductSubpathPage from "@/app/(site)/san-pham/[...slug]/page";
-import RemovedProductCategoriesPage from "@/app/(site)/danh-muc-san-pham/page";
-import RemovedProductCategorySubpathPage from "@/app/(site)/danh-muc-san-pham/[...slug]/page";
+import HomePage from "@/app/(site)/[locale]/page";
+import { SearchResults } from "@/app/(site)/[locale]/search-results";
+import PostDetailPage from "@/app/(site)/[locale]/[slug]/page";
+import RemovedProductsPage from "@/app/(site)/[locale]/san-pham/page";
+import RemovedProductSubpathPage from "@/app/(site)/[locale]/san-pham/[...slug]/page";
+import RemovedProductCategoriesPage from "@/app/(site)/[locale]/danh-muc-san-pham/page";
+import RemovedProductCategorySubpathPage from "@/app/(site)/[locale]/danh-muc-san-pham/[...slug]/page";
 import sitemap from "@/app/sitemap";
 
 function assertNoProductLinks(container: HTMLElement) {

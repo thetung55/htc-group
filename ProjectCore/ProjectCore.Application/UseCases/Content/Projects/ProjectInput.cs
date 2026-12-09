@@ -46,4 +46,23 @@ public sealed class ProjectInput
 
     [Display(Name = "Mô tả SEO")]
     public string? SeoDescription { get; init; }
+
+    [Display(Name = "Tiêu đề dự án (EN)")]
+    [StringLength(255)]
+    public string? TitleEn { get; init; }
+
+    [Display(Name = "Tóm tắt (EN)")]
+    [StringLength(2000)]
+    public string? ExcerptEn { get; init; }
+
+    [Display(Name = "Nội dung (EN)")]
+    public string? ContentHtmlEn { get; init; }
+
+    [Display(Name = "Tiêu đề SEO (EN)")]
+    [StringLength(255)]
+    public string? SeoTitleEn { get; init; }
+
+    [Display(Name = "Mô tả SEO (EN)")]
+    [StringLength(500)]
+    public string? SeoDescriptionEn { get; init; }
 }

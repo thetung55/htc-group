@@ -29,10 +29,20 @@ public sealed class PostWriter(
         await mediaRepository.EnsureMediaExistAsync([input.CoverMediaId], cancellationToken, imagesOnly: true);
         await categoryRepository.EnsureCategoriesExistAsync(input.CategoryIds.Distinct().ToList(), cancellationToken);
 
-        post.UpdateDetails(input.Title, slug, input.Type, input.Excerpt, htmlSanitizer.Sanitize(input.ContentHtml), input.IsSticky, userId);
+        post.UpdateDetails(
+            input.Title,
+            slug,
+            input.Type,
+            input.Excerpt,
+            htmlSanitizer.Sanitize(input.ContentHtml),
+            input.IsSticky,
+            userId,
+            input.TitleEn,
+            input.ExcerptEn,
+            ContentLocale.SanitizeOptionalEnHtml(input.ContentHtmlEn, htmlSanitizer));
         post.SetCover(input.CoverMediaId);
         post.SetCategories(input.CategoryIds);
-        post.SetSeo(input.SeoTitle, input.SeoDescription);
+        post.SetSeo(input.SeoTitle, input.SeoDescription, input.SeoTitleEn, input.SeoDescriptionEn);
         post.ApplyPublishing(input.Publish, input.PublishedAt, userId);
     }
 }

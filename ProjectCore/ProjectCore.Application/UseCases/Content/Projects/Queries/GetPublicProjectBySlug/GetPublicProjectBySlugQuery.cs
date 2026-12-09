@@ -6,4 +6,5 @@ namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetPublicPro
 public sealed class GetPublicProjectBySlugQuery : IRequest<ProjectDetailDto>
 {
     public string Slug { get; init; } = default!;
+    public string? Locale { get; init; }
 }

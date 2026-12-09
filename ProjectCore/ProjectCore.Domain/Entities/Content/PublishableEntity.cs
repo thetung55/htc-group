@@ -12,7 +12,9 @@ public abstract class PublishableEntity : DomainEntity<Guid>
     public PublishStatus PublishStatus { get; private set; } = PublishStatus.Draft;
     public DateTime? PublishedAt { get; private set; }
     public string? SeoTitle { get; private set; }
+    public string? SeoTitleEn { get; private set; }
     public string? SeoDescription { get; private set; }
+    public string? SeoDescriptionEn { get; private set; }
     /// <summary>Post ID on the legacy WordPress site (set by the importer).</summary>
     public int? LegacyId { get; protected set; }
 
@@ -39,10 +41,12 @@ public abstract class PublishableEntity : DomainEntity<Guid>
         MarkUpdated(updatedBy);
     }
 
-    public void SetSeo(string? seoTitle, string? seoDescription)
+    public void SetSeo(string? seoTitle, string? seoDescription, string? seoTitleEn = null, string? seoDescriptionEn = null)
     {
         SeoTitle = Clean(seoTitle, "Tiêu đề SEO", 255);
         SeoDescription = Clean(seoDescription, "Mô tả SEO", 500);
+        SeoTitleEn = LocalizedField.Resolve(seoTitleEn, SeoTitleEn, "Tiêu đề SEO (EN)", 255);
+        SeoDescriptionEn = LocalizedField.Resolve(seoDescriptionEn, SeoDescriptionEn, "Mô tả SEO (EN)", 500);
     }
 
     protected void RestorePublishingState(PublishStatus status, DateTime? publishedAt, string? seoTitle, string? seoDescription, int? legacyId)

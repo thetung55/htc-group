@@ -9,7 +9,7 @@ import { postAdmin } from "@/services/content-admin.service";
 import type { AdminPostDetail, PostInput } from "@/types/admin-content";
 import type { PostType } from "@/types/content";
 import { Checkbox, FieldLabel, FormActions, Panel, boxInput } from "./admin-ui";
-import { CategoryChecklist, PublishFields, SeoFields, TextField, nn, useCategories } from "./content-fields";
+import { CategoryChecklist, LangTabs, PublishFields, SeoFields, TextField, enField, nn, useCategories } from "./content-fields";
 import { MediaField } from "./media-picker";
 import { RichEditor } from "./rich-editor";
 
@@ -23,14 +23,18 @@ export const postTypeLabel = (t: PostType) => POST_TYPES.find((x) => x.value ===
 export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSaved?: () => void }) {
   const router = useRouter();
   const { categories } = useCategories("post");
+  const [lang, setLang] = useState<"vi" | "en">("vi");
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [f, setF] = useState({
     title: initial?.title ?? "",
+    titleEn: initial?.titleEn ?? "",
     slug: initial?.slug ?? "",
     type: initial?.type ?? ("News" as PostType),
     excerpt: initial?.excerpt ?? "",
+    excerptEn: initial?.excerptEn ?? "",
     contentHtml: initial?.contentHtml ?? "",
+    contentHtmlEn: initial?.contentHtmlEn ?? "",
     coverMediaId: initial?.coverMediaId ?? (null as string | null),
     coverUrl: initial?.coverUrl ?? (null as string | null),
     categoryIds: initial?.categories.map((c) => c.id) ?? ([] as string[]),
@@ -38,11 +42,12 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
     publish: initial ? initial.publishStatus === "Published" : true,
     publishedAt: initial?.publishedAt ?? (null as string | null),
     seoTitle: initial?.seoTitle ?? "",
+    seoTitleEn: initial?.seoTitleEn ?? "",
     seoDescription: initial?.seoDescription ?? "",
+    seoDescriptionEn: initial?.seoDescriptionEn ?? "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setF((s) => ({ ...s, [k]: v }));
-    // editing a field clears its error message
     setErrors((e) => (k in e ? Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)) : e));
   };
 
@@ -56,17 +61,22 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
 
     const body: PostInput = {
       title: f.title.trim(),
+      titleEn: enField(f.titleEn),
       slug: nn(f.slug),
       type: f.type,
       excerpt: nn(f.excerpt),
+      excerptEn: enField(f.excerptEn),
       contentHtml: nn(f.contentHtml),
+      contentHtmlEn: enField(f.contentHtmlEn),
       coverMediaId: f.coverMediaId,
       categoryIds: f.categoryIds,
       isSticky: f.isSticky,
       publish: f.publish,
       publishedAt: f.publish ? f.publishedAt : null,
       seoTitle: nn(f.seoTitle),
+      seoTitleEn: enField(f.seoTitleEn),
       seoDescription: nn(f.seoDescription),
+      seoDescriptionEn: enField(f.seoDescriptionEn),
     };
     setSaving(true);
     try {
@@ -93,18 +103,39 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
     <form onSubmit={submit} noValidate className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-6">
         <Panel>
-          <TextField id="title" label="Tiêu đề" required value={f.title} onChange={(v) => set("title", v)} error={errors.title} maxLength={255} />
-          <TextField id="slug" label="Đường dẫn (slug)" value={f.slug} onChange={(v) => set("slug", v)} error={errors.slug}
-            hint="Để trống để tạo tự động từ tiêu đề. Bài viết có URL dạng /slug/." maxLength={255} />
-          <TextField id="excerpt" label="Tóm tắt" value={f.excerpt} onChange={(v) => set("excerpt", v)} multiline rows={3}
-            hint="Hiện ở danh sách bài viết. Để trống: tự lấy từ nội dung." />
-          <div>
-            <FieldLabel>Nội dung</FieldLabel>
-            <RichEditor value={f.contentHtml} onChange={(v) => set("contentHtml", v)} minHeight={420} />
-          </div>
+          <LangTabs lang={lang} onChange={setLang} />
+          {lang === "vi" ? (
+            <>
+              <TextField id="title" label="Tiêu đề" required value={f.title} onChange={(v) => set("title", v)} error={errors.title} maxLength={255} />
+              <TextField id="slug" label="Đường dẫn (slug)" value={f.slug} onChange={(v) => set("slug", v)} error={errors.slug}
+                hint="Để trống để tạo tự động từ tiêu đề. Bài viết có URL dạng /slug/." maxLength={255} />
+              <TextField id="excerpt" label="Tóm tắt" value={f.excerpt} onChange={(v) => set("excerpt", v)} multiline rows={3}
+                hint="Hiện ở danh sách bài viết. Để trống: tự lấy từ nội dung." />
+              <div>
+                <FieldLabel>Nội dung</FieldLabel>
+                <RichEditor key="post-vi" value={f.contentHtml} onChange={(v) => set("contentHtml", v)} minHeight={420} />
+              </div>
+            </>
+          ) : (
+            <>
+              <TextField id="titleEn" label="Tiêu đề (EN)" value={f.titleEn} onChange={(v) => set("titleEn", v)} error={errors.titleEn} maxLength={255} hint="Để trống để dùng tiếng Việt làm dự phòng trên bản EN." />
+              <TextField id="excerptEn" label="Tóm tắt (EN)" value={f.excerptEn} onChange={(v) => set("excerptEn", v)} error={errors.excerptEn} multiline rows={3} maxLength={2000} />
+              <div>
+                <FieldLabel>Nội dung (EN)</FieldLabel>
+                <RichEditor key="post-en" value={f.contentHtmlEn} onChange={(v) => set("contentHtmlEn", v)} minHeight={420} />
+              </div>
+            </>
+          )}
         </Panel>
-        <Panel title="SEO">
-          <SeoFields title={f.seoTitle} description={f.seoDescription} onTitle={(v) => set("seoTitle", v)} onDescription={(v) => set("seoDescription", v)} />
+        <Panel title={lang === "vi" ? "SEO" : "SEO (Tiếng Anh)"}>
+          {lang === "vi" ? (
+            <SeoFields title={f.seoTitle} description={f.seoDescription} onTitle={(v) => set("seoTitle", v)} onDescription={(v) => set("seoDescription", v)} />
+          ) : (
+            <>
+              <TextField id="seoTitleEn" label="Tiêu đề SEO (EN)" value={f.seoTitleEn} onChange={(v) => set("seoTitleEn", v)} maxLength={255} hint="Để trống: ưu tiên tiêu đề EN rồi tiêu đề SEO VN." />
+              <TextField id="seoDescriptionEn" label="Mô tả SEO (EN)" value={f.seoDescriptionEn} onChange={(v) => set("seoDescriptionEn", v)} multiline maxLength={500} hint="Để trống: ưu tiên tóm tắt EN rồi mô tả SEO VN." />
+            </>
+          )}
         </Panel>
       </div>
 
@@ -115,9 +146,14 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
           <Checkbox label="Ghim lên đầu" checked={f.isSticky} onChange={(v) => set("isSticky", v)} />
           <FormActions saving={saving} onCancel={() => router.push("/admin/posts/")} submitLabel={initial ? "Lưu thay đổi" : "Tạo bài viết"} />
           {initial?.publishStatus === "Published" && (
-            <a href={`/${initial.slug}/`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs text-gold hover:text-gold-hi">
-              Xem trên web <ExternalLink className="h-3 w-3" />
-            </a>
+            <div className="flex flex-wrap gap-3">
+              <a href={`/${initial.slug}/`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs text-gold hover:text-gold-hi">
+                Xem bản VI <ExternalLink className="h-3 w-3" />
+              </a>
+              <a href={`/en/${initial.slug}/`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs text-gold hover:text-gold-hi">
+                Xem bản EN <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
           )}
           {initial && <p className="text-xs text-dim">Lượt xem: {initial.viewCount}</p>}
         </Panel>

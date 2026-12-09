@@ -31,7 +31,7 @@ public sealed class SaveBannerHandler(
             await bannerRepository.AddAsync(banner, cancellationToken);
         }
 
-        banner.Update(command.MediaId, command.Title, command.LinkUrl, command.SortOrder, command.IsActive, command.UserId);
+        banner.Update(command.MediaId, command.Title, command.LinkUrl, command.SortOrder, command.IsActive, command.UserId, command.TitleEn);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation(command.Id is null ? LogEvents.ContentCreated : LogEvents.ContentUpdated,
             "Banner saved. Id={Id} By={UserId}", banner.Id, command.UserId);

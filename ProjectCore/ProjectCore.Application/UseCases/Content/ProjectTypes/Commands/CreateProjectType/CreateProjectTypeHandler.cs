@@ -13,6 +13,7 @@ namespace ProjectCore.Application.UseCases.Content.ProjectTypes.Commands.CreateP
 public sealed class CreateProjectTypeCommand : IRequest<Guid>
 {
     public string Name { get; init; } = default!;
+    public string? NameEn { get; init; }
     public string? Slug { get; init; }
     public int SortOrder { get; init; }
     public bool IsActive { get; init; } = true;
@@ -30,7 +31,7 @@ public sealed class CreateProjectTypeHandler(
         if (await repository.ExistsBySlugAsync(slug, null, cancellationToken))
             throw new SlugAlreadyExistsException(ErrorCodes.Project.TypeSlugExists, slug.Value);
 
-        var entity = new ProjectType(Guid.NewGuid(), command.Name, slug, command.SortOrder, command.IsActive, command.CreatedBy);
+        var entity = new ProjectType(Guid.NewGuid(), command.Name, slug, command.SortOrder, command.IsActive, command.CreatedBy, command.NameEn);
         await repository.AddAsync(entity, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

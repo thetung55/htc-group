@@ -130,6 +130,10 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("TitleEn")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uuid");
 
@@ -222,11 +226,19 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<int?>("LegacyId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NameEn")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
@@ -307,7 +319,15 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("SeoDescriptionEn")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("SeoTitle")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("SeoTitleEn")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
@@ -324,6 +344,10 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("TitleEn")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
@@ -478,6 +502,9 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Property<string>("ContentHtml")
                         .HasColumnType("text");
 
+                    b.Property<string>("ContentHtmlEn")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("CoverMediaId")
                         .HasColumnType("uuid");
 
@@ -488,6 +515,10 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Excerpt")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ExcerptEn")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
@@ -507,7 +538,15 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("SeoDescriptionEn")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("SeoTitle")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("SeoTitleEn")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
@@ -521,6 +560,10 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("TitleEn")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
@@ -569,11 +612,19 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<int?>("LegacyId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NameEn")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
@@ -634,6 +685,9 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Property<string>("ContentHtml")
                         .HasColumnType("text");
 
+                    b.Property<string>("ContentHtmlEn")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("CoverMediaId")
                         .HasColumnType("uuid");
 
@@ -651,6 +705,10 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<int>("PublishStatus")
                         .HasColumnType("integer");
 
@@ -661,11 +719,23 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("SeoDescriptionEn")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("SeoTitle")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("SeoTitleEn")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("ShortDescription")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ShortDescriptionEn")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
@@ -722,6 +792,10 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<Guid?>("ImageMediaId")
                         .HasColumnType("uuid");
 
@@ -730,6 +804,10 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NameEn")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
@@ -811,6 +889,10 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("LabelEn")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
@@ -819,6 +901,10 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.Property<string>("Value")
                         .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ValueEn")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
@@ -844,6 +930,9 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Property<string>("ContentHtml")
                         .HasColumnType("text");
 
+                    b.Property<string>("ContentHtmlEn")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("CoverMediaId")
                         .HasColumnType("uuid");
 
@@ -854,6 +943,10 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Excerpt")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ExcerptEn")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
@@ -879,7 +972,15 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("SeoDescriptionEn")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("SeoTitle")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("SeoTitleEn")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
@@ -896,6 +997,10 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("TitleEn")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
@@ -1031,6 +1136,10 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NameEn")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
@@ -1248,7 +1357,15 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("QuoteEn")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<string>("RoleOrCompany")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("RoleOrCompanyEn")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
@@ -1298,6 +1415,10 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("TitleEn")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 

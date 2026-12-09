@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -17,6 +18,9 @@ public sealed class GetPublicProjectsHandler(
 {
     public async Task<PagedResult<ProjectListItemDto>> Handle(GetPublicProjectsQuery query, CancellationToken cancellationToken)
     {
+        var locale = ContentLocale.Normalize(query.Locale);
+        var isEn = locale == ContentLocale.En;
+
         if (query.Kind is { } kind && !Enum.IsDefined(kind))
             throw new DomainValidationException(ErrorCodes.Project.InvalidFilter);
 
@@ -56,12 +60,13 @@ public sealed class GetPublicProjectsHandler(
             MinSqm = minSqm,
             MaxSqm = maxSqm,
             Keyword = query.Keyword,
+            SearchLocale = locale,
             SortBy = "PublishedAt",
             SortDescending = true,
             Page = query.Page,
             PageSize = query.PageSize,
         }, cancellationToken);
 
-        return new PagedResult<ProjectListItemDto>(data.Select(p => p.ToListItem()).ToList(), total, query.Page, query.PageSize);
+        return new PagedResult<ProjectListItemDto>(data.Select(p => p.ToListItem(isEn)).ToList(), total, query.Page, query.PageSize);
     }
 }

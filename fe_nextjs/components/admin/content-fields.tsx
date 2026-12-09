@@ -147,22 +147,59 @@ export function SeoFields({ title, description, onTitle, onDescription }: {
   );
 }
 
-/** Product specification rows: label (optional) + value. */
+/** Language switcher bar for bilingual Vietnamese / English admin editor forms. */
+export function LangTabs({ lang, onChange, right }: {
+  lang: "vi" | "en";
+  onChange: (l: "vi" | "en") => void;
+  right?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rim pb-2">
+      <div role="tablist" aria-label="Ngôn ngữ nội dung" className="flex gap-1">
+        {(["vi", "en"] as const).map((code) => (
+          <button
+            key={code}
+            type="button"
+            role="tab"
+            aria-selected={lang === code}
+            onClick={() => onChange(code)}
+            className={`border-b-2 px-3 py-1.5 text-xs uppercase tracking-widest transition-colors ${
+              lang === code ? "border-gold text-chalk" : "border-transparent text-dim hover:text-mist"
+            }`}
+          >
+            {code === "vi" ? "Tiếng Việt" : "Tiếng Anh (EN)"}
+          </button>
+        ))}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+/** Product specification rows: label (optional) + value, plus optional English label/value. */
 export function SpecsEditor({ value, onChange }: { value: Spec[]; onChange: (v: Spec[]) => void }) {
   const set = (i: number, patch: Partial<Spec>) => onChange(value.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {value.map((s, i) => (
-        <div key={i} className="flex gap-2">
-          <input aria-label={`Tên thông số ${i + 1}`} placeholder="Tên (vd: Công suất)" className={`${boxInput} max-w-[40%]`}
-            value={s.label ?? ""} onChange={(e) => set(i, { label: e.target.value })} />
-          <input aria-label={`Giá trị thông số ${i + 1}`} placeholder="Giá trị" className={boxInput}
-            value={s.value} onChange={(e) => set(i, { value: e.target.value })} />
-          <button type="button" aria-label="Xóa dòng" onClick={() => onChange(value.filter((_, j) => j !== i))}
-            className="px-2 text-dim hover:text-danger"><X className="h-4 w-4" /></button>
+        <div key={i} className="space-y-1.5 border border-rim/60 bg-void/40 p-2.5">
+          <div className="flex gap-2">
+            <input aria-label={`Tên thông số ${i + 1}`} placeholder="Tên VI (vd: Công suất)" className={`${boxInput} max-w-[40%]`}
+              value={s.label ?? ""} onChange={(e) => set(i, { label: e.target.value })} />
+            <input aria-label={`Giá trị thông số ${i + 1}`} placeholder="Giá trị VI" className={boxInput}
+              value={s.value} onChange={(e) => set(i, { value: e.target.value })} />
+            <button type="button" aria-label="Xóa dòng" onClick={() => onChange(value.filter((_, j) => j !== i))}
+              className="px-2 text-dim hover:text-danger"><X className="h-4 w-4" /></button>
+          </div>
+          <div className="flex gap-2 pr-8">
+            <input aria-label={`Tên thông số EN ${i + 1}`} placeholder="Label EN (e.g. Power)" className={`${boxInput} max-w-[40%]`}
+              value={s.labelEn ?? ""} onChange={(e) => set(i, { labelEn: e.target.value })} />
+            <input aria-label={`Giá trị thông số EN ${i + 1}`} placeholder="Value EN (optional)" className={boxInput}
+              value={s.valueEn ?? ""} onChange={(e) => set(i, { valueEn: e.target.value })} />
+          </div>
         </div>
       ))}
-      <Button type="button" size="sm" variant="secondary" onClick={() => onChange([...value, { label: "", value: "" }])}>
+      <Button type="button" size="sm" variant="secondary" onClick={() => onChange([...value, { label: "", value: "", labelEn: "", valueEn: "" }])}>
         <Plus className="h-3.5 w-3.5" /> Thêm thông số
       </Button>
     </div>
@@ -171,3 +208,6 @@ export function SpecsEditor({ value, onChange }: { value: Spec[]; onChange: (v: 
 
 /** Empty string → null, trimmed. */
 export const nn = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
+
+/** Trimmed string for English (*En) form fields: empty string "" explicitly clears the translation on update. */
+export const enField = (s: string | null | undefined) => (s ?? "").trim();

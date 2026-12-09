@@ -35,13 +35,13 @@ namespace ProjectCore.Presentation.API.Controllers.Public;
 public sealed class PublicCategoriesController(IMediator mediator) : ControllerBase
 {
     [HttpGet("post-categories")]
-    public Task<IActionResult> GetPostCategories(CancellationToken cancellationToken) => List(CategoryKind.Post, cancellationToken);
+    public Task<IActionResult> GetPostCategories([FromQuery] string? locale, CancellationToken cancellationToken) => List(CategoryKind.Post, locale, cancellationToken);
 
     [HttpGet("download-categories")]
-    public Task<IActionResult> GetDownloadCategories(CancellationToken cancellationToken) => List(CategoryKind.Download, cancellationToken);
+    public Task<IActionResult> GetDownloadCategories([FromQuery] string? locale, CancellationToken cancellationToken) => List(CategoryKind.Download, locale, cancellationToken);
 
-    private async Task<IActionResult> List(CategoryKind kind, CancellationToken cancellationToken)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetCategoriesQuery { Kind = kind }, cancellationToken)));
+    private async Task<IActionResult> List(CategoryKind kind, string? locale, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetCategoriesQuery { Kind = kind, Locale = locale }, cancellationToken)));
 }
 
 [ApiController]
@@ -53,16 +53,17 @@ public sealed class PublicPostsController(IMediator mediator) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] PostType? type, [FromQuery] string? category, [FromQuery] string? keyword,
         [FromQuery, Range(1, int.MaxValue)] int page = 1, [FromQuery, Range(1, 100)] int pageSize = 12,
+        [FromQuery] string? locale = null,
         CancellationToken cancellationToken = default)
         => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicPostsQuery
         {
-            Type = type, CategorySlug = category, Keyword = keyword, Page = page, PageSize = pageSize,
+            Type = type, CategorySlug = category, Keyword = keyword, Page = page, PageSize = pageSize, Locale = locale,
         }, cancellationToken)));
 
     /// <summary>Post detail with previous/next post.</summary>
     [HttpGet("{slug}")]
-    public async Task<IActionResult> GetBySlug(string slug, CancellationToken cancellationToken)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicPostBySlugQuery { Slug = slug }, cancellationToken)));
+    public async Task<IActionResult> GetBySlug(string slug, [FromQuery] string? locale, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicPostBySlugQuery { Slug = slug, Locale = locale }, cancellationToken)));
 
     /// <summary>Count a view (once per visitor per 30 minutes); returns the view count.</summary>
     [HttpPost("{slug}/views")]
@@ -88,6 +89,7 @@ public sealed class PublicProjectsController(IMediator mediator) : ControllerBas
     public async Task<IActionResult> GetAll([FromQuery] ProjectKind? kind, [FromQuery] string? type, [FromQuery] Guid? range,
         [FromQuery] string? keyword,
         [FromQuery, Range(1, int.MaxValue)] int page = 1, [FromQuery, Range(1, 100)] int pageSize = 12,
+        [FromQuery] string? locale = null,
         CancellationToken cancellationToken = default)
         => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProjectsQuery
         {
@@ -97,12 +99,13 @@ public sealed class PublicProjectsController(IMediator mediator) : ControllerBas
             Keyword = keyword,
             Page = page,
             PageSize = pageSize,
+            Locale = locale,
         }, cancellationToken)));
 
     /// <summary>Active project types and their active area ranges for public filtering.</summary>
     [HttpGet("filters")]
-    public async Task<IActionResult> GetFilters(CancellationToken cancellationToken)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProjectFiltersQuery(), cancellationToken)));
+    public async Task<IActionResult> GetFilters([FromQuery] string? locale, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProjectFiltersQuery { Locale = locale }, cancellationToken)));
 
     /// <summary>Resolves a legacy root-level "/{slug}/" to the current published project slug for 308 redirect.</summary>
     [HttpGet("legacy-slug/{slug}")]
@@ -111,8 +114,8 @@ public sealed class PublicProjectsController(IMediator mediator) : ControllerBas
 
     /// <summary>Published project detail with previous/next project.</summary>
     [HttpGet("{slug}")]
-    public async Task<IActionResult> GetBySlug(string slug, CancellationToken cancellationToken)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProjectBySlugQuery { Slug = slug }, cancellationToken)));
+    public async Task<IActionResult> GetBySlug(string slug, [FromQuery] string? locale, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProjectBySlugQuery { Slug = slug, Locale = locale }, cancellationToken)));
 
     /// <summary>Count a project view (once per visitor per 30 minutes); returns the view count.</summary>
     [HttpPost("{slug}/views")]
@@ -136,10 +139,11 @@ public sealed class PublicDownloadsController(IMediator mediator) : ControllerBa
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? category,
         [FromQuery, Range(1, int.MaxValue)] int page = 1, [FromQuery, Range(1, 100)] int pageSize = 50,
+        [FromQuery] string? locale = null,
         CancellationToken cancellationToken = default)
         => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicDownloadFilesQuery
         {
-            CategorySlug = category, Page = page, PageSize = pageSize,
+            CategorySlug = category, Page = page, PageSize = pageSize, Locale = locale,
         }, cancellationToken)));
 
     /// <summary>"Tải xuống": counts the download and returns the file URL.</summary>
@@ -159,16 +163,16 @@ public sealed class PublicDownloadsController(IMediator mediator) : ControllerBa
 public sealed class PublicHomeController(IMediator mediator) : ControllerBase
 {
     [HttpGet("banners")]
-    public async Task<IActionResult> GetBanners(CancellationToken cancellationToken)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetBannersQuery { ActiveOnly = true }, cancellationToken)));
+    public async Task<IActionResult> GetBanners([FromQuery] string? locale, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetBannersQuery { ActiveOnly = true, Locale = locale }, cancellationToken)));
 
     [HttpGet("videos")]
-    public async Task<IActionResult> GetVideos(CancellationToken cancellationToken)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetVideosQuery { ActiveOnly = true }, cancellationToken)));
+    public async Task<IActionResult> GetVideos([FromQuery] string? locale, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetVideosQuery { ActiveOnly = true, Locale = locale }, cancellationToken)));
 
     [HttpGet("home-content")]
-    public async Task<IActionResult> GetHomeContent(CancellationToken cancellationToken)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetHomeContentQuery(), cancellationToken)));
+    public async Task<IActionResult> GetHomeContent([FromQuery] string? locale, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetHomeContentQuery { Locale = locale }, cancellationToken)));
 
     [HttpGet("site-appearance")]
     public async Task<IActionResult> GetSiteAppearance(CancellationToken cancellationToken)
@@ -178,10 +182,11 @@ public sealed class PublicHomeController(IMediator mediator) : ControllerBase
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery, StringLength(200)] string? q,
         [FromQuery, Range(1, 100)] int page = 1, [FromQuery, Range(1, 50)] int pageSize = 10,
+        [FromQuery] string? locale = null,
         CancellationToken cancellationToken = default)
         => Ok(ApiResponse<object>.Ok(await mediator.Send(new SearchContentQuery
         {
-            Keyword = q ?? string.Empty, Page = page, PageSize = pageSize,
+            Keyword = q ?? string.Empty, Page = page, PageSize = pageSize, Locale = locale,
         }, cancellationToken)));
 }
 

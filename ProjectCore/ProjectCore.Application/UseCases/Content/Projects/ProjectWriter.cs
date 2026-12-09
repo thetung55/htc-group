@@ -44,9 +44,12 @@ public sealed class ProjectWriter(
             input.ProjectTypeId,
             input.AreaSqm,
             input.IsSticky,
-            userId);
+            userId,
+            input.TitleEn,
+            input.ExcerptEn,
+            ContentLocale.SanitizeOptionalEnHtml(input.ContentHtmlEn, htmlSanitizer));
         project.SetCover(input.CoverMediaId);
-        project.SetSeo(input.SeoTitle, input.SeoDescription);
+        project.SetSeo(input.SeoTitle, input.SeoDescription, input.SeoTitleEn, input.SeoDescriptionEn);
         project.ApplyPublishing(input.Publish, input.PublishedAt, userId);
     }
 }

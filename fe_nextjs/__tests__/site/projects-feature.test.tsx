@@ -40,12 +40,12 @@ vi.mock("@/services/auth.service", () => ({ authService: { logout: vi.fn() } }))
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
-import { SearchResults } from "@/app/(site)/search-results";
-import PostDetailPage from "@/app/(site)/[slug]/page";
-import ProjectsListingPage from "@/app/(site)/du-an/page";
-import ProjectDetailPage from "@/app/(site)/du-an/[slug]/page";
+import { SearchResults } from "@/app/(site)/[locale]/search-results";
+import PostDetailPage from "@/app/(site)/[locale]/[slug]/page";
+import ProjectsListingPage from "@/app/(site)/[locale]/du-an/page";
+import ProjectDetailPage from "@/app/(site)/[locale]/du-an/[slug]/page";
 import { PostListing } from "@/components/site/post-listing";
-import HomePage from "@/app/(site)/page";
+import HomePage from "@/app/(site)/[locale]/page";
 import sitemap from "@/app/sitemap";
 import { resolveProjectFilterParams } from "@/lib/project-filter-url";
 import { useAuthStore } from "@/stores/auth-store";

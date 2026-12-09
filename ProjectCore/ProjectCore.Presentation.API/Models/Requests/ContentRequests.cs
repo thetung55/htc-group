@@ -83,6 +83,10 @@ public sealed class SaveProjectTypeRequest
     [Required, StringLength(200)]
     public string Name { get; set; } = default!;
 
+    [Display(Name = "Tên loại dự án (EN)")]
+    [StringLength(200)]
+    public string? NameEn { get; set; }
+
     [Display(Name = "Đường dẫn (slug)")]
     [StringLength(200)]
     public string? Slug { get; set; }
@@ -127,6 +131,10 @@ public sealed class SaveCategoryRequest
     [Required, StringLength(200)]
     public string Name { get; set; } = default!;
 
+    [Display(Name = "Tên danh mục (EN)")]
+    [StringLength(200)]
+    public string? NameEn { get; set; }
+
     /// <summary>Optional; built from the name when empty.</summary>
     [Display(Name = "Đường dẫn (slug)")]
     [StringLength(200)]
@@ -135,6 +143,10 @@ public sealed class SaveCategoryRequest
     [Display(Name = "Mô tả")]
     [StringLength(2000)]
     public string? Description { get; set; }
+
+    [Display(Name = "Mô tả (EN)")]
+    [StringLength(2000)]
+    public string? DescriptionEn { get; set; }
 
     [Display(Name = "Danh mục cha")]
     public Guid? ParentId { get; set; }
@@ -156,6 +168,10 @@ public sealed class SaveBannerRequest
     [StringLength(255)]
     public string? Title { get; set; }
 
+    [Display(Name = "Tiêu đề (EN)")]
+    [StringLength(255)]
+    public string? TitleEn { get; set; }
+
     [Display(Name = "Liên kết")]
     [StringLength(1000)]
     public string? LinkUrl { get; set; }
@@ -171,6 +187,10 @@ public sealed class SaveVideoRequest
     [Display(Name = "Tiêu đề")]
     [Required, StringLength(255)]
     public string Title { get; set; } = default!;
+
+    [Display(Name = "Tiêu đề (EN)")]
+    [StringLength(255)]
+    public string? TitleEn { get; set; }
 
     [Display(Name = "Tệp video")]
     [Required]
@@ -215,12 +235,20 @@ public sealed class SaveTestimonialRequest
     [StringLength(200)]
     public string? RoleOrCompany { get; set; }
 
+    [Display(Name = "Công ty / chức danh (EN)")]
+    [StringLength(200)]
+    public string? RoleOrCompanyEn { get; set; }
+
     [Display(Name = "Ảnh đại diện")]
     public Guid? AvatarMediaId { get; set; }
 
     [Display(Name = "Nội dung nhận xét")]
     [Required, StringLength(2000)]
     public string Quote { get; set; } = default!;
+
+    [Display(Name = "Nội dung nhận xét (EN)")]
+    [StringLength(2000)]
+    public string? QuoteEn { get; set; }
 
     [Display(Name = "Thứ tự")]
     public int SortOrder { get; set; }

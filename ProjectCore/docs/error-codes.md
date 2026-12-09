@@ -66,6 +66,7 @@ Chung — dải 1000–1099.
 | 1012 | `ErrorCodes.Common.InvalidUrl` | Validation | 400 | {0} phải là đường dẫn đầy đủ (bắt đầu bằng http:// hoặc https://). |
 | 1013 | `ErrorCodes.Common.MinValue` | Validation | 400 | {0} phải lớn hơn hoặc bằng {1}. |
 | 1014 | `ErrorCodes.Common.InvalidSlug` | Validation | 400 | Đường dẫn (slug) '{0}' không hợp lệ: chỉ dùng chữ thường không dấu, chữ số và dấu gạch ngang đơn. |
+| 1015 | `ErrorCodes.Common.InvalidLocale` | Validation | 400 | Ngôn ngữ '{0}' không được hỗ trợ. Chỉ chấp nhận 'vi' hoặc 'en'. |
 | 1090 | `ErrorCodes.Common.TooManyRequests` | TooManyRequests | 429 | Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút. |
 | 1099 | `ErrorCodes.Common.Internal` | Internal | 500 | Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau. |
 

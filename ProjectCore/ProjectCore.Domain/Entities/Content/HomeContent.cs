@@ -67,27 +67,32 @@ public class Testimonial : DomainEntity<Guid>
 
     public string AuthorName { get; private set; } = default!;
     public string? RoleOrCompany { get; private set; }
+    public string? RoleOrCompanyEn { get; private set; }
     public Guid? AvatarMediaId { get; private set; }
     public Media? AvatarMedia { get; private set; }
     public string Quote { get; private set; } = default!;
+    public string? QuoteEn { get; private set; }
     public int SortOrder { get; private set; }
     public bool IsActive { get; private set; } = true;
 
     protected Testimonial() { }
 
-    public Testimonial(Guid id, string authorName, string? roleOrCompany, Guid? avatarMediaId, string quote, int sortOrder, bool isActive, Guid createdBy)
+    public Testimonial(Guid id, string authorName, string? roleOrCompany, Guid? avatarMediaId, string quote, int sortOrder, bool isActive, Guid createdBy,
+        string? roleOrCompanyEn = null, string? quoteEn = null)
         : base(id, createdBy)
     {
-        Apply(authorName, roleOrCompany, avatarMediaId, quote, sortOrder, isActive);
+        Apply(authorName, roleOrCompany, avatarMediaId, quote, sortOrder, isActive, roleOrCompanyEn, quoteEn);
     }
 
-    public void Update(string authorName, string? roleOrCompany, Guid? avatarMediaId, string quote, int sortOrder, bool isActive, Guid updatedBy)
+    public void Update(string authorName, string? roleOrCompany, Guid? avatarMediaId, string quote, int sortOrder, bool isActive, Guid updatedBy,
+        string? roleOrCompanyEn = null, string? quoteEn = null)
     {
-        Apply(authorName, roleOrCompany, avatarMediaId, quote, sortOrder, isActive);
+        Apply(authorName, roleOrCompany, avatarMediaId, quote, sortOrder, isActive, roleOrCompanyEn, quoteEn);
         MarkUpdated(updatedBy);
     }
 
-    private void Apply(string authorName, string? roleOrCompany, Guid? avatarMediaId, string quote, int sortOrder, bool isActive)
+    private void Apply(string authorName, string? roleOrCompany, Guid? avatarMediaId, string quote, int sortOrder, bool isActive,
+        string? roleOrCompanyEn, string? quoteEn)
     {
         if (string.IsNullOrWhiteSpace(authorName))
             throw new DomainValidationException(ErrorCodes.Common.Required, "Tên người nhận xét");
@@ -111,8 +116,10 @@ public class Testimonial : DomainEntity<Guid>
 
         AuthorName = trimmedAuthor;
         RoleOrCompany = cleanRole;
+        RoleOrCompanyEn = LocalizedField.Resolve(roleOrCompanyEn, RoleOrCompanyEn, "Công ty / chức danh (EN)", RoleMaxLength);
         AvatarMediaId = avatarMediaId;
         Quote = trimmedQuote;
+        QuoteEn = LocalizedField.Resolve(quoteEn, QuoteEn, "Nội dung nhận xét (EN)", QuoteMaxLength);
         SortOrder = sortOrder;
         IsActive = isActive;
     }

@@ -108,8 +108,10 @@ public sealed class SaveTestimonialCommand : IRequest<Guid>
     public Guid? Id { get; init; }
     public string AuthorName { get; init; } = default!;
     public string? RoleOrCompany { get; init; }
+    public string? RoleOrCompanyEn { get; init; }
     public Guid? AvatarMediaId { get; init; }
     public string Quote { get; init; } = default!;
+    public string? QuoteEn { get; init; }
     public int SortOrder { get; init; }
     public bool IsActive { get; init; } = true;
     public Guid UserId { get; init; }
@@ -130,11 +132,13 @@ public sealed class SaveTestimonialHandler(
         {
             item = await repository.GetByIdAsync(id, cancellationToken)
                 ?? throw new ContentNotFoundException(ErrorCodes.HomeContent.TestimonialNotFound);
-            item.Update(command.AuthorName, command.RoleOrCompany, command.AvatarMediaId, command.Quote, command.SortOrder, command.IsActive, command.UserId);
+            item.Update(command.AuthorName, command.RoleOrCompany, command.AvatarMediaId, command.Quote, command.SortOrder, command.IsActive, command.UserId,
+                command.RoleOrCompanyEn, command.QuoteEn);
         }
         else
         {
-            item = new Testimonial(Guid.NewGuid(), command.AuthorName, command.RoleOrCompany, command.AvatarMediaId, command.Quote, command.SortOrder, command.IsActive, command.UserId);
+            item = new Testimonial(Guid.NewGuid(), command.AuthorName, command.RoleOrCompany, command.AvatarMediaId, command.Quote, command.SortOrder, command.IsActive, command.UserId,
+                command.RoleOrCompanyEn, command.QuoteEn);
             await repository.AddAsync(item, cancellationToken);
         }
 
@@ -169,7 +173,10 @@ public sealed class DeleteTestimonialHandler(
 
 // ───────────────────────────── Public Home Content ─────────────────────────────
 
-public sealed class GetHomeContentQuery : IRequest<HomeContentDto> { }
+public sealed class GetHomeContentQuery : IRequest<HomeContentDto>
+{
+    public string? Locale { get; init; }
+}
 
 public sealed class GetHomeContentHandler(
     IPartnerRepository partnerRepository,
@@ -177,11 +184,12 @@ public sealed class GetHomeContentHandler(
 {
     public async Task<HomeContentDto> Handle(GetHomeContentQuery query, CancellationToken cancellationToken)
     {
+        var isEn = ContentLocale.IsEn(query.Locale);
         var partners = await partnerRepository.GetAllAsync(activeOnly: true, cancellationToken);
         var testimonials = await testimonialRepository.GetAllAsync(activeOnly: true, cancellationToken);
         return new HomeContentDto(
             partners.Select(p => p.ToDto()).ToList(),
-            testimonials.Select(t => t.ToDto()).ToList());
+            testimonials.Select(t => t.ToDto(isEn)).ToList());
     }
 }
 

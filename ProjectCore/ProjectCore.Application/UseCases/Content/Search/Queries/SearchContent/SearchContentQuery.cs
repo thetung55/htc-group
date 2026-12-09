@@ -10,4 +10,5 @@ public sealed class SearchContentQuery : IRequest<PagedResult<SearchResultItemDt
     public string Keyword { get; init; } = default!;
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 10;
+    public string? Locale { get; init; }
 }

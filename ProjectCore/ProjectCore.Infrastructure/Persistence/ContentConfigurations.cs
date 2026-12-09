@@ -25,7 +25,9 @@ internal static class ContentMapping
         builder.MapSlug(x => x.Slug);
         builder.Property(x => x.PublishStatus).IsRequired();
         builder.Property(x => x.SeoTitle).HasMaxLength(255);
+        builder.Property(x => x.SeoTitleEn).HasMaxLength(255);
         builder.Property(x => x.SeoDescription).HasMaxLength(500);
+        builder.Property(x => x.SeoDescriptionEn).HasMaxLength(500);
         builder.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
         builder.HasIndex(x => new { x.PublishStatus, x.PublishedAt });
     }
@@ -35,8 +37,10 @@ internal static class ContentMapping
         builder.ToTable(table);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Name).HasMaxLength(CategoryBase.NameMaxLength).IsRequired();
+        builder.Property(x => x.NameEn).HasMaxLength(CategoryBase.NameMaxLength);
         builder.MapSlug(x => x.Slug);
         builder.Property(x => x.Description).HasMaxLength(2000);
+        builder.Property(x => x.DescriptionEn).HasMaxLength(2000);
         builder.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
         builder.HasOne<T>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
     }
@@ -95,8 +99,11 @@ public sealed class ProductConfiguration : BaseEntityConfiguration<Product, Guid
         builder.ToTable("Products");
         builder.MapPublishable();
         builder.Property(x => x.Name).HasMaxLength(Product.NameMaxLength).IsRequired();
+        builder.Property(x => x.NameEn).HasMaxLength(Product.NameMaxLength);
         builder.Property(x => x.ShortDescription).HasMaxLength(2000);
+        builder.Property(x => x.ShortDescriptionEn).HasMaxLength(2000);
         builder.Property(x => x.ContentHtml);
+        builder.Property(x => x.ContentHtmlEn);
         builder.HasIndex(x => x.ShowOnHome);
         builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.Ignore(x => x.IsPublished);
@@ -138,7 +145,9 @@ public sealed class ProductSpecConfiguration : IEntityTypeConfiguration<ProductS
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Label).HasMaxLength(255);
+        builder.Property(x => x.LabelEn).HasMaxLength(255);
         builder.Property(x => x.Value).HasMaxLength(2000).IsRequired();
+        builder.Property(x => x.ValueEn).HasMaxLength(2000);
     }
 }
 
@@ -150,8 +159,11 @@ public sealed class PostConfiguration : BaseEntityConfiguration<Post, Guid>
         builder.ToTable("Posts");
         builder.MapPublishable();
         builder.Property(x => x.Title).HasMaxLength(Post.TitleMaxLength).IsRequired();
+        builder.Property(x => x.TitleEn).HasMaxLength(Post.TitleMaxLength);
         builder.Property(x => x.Excerpt).HasMaxLength(2000);
+        builder.Property(x => x.ExcerptEn).HasMaxLength(2000);
         builder.Property(x => x.ContentHtml);
+        builder.Property(x => x.ContentHtmlEn);
         builder.HasIndex(x => x.Type);
         builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.Ignore(x => x.IsPublished);
@@ -180,6 +192,7 @@ public sealed class ProjectTypeConfiguration : BaseEntityConfiguration<ProjectTy
         builder.ToTable("ProjectTypes");
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Name).HasMaxLength(ProjectType.NameMaxLength).IsRequired();
+        builder.Property(x => x.NameEn).HasMaxLength(ProjectType.NameMaxLength);
         builder.MapSlug(x => x.Slug);
         builder.Property(x => x.SortOrder).IsRequired();
         builder.Property(x => x.IsActive).IsRequired();
@@ -226,9 +239,12 @@ public sealed class ProjectConfiguration : BaseEntityConfiguration<Project, Guid
         builder.ToTable("Projects");
         builder.MapPublishable();
         builder.Property(x => x.Title).HasMaxLength(Project.TitleMaxLength).IsRequired();
+        builder.Property(x => x.TitleEn).HasMaxLength(Project.TitleMaxLength);
         builder.Property(x => x.Kind).IsRequired();
         builder.Property(x => x.Excerpt).HasMaxLength(2000);
+        builder.Property(x => x.ExcerptEn).HasMaxLength(2000);
         builder.Property(x => x.ContentHtml);
+        builder.Property(x => x.ContentHtmlEn);
         builder.Property(x => x.AreaSqm).HasPrecision(12, 2);
         builder.HasIndex(x => x.Kind);
         builder.HasIndex(x => x.ProjectTypeId);
@@ -275,6 +291,7 @@ public sealed class DownloadFileConfiguration : BaseEntityConfiguration<Download
         builder.ToTable("DownloadFiles");
         builder.MapPublishable();
         builder.Property(x => x.Title).HasMaxLength(255).IsRequired();
+        builder.Property(x => x.TitleEn).HasMaxLength(255);
         builder.Property(x => x.ExternalUrl).HasMaxLength(1000);
         builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(x => x.FileMedia).WithMany().HasForeignKey(x => x.FileMediaId).OnDelete(DeleteBehavior.NoAction);
@@ -303,6 +320,7 @@ public sealed class BannerConfiguration : BaseEntityConfiguration<Banner, Guid>
         builder.ToTable("Banners");
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Title).HasMaxLength(255);
+        builder.Property(x => x.TitleEn).HasMaxLength(255);
         builder.Property(x => x.LinkUrl).HasMaxLength(1000);
         builder.HasOne(x => x.Media).WithMany().HasForeignKey(x => x.MediaId).OnDelete(DeleteBehavior.NoAction);
     }
@@ -316,6 +334,7 @@ public sealed class VideoConfiguration : BaseEntityConfiguration<Video, Guid>
         builder.ToTable("Videos");
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Title).HasMaxLength(255).IsRequired();
+        builder.Property(x => x.TitleEn).HasMaxLength(255);
         builder.HasOne(x => x.VideoMedia).WithMany().HasForeignKey(x => x.VideoMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(x => x.ThumbnailMedia).WithMany().HasForeignKey(x => x.ThumbnailMediaId).OnDelete(DeleteBehavior.NoAction);
     }
@@ -344,7 +363,9 @@ public sealed class TestimonialConfiguration : BaseEntityConfiguration<Testimoni
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.AuthorName).HasMaxLength(Testimonial.AuthorNameMaxLength).IsRequired();
         builder.Property(x => x.RoleOrCompany).HasMaxLength(Testimonial.RoleMaxLength);
+        builder.Property(x => x.RoleOrCompanyEn).HasMaxLength(Testimonial.RoleMaxLength);
         builder.Property(x => x.Quote).HasMaxLength(Testimonial.QuoteMaxLength).IsRequired();
+        builder.Property(x => x.QuoteEn).HasMaxLength(Testimonial.QuoteMaxLength);
         builder.HasIndex(x => new { x.IsActive, x.SortOrder });
         builder.HasOne(x => x.AvatarMedia).WithMany().HasForeignKey(x => x.AvatarMediaId).OnDelete(DeleteBehavior.NoAction);
     }

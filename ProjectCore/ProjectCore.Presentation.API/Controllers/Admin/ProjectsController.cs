@@ -81,6 +81,7 @@ public sealed class ProjectTypesController(IMediator mediator) : AdminController
         var id = await Mediator.Send(new CreateProjectTypeCommand
         {
             Name = request.Name,
+            NameEn = request.NameEn,
             Slug = request.Slug,
             SortOrder = request.SortOrder,
             IsActive = request.IsActive,
@@ -96,6 +97,7 @@ public sealed class ProjectTypesController(IMediator mediator) : AdminController
         {
             Id = id,
             Name = request.Name,
+            NameEn = request.NameEn,
             Slug = request.Slug,
             SortOrder = request.SortOrder,
             IsActive = request.IsActive,

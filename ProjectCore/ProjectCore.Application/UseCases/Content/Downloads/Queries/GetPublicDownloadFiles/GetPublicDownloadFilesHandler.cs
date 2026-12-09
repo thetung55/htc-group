@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -11,6 +12,7 @@ public sealed class GetPublicDownloadFilesHandler(IDownloadFileRepository reposi
 {
     public async Task<PagedResult<PublicDownloadFileDto>> Handle(GetPublicDownloadFilesQuery query, CancellationToken cancellationToken)
     {
+        var isEn = ContentLocale.IsEn(query.Locale);
         var (data, total) = await repository.GetDataAsync(new DownloadFileSearch
         {
             PublishedOnly = true,
@@ -20,6 +22,6 @@ public sealed class GetPublicDownloadFilesHandler(IDownloadFileRepository reposi
             Page = query.Page,
             PageSize = query.PageSize,
         }, cancellationToken);
-        return new PagedResult<PublicDownloadFileDto>(data.Select(f => f.ToPublicDto()).ToList(), total, query.Page, query.PageSize);
+        return new PagedResult<PublicDownloadFileDto>(data.Select(f => f.ToPublicDto(isEn)).ToList(), total, query.Page, query.PageSize);
     }
 }

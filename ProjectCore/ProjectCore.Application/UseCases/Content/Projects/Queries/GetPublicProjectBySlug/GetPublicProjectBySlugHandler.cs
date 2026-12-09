@@ -13,10 +13,11 @@ public sealed class GetPublicProjectBySlugHandler(IProjectRepository projectRepo
 {
     public async Task<ProjectDetailDto> Handle(GetPublicProjectBySlugQuery query, CancellationToken cancellationToken)
     {
+        var isEn = ContentLocale.IsEn(query.Locale);
         var project = await PublicSlug.FindAsync(query.Slug,
                           slug => projectRepository.GetBySlugAsync(slug, publishedOnly: true, cancellationToken))
                       ?? throw new ContentNotFoundException(ErrorCodes.Project.NotFound);
         var (previous, next) = await projectRepository.GetAdjacentAsync(project, cancellationToken);
-        return project.ToDetail(previous, next);
+        return project.ToDetail(previous, next, isEn);
     }
 }

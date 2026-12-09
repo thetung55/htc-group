@@ -53,9 +53,18 @@ public sealed class ProjectRepository(ApplicationDbContext context) : IProjectRe
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var k = SearchPattern.Contains(search.Keyword.Trim());
-            query = query.Where(x => EF.Functions.ILike(x.Title, k)
-                                     || (x.Excerpt != null && EF.Functions.ILike(x.Excerpt, k))
-                                     || (x.ContentHtml != null && EF.Functions.ILike(x.ContentHtml, k)));
+            if (string.Equals(search.SearchLocale, "en", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(x => EF.Functions.ILike(x.TitleEn ?? x.Title, k)
+                                         || ((x.ExcerptEn ?? x.Excerpt) != null && EF.Functions.ILike((x.ExcerptEn ?? x.Excerpt)!, k))
+                                         || ((x.ContentHtmlEn ?? x.ContentHtml) != null && EF.Functions.ILike((x.ContentHtmlEn ?? x.ContentHtml)!, k)));
+            }
+            else
+            {
+                query = query.Where(x => EF.Functions.ILike(x.Title, k)
+                                         || (x.Excerpt != null && EF.Functions.ILike(x.Excerpt, k))
+                                         || (x.ContentHtml != null && EF.Functions.ILike(x.ContentHtml, k)));
+            }
         }
 
         IQueryable<Project> sorted = search.SortBy == "Title"

@@ -9,6 +9,9 @@ public sealed class DownloadFileInput
     [Display(Name = "Tiêu đề")]
     [Required, StringLength(255)]
     public string Title { get; init; } = default!;
+    [Display(Name = "Tiêu đề (EN)")]
+    [StringLength(255)]
+    public string? TitleEn { get; init; }
     [Display(Name = "Đường dẫn (slug)")]
     [StringLength(200)]
     public string? Slug { get; init; }

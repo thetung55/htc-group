@@ -21,7 +21,9 @@ vi.mock("next/headers", () => ({
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.pathname,
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  notFound: () => { throw new Error("NEXT_NOT_FOUND"); },
 }));
 
 vi.mock("@/stores/auth-store", () => ({
@@ -46,8 +48,8 @@ vi.mock("@/lib/site-api", () => ({
   },
 }));
 
-import HomePage from "@/app/(site)/page";
-import SiteLayout from "@/app/(site)/layout";
+import HomePage from "@/app/(site)/[locale]/page";
+import SiteLayout from "@/app/(site)/[locale]/layout";
 import { ThemeSwitcher } from "@/components/site/theme-switcher";
 import { Sidebar } from "@/components/layout/sidebar";
 import { parseThemeMode, THEME_COOKIE_NAME } from "@/lib/site-theme";
@@ -130,7 +132,7 @@ describe("Step 4 — Homepage content (Partners & Testimonials) and Light/Dark a
   it("applies custom colors, font, light/dark logos, and SSR cookie theme on SiteLayout", async () => {
     mocks.cookies.mockResolvedValue({ get: (name: string) => (name === THEME_COOKIE_NAME ? { value: "light" } : undefined) });
 
-    const jsx = await SiteLayout({ children: <div>Noi dung trang</div> });
+    const jsx = await SiteLayout({ children: <div>Noi dung trang</div>, params: Promise.resolve({ locale: "vi" }) });
     const { container } = render(jsx);
 
     const themeRoot = container.querySelector(".site-theme") as HTMLElement | null;
@@ -156,7 +158,7 @@ describe("Step 4 — Homepage content (Partners & Testimonials) and Light/Dark a
     expect(parseThemeMode("light")).toBe("light");
 
     mocks.cookies.mockResolvedValue({ get: () => ({ value: "not-a-valid-theme" }) });
-    const jsx = await SiteLayout({ children: <div>Noi dung</div> });
+    const jsx = await SiteLayout({ children: <div>Noi dung</div>, params: Promise.resolve({ locale: "vi" }) });
     const { container } = render(jsx);
     expect(container.querySelector(".site-theme")?.getAttribute("data-theme")).toBe("system");
   });

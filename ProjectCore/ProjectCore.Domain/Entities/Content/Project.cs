@@ -11,6 +11,7 @@ public class ProjectType : DomainEntity<Guid>
     public const int NameMaxLength = 200;
 
     public string Name { get; private set; } = default!;
+    public string? NameEn { get; private set; }
     public Slug Slug { get; private set; } = default!;
     public int SortOrder { get; private set; }
     public bool IsActive { get; private set; } = true;
@@ -20,18 +21,20 @@ public class ProjectType : DomainEntity<Guid>
 
     protected ProjectType() { }
 
-    public ProjectType(Guid id, string name, Slug slug, int sortOrder, bool isActive, Guid createdBy)
+    public ProjectType(Guid id, string name, Slug slug, int sortOrder, bool isActive, Guid createdBy, string? nameEn = null)
         : base(id, createdBy)
     {
         SetName(name);
+        NameEn = LocalizedField.Resolve(nameEn, null, "Tên loại dự án (EN)", NameMaxLength);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         SortOrder = sortOrder;
         IsActive = isActive;
     }
 
-    public void Update(string name, Slug slug, int sortOrder, bool isActive, Guid updatedBy)
+    public void Update(string name, Slug slug, int sortOrder, bool isActive, Guid updatedBy, string? nameEn = null)
     {
         SetName(name);
+        NameEn = LocalizedField.Resolve(nameEn, NameEn, "Tên loại dự án (EN)", NameMaxLength);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         SortOrder = sortOrder;
         IsActive = isActive;
@@ -111,9 +114,12 @@ public class Project : PublishableEntity
     public const int TitleMaxLength = 255;
 
     public string Title { get; private set; } = default!;
+    public string? TitleEn { get; private set; }
     public ProjectKind Kind { get; private set; } = ProjectKind.Project;
     public string? Excerpt { get; private set; }
+    public string? ExcerptEn { get; private set; }
     public string? ContentHtml { get; private set; }
+    public string? ContentHtmlEn { get; private set; }
     public Guid? CoverMediaId { get; private set; }
     public Media? CoverMedia { get; private set; }
     public Guid? ProjectTypeId { get; private set; }
@@ -152,15 +158,21 @@ public class Project : PublishableEntity
         Guid? projectTypeId,
         decimal? areaSqm,
         bool isSticky,
-        Guid updatedBy)
+        Guid updatedBy,
+        string? titleEn = null,
+        string? excerptEn = null,
+        string? contentHtmlEn = null)
     {
         if (!Enum.IsDefined(kind)) throw new DomainValidationException(ErrorCodes.Project.InvalidKind);
         if (areaSqm is <= 0) throw new DomainValidationException(ErrorCodes.Project.InvalidArea);
         Title = Required(title, "Tiêu đề dự án", TitleMaxLength);
+        TitleEn = LocalizedField.Resolve(titleEn, TitleEn, "Tiêu đề dự án (EN)", TitleMaxLength);
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
         Kind = kind;
         Excerpt = Clean(excerpt, "Tóm tắt", 2000);
+        ExcerptEn = LocalizedField.Resolve(excerptEn, ExcerptEn, "Tóm tắt (EN)", 2000);
         ContentHtml = string.IsNullOrWhiteSpace(contentHtml) ? null : contentHtml;
+        ContentHtmlEn = LocalizedField.ResolveHtml(contentHtmlEn, ContentHtmlEn);
         ProjectTypeId = projectTypeId;
         AreaSqm = areaSqm;
         IsSticky = isSticky;
@@ -198,10 +210,13 @@ public class Project : PublishableEntity
         {
             Id = source.Id,
             Title = source.Title,
+            TitleEn = source.TitleEn,
             Slug = source.Slug,
             Kind = kind,
             Excerpt = source.Excerpt,
+            ExcerptEn = source.ExcerptEn,
             ContentHtml = source.ContentHtml,
+            ContentHtmlEn = source.ContentHtmlEn,
             CoverMediaId = source.CoverMediaId,
             IsSticky = source.IsSticky,
             ViewCount = source.ViewCount,
@@ -210,6 +225,7 @@ public class Project : PublishableEntity
         };
         project.RestoreAuditState(source.CreatedBy, source.CreatedDate, source.UpdatedBy, source.UpdatedDate, source.Status);
         project.RestorePublishingState(source.PublishStatus, source.PublishedAt, source.SeoTitle, source.SeoDescription, source.LegacyId);
+        project.SetSeo(source.SeoTitle, source.SeoDescription, source.SeoTitleEn, source.SeoDescriptionEn);
         project.AddLegacySlug(source.Slug, source.Id);
         project.SetLegacyCategories(source.Categories.Select(c => c.CategoryId));
         return project;
