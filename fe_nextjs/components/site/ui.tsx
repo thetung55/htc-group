@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
-import type { Category, PostListItem, ProductListItem } from "@/types/content";
+import type { Category, PostListItem } from "@/types/content";
+import { stripProductLinksFromHtml } from "@/lib/public-product-guard";
 
 /* eslint-disable @next/next/no-img-element -- media are pre-sized WebP files served by the API under /uploads */
 
@@ -82,34 +83,7 @@ export function ButtonLink({ href, children, variant = "primary", className = ""
   );
 }
 
-export const productHref = (slug: string) => `/san-pham/${slug}/`;
 export const postHref = (slug: string) => `/${slug}/`;
-
-/** UI-007. `withExcerpt` = home page variant (spec excerpt + "Xem chi tiết"). */
-export function ProductCard({ product, withExcerpt = false }: { product: ProductListItem; withExcerpt?: boolean }) {
-  return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-site-line bg-site-surface">
-      <Link href={productHref(product.slug)} className="block aspect-square overflow-hidden bg-black">
-        <MediaImage src={product.coverUrl} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-      </Link>
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-base font-medium leading-snug text-white">
-          <Link href={productHref(product.slug)} className="hover:text-site-accent">{product.name}</Link>
-        </h3>
-        {withExcerpt && (
-          <>
-            {product.shortDescription && (
-              <p className="mt-2 line-clamp-3 text-sm leading-[22px] text-site-muted">{product.shortDescription}</p>
-            )}
-            <div className="mt-auto pt-3">
-              <ButtonLink href={productHref(product.slug)} className="w-full">Xem chi tiết</ButtonLink>
-            </div>
-          </>
-        )}
-      </div>
-    </article>
-  );
-}
 
 /** UI-008. Variants: home (excerpt + "Xem thêm"), project (grid + "Xem dự án"), list (image + title). */
 export function PostCard({ post, variant }: { post: PostListItem; variant: "home" | "project" | "list" }) {
@@ -224,8 +198,9 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
-/** CMS HTML — sanitized server-side by the API before it is stored. */
+/** CMS HTML — sanitized server-side by the API before it is stored; product links unwrapped at render time. */
 export function RichContent({ html, className = "" }: { html: string | null | undefined; className?: string }) {
   if (!html) return null;
-  return <div className={`rich-content ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  const safeHtml = stripProductLinksFromHtml(html);
+  return <div className={`rich-content ${className}`} dangerouslySetInnerHTML={{ __html: safeHtml }} />;
 }

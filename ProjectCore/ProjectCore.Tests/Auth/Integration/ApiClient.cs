@@ -33,6 +33,10 @@ public static class ApiClientExtensions
         => c.SendJsonAsync(HttpMethod.Post, url, body, token);
     public static Task<ApiResult> PutApiAsync(this HttpClient c, string url, object? body = null, string? token = null)
         => c.SendJsonAsync(HttpMethod.Put, url, body, token);
+    public static Task<ApiResult> PatchApiAsync(this HttpClient c, string url, object? body = null, string? token = null)
+        => c.SendJsonAsync(HttpMethod.Patch, url, body, token);
+    public static Task<ApiResult> DeleteApiAsync(this HttpClient c, string url, string? token = null)
+        => c.SendJsonAsync(HttpMethod.Delete, url, null, token);
     public static Task<ApiResult> GetApiAsync(this HttpClient c, string url, string? token = null)
         => c.SendJsonAsync(HttpMethod.Get, url, null, token);
 }

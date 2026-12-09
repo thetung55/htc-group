@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { ExternalLink } from "lucide-react";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
 import { productAdmin } from "@/services/content-admin.service";
 import type { AdminProductDetail, ProductInput, Spec } from "@/types/admin-content";
-import { Checkbox, FieldLabel, FormActions, Panel } from "./admin-ui";
+import { FieldLabel, FormActions, Panel } from "./admin-ui";
 import {
   CategoryChecklist, NumberField, PublishFields, SeoFields, SpecsEditor, TextField, nn, useCategories,
 } from "./content-fields";
@@ -93,7 +92,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
         <Panel>
           <TextField id="name" label="Tên sản phẩm" required value={f.name} onChange={(v) => set("name", v)} error={errors.name} maxLength={255} />
           <TextField id="slug" label="Đường dẫn (slug)" value={f.slug} onChange={(v) => set("slug", v)} error={errors.slug}
-            hint="Để trống để tạo tự động từ tên. Đổi slug sẽ đổi URL của sản phẩm." maxLength={255} />
+            hint="Để trống để tạo tự động từ tên." maxLength={255} />
           <TextField id="shortDescription" label="Mô tả ngắn" value={f.shortDescription} onChange={(v) => set("shortDescription", v)} multiline rows={3} />
           <div>
             <FieldLabel>Nội dung chi tiết</FieldLabel>
@@ -115,14 +114,8 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
         <Panel title="Xuất bản">
           <PublishFields status={initial?.publishStatus} publish={f.publish} publishedAt={f.publishedAt}
             onPublish={(v) => set("publish", v)} onPublishedAt={(v) => set("publishedAt", v)} />
-          <Checkbox label="Hiện trên trang chủ" checked={f.showOnHome} onChange={(v) => set("showOnHome", v)} />
           <NumberField id="sortOrder" label="Thứ tự" value={f.sortOrder} onChange={(v) => set("sortOrder", v)} hint="Số nhỏ đứng trước." />
           <FormActions saving={saving} onCancel={() => router.push("/admin/products/")} submitLabel={initial ? "Lưu thay đổi" : "Tạo sản phẩm"} />
-          {initial?.publishStatus === "Published" && (
-            <a href={`/san-pham/${initial.slug}/`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs text-gold hover:text-gold-hi">
-              Xem trên web <ExternalLink className="h-3 w-3" />
-            </a>
-          )}
         </Panel>
         <Panel title="Danh mục">
           <CategoryChecklist categories={categories} value={f.categoryIds} onChange={(v) => set("categoryIds", v)} />

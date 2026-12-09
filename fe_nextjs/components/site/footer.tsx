@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Clock, Headphones, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "./logo";
 import { FacebookIcon, ZaloIcon } from "./icons";
-import { company, footerPolicyLinks, footerProductLinks, mainNav } from "@/lib/site-config";
+import { company, footerPolicyLinks, mainNav } from "@/lib/site-config";
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -25,7 +25,7 @@ export function Footer() {
 
   return (
     <footer className="mt-16 border-t-[3px] border-site-accent bg-black text-sm">
-      <div className="site-container grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4">
+      <div className="site-container grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-3">
         <Column title={company.name}>
           <ul className="space-y-3 text-site-muted">
             {contactRows.map(({ icon: Icon, label, value, href }) => (
@@ -42,13 +42,6 @@ export function Footer() {
         <Column title="Chính sách và bảo mật">
           <ul className="space-y-2">
             {footerPolicyLinks.map((l) => (
-              <li key={l.href}><Link href={l.href} className="text-site-muted hover:text-site-accent">{l.label}</Link></li>
-            ))}
-          </ul>
-        </Column>
-        <Column title="Danh mục sản phẩm">
-          <ul className="space-y-2">
-            {footerProductLinks.map((l) => (
               <li key={l.href}><Link href={l.href} className="text-site-muted hover:text-site-accent">{l.label}</Link></li>
             ))}
           </ul>

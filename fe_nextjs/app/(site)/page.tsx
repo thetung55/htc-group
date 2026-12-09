@@ -6,7 +6,7 @@ import { BannerSlider } from "@/components/site/banner-slider";
 import { Carousel } from "@/components/site/carousel";
 import { VideoGallery } from "@/components/site/video-gallery";
 import { ReasonsFader, StatsCounter } from "@/components/site/widgets";
-import { ButtonLink, MediaImage, PostCard, ProductCard, SectionTitle } from "@/components/site/ui";
+import { ButtonLink, MediaImage, PostCard, SectionTitle } from "@/components/site/ui";
 import { SearchResults } from "./search-results";
 
 type Props = { searchParams: Promise<{ s?: string | string[]; page?: string }> };
@@ -31,15 +31,12 @@ export default async function HomePage({ searchParams }: Props) {
   const s = first(sp.s);
   if (s !== undefined) return <SearchResults query={s} page={Number(sp.page) || 1} />;
 
-  const [banners, projects, categories, featured, news, videos] = await Promise.all([
+  const [banners, projects, news, videos] = await Promise.all([
     siteApi.banners(),
     siteApi.posts({ category: "du-an", pageSize: 24 }),
-    siteApi.productCategories(),
-    siteApi.featuredProducts(24),
     siteApi.posts({ category: "tin-tuc", pageSize: 12 }),
     siteApi.videos(),
   ]);
-  const shownCategories = categories.filter((c) => c.itemCount > 0);
 
   return (
     <>
@@ -53,35 +50,6 @@ export default async function HomePage({ searchParams }: Props) {
             {projects.items.map((p) => <PostCard key={p.id} post={p} variant="home" />)}
           </Carousel>
           <div className="mt-8 text-center"><ButtonLink href="/category/du-an/">Xem tất cả</ButtonLink></div>
-        </section>
-      )}
-
-      {shownCategories.length > 0 && (
-        <section className="site-container py-14">
-          <SectionTitle>Danh mục sản phẩm</SectionTitle>
-          <Carousel label="Danh mục sản phẩm">
-            {shownCategories.map((c) => (
-              <Link key={c.id} href={`/danh-muc-san-pham/${c.slug}/`} className="group block overflow-hidden rounded-lg bg-site-surface">
-                <span className="block aspect-square overflow-hidden bg-black">
-                  <MediaImage src={c.imageUrl} alt={c.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                </span>
-                <span className="block p-4 text-center">
-                  <span className="block font-bold uppercase text-site-accent">{c.name}</span>
-                  <span className="mt-1 block text-sm text-sky-400">{c.itemCount} Sản phẩm</span>
-                </span>
-              </Link>
-            ))}
-          </Carousel>
-        </section>
-      )}
-
-      {featured.length > 0 && (
-        <section className="site-container py-14">
-          <SectionTitle>Sản phẩm nổi bật</SectionTitle>
-          <Carousel rows={2} label="Sản phẩm nổi bật">
-            {featured.map((p) => <ProductCard key={p.id} product={p} withExcerpt />)}
-          </Carousel>
-          <div className="mt-8 text-center"><ButtonLink href="/san-pham/">Xem tất cả</ButtonLink></div>
         </section>
       )}
 

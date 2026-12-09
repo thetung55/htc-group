@@ -15,8 +15,8 @@ import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/err
 import { categoryAdmin } from "@/services/content-admin.service";
 import type { AdminCategory, CategoryKind, SaveCategory } from "@/types/admin-content";
 
-const TABS: { kind: CategoryKind; label: string; perm: Record<"list" | "create" | "update" | "delete", string>; publicPrefix: string }[] = [
-  { kind: "product", label: "Danh mục sản phẩm", perm: P.productCategories, publicPrefix: "/danh-muc-san-pham/" },
+const TABS: { kind: CategoryKind; label: string; perm: Record<"list" | "create" | "update" | "delete", string>; publicPrefix: string | null }[] = [
+  { kind: "product", label: "Danh mục sản phẩm", perm: P.productCategories, publicPrefix: null },
   { kind: "post", label: "Danh mục bài viết", perm: P.postCategories, publicPrefix: "/category/" },
   { kind: "download", label: "Danh mục tài liệu", perm: P.downloadCategories, publicPrefix: "/danh-muc-download/" },
 ];
@@ -100,7 +100,11 @@ function CategoryTab({ tab }: { tab: (typeof TABS)[number] }) {
               </div>
             </td>
             <td className={`${td} text-xs text-dim`}>
-              <a href={`${tab.publicPrefix}${c.slug}/`} target="_blank" rel="noopener" className="hover:text-gold">{tab.publicPrefix}{c.slug}/</a>
+              {tab.publicPrefix ? (
+                <a href={`${tab.publicPrefix}${c.slug}/`} target="_blank" rel="noopener" className="hover:text-gold">{tab.publicPrefix}{c.slug}/</a>
+              ) : (
+                <span>{c.slug}</span>
+              )}
             </td>
             <td className={`${td} text-right text-xs text-mist`}>{c.itemCount}</td>
             <td className={`${td} text-right text-xs text-mist`}>{c.sortOrder}</td>

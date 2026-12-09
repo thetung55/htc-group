@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ProductListing } from "@/components/site/product-listing";
+import { notFound } from "next/navigation";
 
-export const metadata: Metadata = { title: "Sản phẩm", alternates: { canonical: "/san-pham/" } };
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default function ProductsPage() {
-  return <ProductListing page={1} />;
+export default function RemovedProductsPage(): never {
+  notFound();
 }

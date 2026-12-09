@@ -13,10 +13,6 @@ using ProjectCore.Application.UseCases.Content.HomeMedia.Queries.GetVideos;
 using ProjectCore.Application.UseCases.Content.Posts.Commands.RegisterPostView;
 using ProjectCore.Application.UseCases.Content.Posts.Queries.GetPublicPostBySlug;
 using ProjectCore.Application.UseCases.Content.Posts.Queries.GetPublicPosts;
-using ProjectCore.Application.UseCases.Content.Products.Queries.GetFeaturedProducts;
-using ProjectCore.Application.UseCases.Content.Products.Queries.GetPublicProductBySlug;
-using ProjectCore.Application.UseCases.Content.Products.Queries.GetPublicProducts;
-using ProjectCore.Application.UseCases.Content.Products.Queries.GetRelatedProducts;
 using ProjectCore.Application.UseCases.Content.Search.Queries.SearchContent;
 using ProjectCore.Domain.Enums;
 using ProjectCore.Presentation.API.Models.Requests;
@@ -29,42 +25,9 @@ namespace ProjectCore.Presentation.API.Controllers.Public;
 
 [ApiController]
 [AllowAnonymous]
-[Route("api/public/products")]
-public sealed class PublicProductsController(IMediator mediator) : ControllerBase
-{
-    /// <summary>Products, newest first, 16 per page; optional category slug.</summary>
-    [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] string? category, [FromQuery] string? keyword,
-        [FromQuery, Range(1, int.MaxValue)] int page = 1, [FromQuery, Range(1, 100)] int pageSize = 16,
-        CancellationToken cancellationToken = default)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProductsQuery
-        {
-            CategorySlug = category, Keyword = keyword, Page = page, PageSize = pageSize,
-        }, cancellationToken)));
-
-    /// <summary>Home-page products ("Hiển thị trên trang chủ").</summary>
-    [HttpGet("featured")]
-    public async Task<IActionResult> GetFeatured([FromQuery, Range(1, 100)] int limit = 24, CancellationToken cancellationToken = default)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetFeaturedProductsQuery { Limit = limit }, cancellationToken)));
-
-    [HttpGet("{slug}")]
-    public async Task<IActionResult> GetBySlug(string slug, CancellationToken cancellationToken)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProductBySlugQuery { Slug = slug }, cancellationToken)));
-
-    /// <summary>"Sản phẩm khác": same category, max 4.</summary>
-    [HttpGet("{slug}/related")]
-    public async Task<IActionResult> GetRelated(string slug, [FromQuery, Range(1, 12)] int limit = 4, CancellationToken cancellationToken = default)
-        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetRelatedProductsQuery { Slug = slug, Limit = limit }, cancellationToken)));
-}
-
-[ApiController]
-[AllowAnonymous]
 [Route("api/public")]
 public sealed class PublicCategoriesController(IMediator mediator) : ControllerBase
 {
-    [HttpGet("product-categories")]
-    public Task<IActionResult> GetProductCategories(CancellationToken cancellationToken) => List(CategoryKind.Product, cancellationToken);
-
     [HttpGet("post-categories")]
     public Task<IActionResult> GetPostCategories(CancellationToken cancellationToken) => List(CategoryKind.Post, cancellationToken);
 
@@ -147,7 +110,7 @@ public sealed class PublicHomeController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> GetVideos(CancellationToken cancellationToken)
         => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetVideosQuery { ActiveOnly = true }, cancellationToken)));
 
-    /// <summary>Search published products and posts, 10 per page.</summary>
+    /// <summary>Search published public content, 10 per page.</summary>
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery, StringLength(200)] string? q,
         [FromQuery, Range(1, 100)] int page = 1, [FromQuery, Range(1, 50)] int pageSize = 10,

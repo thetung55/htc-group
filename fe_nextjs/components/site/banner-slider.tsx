@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Banner } from "@/types/content";
+import { isRemovedProductUrl } from "@/lib/public-product-guard";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -44,9 +45,10 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
               className="block w-full shrink-0 object-cover"
             />
           );
+          const safeLink = b.linkUrl && !isRemovedProductUrl(b.linkUrl) ? b.linkUrl : null;
           return (
             <div key={b.id} className="w-full shrink-0" aria-hidden={i !== index}>
-              {b.linkUrl ? <Link href={b.linkUrl} tabIndex={i === index ? 0 : -1}>{img}</Link> : img}
+              {safeLink ? <Link href={safeLink} tabIndex={i === index ? 0 : -1}>{img}</Link> : img}
             </div>
           );
         })}

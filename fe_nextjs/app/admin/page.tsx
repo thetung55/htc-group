@@ -25,7 +25,7 @@ const total = async (p: Promise<{ success: boolean; data: { totalCount: number }
 };
 
 const cards: Card[] = [
-  { key: "products", title: "Sản phẩm", description: "Thêm, sửa sản phẩm, ảnh, thông số và chọn sản phẩm hiện trên trang chủ.",
+  { key: "products", title: "Sản phẩm", description: "Quản lý nội bộ danh mục, thông tin, ảnh và thông số kỹ thuật sản phẩm.",
     icon: Package, href: "/admin/products/", perm: P.products.list, count: () => total(productAdmin.list({ pageSize: 1 })), countLabel: "sản phẩm" },
   { key: "posts", title: "Bài viết", description: "Dự án, thiết kế, tin tức và các trang chính sách.",
     icon: FileText, href: "/admin/posts/", perm: P.posts.list, count: () => total(postAdmin.list({ pageSize: 1 })), countLabel: "bài viết" },

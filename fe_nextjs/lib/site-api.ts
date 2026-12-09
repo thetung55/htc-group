@@ -11,8 +11,6 @@ import type {
   PostDetail,
   PostListItem,
   PostType,
-  ProductDetail,
-  ProductListItem,
   PublicDownloadFile,
   SearchResultItem,
   Video,
@@ -95,16 +93,8 @@ const emptyPage = <T,>(): PagedResult<T> => ({
 });
 
 export const siteApi = {
-  productCategories: () => getOr<Category[]>("/product-categories", []),
   postCategories: () => getOr<Category[]>("/post-categories", []),
   downloadCategories: () => getOr<Category[]>("/download-categories", []),
-
-  products: (q: { category?: string; page?: number; pageSize?: number; keyword?: string }) =>
-    getOr<PagedResult<ProductListItem>>("/products", emptyPage(), q),
-  featuredProducts: (limit = 24) => getOr<ProductListItem[]>("/products/featured", [], { limit }),
-  product: (slug: string) => get<ProductDetail>(`/products/${encodeURIComponent(slug)}`),
-  relatedProducts: (slug: string, limit = 8) =>
-    getOr<ProductListItem[]>(`/products/${encodeURIComponent(slug)}/related`, [], { limit }),
 
   posts: (q: { type?: PostType; category?: string; page?: number; pageSize?: number }) =>
     getOr<PagedResult<PostListItem>>("/posts", emptyPage(), q),

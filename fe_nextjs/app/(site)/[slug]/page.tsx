@@ -4,13 +4,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { siteApi } from "@/lib/site-api";
 import { assertSlug } from "@/lib/route-params";
+import { isRemovedProductSegment } from "@/lib/public-product-guard";
 import { SITE_URL } from "@/lib/site-config";
 import { Breadcrumb, MediaImage, RichContent, postHref } from "@/components/site/ui";
 import { PostViewCounter } from "@/components/site/post-view-counter";
 
 type Props = { params: Promise<{ slug: string }> };
 
-const getPost = cache(async (raw: string) => siteApi.post(assertSlug(raw)));
+const getPost = cache(async (raw: string) => {
+  const slug = assertSlug(raw);
+  if (isRemovedProductSegment(slug)) return null;
+  return siteApi.post(slug);
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).slug);
