@@ -190,7 +190,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
                 labelAction={
                   <RetranslateFieldButton
                     fieldLabel="Tên sản phẩm (EN)"
-                    loading={qt.translatingField === "name"}
+                    loading={qt.isFieldTranslating("name")}
                     disabled={!f.name.trim() || qt.translating}
                     onClick={() => qt.retranslateField("name")}
                   />
@@ -207,7 +207,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
                 labelAction={
                   <RetranslateFieldButton
                     fieldLabel="Mô tả ngắn (EN)"
-                    loading={qt.translatingField === "shortDescription"}
+                    loading={qt.isFieldTranslating("shortDescription")}
                     disabled={!f.shortDescription.trim() || qt.translating}
                     onClick={() => qt.retranslateField("shortDescription")}
                   />
@@ -218,7 +218,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
                   <span className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">Nội dung chi tiết (EN)</span>
                   <RetranslateFieldButton
                     fieldLabel="Nội dung chi tiết (EN)"
-                    loading={qt.translatingField === "contentHtml"}
+                    loading={qt.isFieldTranslating("contentHtml")}
                     disabled={!f.contentHtml.trim() || qt.translating}
                     onClick={() => qt.retranslateField("contentHtml")}
                   />
@@ -254,7 +254,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
                 labelAction={
                   <RetranslateFieldButton
                     fieldLabel="Tiêu đề SEO (EN)"
-                    loading={qt.translatingField === "seoTitle"}
+                    loading={qt.isFieldTranslating("seoTitle")}
                     disabled={!f.seoTitle.trim() || qt.translating}
                     onClick={() => qt.retranslateField("seoTitle")}
                   />
@@ -270,7 +270,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
                 labelAction={
                   <RetranslateFieldButton
                     fieldLabel="Mô tả SEO (EN)"
-                    loading={qt.translatingField === "seoDescription"}
+                    loading={qt.isFieldTranslating("seoDescription")}
                     disabled={!f.seoDescription.trim() || qt.translating}
                     onClick={() => qt.retranslateField("seoDescription")}
                   />

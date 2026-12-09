@@ -80,17 +80,20 @@ describe("Step 5 — Bilingual i18n routing, cache separation, metadata alternat
     expect(enDict.projects.allTypes).toBe("All Project Types");
   });
 
-  it("proxy rewrites VI public URLs to /vi/..., redirects /vi/... to root, passes /en/..., and guards /admin", () => {
+  it("proxy rewrites VI public URLs to /vi/..., redirects /vi/... with 308 (blocking open redirects), passes /en/..., and guards /admin", () => {
     expect(resolveProxyAction("/", "", false)).toEqual({ type: "rewrite", target: "/vi/" });
     expect(resolveProxyAction("/du-an/", "?type=bar", false)).toEqual({ type: "rewrite", target: "/vi/du-an/?type=bar" });
-    expect(resolveProxyAction("/vi/", "", false)).toEqual({ type: "redirect", target: "/" });
-    expect(resolveProxyAction("/vi/du-an/", "?type=bar", false)).toEqual({ type: "redirect", target: "/du-an/?type=bar" });
+    expect(resolveProxyAction("/vi/", "", false)).toEqual({ type: "redirect", target: "/", status: 308 });
+    expect(resolveProxyAction("/vi/du-an/", "?type=bar", false)).toEqual({ type: "redirect", target: "/du-an/?type=bar", status: 308 });
+    // Protocol-relative / backslash open-redirect payloads must stay strictly same-origin
+    expect(resolveProxyAction("/vi//evil.com", "", false)).toEqual({ type: "redirect", target: "/evil.com/", status: 308 });
+    expect(resolveProxyAction("/vi/\\evil.com", "", false)).toEqual({ type: "redirect", target: "/evil.com/", status: 308 });
     expect(resolveProxyAction("/en/", "", false)).toEqual({ type: "next" });
     expect(resolveProxyAction("/en/du-an/", "?type=bar", false)).toEqual({ type: "next" });
     expect(resolveProxyAction("/en/san-pham/beam/", "", false)).toEqual({ type: "next" });
 
     // Backoffice stays untouched by locale rewrite and keeps auth guard
-    expect(resolveProxyAction("/admin/", "", false)).toEqual({ type: "redirect", target: "/login/?returnUrl=%2Fadmin%2F" });
+    expect(resolveProxyAction("/admin/", "", false)).toEqual({ type: "redirect", target: "/login/?returnUrl=%2Fadmin%2F", status: 307 });
     expect(resolveProxyAction("/admin/projects/", "", true)).toEqual({ type: "next" });
     expect(resolveProxyAction("/login/", "", false)).toEqual({ type: "next" });
   });

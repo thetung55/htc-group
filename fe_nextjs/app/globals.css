@@ -134,7 +134,7 @@
   --site-header: color-mix(in srgb, var(--site-bg) 96%, #000000);
   --site-muted: color-mix(in srgb, var(--site-text) 78%, var(--site-bg));
   --site-line: color-mix(in srgb, var(--site-text) 18%, var(--site-bg));
-  --site-ink: #111111;
+  --site-ink: var(--cfg-dark-ink, #111111);
   --site-hero-glow: color-mix(in srgb, var(--site-accent) 26%, var(--site-bg));
   --site-logo-light-display: none;
   --site-logo-dark-display: inline-flex;
@@ -154,7 +154,7 @@
   --site-header: color-mix(in srgb, var(--site-bg) 97%, var(--site-text));
   --site-muted: color-mix(in srgb, var(--site-text) 70%, var(--site-bg));
   --site-line: color-mix(in srgb, var(--site-text) 14%, var(--site-bg));
-  --site-ink: #111111;
+  --site-ink: var(--cfg-light-ink, #111111);
   --site-hero-glow: color-mix(in srgb, var(--site-accent) 18%, var(--site-bg));
   --site-logo-light-display: inline-flex;
   --site-logo-dark-display: none;

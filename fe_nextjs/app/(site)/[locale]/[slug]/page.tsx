@@ -66,7 +66,7 @@ export default async function PostDetailPage({ params }: Props) {
       <article className="site-container max-w-[900px] py-10">
         <h1 className="text-[26px] font-bold leading-tight text-site-accent md:text-[32px]">{post.title}</h1>
         <div className="mt-3">
-          <PostViewCounter slug={post.slug} initial={post.viewCount} locale={locale} />
+          <PostViewCounter key={post.slug} slug={post.slug} initial={post.viewCount} locale={locale} />
         </div>
 
         {post.contentHtml ? (

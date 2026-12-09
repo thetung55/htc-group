@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 export type ProxyAction =
   | { type: "next" }
-  | { type: "redirect"; target: string }
+  | { type: "redirect"; target: string; status?: 307 | 308 }
   | { type: "rewrite"; target: string };
 
 const BACKOFFICE_AUTH_PATHS = ["/login", "/forgot-password", "/reset-password"];
@@ -16,7 +16,7 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
  * Pure routing decision used by Next.js `proxy.ts` (and tested directly in Vitest):
  * - `/admin*`: enforces `auth-token` cookie; never rewritten to `/vi`
  * - `/login*`, `/forgot-password*`, `/reset-password*`: served directly under `(backoffice)`
- * - `/vi` or `/vi/*`: redirects to canonical Vietnamese root URL without `/vi`
+ * - `/vi` or `/vi/*`: 308 permanent redirect to canonical same-origin Vietnamese root URL without `/vi`
  * - `/en` or `/en/*`: served directly under `(site)/[locale]` with `locale = "en"`
  * - All other public paths: rewritten internally to `/vi{pathname}` so `(site)/[locale]` renders `locale = "vi"`
  */
@@ -25,7 +25,7 @@ export function resolveProxyAction(pathname: string, search: string, hasAuthToke
     if (!hasAuthToken) {
       const qs = new URLSearchParams();
       qs.set("returnUrl", pathname);
-      return { type: "redirect", target: `/login/?${qs.toString()}` };
+      return { type: "redirect", target: `/login/?${qs.toString()}`, status: 307 };
     }
     return { type: "next" };
   }
@@ -35,9 +35,10 @@ export function resolveProxyAction(pathname: string, search: string, hasAuthToke
   }
 
   if (pathname === "/vi" || pathname.startsWith("/vi/")) {
-    const rest = pathname.slice(3) || "/";
-    const normalized = rest === "/" ? "/" : rest.endsWith("/") ? rest : `${rest}/`;
-    return { type: "redirect", target: `${normalized}${search}` };
+    // Strip all leading slashes/backslashes so `/vi//evil.com` or `/vi/\evil.com` can never become protocol-relative.
+    const stripped = pathname.slice(3).replace(/^[/\\]+/, "").replace(/\/+$/, "");
+    const normalized = stripped ? `/${stripped}/` : "/";
+    return { type: "redirect", target: `${normalized}${search}`, status: 308 };
   }
 
   if (pathname === "/en" || pathname.startsWith("/en/")) {
@@ -54,10 +55,22 @@ export function proxy(request: NextRequest) {
   const action = resolveProxyAction(pathname, search, hasToken);
 
   if (action.type === "redirect") {
-    return NextResponse.redirect(new URL(action.target, request.url));
+    const qIdx = action.target.indexOf("?");
+    const targetPath = qIdx >= 0 ? action.target.slice(0, qIdx) : action.target;
+    const targetQuery = qIdx >= 0 ? action.target.slice(qIdx) : "";
+    const url = request.nextUrl.clone();
+    url.pathname = targetPath.startsWith("/") ? targetPath : `/${targetPath}`;
+    url.search = targetQuery;
+    return NextResponse.redirect(url, { status: action.status ?? 307 });
   }
   if (action.type === "rewrite") {
-    return NextResponse.rewrite(new URL(action.target, request.url));
+    const qIdx = action.target.indexOf("?");
+    const targetPath = qIdx >= 0 ? action.target.slice(0, qIdx) : action.target;
+    const targetQuery = qIdx >= 0 ? action.target.slice(qIdx) : "";
+    const url = request.nextUrl.clone();
+    url.pathname = targetPath;
+    url.search = targetQuery;
+    return NextResponse.rewrite(url);
   }
   return NextResponse.next();
 }

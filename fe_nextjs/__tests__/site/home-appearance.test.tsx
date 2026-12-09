@@ -51,6 +51,7 @@ vi.mock("@/lib/site-api", () => ({
 import HomePage from "@/app/(site)/[locale]/page";
 import SiteLayout from "@/app/(site)/[locale]/layout";
 import { ThemeSwitcher } from "@/components/site/theme-switcher";
+import { Header } from "@/components/site/header";
 import { Sidebar } from "@/components/layout/sidebar";
 import { parseThemeMode, THEME_COOKIE_NAME } from "@/lib/site-theme";
 
@@ -185,6 +186,26 @@ describe("Step 4 — Homepage content (Partners & Testimonials) and Light/Dark a
     expect(darkBtn).toHaveAttribute("aria-pressed", "true");
     expect(container.querySelector(".site-theme")?.getAttribute("data-theme")).toBe("dark");
     expect(document.cookie).toContain(`${THEME_COOKIE_NAME}=dark`);
+  });
+
+  it("keeps desktop, mobile bar, and mobile menu ThemeSwitcher instances in sync", () => {
+    render(
+      <div className="site-theme" data-theme="system">
+        <Header initialTheme="system" locale="vi" />
+      </div>
+    );
+
+    // Click "Sáng" in the first rendered ThemeSwitcher (desktop/mobile bar)
+    const lightButtonsBefore = screen.getAllByRole("button", { name: "Sáng" });
+    fireEvent.click(lightButtonsBefore[0]);
+
+    // Open mobile menu overlay and verify ALL 3 ThemeSwitcher instances show "Sáng" active
+    fireEvent.click(screen.getByRole("button", { name: /Xem thêm/i }));
+    const lightButtonsAfter = screen.getAllByRole("button", { name: "Sáng" });
+    expect(lightButtonsAfter.length).toBe(3);
+    for (const btn of lightButtonsAfter) {
+      expect(btn).toHaveAttribute("aria-pressed", "true");
+    }
   });
 
   it("shows Partners, Testimonials, and Site Appearance in admin sidebar only when permitted", () => {

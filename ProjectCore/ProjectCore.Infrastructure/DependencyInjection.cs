@@ -88,7 +88,8 @@ namespace ProjectCore.Infrastructure
             services.AddSingleton<IContentTranslator>(sp =>
             {
                 var opts = sp.GetRequiredService<TranslationOptions>();
-                var client = new HttpClient { Timeout = TimeSpan.FromSeconds(opts.EffectiveTimeoutSeconds + 5) };
+                var handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(2) };
+                var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(opts.EffectiveTimeoutSeconds + 5) };
                 return new HttpContentTranslator(client, opts, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<HttpContentTranslator>>());
             });
 

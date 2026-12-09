@@ -214,7 +214,7 @@ public sealed class PreviewTranslationHandler(
 
             foreach (var expectedKey in segmentsToTranslate.Keys)
             {
-                if (!translatedSegments.TryGetValue(expectedKey, out var value) || value is null)
+                if (!translatedSegments.TryGetValue(expectedKey, out var value) || string.IsNullOrWhiteSpace(value))
                 {
                     logger.LogWarning("Translation preview returned incomplete fields. Resource={Resource} ExpectedSegments={Count}",
                         spec.Resource, segmentsToTranslate.Count);

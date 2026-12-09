@@ -49,12 +49,21 @@ public abstract class PublishableEntity : DomainEntity<Guid>
         SeoDescriptionEn = LocalizedField.Resolve(seoDescriptionEn, SeoDescriptionEn, "Mô tả SEO (EN)", 500);
     }
 
-    protected void RestorePublishingState(PublishStatus status, DateTime? publishedAt, string? seoTitle, string? seoDescription, int? legacyId)
+    protected void RestorePublishingState(
+        PublishStatus status,
+        DateTime? publishedAt,
+        string? seoTitle,
+        string? seoDescription,
+        int? legacyId,
+        string? seoTitleEn = null,
+        string? seoDescriptionEn = null)
     {
         PublishStatus = status;
         PublishedAt = publishedAt;
         SeoTitle = seoTitle;
         SeoDescription = seoDescription;
+        SeoTitleEn = seoTitleEn;
+        SeoDescriptionEn = seoDescriptionEn;
         LegacyId = legacyId;
     }
 

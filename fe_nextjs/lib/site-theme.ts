@@ -55,13 +55,26 @@ export function resolveSiteFontStack(fontFamily: string | null | undefined): str
   return matchedKey ? SUPPORTED_SITE_FONTS[matchedKey] : SUPPORTED_SITE_FONTS.Roboto;
 }
 
+function contrastingInk(hex: string): "#111111" | "#ffffff" {
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const linear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+  return luminance > 0.34 ? "#111111" : "#ffffff";
+}
+
 export function buildAppearanceStyle(appearance: SiteAppearance | null | undefined): CSSProperties {
   const cfg = appearance ?? DEFAULT_SITE_APPEARANCE;
+  const lightPrimary = safeHex(cfg.lightPrimaryColor, DEFAULT_SITE_APPEARANCE.lightPrimaryColor);
+  const darkPrimary = safeHex(cfg.darkPrimaryColor, DEFAULT_SITE_APPEARANCE.darkPrimaryColor);
   return {
-    "--cfg-light-primary": safeHex(cfg.lightPrimaryColor, DEFAULT_SITE_APPEARANCE.lightPrimaryColor),
+    "--cfg-light-primary": lightPrimary,
+    "--cfg-light-ink": contrastingInk(lightPrimary),
     "--cfg-light-bg": safeHex(cfg.lightBackgroundColor, DEFAULT_SITE_APPEARANCE.lightBackgroundColor),
     "--cfg-light-text": safeHex(cfg.lightTextColor, DEFAULT_SITE_APPEARANCE.lightTextColor),
-    "--cfg-dark-primary": safeHex(cfg.darkPrimaryColor, DEFAULT_SITE_APPEARANCE.darkPrimaryColor),
+    "--cfg-dark-primary": darkPrimary,
+    "--cfg-dark-ink": contrastingInk(darkPrimary),
     "--cfg-dark-bg": safeHex(cfg.darkBackgroundColor, DEFAULT_SITE_APPEARANCE.darkBackgroundColor),
     "--cfg-dark-text": safeHex(cfg.darkTextColor, DEFAULT_SITE_APPEARANCE.darkTextColor),
     "--site-font-family": resolveSiteFontStack(cfg.fontFamily),

@@ -283,4 +283,47 @@ describe("Admin AI quick translation fields", () => {
     expect((screen.getByLabelText("Tên thông số EN 1") as HTMLInputElement).value).toBe("Power");
     expect((screen.getByLabelText("Giá trị thông số EN 1") as HTMLInputElement).value).toBe("300W LED");
   });
+
+  it("preserves manual English edit made during an in-flight per-field re-translation", async () => {
+    const user = userEvent.setup();
+    const pending = deferred<{ success: boolean; data: { fields: Record<string, string> } }>();
+    mocks.preview.mockReturnValueOnce(pending.promise);
+
+    render(<ProjectForm initial={sampleProject} />);
+
+    await user.click(screen.getByRole("tab", { name: /Tiếng Anh/i }));
+    await user.click(screen.getByRole("button", { name: /Dịch lại Tiêu đề dự án \(EN\)/i }));
+
+    const titleEnInput = screen.getByRole("textbox", { name: /^Tiêu đề dự án \(EN\)$/i });
+    await user.clear(titleEnInput);
+    await user.type(titleEnInput, "Edited While Retranslating");
+
+    pending.resolve({
+      success: true,
+      data: { fields: { titleEn: "Late AI Result" } },
+    });
+
+    await waitFor(() => expect(mocks.preview).toHaveBeenCalledTimes(1));
+    expect((titleEnInput as HTMLInputElement).value).toBe("Edited While Retranslating");
+  });
+
+  it("suppresses toast and state updates when the form unmounts before translation completes", async () => {
+    const user = userEvent.setup();
+    const pending = deferred<{ success: boolean; data: { fields: Record<string, string> } }>();
+    mocks.preview.mockReturnValueOnce(pending.promise);
+
+    const { unmount } = render(<ProjectForm initial={sampleProject} />);
+    await user.click(screen.getByRole("button", { name: /Dịch sang tiếng Anh/i }));
+    unmount();
+
+    pending.resolve({
+      success: true,
+      data: { fields: { excerptEn: "Should not trigger toast" } },
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
 });

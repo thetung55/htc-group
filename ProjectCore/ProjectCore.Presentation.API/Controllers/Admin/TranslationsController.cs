@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Content.Translations;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Presentation.API.Models.Responses;
@@ -29,7 +29,9 @@ public sealed class PreviewTranslationRequest
 /// </summary>
 [Route("api/admin/translations")]
 [SkipPermissionCheck]
-public sealed class TranslationsController(IMediator mediator) : AdminControllerBase(mediator)
+public sealed class TranslationsController(
+    IMediator mediator,
+    ILogger<TranslationsController> logger) : AdminControllerBase(mediator)
 {
     [HttpPost("preview")]
     public async Task<IActionResult> Preview([FromBody] PreviewTranslationRequest request, CancellationToken cancellationToken)
@@ -41,6 +43,8 @@ public sealed class TranslationsController(IMediator mediator) : AdminController
             .Any(c => string.Equals(c.Value, requiredPermission, StringComparison.OrdinalIgnoreCase));
         if (!hasPermission)
         {
+            logger.LogWarning(LogEvents.AuthViolation, "Permission denied. Required={Permission} Path={Path}",
+                requiredPermission, HttpContext.Request.Path);
             return StatusCode(
                 StatusCodes.Status403Forbidden,
                 ApiResponse.FailWith(ErrorCodes.Auth.PermissionDenied, requiredPermission));

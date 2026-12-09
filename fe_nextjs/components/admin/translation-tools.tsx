@@ -37,7 +37,15 @@ export function useQuickTranslate({
   onApplied,
 }: UseQuickTranslateOptions) {
   const [busyAll, setBusyAll] = useState(false);
-  const [busyField, setBusyField] = useState<string | null>(null);
+  const [busyFields, setBusyFields] = useState<ReadonlySet<string>>(() => new Set());
+
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const latestGetPairsRef = useRef(getPairs);
   const latestApplyRef = useRef(applyFields);
@@ -55,7 +63,6 @@ export function useQuickTranslate({
   const runPreview = useCallback(
     async (
       selected: TranslationFieldPair[],
-      overwrite: boolean,
       singleFieldKey: string | null,
     ) => {
       const payload: Record<string, string> = {};
@@ -71,8 +78,15 @@ export function useQuickTranslate({
 
       if (Object.keys(payload).length === 0) return;
 
-      if (singleFieldKey) setBusyField(singleFieldKey);
-      else setBusyAll(true);
+      if (singleFieldKey) {
+        setBusyFields((prev) => {
+          const next = new Set(prev);
+          next.add(singleFieldKey);
+          return next;
+        });
+      } else {
+        setBusyAll(true);
+      }
 
       try {
         const res = await translationAdmin.preview({
@@ -80,6 +94,8 @@ export function useQuickTranslate({
           id: id ?? null,
           fields: payload,
         });
+
+        if (!mountedRef.current) return;
 
         if (!res.success) {
           toast.error(apiErrorText(res));
@@ -103,11 +119,7 @@ export function useQuickTranslate({
           if (typeof draft !== "string") continue;
 
           const live = liveByTarget.get(targetKey);
-          if (!live || live.sourceValue !== sentPair.sourceValue) {
-            discarded++;
-            continue;
-          }
-          if (!overwrite && live.targetValue.trim() !== "") {
+          if (!live || live.sourceValue !== sentPair.sourceValue || live.targetValue !== sentPair.targetValue) {
             discarded++;
             continue;
           }
@@ -120,17 +132,24 @@ export function useQuickTranslate({
           latestOnAppliedRef.current?.(accepted);
           toast.success(
             discarded > 0
-              ? "Đã điền bản nháp cho các trường chưa thay đổi nguồn"
+              ? "Đã điền bản nháp cho các trường chưa thay đổi"
               : "Đã điền bản nháp tiếng Anh — hãy kiểm tra lại trước khi lưu",
           );
         } else if (discarded > 0) {
-          toast("Đã bỏ qua bản dịch cũ vì nội dung nguồn đã thay đổi");
+          toast("Đã bỏ qua bản dịch cũ vì dữ liệu biểu mẫu đã thay đổi");
         }
       } catch (err) {
+        if (!mountedRef.current) return;
         toast.error(extractErrorMessage(err));
       } finally {
+        if (!mountedRef.current) return;
         if (singleFieldKey) {
-          setBusyField((cur) => (cur === singleFieldKey ? null : cur));
+          setBusyFields((prev) => {
+            if (!prev.has(singleFieldKey)) return prev;
+            const next = new Set(prev);
+            next.delete(singleFieldKey);
+            return next;
+          });
         } else {
           setBusyAll(false);
         }
@@ -151,7 +170,7 @@ export function useQuickTranslate({
       toast("Tất cả trường tiếng Anh đã có nội dung. Dùng nút Dịch lại ở từng trường nếu muốn dịch đè.");
       return;
     }
-    await runPreview(missing, false, null);
+    await runPreview(missing, null);
   }, [runPreview]);
 
   const retranslateFields = useCallback(
@@ -163,7 +182,7 @@ export function useQuickTranslate({
         toast.error("Chưa có nội dung tiếng Việt ở trường này để dịch");
         return;
       }
-      await runPreview(selected, true, busyTag ?? sourceKeys[0]);
+      await runPreview(selected, busyTag ?? sourceKeys[0]);
     },
     [runPreview],
   );
@@ -177,10 +196,13 @@ export function useQuickTranslate({
 
   const pairs = getPairs();
   const hasAnySource = pairs.some((p) => p.sourceValue.trim().length > 0);
+  const translatingField = busyFields.size > 0 ? Array.from(busyFields)[0] : null;
+  const isFieldTranslating = (key: string) => busyFields.has(key);
 
   return {
     translating: busyAll,
-    translatingField: busyField,
+    translatingField,
+    isFieldTranslating,
     hasAnySource,
     translateMissing,
     retranslateField,

@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       languages: {
         vi: url(localizedHref(path, "vi")),
         en: url(localizedHref(path, "en")),
+        "x-default": url(localizedHref(path, "vi")),
       },
     };
     return SUPPORTED_LOCALES.map((locale) => ({

@@ -2,16 +2,31 @@ import type { CSSProperties } from "react";
 import { Mail, Phone } from "lucide-react";
 import { FacebookIcon, ZaloIcon } from "./icons";
 import { company } from "@/lib/site-config";
-
-const buttons = [
-  { label: "Facebook", href: company.facebookUrl, color: "#00029E", icon: <FacebookIcon size={22} />, external: true, ring: false },
-  { label: "Zalo", href: company.zaloUrl, color: "#2B8CFF", icon: <ZaloIcon size={30} />, external: true, ring: false },
-  { label: `Gọi ${company.hotline.phone}`, href: `tel:${company.hotline.phone}`, color: "#DB2525", icon: <Phone size={20} />, external: false, ring: true },
-  { label: "Gửi email", href: `mailto:${company.email}`, color: "#DD8C00", icon: <Mail size={20} />, external: false, ring: false },
-];
+import type { Locale } from "@/lib/i18n";
 
 /** UI-019 — floating contact buttons, bottom right. Smaller on mobile so they cover less content. */
-export function FloatingContact() {
+export function FloatingContact({ locale = "vi" }: { locale?: Locale }) {
+  const buttons = [
+    { label: "Facebook", href: company.facebookUrl, color: "#00029E", icon: <FacebookIcon size={22} />, external: true, ring: false },
+    { label: "Zalo", href: company.zaloUrl, color: "#2B8CFF", icon: <ZaloIcon size={30} />, external: true, ring: false },
+    {
+      label: locale === "en" ? `Call ${company.hotline.phone}` : `Gọi ${company.hotline.phone}`,
+      href: `tel:${company.hotline.phone}`,
+      color: "#DB2525",
+      icon: <Phone size={20} />,
+      external: false,
+      ring: true,
+    },
+    {
+      label: locale === "en" ? "Send email" : "Gửi email",
+      href: `mailto:${company.email}`,
+      color: "#DD8C00",
+      icon: <Mail size={20} />,
+      external: false,
+      ring: false,
+    },
+  ];
+
   return (
     <div className="fixed bottom-4 right-3 z-30 flex flex-col gap-3 md:bottom-[30px] md:right-[30px] md:gap-4">
       {buttons.map((b, i) => (

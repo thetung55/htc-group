@@ -49,7 +49,7 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
     locale,
   });
 
-  if (resolved.page > 1 && projects.totalPages > 0 && resolved.page > projects.totalPages) {
+  if (resolved.page > 1 && resolved.page > projects.totalPages) {
     redirect(buildProjectListUrl({ type: resolved.type, range: resolved.range, page: 1 }, basePath));
   }
 

@@ -37,6 +37,12 @@ export function Header({
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(initialTheme);
+  const [lastInitialTheme, setLastInitialTheme] = useState<ThemeMode>(initialTheme);
+  if (initialTheme !== lastInitialTheme) {
+    setLastInitialTheme(initialTheme);
+    setTheme(initialTheme);
+  }
 
   const d = getDictionary(locale);
   const nav = getLocalizedNav(locale);
@@ -104,7 +110,7 @@ export function Header({
         </nav>
         <SearchForm locale={locale} className="w-32 xl:w-40 shrink-0" />
         <LanguageSwitcher locale={locale} />
-        <ThemeSwitcher initialTheme={initialTheme} locale={locale} compact />
+        <ThemeSwitcher initialTheme={initialTheme} value={theme} onChange={setTheme} locale={locale} compact />
         <a
           href={`tel:${company.hotline.phone}`}
           className="flex shrink-0 items-center gap-2 rounded-full bg-site-accent px-3.5 py-1.5 text-site-ink hover:bg-site-accent2"
@@ -123,7 +129,7 @@ export function Header({
           <Logo lightLogoUrl={lightLogoUrl} darkLogoUrl={darkLogoUrl} locale={locale} />
           <div className="flex items-center gap-1.5">
             <LanguageSwitcher locale={locale} />
-            <ThemeSwitcher initialTheme={initialTheme} locale={locale} compact />
+            <ThemeSwitcher initialTheme={initialTheme} value={theme} onChange={setTheme} locale={locale} compact />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -172,7 +178,7 @@ export function Header({
           </nav>
           <div className="mt-8 flex flex-col items-center gap-4">
             <LanguageSwitcher locale={locale} />
-            <ThemeSwitcher initialTheme={initialTheme} locale={locale} />
+            <ThemeSwitcher initialTheme={initialTheme} value={theme} onChange={setTheme} locale={locale} />
           </div>
         </div>
       )}

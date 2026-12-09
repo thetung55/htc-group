@@ -121,6 +121,7 @@ function AppearanceForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canEdit) return;
     const errs: Record<string, string> = {};
     const colorFields: (keyof typeof f)[] = [
       "lightPrimaryColor",

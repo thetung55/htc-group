@@ -47,7 +47,11 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
               className="block w-full shrink-0 object-cover"
             />
           );
-          const safeLink = b.linkUrl && !isRemovedProductUrl(b.linkUrl) ? localizedHref(b.linkUrl, locale) : null;
+          const trimmedLink = b.linkUrl?.trim() ?? "";
+          const safeLink =
+            trimmedLink && !trimmedLink.startsWith("//") && !isRemovedProductUrl(trimmedLink)
+              ? localizedHref(trimmedLink, locale)
+              : null;
           return (
             <div key={b.id} className="w-full shrink-0" aria-hidden={i !== index}>
               {safeLink ? <Link href={safeLink} tabIndex={i === index ? 0 : -1}>{img}</Link> : img}

@@ -18,10 +18,20 @@ public sealed class TranslationOptions
 
     public bool IsGemini => string.Equals(Provider?.Trim(), "Gemini", StringComparison.OrdinalIgnoreCase);
 
+    public bool IsOpenAi => string.IsNullOrWhiteSpace(Provider)
+        || string.Equals(Provider.Trim(), "OpenAI", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsValidHttpUrl(string? value)
+        => Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
+           && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
     public bool IsConfigured =>
-        !string.IsNullOrWhiteSpace(ApiKey)
+        (IsGemini || IsOpenAi)
+        && !string.IsNullOrWhiteSpace(ApiKey)
         && !string.IsNullOrWhiteSpace(Model)
-        && (IsGemini || !string.IsNullOrWhiteSpace(Endpoint));
+        && (IsGemini
+            ? (string.IsNullOrWhiteSpace(Endpoint) || IsValidHttpUrl(Endpoint))
+            : IsValidHttpUrl(Endpoint));
 
     public int EffectiveTimeoutSeconds => Math.Clamp(TimeoutSeconds <= 0 ? 30 : TimeoutSeconds, 1, 120);
     public int EffectiveMaxInputChars => Math.Clamp(MaxInputChars <= 0 ? 25_000 : MaxInputChars, 100, 100_000);

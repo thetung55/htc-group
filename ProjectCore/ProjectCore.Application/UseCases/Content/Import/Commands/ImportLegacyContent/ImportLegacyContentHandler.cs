@@ -186,7 +186,9 @@ public sealed partial class ImportLegacyContentHandler(
             {
                 const string projectSection = "Projects";
                 if (await projectRepository.GetByLegacyIdAsync(p.WpId, ct) is not null) { _result.Count(projectSection, false); continue; }
-                if (ContentSlugs.ReservedProjectSlugs.Contains(slug.Value) || await projectRepository.ExistsBySlugAsync(slug, null, ct))
+                if (ContentSlugs.ReservedProjectSlugs.Contains(slug.Value)
+                    || await projectRepository.IsLegacySlugReservedAsync(slug, ct)
+                    || await projectRepository.ExistsBySlugAsync(slug, null, ct))
                 {
                     _result.Warnings.Add($"{projectSection}: slug '{p.Slug}' is reserved or already used — skipped wpId {p.WpId}.");
                     _result.Count(projectSection, false);

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { NotFoundContent } from "@/components/site/not-found-content";
+import { LocalizedNotFound } from "@/components/site/localized-not-found";
 
-export const metadata: Metadata = { title: "404 – Không tìm thấy trang", robots: { index: false } };
+export const metadata: Metadata = { title: "404", robots: { index: false } };
 
 export default function SiteNotFound() {
-  return <NotFoundContent />;
+  return <LocalizedNotFound />;
 }

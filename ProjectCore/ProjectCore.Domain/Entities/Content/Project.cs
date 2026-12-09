@@ -224,8 +224,14 @@ public class Project : PublishableEntity
             SourcePostId = source.Id,
         };
         project.RestoreAuditState(source.CreatedBy, source.CreatedDate, source.UpdatedBy, source.UpdatedDate, source.Status);
-        project.RestorePublishingState(source.PublishStatus, source.PublishedAt, source.SeoTitle, source.SeoDescription, source.LegacyId);
-        project.SetSeo(source.SeoTitle, source.SeoDescription, source.SeoTitleEn, source.SeoDescriptionEn);
+        project.RestorePublishingState(
+            source.PublishStatus,
+            source.PublishedAt,
+            source.SeoTitle,
+            source.SeoDescription,
+            source.LegacyId,
+            source.SeoTitleEn,
+            source.SeoDescriptionEn);
         project.AddLegacySlug(source.Slug, source.Id);
         project.SetLegacyCategories(source.Categories.Select(c => c.CategoryId));
         return project;

@@ -315,7 +315,9 @@ var app = builder.Build();
 
 // ========== Database migration (auto, DatabaseMigration:RunOnStartup) ==========
 // Applies pending EF Core migrations before seeding / importing. Fails fast: the API cannot run on an outdated schema.
-if (builder.Configuration.GetValue("DatabaseMigration:RunOnStartup", false))
+// Skip auto-migration during read-only CLI modes (--dry-run, --verify) so they never mutate schema.
+var skipStartupMigration = migrateProjectsMode && migrateProjectsAction is MigrateProjectsMode.DryRun or MigrateProjectsMode.Verify;
+if (!skipStartupMigration && builder.Configuration.GetValue("DatabaseMigration:RunOnStartup", false))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();

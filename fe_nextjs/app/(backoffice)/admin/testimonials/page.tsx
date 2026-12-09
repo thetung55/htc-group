@@ -164,7 +164,7 @@ function TestimonialDialog({ initial, onClose, onSaved }: { initial: AdminTestim
           labelAction={
             <RetranslateFieldButton
               fieldLabel="Công ty / chức danh (EN)"
-              loading={qt.translatingField === "roleOrCompany"}
+              loading={qt.isFieldTranslating("roleOrCompany")}
               disabled={!f.roleOrCompany.trim() || qt.translating}
               onClick={() => qt.retranslateField("roleOrCompany")}
             />
@@ -187,7 +187,7 @@ function TestimonialDialog({ initial, onClose, onSaved }: { initial: AdminTestim
           labelAction={
             <RetranslateFieldButton
               fieldLabel="Nội dung nhận xét (EN)"
-              loading={qt.translatingField === "quote"}
+              loading={qt.isFieldTranslating("quote")}
               disabled={!f.quote.trim() || qt.translating}
               onClick={() => qt.retranslateField("quote")}
             />

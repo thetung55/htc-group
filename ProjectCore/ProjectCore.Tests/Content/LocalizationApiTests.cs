@@ -125,6 +125,48 @@ public sealed class LocalizationApiTests(AuthApiFactory factory)
         Assert.Equal("Dự án Ánh Sáng Độc Đáo", pDataVi.GetProperty("title").GetString());
         Assert.Equal("Tiêu đề SEO tiếng Việt", pDataVi.GetProperty("seoTitle").GetString());
 
+        // 3b. EN SEO Tier 2 (ExcerptEn -> seoDescription) and Tier 1 (SeoTitleEn/SeoDescriptionEn)
+        var tier2Put = await admin.PutAsJsonAsync($"/api/admin/projects/{projId}", new
+        {
+            title = "Dự án Ánh Sáng Độc Đáo",
+            slug = projSlug,
+            kind = "Project",
+            excerpt = "Tóm tắt tiếng Việt chưa dịch",
+            excerptEn = "English Excerpt Tier 2",
+            contentHtml = "<p>Nội dung tiếng Việt</p>",
+            projectTypeId = ptId,
+            areaSqm = 150,
+            isSticky = false,
+            publish = true,
+            seoTitle = "Tiêu đề SEO tiếng Việt",
+            seoDescription = "Mô tả SEO tiếng Việt",
+        });
+        Assert.Equal(HttpStatusCode.OK, tier2Put.StatusCode);
+        var pubTier2 = (await (await anon.GetAsync($"/api/public/projects/{projSlug}?locale=en")).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data");
+        Assert.Equal("Unique Lighting Project", pubTier2.GetProperty("seoTitle").GetString());
+        Assert.Equal("English Excerpt Tier 2", pubTier2.GetProperty("seoDescription").GetString());
+
+        var tier1Put = await admin.PutAsJsonAsync($"/api/admin/projects/{projId}", new
+        {
+            title = "Dự án Ánh Sáng Độc Đáo",
+            slug = projSlug,
+            kind = "Project",
+            excerpt = "Tóm tắt tiếng Việt chưa dịch",
+            contentHtml = "<p>Nội dung tiếng Việt</p>",
+            projectTypeId = ptId,
+            areaSqm = 150,
+            isSticky = false,
+            publish = true,
+            seoTitle = "Tiêu đề SEO tiếng Việt",
+            seoTitleEn = "Custom EN SEO Title Tier 1",
+            seoDescription = "Mô tả SEO tiếng Việt",
+            seoDescriptionEn = "Custom EN SEO Description Tier 1",
+        });
+        Assert.Equal(HttpStatusCode.OK, tier1Put.StatusCode);
+        var pubTier1 = (await (await anon.GetAsync($"/api/public/projects/{projSlug}?locale=en")).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data");
+        Assert.Equal("Custom EN SEO Title Tier 1", pubTier1.GetProperty("seoTitle").GetString());
+        Assert.Equal("Custom EN SEO Description Tier 1", pubTier1.GetProperty("seoDescription").GetString());
+
         // 4. Legacy update omitting *En fields MUST preserve existing TitleEn and ContentHtmlEn!
         var legacyUpdateJson = JsonSerializer.Serialize(new
         {

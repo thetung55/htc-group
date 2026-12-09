@@ -284,7 +284,7 @@ public sealed class TranslationPreviewTests(AuthApiFactory factory)
             Assert.Equal(3107, (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errorCode").GetInt32());
         }
 
-        // 3. Incomplete result (missing requested key) -> 502 (3108)
+        // 3. Incomplete result (missing requested key OR blank whitespace translation) -> 502 (3108)
         var missingStub = new StubContentTranslator((_, _) =>
             Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>()));
         using (var missingClient = CreateClientWithTranslator(missingStub))
@@ -295,6 +295,21 @@ public sealed class TranslationPreviewTests(AuthApiFactory factory)
             {
                 resource = "post",
                 fields = new Dictionary<string, string?> { ["title"] = "Thiếu kết quả" },
+            });
+            Assert.Equal(HttpStatusCode.BadGateway, res.StatusCode);
+            Assert.Equal(3108, (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errorCode").GetInt32());
+        }
+
+        var blankStub = new StubContentTranslator((segs, _) =>
+            Task.FromResult<IReadOnlyDictionary<string, string>>(segs.ToDictionary(kv => kv.Key, _ => "   ")));
+        using (var blankClient = CreateClientWithTranslator(blankStub))
+        {
+            var token = await LoginAsync(blankClient, AuthApiFactory.AdminUser, AuthApiFactory.AdminPassword);
+            blankClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var res = await blankClient.PostAsJsonAsync("/api/admin/translations/preview", new
+            {
+                resource = "post",
+                fields = new Dictionary<string, string?> { ["title"] = "Kết quả rỗng" },
             });
             Assert.Equal(HttpStatusCode.BadGateway, res.StatusCode);
             Assert.Equal(3108, (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errorCode").GetInt32());
@@ -340,11 +355,11 @@ public sealed class TranslationPreviewTests(AuthApiFactory factory)
         Assert.Equal("Bearer", openAiHandler.LastRequest!.Headers.Authorization?.Scheme);
         Assert.Equal("sk-test-secret", openAiHandler.LastRequest!.Headers.Authorization?.Parameter);
 
-        // Google Gemini native generateContent REST API
+        // Google Gemini native generateContent REST API (including skipping "thought": true parts)
         var geminiHandler = new RecordingHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(
-                """{"candidates":[{"content":{"parts":[{"text":"{\"title\":\"Sky Bar Design\"}"}]}}]}""",
+                """{"candidates":[{"content":{"parts":[{"thought":true,"text":"Translating to English..."},{"text":"{\"title\":\"Sky Bar Design\"}"}]}}]}""",
                 Encoding.UTF8,
                 "application/json"),
         });
@@ -364,5 +379,27 @@ public sealed class TranslationPreviewTests(AuthApiFactory factory)
         Assert.Equal("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", geminiHandler.LastRequest!.RequestUri!.ToString());
         Assert.True(geminiHandler.LastRequest.Headers.TryGetValues("x-goog-api-key", out var keyVals));
         Assert.Equal("AIza-test-secret", keyVals.Single());
+
+        // Dynamic product specs mapping (specLabel_0 / specValue_0 -> specLabelEn_0 / specValueEn_0)
+        var specStub = new StubContentTranslator((segs, _) =>
+            Task.FromResult<IReadOnlyDictionary<string, string>>(segs.ToDictionary(kv => kv.Key, kv => $"EN:{kv.Value}")));
+        using var prodClient = CreateClientWithTranslator(specStub);
+        var prodToken = await LoginAsync(prodClient, AuthApiFactory.AdminUser, AuthApiFactory.AdminPassword);
+        prodClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", prodToken);
+        var prodRes = await prodClient.PostAsJsonAsync("/api/admin/translations/preview", new
+        {
+            resource = "product",
+            fields = new Dictionary<string, string?>
+            {
+                ["name"] = "Đèn Beam 300W",
+                ["specLabel_0"] = "Công suất",
+                ["specValue_0"] = "300W LED",
+            },
+        });
+        Assert.Equal(HttpStatusCode.OK, prodRes.StatusCode);
+        var prodFields = (await prodRes.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("fields");
+        Assert.Equal("EN:Đèn Beam 300W", prodFields.GetProperty("nameEn").GetString());
+        Assert.Equal("EN:Công suất", prodFields.GetProperty("specLabelEn_0").GetString());
+        Assert.Equal("EN:300W LED", prodFields.GetProperty("specValueEn_0").GetString());
     }
 }

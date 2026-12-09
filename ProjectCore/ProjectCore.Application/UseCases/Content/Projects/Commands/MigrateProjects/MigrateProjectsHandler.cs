@@ -84,12 +84,11 @@ public sealed class MigrateProjectsHandler(
             toCreate.Add(post);
         }
 
-        result.LegacySlugLinksCount = toCreate.Count;
-        result.LegacyCategoryLinksCount = toCreate.Sum(p => p.Categories.Count);
-
         if (command.Mode == MigrateProjectsMode.DryRun)
         {
             result.CreatedCount = toCreate.Count;
+            result.LegacySlugLinksCount = toCreate.Count;
+            result.LegacyCategoryLinksCount = toCreate.Sum(p => p.Categories.Count);
             logger.LogInformation("Project migration dry-run finished. Source={Source} AlreadyMigrated={Already} ToCreate={ToCreate} Conflicts={Conflicts}",
                 result.SourceCount, result.AlreadyMigratedCount, result.CreatedCount, result.Conflicts.Count);
             return result;
@@ -107,6 +106,9 @@ public sealed class MigrateProjectsHandler(
             logger.LogInformation("Project migration apply: nothing new to migrate. Skipped={Skipped}.", result.SkippedCount);
             return result;
         }
+
+        result.LegacySlugLinksCount = toCreate.Count;
+        result.LegacyCategoryLinksCount = toCreate.Sum(p => p.Categories.Count);
 
         await unitOfWork.BeginTransactionAsync(cancellationToken);
         try
@@ -157,8 +159,11 @@ public sealed class MigrateProjectsHandler(
             Check("Slug", post.Slug.Value, project.Slug.Value);
             Check("Kind", expectedKind, project.Kind);
             Check("Title", post.Title, project.Title);
+            Check("TitleEn", post.TitleEn, project.TitleEn);
             Check("Excerpt", post.Excerpt, project.Excerpt);
+            Check("ExcerptEn", post.ExcerptEn, project.ExcerptEn);
             Check("ContentHtml", post.ContentHtml, project.ContentHtml);
+            Check("ContentHtmlEn", post.ContentHtmlEn, project.ContentHtmlEn);
             Check("CoverMediaId", post.CoverMediaId, project.CoverMediaId);
             Check("AuthorId", post.AuthorId, project.AuthorId);
             Check("LegacyId", post.LegacyId, project.LegacyId);
@@ -167,7 +172,9 @@ public sealed class MigrateProjectsHandler(
             Check("PublishStatus", post.PublishStatus, project.PublishStatus);
             Check("PublishedAt", post.PublishedAt, project.PublishedAt);
             Check("SeoTitle", post.SeoTitle, project.SeoTitle);
+            Check("SeoTitleEn", post.SeoTitleEn, project.SeoTitleEn);
             Check("SeoDescription", post.SeoDescription, project.SeoDescription);
+            Check("SeoDescriptionEn", post.SeoDescriptionEn, project.SeoDescriptionEn);
 
             var hasLegacySlug = project.LegacySlugs.Any(s => string.Equals(s.Slug.Value, post.Slug.Value, StringComparison.OrdinalIgnoreCase));
             if (!hasLegacySlug)

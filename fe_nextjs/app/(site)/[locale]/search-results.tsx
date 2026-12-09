@@ -7,7 +7,8 @@ import { Breadcrumb, EmptyState, MediaImage, postHref, projectHref } from "@/com
 /** PAGE-023 — /?s={keyword}[&page=n] or /en/?s={keyword}[&page=n]. */
 export async function SearchResults({ query, page, locale = "vi" }: { query: string; page: number; locale?: Locale }) {
   const q = query.trim().slice(0, 200);
-  const result = q ? await siteApi.search(q, Math.max(1, page), locale) : null;
+  const currentPage = Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1;
+  const result = q ? await siteApi.search(q, currentPage, locale) : null;
   const visibleItems = (result?.items ?? []).filter((it) => it.type !== "product");
   const d = getDictionary(locale);
   const homeBase = localizedHref("/", locale);
@@ -52,9 +53,9 @@ export async function SearchResults({ query, page, locale = "vi" }: { query: str
             </ul>
             {result.totalPages > 1 && (
               <nav aria-label={d.pagination.aria} className="mt-10 flex justify-center gap-3">
-                {page > 1 && <Link href={pageHref(page - 1)} className="rounded bg-site-accent px-4 py-2 text-sm text-site-ink">{d.pagination.prev}</Link>}
-                <span className="px-2 py-2 text-sm text-site-muted">{d.search.pageOf(page, result.totalPages)}</span>
-                {page < result.totalPages && <Link href={pageHref(page + 1)} className="rounded bg-site-accent px-4 py-2 text-sm text-site-ink">{d.pagination.next}</Link>}
+                {currentPage > 1 && <Link href={pageHref(currentPage - 1)} className="rounded bg-site-accent px-4 py-2 text-sm text-site-ink">{d.pagination.prev}</Link>}
+                <span className="px-2 py-2 text-sm text-site-muted">{d.search.pageOf(currentPage, result.totalPages)}</span>
+                {currentPage < result.totalPages && <Link href={pageHref(currentPage + 1)} className="rounded bg-site-accent px-4 py-2 text-sm text-site-ink">{d.pagination.next}</Link>}
               </nav>
             )}
           </>

@@ -25,10 +25,10 @@ public sealed class PostRepository(ApplicationDbContext context) : IPostReposito
         => (publishedOnly ? Full.WherePublished() : Full).FirstOrDefaultAsync(x => x.Slug == slug, cancellationToken);
 
     public Task<Post?> GetByLegacyIdAsync(int legacyId, CancellationToken cancellationToken = default)
-        => EditorialPosts.FirstOrDefaultAsync(x => x.LegacyId == legacyId, cancellationToken);
+        => context.Posts.FirstOrDefaultAsync(x => x.LegacyId == legacyId, cancellationToken);
 
     public Task<bool> ExistsBySlugAsync(Slug slug, Guid? excludeId = null, CancellationToken cancellationToken = default)
-        => EditorialPosts.AnyAsync(x => x.Slug == slug && (excludeId == null || x.Id != excludeId), cancellationToken);
+        => context.Posts.AnyAsync(x => x.Slug == slug && (excludeId == null || x.Id != excludeId), cancellationToken);
 
     public async Task<(IEnumerable<Post> Data, int TotalCount)> GetDataAsync(PostSearch search, CancellationToken cancellationToken = default)
     {

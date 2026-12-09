@@ -226,7 +226,7 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
           labelAction={
             <RetranslateFieldButton
               fieldLabel="Tên danh mục (EN)"
-              loading={qt.translatingField === "name"}
+              loading={qt.isFieldTranslating("name")}
               disabled={!f.name.trim() || qt.translating}
               onClick={() => qt.retranslateField("name")}
             />
@@ -253,7 +253,7 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
           labelAction={
             <RetranslateFieldButton
               fieldLabel="Mô tả (EN)"
-              loading={qt.translatingField === "description"}
+              loading={qt.isFieldTranslating("description")}
               disabled={!f.description.trim() || qt.translating}
               onClick={() => qt.retranslateField("description")}
             />

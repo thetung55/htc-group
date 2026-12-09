@@ -12,16 +12,21 @@ function persistThemeCookie(mode: ThemeMode) {
 
 export function ThemeSwitcher({
   initialTheme = "system",
+  value,
+  onChange,
   locale = "vi",
   compact = false,
   className = "",
 }: {
   initialTheme?: ThemeMode;
+  value?: ThemeMode;
+  onChange?: (mode: ThemeMode) => void;
   locale?: Locale;
   compact?: boolean;
   className?: string;
 }) {
-  const [mode, setMode] = useState<ThemeMode>(initialTheme);
+  const [internalMode, setInternalMode] = useState<ThemeMode>(initialTheme);
+  const mode = value ?? internalMode;
   const d = getDictionary(locale);
 
   const options: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
@@ -32,7 +37,8 @@ export function ThemeSwitcher({
 
   const select = (next: ThemeMode) => {
     if (!VALID_THEME_MODES.includes(next)) return;
-    setMode(next);
+    setInternalMode(next);
+    onChange?.(next);
     persistThemeCookie(next);
     const root = document.querySelector(".site-theme");
     if (root) root.setAttribute("data-theme", next);

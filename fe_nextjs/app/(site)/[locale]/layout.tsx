@@ -75,7 +75,7 @@ export default async function SiteLocaleLayout({ children, params }: LayoutProps
           darkLogoUrl={appearance.darkLogoUrl}
           locale={locale}
         />
-        <FloatingContact />
+        <FloatingContact locale={locale} />
       </div>
     </RootShell>
   );

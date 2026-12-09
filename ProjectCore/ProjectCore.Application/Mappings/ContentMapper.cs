@@ -71,7 +71,7 @@ public static class ContentMapper
             ? (FirstNonBlank(p.SeoTitleEn) ?? FirstNonBlank(p.TitleEn) ?? p.SeoTitle)
             : p.SeoTitle;
         var seoDescription = isEn
-            ? (FirstNonBlank(p.SeoDescriptionEn) ?? (FirstNonBlank(p.ExcerptEn) is not null ? null : p.SeoDescription))
+            ? (FirstNonBlank(p.SeoDescriptionEn) ?? FirstNonBlank(p.ExcerptEn) ?? p.SeoDescription)
             : p.SeoDescription;
 
         return new(
@@ -135,7 +135,7 @@ public static class ContentMapper
             ? (FirstNonBlank(p.SeoTitleEn) ?? FirstNonBlank(p.TitleEn) ?? p.SeoTitle)
             : p.SeoTitle;
         var seoDescription = isEn
-            ? (FirstNonBlank(p.SeoDescriptionEn) ?? (FirstNonBlank(p.ExcerptEn) is not null ? null : p.SeoDescription))
+            ? (FirstNonBlank(p.SeoDescriptionEn) ?? FirstNonBlank(p.ExcerptEn) ?? p.SeoDescription)
             : p.SeoDescription;
 
         return new(

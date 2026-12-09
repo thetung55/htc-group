@@ -165,11 +165,17 @@ public sealed class HttpContentTranslator(
                     && candidates.GetArrayLength() > 0
                     && candidates[0].TryGetProperty("content", out var content)
                     && content.TryGetProperty("parts", out var parts)
-                    && parts.ValueKind == JsonValueKind.Array
-                    && parts.GetArrayLength() > 0
-                    && parts[0].TryGetProperty("text", out var textProp))
+                    && parts.ValueKind == JsonValueKind.Array)
                 {
-                    text = textProp.GetString();
+                    var sb = new StringBuilder();
+                    foreach (var part in parts.EnumerateArray())
+                    {
+                        if (part.TryGetProperty("thought", out var thoughtProp) && thoughtProp.ValueKind == JsonValueKind.True)
+                            continue;
+                        if (part.TryGetProperty("text", out var textProp) && textProp.ValueKind == JsonValueKind.String)
+                            sb.Append(textProp.GetString());
+                    }
+                    if (sb.Length > 0) text = sb.ToString();
                 }
             }
             else

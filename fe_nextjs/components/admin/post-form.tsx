@@ -148,7 +148,7 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
                 labelAction={
                   <RetranslateFieldButton
                     fieldLabel="Tiêu đề (EN)"
-                    loading={qt.translatingField === "title"}
+                    loading={qt.isFieldTranslating("title")}
                     disabled={!f.title.trim() || qt.translating}
                     onClick={() => qt.retranslateField("title")}
                   />
@@ -166,7 +166,7 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
                 labelAction={
                   <RetranslateFieldButton
                     fieldLabel="Tóm tắt (EN)"
-                    loading={qt.translatingField === "excerpt"}
+                    loading={qt.isFieldTranslating("excerpt")}
                     disabled={!f.excerpt.trim() || qt.translating}
                     onClick={() => qt.retranslateField("excerpt")}
                   />
@@ -177,7 +177,7 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
                   <span className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">Nội dung (EN)</span>
                   <RetranslateFieldButton
                     fieldLabel="Nội dung (EN)"
-                    loading={qt.translatingField === "contentHtml"}
+                    loading={qt.isFieldTranslating("contentHtml")}
                     disabled={!f.contentHtml.trim() || qt.translating}
                     onClick={() => qt.retranslateField("contentHtml")}
                   />
@@ -202,7 +202,7 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
                 labelAction={
                   <RetranslateFieldButton
                     fieldLabel="Tiêu đề SEO (EN)"
-                    loading={qt.translatingField === "seoTitle"}
+                    loading={qt.isFieldTranslating("seoTitle")}
                     disabled={!f.seoTitle.trim() || qt.translating}
                     onClick={() => qt.retranslateField("seoTitle")}
                   />
@@ -219,7 +219,7 @@ export function PostForm({ initial, onSaved }: { initial?: AdminPostDetail; onSa
                 labelAction={
                   <RetranslateFieldButton
                     fieldLabel="Mô tả SEO (EN)"
-                    loading={qt.translatingField === "seoDescription"}
+                    loading={qt.isFieldTranslating("seoDescription")}
                     disabled={!f.seoDescription.trim() || qt.translating}
                     onClick={() => qt.retranslateField("seoDescription")}
                   />

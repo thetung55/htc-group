@@ -75,7 +75,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
         <h1 className="text-[26px] font-bold leading-tight text-site-accent md:text-[32px]">{project.title}</h1>
         <div className="mt-3">
-          <ProjectViewCounter slug={project.slug} initial={project.viewCount} locale={locale} />
+          <ProjectViewCounter key={project.slug} slug={project.slug} initial={project.viewCount} locale={locale} />
         </div>
 
         {project.contentHtml ? (
