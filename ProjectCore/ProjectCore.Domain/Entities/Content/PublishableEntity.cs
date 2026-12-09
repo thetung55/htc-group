@@ -45,6 +45,15 @@ public abstract class PublishableEntity : DomainEntity<Guid>
         SeoDescription = Clean(seoDescription, "Mô tả SEO", 500);
     }
 
+    protected void RestorePublishingState(PublishStatus status, DateTime? publishedAt, string? seoTitle, string? seoDescription, int? legacyId)
+    {
+        PublishStatus = status;
+        PublishedAt = publishedAt;
+        SeoTitle = seoTitle;
+        SeoDescription = seoDescription;
+        LegacyId = legacyId;
+    }
+
     protected static string? Clean(string? value, string field, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;

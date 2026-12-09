@@ -66,6 +66,10 @@ namespace ProjectCore.Infrastructure
             services.AddScoped<IDownloadCategoryRepository, DownloadCategoryRepository>();
             services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<IPostRepository, PostRepository>();
+            services.AddScoped<IProjectRepository, ProjectRepository>();
+            services.AddScoped<IProjectTypeRepository, ProjectTypeRepository>();
+            services.AddScoped<IProjectAreaRangeRepository, ProjectAreaRangeRepository>();
+            services.AddScoped<IProjectMigrationStore, ProjectMigrationStore>();
             services.AddScoped<IDownloadFileRepository, DownloadFileRepository>();
             services.AddScoped<IBannerRepository, BannerRepository>();
             services.AddScoped<IVideoRepository, VideoRepository>();

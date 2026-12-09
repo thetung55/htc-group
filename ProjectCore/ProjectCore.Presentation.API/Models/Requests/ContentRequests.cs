@@ -61,6 +61,60 @@ public sealed class GetPostsRequest : PagedRequest
     public bool SortDescending { get; set; } = true;
 }
 
+public sealed class GetProjectsRequest : PagedRequest
+{
+    [Display(Name = "Từ khóa")]
+    public string? Keyword { get; set; }
+    [Display(Name = "Phân loại")]
+    public ProjectKind? Kind { get; set; }
+    [Display(Name = "Loại dự án")]
+    public Guid? ProjectTypeId { get; set; }
+    [Display(Name = "Trạng thái xuất bản")]
+    public PublishStatus? PublishStatus { get; set; }
+    [Display(Name = "Sắp xếp theo")]
+    public string? SortBy { get; set; }
+    [Display(Name = "Sắp xếp giảm dần")]
+    public bool SortDescending { get; set; } = true;
+}
+
+public sealed class SaveProjectTypeRequest
+{
+    [Display(Name = "Tên loại dự án")]
+    [Required, StringLength(200)]
+    public string Name { get; set; } = default!;
+
+    [Display(Name = "Đường dẫn (slug)")]
+    [StringLength(200)]
+    public string? Slug { get; set; }
+
+    [Display(Name = "Thứ tự")]
+    public int SortOrder { get; set; }
+
+    [Display(Name = "Hiển thị trong bộ lọc")]
+    public bool IsActive { get; set; } = true;
+}
+
+public sealed class SaveProjectAreaRangeRequest
+{
+    [Display(Name = "Loại dự án")]
+    [Required]
+    public Guid ProjectTypeId { get; set; }
+
+    [Display(Name = "Diện tích tối thiểu (m²)")]
+    [Required]
+    public decimal MinSqm { get; set; }
+
+    [Display(Name = "Diện tích tối đa (m²)")]
+    [Required]
+    public decimal MaxSqm { get; set; }
+
+    [Display(Name = "Thứ tự")]
+    public int SortOrder { get; set; }
+
+    [Display(Name = "Hiển thị trong bộ lọc")]
+    public bool IsActive { get; set; } = true;
+}
+
 public sealed class SetShowOnHomeRequest
 {
     [Display(Name = "Hiển thị trang chủ")]

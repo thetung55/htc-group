@@ -782,6 +782,328 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.ToTable("ProductSpecs", (string)null);
                 });
 
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Project", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("AreaSqm")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<Guid?>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentHtml")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("CoverMediaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Excerpt")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("IsSticky")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("LegacyId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ProjectTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PublishStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SeoDescription")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("SeoTitle")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("SourcePostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("ViewCount")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoverMediaId");
+
+                    b.HasIndex("Kind");
+
+                    b.HasIndex("LegacyId")
+                        .IsUnique()
+                        .HasFilter("\"LegacyId\" IS NOT NULL");
+
+                    b.HasIndex("ProjectTypeId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("SourcePostId")
+                        .IsUnique()
+                        .HasFilter("\"SourcePostId\" IS NOT NULL");
+
+                    b.HasIndex("ProjectTypeId", "AreaSqm");
+
+                    b.HasIndex("PublishStatus", "PublishedAt");
+
+                    b.ToTable("Projects", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectAreaRange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MaxSqm")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("MinSqm")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<Guid>("ProjectTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectTypeId", "IsActive", "SortOrder");
+
+                    b.ToTable("ProjectAreaRanges", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectLegacyCategoryLink", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ProjectId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("ProjectLegacyCategoryLinks", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectLegacySlug", b =>
+                {
+                    b.Property<string>("Slug")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SourcePostId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Slug");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("ProjectLegacySlugs", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive", "SortOrder");
+
+                    b.ToTable("ProjectTypes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("a1000001-0000-4000-8000-000000000001"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Bar",
+                            Slug = "bar",
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000001-0000-4000-8000-000000000002"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Karaoke",
+                            Slug = "karaoke",
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000001-0000-4000-8000-000000000003"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Pub",
+                            Slug = "pub",
+                            SortOrder = 30,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000001-0000-4000-8000-000000000004"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Lounge",
+                            Slug = "lounge",
+                            SortOrder = 40,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000001-0000-4000-8000-000000000005"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Bar Beer",
+                            Slug = "bar-beer",
+                            SortOrder = 50,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000001-0000-4000-8000-000000000006"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Sky Bar",
+                            Slug = "sky-bar",
+                            SortOrder = 60,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000001-0000-4000-8000-000000000007"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Beer Garden",
+                            Slug = "beer-garden",
+                            SortOrder = 70,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000001-0000-4000-8000-000000000008"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Hội trường tiệc cưới",
+                            Slug = "hoi-truong-tiec-cuoi",
+                            SortOrder = 80,
+                            Status = 1
+                        });
+                });
+
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Video", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1177,6 +1499,62 @@ namespace ProjectCore.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Project", b =>
+                {
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Media", "CoverMedia")
+                        .WithMany()
+                        .HasForeignKey("CoverMediaId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ProjectCore.Domain.Entities.Content.ProjectType", "ProjectType")
+                        .WithMany()
+                        .HasForeignKey("ProjectTypeId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("CoverMedia");
+
+                    b.Navigation("ProjectType");
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectAreaRange", b =>
+                {
+                    b.HasOne("ProjectCore.Domain.Entities.Content.ProjectType", "ProjectType")
+                        .WithMany("AreaRanges")
+                        .HasForeignKey("ProjectTypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ProjectType");
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectLegacyCategoryLink", b =>
+                {
+                    b.HasOne("ProjectCore.Domain.Entities.Content.PostCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Project", null)
+                        .WithMany("LegacyCategories")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectLegacySlug", b =>
+                {
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Project", "Project")
+                        .WithMany("LegacySlugs")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Video", b =>
                 {
                     b.HasOne("ProjectCore.Domain.Entities.Content.Media", "ThumbnailMedia")
@@ -1396,6 +1774,18 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Navigation("Images");
 
                     b.Navigation("Specs");
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Project", b =>
+                {
+                    b.Navigation("LegacyCategories");
+
+                    b.Navigation("LegacySlugs");
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectType", b =>
+                {
+                    b.Navigation("AreaRanges");
                 });
 
             modelBuilder.Entity("ProjectCore.Domain.Entities.Role", b =>

@@ -23,6 +23,14 @@ public sealed class PostSearch : PublishableSearch
     public Guid? AuthorId { get; set; }
 }
 
+public sealed class ProjectSearch : PublishableSearch
+{
+    public ProjectKind? Kind { get; set; }
+    public Guid? ProjectTypeId { get; set; }
+    public decimal? MinSqm { get; set; }
+    public decimal? MaxSqm { get; set; }
+}
+
 public sealed class DownloadFileSearch : PublishableSearch
 {
 }

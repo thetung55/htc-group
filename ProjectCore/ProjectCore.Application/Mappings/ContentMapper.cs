@@ -51,6 +51,29 @@ public static class ContentMapper
         previous is null ? null : new PostLinkDto(previous.Title, previous.Slug.Value),
         next is null ? null : new PostLinkDto(next.Title, next.Slug.Value));
 
+    private static ProjectTypeRefDto? Ref(ProjectType? t)
+        => t is null ? null : new ProjectTypeRefDto(t.Id, t.Name, t.Slug.Value);
+
+    public static ProjectTypeDto ToDto(this ProjectType t, int projectCount = 0, int areaRangeCount = 0)
+        => new(t.Id, t.Name, t.Slug.Value, t.SortOrder, t.IsActive, projectCount, areaRangeCount);
+
+    public static ProjectAreaRangeDto ToDto(this ProjectAreaRange r) => new(
+        r.Id, r.ProjectTypeId, r.ProjectType?.Name ?? string.Empty, r.ProjectType?.Slug.Value ?? string.Empty,
+        r.MinSqm, r.MaxSqm, r.SortOrder, r.IsActive);
+
+    public static ProjectListItemDto ToListItem(this Project p) => new(
+        p.Id, p.Title, p.Slug.Value, p.Kind, p.Excerpt, Url(p.CoverMedia),
+        p.ProjectTypeId, Ref(p.ProjectType), p.AreaSqm,
+        p.IsSticky, p.ViewCount, p.PublishStatus, p.PublishedAt, p.UpdatedDate);
+
+    public static ProjectDetailDto ToDetail(this Project p, Project? previous = null, Project? next = null) => new(
+        p.Id, p.Title, p.Slug.Value, p.Kind, p.Excerpt, p.ContentHtml,
+        p.CoverMediaId, Url(p.CoverMedia), p.ProjectTypeId, Ref(p.ProjectType), p.AreaSqm,
+        p.IsSticky, p.ViewCount, p.AuthorId, p.PublishStatus, p.PublishedAt, p.SeoTitle, p.SeoDescription,
+        p.CreatedDate, p.UpdatedDate,
+        previous is null ? null : new ProjectLinkDto(previous.Title, previous.Slug.Value),
+        next is null ? null : new ProjectLinkDto(next.Title, next.Slug.Value));
+
     public static string? FileUrl(this DownloadFile f) => f.ExternalUrl ?? Url(f.FileMedia);
 
     public static DownloadFileDto ToDto(this DownloadFile f) => new(

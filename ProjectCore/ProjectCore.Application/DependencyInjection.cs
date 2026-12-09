@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<Common.Content.CategoryRepositories>();
         services.AddScoped<UseCases.Content.Products.ProductWriter>();
         services.AddScoped<UseCases.Content.Posts.PostWriter>();
+        services.AddScoped<UseCases.Content.Projects.ProjectWriter>();
         services.AddScoped<UseCases.Content.Downloads.DownloadFileWriter>();
 
         // Startup seed (resolved explicitly in Program.cs)

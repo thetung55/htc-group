@@ -33,6 +33,7 @@ public sealed class MediaRepository(ApplicationDbContext context) : IMediaReposi
             || await context.ProductImages.AnyAsync(x => x.MediaId == id, cancellationToken)
             || await context.ProductCategories.AnyAsync(x => x.ImageMediaId == id, cancellationToken)
             || await context.Posts.AnyAsync(x => x.CoverMediaId == id || (x.ContentHtml != null && (x.ContentHtml.Contains(url) || x.ContentHtml.Contains(legacyUrl))), cancellationToken)
+            || await context.Projects.AnyAsync(x => x.CoverMediaId == id || (x.ContentHtml != null && (x.ContentHtml.Contains(url) || x.ContentHtml.Contains(legacyUrl))), cancellationToken)
             || await context.DownloadFiles.AnyAsync(x => x.CoverMediaId == id || x.FileMediaId == id, cancellationToken)
             || await context.Banners.AnyAsync(x => x.MediaId == id, cancellationToken)
             || await context.Videos.AnyAsync(x => x.VideoMediaId == id || x.ThumbnailMediaId == id, cancellationToken);

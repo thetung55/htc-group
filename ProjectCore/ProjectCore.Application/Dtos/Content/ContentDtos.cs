@@ -43,6 +43,36 @@ public sealed record PostDetailDto(
     IReadOnlyList<CategoryRefDto> Categories, DateTime CreatedDate, DateTime? UpdatedDate,
     PostLinkDto? Previous = null, PostLinkDto? Next = null);
 
+public sealed record ProjectTypeRefDto(Guid Id, string Name, string Slug);
+
+public sealed record ProjectTypeDto(
+    Guid Id, string Name, string Slug, int SortOrder, bool IsActive, int ProjectCount, int AreaRangeCount);
+
+public sealed record ProjectAreaRangeDto(
+    Guid Id, Guid ProjectTypeId, string ProjectTypeName, string ProjectTypeSlug,
+    decimal MinSqm, decimal MaxSqm, int SortOrder, bool IsActive);
+
+public sealed record PublicProjectAreaRangeDto(Guid Id, decimal MinSqm, decimal MaxSqm, int SortOrder);
+
+public sealed record PublicProjectTypeFilterDto(
+    Guid Id, string Name, string Slug, int SortOrder, IReadOnlyList<PublicProjectAreaRangeDto> AreaRanges);
+
+public sealed record ProjectListItemDto(
+    Guid Id, string Title, string Slug, ProjectKind Kind, string? Excerpt, string? CoverUrl,
+    Guid? ProjectTypeId, ProjectTypeRefDto? ProjectType, decimal? AreaSqm,
+    bool IsSticky, long ViewCount, PublishStatus PublishStatus, DateTime? PublishedAt, DateTime? UpdatedDate);
+
+public sealed record ProjectLinkDto(string Title, string Slug);
+
+public sealed record ProjectDetailDto(
+    Guid Id, string Title, string Slug, ProjectKind Kind, string? Excerpt, string? ContentHtml,
+    Guid? CoverMediaId, string? CoverUrl, Guid? ProjectTypeId, ProjectTypeRefDto? ProjectType, decimal? AreaSqm,
+    bool IsSticky, long ViewCount, Guid? AuthorId, PublishStatus PublishStatus, DateTime? PublishedAt,
+    string? SeoTitle, string? SeoDescription, DateTime CreatedDate, DateTime? UpdatedDate,
+    ProjectLinkDto? Previous = null, ProjectLinkDto? Next = null);
+
+public sealed record ProjectLegacySlugRedirectDto(string Slug);
+
 public sealed record DownloadFileDto(
     Guid Id, string Title, string Slug, Guid? CoverMediaId, string? CoverUrl,
     Guid? FileMediaId, string? ExternalUrl, string? FileUrl, DownloadFileType FileType, long? FileSizeBytes,

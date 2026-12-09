@@ -27,6 +27,15 @@ public abstract class DomainEntity<TKey>
         UpdatedBy = userId;
         UpdatedDate = DateTime.UtcNow;
     }
+
+    protected void RestoreAuditState(Guid createdBy, DateTime createdDate, Guid? updatedBy, DateTime? updatedDate, EntityStatus status)
+    {
+        CreatedBy = createdBy;
+        CreatedDate = createdDate;
+        UpdatedBy = updatedBy;
+        UpdatedDate = updatedDate;
+        Status = status;
+    }
 }
 
 

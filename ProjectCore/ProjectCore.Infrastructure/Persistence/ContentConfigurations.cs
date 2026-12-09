@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.ValueObjects.Content;
 
 namespace ProjectCore.Infrastructure.Persistence;
@@ -164,6 +166,103 @@ public sealed class PostCategoryLinkConfiguration : IEntityTypeConfiguration<Pos
     {
         builder.ToTable("PostCategoryLinks");
         builder.HasKey(x => new { x.PostId, x.CategoryId });
+        builder.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public sealed class ProjectTypeConfiguration : BaseEntityConfiguration<ProjectType, Guid>
+{
+    private static readonly DateTime SeedDate = new(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc);
+
+    public override void Configure(EntityTypeBuilder<ProjectType> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("ProjectTypes");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.Name).HasMaxLength(ProjectType.NameMaxLength).IsRequired();
+        builder.MapSlug(x => x.Slug);
+        builder.Property(x => x.SortOrder).IsRequired();
+        builder.Property(x => x.IsActive).IsRequired();
+        builder.HasIndex(x => new { x.IsActive, x.SortOrder });
+        builder.HasMany(x => x.AreaRanges).WithOne(x => x.ProjectType).HasForeignKey(x => x.ProjectTypeId).OnDelete(DeleteBehavior.NoAction);
+        builder.Navigation(x => x.AreaRanges).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasData(ProjectType.SeededDefaults.Select(s => new
+        {
+            s.Id,
+            s.Name,
+            Slug = new Slug(s.Slug),
+            s.SortOrder,
+            IsActive = true,
+            CreatedDate = SeedDate,
+            CreatedBy = SystemAccount.Id,
+            UpdatedDate = (DateTime?)null,
+            UpdatedBy = (Guid?)null,
+            Status = EntityStatus.Active,
+        }));
+    }
+}
+
+public sealed class ProjectAreaRangeConfiguration : BaseEntityConfiguration<ProjectAreaRange, Guid>
+{
+    public override void Configure(EntityTypeBuilder<ProjectAreaRange> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("ProjectAreaRanges");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.MinSqm).HasPrecision(12, 2).IsRequired();
+        builder.Property(x => x.MaxSqm).HasPrecision(12, 2).IsRequired();
+        builder.Property(x => x.SortOrder).IsRequired();
+        builder.Property(x => x.IsActive).IsRequired();
+        builder.HasIndex(x => new { x.ProjectTypeId, x.IsActive, x.SortOrder });
+    }
+}
+
+public sealed class ProjectConfiguration : BaseEntityConfiguration<Project, Guid>
+{
+    public override void Configure(EntityTypeBuilder<Project> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("Projects");
+        builder.MapPublishable();
+        builder.Property(x => x.Title).HasMaxLength(Project.TitleMaxLength).IsRequired();
+        builder.Property(x => x.Kind).IsRequired();
+        builder.Property(x => x.Excerpt).HasMaxLength(2000);
+        builder.Property(x => x.ContentHtml);
+        builder.Property(x => x.AreaSqm).HasPrecision(12, 2);
+        builder.HasIndex(x => x.Kind);
+        builder.HasIndex(x => x.ProjectTypeId);
+        builder.HasIndex(x => new { x.ProjectTypeId, x.AreaSqm });
+        builder.HasIndex(x => x.SourcePostId).IsUnique().HasFilter("\"SourcePostId\" IS NOT NULL");
+        builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.ProjectType).WithMany().HasForeignKey(x => x.ProjectTypeId).OnDelete(DeleteBehavior.NoAction);
+        builder.Ignore(x => x.IsPublished);
+
+        builder.HasMany(x => x.LegacySlugs).WithOne(x => x.Project).HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.LegacySlugs).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasMany(x => x.LegacyCategories).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.LegacyCategories).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+public sealed class ProjectLegacySlugConfiguration : IEntityTypeConfiguration<ProjectLegacySlug>
+{
+    public void Configure(EntityTypeBuilder<ProjectLegacySlug> builder)
+    {
+        builder.ToTable("ProjectLegacySlugs");
+        builder.Property(x => x.Slug).HasConversion(ContentMapping.SlugConverter).HasMaxLength(Slug.MaxLength).IsRequired();
+        builder.HasKey(x => x.Slug);
+        builder.Property(x => x.CreatedDate).IsRequired();
+        builder.HasIndex(x => x.ProjectId);
+    }
+}
+
+public sealed class ProjectLegacyCategoryLinkConfiguration : IEntityTypeConfiguration<ProjectLegacyCategoryLink>
+{
+    public void Configure(EntityTypeBuilder<ProjectLegacyCategoryLink> builder)
+    {
+        builder.ToTable("ProjectLegacyCategoryLinks");
+        builder.HasKey(x => new { x.ProjectId, x.CategoryId });
         builder.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.NoAction);
     }
 }

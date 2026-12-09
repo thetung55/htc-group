@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
@@ -9,15 +10,18 @@ namespace ProjectCore.Application.UseCases.Content.Posts;
 
 public sealed class PostWriter(
     IPostRepository postRepository,
+    IProjectRepository projectRepository,
     IPostCategoryRepository categoryRepository,
     IMediaRepository mediaRepository,
     IHtmlSanitizer htmlSanitizer)
 {
     public async Task ApplyAsync(Post post, PostInput input, Guid userId, CancellationToken cancellationToken)
     {
-        if (!Enum.IsDefined(input.Type)) throw new DomainValidationException(ErrorCodes.Post.InvalidType);
+        if (!Enum.IsDefined(input.Type) || input.Type.IsLegacyProjectType())
+            throw new DomainValidationException(ErrorCodes.Post.InvalidType);
         var slug = ContentSlugs.Resolve(input.Slug, input.Title);
-        if (ContentSlugs.ReservedPostSlugs.Contains(slug.Value))
+        if (ContentSlugs.ReservedPostSlugs.Contains(slug.Value)
+            || await projectRepository.IsLegacySlugReservedAsync(slug, cancellationToken))
             throw new BusinessRuleException(ErrorCodes.Post.SlugReserved, slug.Value);
         if (await postRepository.ExistsBySlugAsync(slug, post.Id, cancellationToken))
             throw new SlugAlreadyExistsException(ErrorCodes.Post.SlugExists, slug.Value);

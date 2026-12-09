@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.ValueObjects.Content;
 using ProjectCore.Infrastructure.Persistence;
@@ -9,7 +10,10 @@ namespace ProjectCore.Infrastructure.Repositories.Content;
 
 public sealed class PostRepository(ApplicationDbContext context) : IPostRepository
 {
-    private IQueryable<Post> Full => context.Posts
+    private IQueryable<Post> EditorialPosts => context.Posts
+        .Where(x => x.Type != PostType.Project && x.Type != PostType.Design);
+
+    private IQueryable<Post> Full => EditorialPosts
         .Include(x => x.CoverMedia)
         .Include(x => x.Categories).ThenInclude(c => c.Category)
         .AsSplitQuery();
@@ -21,10 +25,10 @@ public sealed class PostRepository(ApplicationDbContext context) : IPostReposito
         => (publishedOnly ? Full.WherePublished() : Full).FirstOrDefaultAsync(x => x.Slug == slug, cancellationToken);
 
     public Task<Post?> GetByLegacyIdAsync(int legacyId, CancellationToken cancellationToken = default)
-        => context.Posts.FirstOrDefaultAsync(x => x.LegacyId == legacyId, cancellationToken);
+        => EditorialPosts.FirstOrDefaultAsync(x => x.LegacyId == legacyId, cancellationToken);
 
     public Task<bool> ExistsBySlugAsync(Slug slug, Guid? excludeId = null, CancellationToken cancellationToken = default)
-        => context.Posts.AnyAsync(x => x.Slug == slug && (excludeId == null || x.Id != excludeId), cancellationToken);
+        => EditorialPosts.AnyAsync(x => x.Slug == slug && (excludeId == null || x.Id != excludeId), cancellationToken);
 
     public async Task<(IEnumerable<Post> Data, int TotalCount)> GetDataAsync(PostSearch search, CancellationToken cancellationToken = default)
     {
@@ -56,7 +60,7 @@ public sealed class PostRepository(ApplicationDbContext context) : IPostReposito
     public async Task<(Post? Previous, Post? Next)> GetAdjacentAsync(Post post, CancellationToken cancellationToken = default)
     {
         if (post.PublishedAt is not { } at) return (null, null);
-        var published = context.Posts.AsNoTracking().WherePublished().Where(x => x.Id != post.Id);
+        var published = EditorialPosts.AsNoTracking().WherePublished().Where(x => x.Id != post.Id);
         var previous = await published.Where(x => x.PublishedAt < at)
             .OrderByDescending(x => x.PublishedAt).ThenBy(x => x.Id).FirstOrDefaultAsync(cancellationToken);
         var next = await published.Where(x => x.PublishedAt > at)

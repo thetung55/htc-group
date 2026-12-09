@@ -43,6 +43,7 @@ Mọi lỗi trả về cùng một dạng:
 | 2600–2699 | [Video](#video) | Video |
 | 2700–2799 | [Contact](#contact) | Liên hệ |
 | 2800–2899 | [Import](#import) | Nhập dữ liệu |
+| 2900–2999 | [Project](#project) | Dự án |
 
 ## Common
 
@@ -215,3 +216,22 @@ Nhập dữ liệu — dải 2800–2899.
 | 2801 | `ErrorCodes.Import.FolderNotFound` | Validation | 400 | Không tìm thấy thư mục dữ liệu '{0}'. |
 | 2802 | `ErrorCodes.Import.FileNotFound` | Validation | 400 | Không tìm thấy tệp dữ liệu '{0}'. |
 | 2803 | `ErrorCodes.Import.FileEmpty` | Validation | 400 | Tệp dữ liệu '{0}' rỗng. |
+
+## Project
+
+Dự án — dải 2900–2999.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 2901 | `ErrorCodes.Project.NotFound` | NotFound | 404 | Không tìm thấy dự án. |
+| 2902 | `ErrorCodes.Project.SlugExists` | Conflict | 409 | Đường dẫn '{0}' đã được dùng cho một dự án khác. |
+| 2903 | `ErrorCodes.Project.InvalidKind` | Validation | 400 | Phân loại dự án không hợp lệ. |
+| 2904 | `ErrorCodes.Project.InvalidArea` | Validation | 400 | Diện tích dự án phải là số dương. |
+| 2905 | `ErrorCodes.Project.TypeNotFound` | NotFound | 404 | Không tìm thấy loại dự án. |
+| 2906 | `ErrorCodes.Project.TypeSlugExists` | Conflict | 409 | Đường dẫn loại dự án '{0}' đã tồn tại. |
+| 2907 | `ErrorCodes.Project.TypeInUse` | BusinessRule | 400 | Không thể xóa loại dự án vì vẫn còn dự án hoặc khoảng diện tích đang liên kết. |
+| 2908 | `ErrorCodes.Project.AreaRangeNotFound` | NotFound | 404 | Không tìm thấy khoảng diện tích. |
+| 2909 | `ErrorCodes.Project.InvalidAreaRangeBounds` | Validation | 400 | Giới hạn diện tích phải là số dương. |
+| 2910 | `ErrorCodes.Project.InvalidAreaRangeOrder` | Validation | 400 | Diện tích tối thiểu phải nhỏ hơn diện tích tối đa. |
+| 2911 | `ErrorCodes.Project.InvalidFilter` | Validation | 400 | Tổ hợp bộ lọc dự án không hợp lệ. |
+| 2912 | `ErrorCodes.Project.MigrationConflict` | Conflict | 409 | Phát hiện xung đột dữ liệu khi chuyển đổi dự án. |

@@ -21,6 +21,7 @@ public sealed partial class ImportLegacyContentHandler(
     CategoryRepositories categories,
     IProductRepository productRepository,
     IPostRepository postRepository,
+    IProjectRepository projectRepository,
     IDownloadFileRepository downloadFileRepository,
     IBannerRepository bannerRepository,
     IVideoRepository videoRepository,
@@ -178,16 +179,45 @@ public sealed partial class ImportLegacyContentHandler(
         const string section = "Posts";
         foreach (var p in Read<List<LegacyPost>>("posts.json"))
         {
-            if (await postRepository.GetByLegacyIdAsync(p.WpId, ct) is not null) { _result.Count(section, false); continue; }
+            var type = Enum.TryParse<PostType>(p.Type, ignoreCase: true, out var t) ? t : PostType.Other;
             var slug = new Slug(p.Slug);
-            if (ContentSlugs.ReservedPostSlugs.Contains(slug.Value) || await postRepository.ExistsBySlugAsync(slug, null, ct))
+
+            if (type.IsLegacyProjectType())
+            {
+                const string projectSection = "Projects";
+                if (await projectRepository.GetByLegacyIdAsync(p.WpId, ct) is not null) { _result.Count(projectSection, false); continue; }
+                if (ContentSlugs.ReservedProjectSlugs.Contains(slug.Value) || await projectRepository.ExistsBySlugAsync(slug, null, ct))
+                {
+                    _result.Warnings.Add($"{projectSection}: slug '{p.Slug}' is reserved or already used — skipped wpId {p.WpId}.");
+                    _result.Count(projectSection, false);
+                    continue;
+                }
+
+                var kind = type == PostType.Design ? ProjectKind.Design : ProjectKind.Project;
+                var project = new Project(Guid.NewGuid(), p.Title, slug, kind, System, legacyId: p.WpId);
+                project.UpdateDetails(p.Title, slug, kind, p.Excerpt, htmlSanitizer.Sanitize(await RewriteHtmlAsync(p.ContentHtml, projectSection, ct)),
+                    null, null, p.IsSticky, System);
+                project.SetCover((await GetMediaAsync(p.Cover?.Url, p.Cover?.AltText, ct))?.Id);
+                project.AddLegacySlug(slug);
+                project.SetLegacyCategories(MapIds(p.CategoryWpIds, categoryMap, projectSection, p.WpId));
+                if (IsPublished(p.Status)) project.Publish(p.PublishedAt, System);
+
+                await projectRepository.AddAsync(project, ct);
+                await unitOfWork.SaveChangesAsync(ct);
+                _result.Count(projectSection, true);
+                continue;
+            }
+
+            if (await postRepository.GetByLegacyIdAsync(p.WpId, ct) is not null) { _result.Count(section, false); continue; }
+            if (ContentSlugs.ReservedPostSlugs.Contains(slug.Value)
+                || await projectRepository.IsLegacySlugReservedAsync(slug, ct)
+                || await postRepository.ExistsBySlugAsync(slug, null, ct))
             {
                 _result.Warnings.Add($"{section}: slug '{p.Slug}' is reserved or already used — skipped wpId {p.WpId}.");
                 _result.Count(section, false);
                 continue;
             }
 
-            var type = Enum.TryParse<PostType>(p.Type, ignoreCase: true, out var t) ? t : PostType.Other;
             var post = new Post(Guid.NewGuid(), p.Title, slug, type, System, legacyId: p.WpId);
             post.UpdateDetails(p.Title, slug, type, p.Excerpt, htmlSanitizer.Sanitize(await RewriteHtmlAsync(p.ContentHtml, section, ct)), p.IsSticky, System);
             post.SetCover((await GetMediaAsync(p.Cover?.Url, p.Cover?.AltText, ct))?.Id);

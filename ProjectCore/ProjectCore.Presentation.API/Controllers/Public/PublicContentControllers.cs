@@ -13,6 +13,11 @@ using ProjectCore.Application.UseCases.Content.HomeMedia.Queries.GetVideos;
 using ProjectCore.Application.UseCases.Content.Posts.Commands.RegisterPostView;
 using ProjectCore.Application.UseCases.Content.Posts.Queries.GetPublicPostBySlug;
 using ProjectCore.Application.UseCases.Content.Posts.Queries.GetPublicPosts;
+using ProjectCore.Application.UseCases.Content.Projects.Commands.RegisterProjectView;
+using ProjectCore.Application.UseCases.Content.Projects.Queries.GetProjectLegacySlugRedirect;
+using ProjectCore.Application.UseCases.Content.Projects.Queries.GetPublicProjectBySlug;
+using ProjectCore.Application.UseCases.Content.Projects.Queries.GetPublicProjectFilters;
+using ProjectCore.Application.UseCases.Content.Projects.Queries.GetPublicProjects;
 using ProjectCore.Application.UseCases.Content.Search.Queries.SearchContent;
 using ProjectCore.Domain.Enums;
 using ProjectCore.Presentation.API.Models.Requests;
@@ -64,6 +69,56 @@ public sealed class PublicPostsController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> RegisterView(string slug, CancellationToken cancellationToken)
     {
         var count = await mediator.Send(new RegisterPostViewCommand
+        {
+            Slug = slug,
+            ClientKey = ClientFingerprint.Key(HttpContext),
+        }, cancellationToken);
+        return Ok(ApiResponse<object>.Ok(new { viewCount = count }));
+    }
+}
+
+[ApiController]
+[AllowAnonymous]
+[Route("api/public/projects")]
+public sealed class PublicProjectsController(IMediator mediator) : ControllerBase
+{
+    /// <summary>Published projects, newest first, filtered by optional kind, type slug and area range ID.</summary>
+    [HttpGet]
+    public async Task<IActionResult> GetAll([FromQuery] ProjectKind? kind, [FromQuery] string? type, [FromQuery] Guid? range,
+        [FromQuery] string? keyword,
+        [FromQuery, Range(1, int.MaxValue)] int page = 1, [FromQuery, Range(1, 100)] int pageSize = 12,
+        CancellationToken cancellationToken = default)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProjectsQuery
+        {
+            Kind = kind,
+            TypeSlug = type,
+            AreaRangeId = range,
+            Keyword = keyword,
+            Page = page,
+            PageSize = pageSize,
+        }, cancellationToken)));
+
+    /// <summary>Active project types and their active area ranges for public filtering.</summary>
+    [HttpGet("filters")]
+    public async Task<IActionResult> GetFilters(CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProjectFiltersQuery(), cancellationToken)));
+
+    /// <summary>Resolves a legacy root-level "/{slug}/" to the current published project slug for 308 redirect.</summary>
+    [HttpGet("legacy-slug/{slug}")]
+    public async Task<IActionResult> GetLegacyRedirect(string slug, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetProjectLegacySlugRedirectQuery { Slug = slug }, cancellationToken)));
+
+    /// <summary>Published project detail with previous/next project.</summary>
+    [HttpGet("{slug}")]
+    public async Task<IActionResult> GetBySlug(string slug, CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetPublicProjectBySlugQuery { Slug = slug }, cancellationToken)));
+
+    /// <summary>Count a project view (once per visitor per 30 minutes); returns the view count.</summary>
+    [HttpPost("{slug}/views")]
+    [EnableRateLimiting(RateLimitPolicies.Counter)]
+    public async Task<IActionResult> RegisterView(string slug, CancellationToken cancellationToken)
+    {
+        var count = await mediator.Send(new RegisterProjectViewCommand
         {
             Slug = slug,
             ClientKey = ClientFingerprint.Key(HttpContext),
