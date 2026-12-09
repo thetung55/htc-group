@@ -149,6 +149,47 @@ export interface Video {
   sortOrder: number;
 }
 
+export interface Partner {
+  id: string;
+  name: string;
+  logoMediaId: string;
+  logoUrl: string | null;
+  websiteUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface Testimonial {
+  id: string;
+  authorName: string;
+  roleOrCompany: string | null;
+  avatarMediaId: string | null;
+  avatarUrl: string | null;
+  quote: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface HomeContentData {
+  partners: Partner[];
+  testimonials: Testimonial[];
+}
+
+export interface SiteAppearance {
+  lightLogoMediaId: string | null;
+  lightLogoUrl: string | null;
+  darkLogoMediaId: string | null;
+  darkLogoUrl: string | null;
+  fontFamily: string;
+  lightPrimaryColor: string;
+  lightBackgroundColor: string;
+  lightTextColor: string;
+  darkPrimaryColor: string;
+  darkBackgroundColor: string;
+  darkTextColor: string;
+  supportedFonts: string[];
+}
+
 export interface SearchResultItem {
   type: "product" | "post" | "project";
   title: string;

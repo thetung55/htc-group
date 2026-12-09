@@ -55,7 +55,7 @@ export function VideoGallery({ videos }: { videos: Video[] }) {
                 </span>
               </span>
             </span>
-            <span className="mt-3 block text-sm font-medium uppercase text-white group-hover:text-site-accent">{v.title}</span>
+            <span className="mt-3 block text-sm font-medium uppercase text-site-text group-hover:text-site-accent">{v.title}</span>
           </button>
         ))}
       </Carousel>

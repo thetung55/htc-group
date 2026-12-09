@@ -25,7 +25,7 @@ export function MediaImage({ src, alt, className = "", eager = false }: {
 /** UI-004 replacement: page title band (the original per-page banner photos were not exported). */
 export function PageHero({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="border-b border-site-line bg-[radial-gradient(ellipse_at_top,#3a2a00_0%,#050505_70%)]">
+    <div className="border-b border-site-line site-hero-bg">
       <div className="site-container py-12 text-center md:py-16">
         <h1 className="text-3xl font-bold uppercase text-site-accent md:text-4xl">{title}</h1>
         {subtitle && <p className="mt-3 text-site-muted">{subtitle}</p>}
@@ -51,7 +51,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
             {c.href && i < all.length - 1 ? (
               <Link href={c.href} className="hover:text-site-accent">{c.label}</Link>
             ) : (
-              <span className={i === all.length - 1 ? "text-white" : ""} aria-current={i === all.length - 1 ? "page" : undefined}>
+              <span className={i === all.length - 1 ? "text-site-text" : ""} aria-current={i === all.length - 1 ? "page" : undefined}>
                 {c.label}
               </span>
             )}
@@ -76,7 +76,7 @@ export function ButtonLink({ href, children, variant = "primary", className = ""
   const style =
     variant === "primary"
       ? "bg-site-accent2 text-site-ink hover:bg-site-accent"
-      : "bg-white text-site-accent hover:bg-site-accent hover:text-site-ink";
+      : "border border-site-accent bg-site-bg text-site-accent hover:bg-site-accent hover:text-site-ink";
   return (
     <Link href={href} className={`inline-block rounded-[7px] px-5 py-3 text-center text-sm font-medium transition-colors ${style} ${className}`}>
       {children}
@@ -92,7 +92,7 @@ export function ProjectCard({ project, variant = "grid" }: { project: ProjectLis
   const href = projectHref(project.slug);
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-site-line bg-site-surface">
-      <Link href={href} className="block aspect-square overflow-hidden bg-black">
+      <Link href={href} className="block aspect-square overflow-hidden bg-site-bg">
         <MediaImage src={project.coverUrl} alt={project.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
       </Link>
       <div className="flex flex-1 flex-col p-4">
@@ -108,7 +108,7 @@ export function ProjectCard({ project, variant = "grid" }: { project: ProjectLis
             )}
           </div>
         )}
-        <h3 className="text-base font-medium leading-snug text-white">
+        <h3 className="text-base font-medium leading-snug text-site-text">
           <Link href={href} className="hover:text-site-accent">{project.title}</Link>
         </h3>
         {variant === "home" && project.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{project.excerpt}</p>}
@@ -128,11 +128,11 @@ export function PostCard({ post, variant }: { post: PostListItem; variant: "home
   if (variant === "list") {
     return (
       <article className="flex gap-4 border-b border-site-line pb-4">
-        <Link href={href} className="block w-36 shrink-0 overflow-hidden rounded bg-black sm:w-48">
+        <Link href={href} className="block w-36 shrink-0 overflow-hidden rounded bg-site-surface sm:w-48">
           <MediaImage src={post.coverUrl} alt={post.title} className="aspect-[4/3] h-full w-full object-cover" />
         </Link>
         <div>
-          <h3 className="text-base font-medium uppercase leading-snug text-white">
+          <h3 className="text-base font-medium uppercase leading-snug text-site-text">
             <Link href={href} className="hover:text-site-accent">{post.title}</Link>
           </h3>
           {post.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{post.excerpt}</p>}
@@ -141,12 +141,12 @@ export function PostCard({ post, variant }: { post: PostListItem; variant: "home
     );
   }
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-lg bg-site-surface">
-      <Link href={href} className="block aspect-square overflow-hidden bg-black">
+    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-site-line bg-site-surface">
+      <Link href={href} className="block aspect-square overflow-hidden bg-site-bg">
         <MediaImage src={post.coverUrl} alt={post.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
       </Link>
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-base font-medium leading-snug text-white">
+        <h3 className="text-base font-medium leading-snug text-site-text">
           <Link href={href} className="hover:text-site-accent">{post.title}</Link>
         </h3>
         {variant === "home" && post.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{post.excerpt}</p>}
@@ -175,11 +175,11 @@ export function CategorySidebar({ title, categories, activeSlug, hrefFor, allHre
         href={href}
         aria-current={active ? "page" : undefined}
         className={`flex items-center justify-between border-b border-site-line px-3 py-3 text-sm transition-colors ${
-          active ? "bg-site-accent text-white" : "text-white hover:text-site-accent"
+          active ? "bg-site-accent text-site-ink font-medium" : "text-site-text hover:text-site-accent"
         }`}
       >
         <span>{label}</span>
-        {count !== undefined && <span className={active ? "text-white" : "text-site-muted"}>({count})</span>}
+        {count !== undefined && <span className={active ? "text-site-ink/80" : "text-site-muted"}>({count})</span>}
       </Link>
     </li>
   );
@@ -229,7 +229,7 @@ export function Pagination({ base, page, totalPages, query = "" }: {
 export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="py-16 text-center">
-      <p className="text-lg text-white">{title}</p>
+      <p className="text-lg text-site-text">{title}</p>
       {children && <div className="mt-3 text-site-muted">{children}</div>}
     </div>
   );

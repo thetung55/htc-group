@@ -30,12 +30,12 @@ export async function SearchResults({ query, page }: { query: string; page: numb
                 const href = isProject ? projectHref(it.slug) : postHref(it.slug);
                 return (
                   <li key={`${it.type}-${it.slug}`} className="flex gap-4 border-b border-site-line pb-6">
-                    <Link href={href} className="block w-28 shrink-0 overflow-hidden rounded bg-black sm:w-40">
+                    <Link href={href} className="block w-28 shrink-0 overflow-hidden rounded bg-site-surface sm:w-40">
                       <MediaImage src={it.coverUrl} alt={it.title} className="aspect-square h-full w-full object-cover" />
                     </Link>
                     <div className="min-w-0">
                       <p className="text-xs uppercase text-site-muted">{isProject ? "Dự án" : "Bài viết"}</p>
-                      <h2 className="mt-1 text-lg font-medium text-white">
+                      <h2 className="mt-1 text-lg font-medium text-site-text">
                         <Link href={href} className="hover:text-site-accent">{it.title}</Link>
                       </h2>
                       {it.excerpt && <p className="mt-2 line-clamp-3 text-sm text-site-muted">{it.excerpt}</p>}

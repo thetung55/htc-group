@@ -30,7 +30,7 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Banner"
-      className="relative overflow-hidden bg-black"
+      className="relative overflow-hidden bg-site-surface"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >

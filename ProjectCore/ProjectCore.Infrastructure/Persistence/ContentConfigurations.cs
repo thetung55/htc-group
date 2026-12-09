@@ -321,6 +321,54 @@ public sealed class VideoConfiguration : BaseEntityConfiguration<Video, Guid>
     }
 }
 
+public sealed class PartnerConfiguration : BaseEntityConfiguration<Partner, Guid>
+{
+    public override void Configure(EntityTypeBuilder<Partner> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("Partners");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.Name).HasMaxLength(Partner.NameMaxLength).IsRequired();
+        builder.Property(x => x.WebsiteUrl).HasMaxLength(1000);
+        builder.HasIndex(x => new { x.IsActive, x.SortOrder });
+        builder.HasOne(x => x.LogoMedia).WithMany().HasForeignKey(x => x.LogoMediaId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public sealed class TestimonialConfiguration : BaseEntityConfiguration<Testimonial, Guid>
+{
+    public override void Configure(EntityTypeBuilder<Testimonial> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("Testimonials");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.AuthorName).HasMaxLength(Testimonial.AuthorNameMaxLength).IsRequired();
+        builder.Property(x => x.RoleOrCompany).HasMaxLength(Testimonial.RoleMaxLength);
+        builder.Property(x => x.Quote).HasMaxLength(Testimonial.QuoteMaxLength).IsRequired();
+        builder.HasIndex(x => new { x.IsActive, x.SortOrder });
+        builder.HasOne(x => x.AvatarMedia).WithMany().HasForeignKey(x => x.AvatarMediaId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public sealed class SiteAppearanceConfiguration : BaseEntityConfiguration<SiteAppearance, Guid>
+{
+    public override void Configure(EntityTypeBuilder<SiteAppearance> builder)
+    {
+        base.Configure(builder);
+        builder.ToTable("SiteAppearances");
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.FontFamily).HasMaxLength(80).IsRequired();
+        builder.Property(x => x.LightPrimaryColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.LightBackgroundColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.LightTextColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.DarkPrimaryColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.DarkBackgroundColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.DarkTextColor).HasMaxLength(16).IsRequired();
+        builder.HasOne(x => x.LightLogoMedia).WithMany().HasForeignKey(x => x.LightLogoMediaId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.DarkLogoMedia).WithMany().HasForeignKey(x => x.DarkLogoMediaId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
 public sealed class ContactMessageConfiguration : BaseEntityConfiguration<ContactMessage, Guid>
 {
     public override void Configure(EntityTypeBuilder<ContactMessage> builder)

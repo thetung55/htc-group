@@ -109,6 +109,25 @@ public static class SuccessMessages
         public const string Deleted = "Đã xóa video.";
     }
 
+    public static class Partner
+    {
+        public const string Created = "Đã thêm đối tác.";
+        public const string Updated = "Đã cập nhật đối tác.";
+        public const string Deleted = "Đã xóa đối tác.";
+    }
+
+    public static class Testimonial
+    {
+        public const string Created = "Đã thêm nhận xét khách hàng.";
+        public const string Updated = "Đã cập nhật nhận xét khách hàng.";
+        public const string Deleted = "Đã xóa nhận xét khách hàng.";
+    }
+
+    public static class SiteAppearance
+    {
+        public const string Updated = "Đã lưu cấu hình giao diện.";
+    }
+
     public static class Contact
     {
         public const string Submitted = "Cảm ơn bạn đã liên hệ. Chúng tôi sẽ phản hồi sớm nhất.";

@@ -420,6 +420,53 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.ToTable("Media", (string)null);
                 });
 
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Partner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("LogoMediaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WebsiteUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LogoMediaId");
+
+                    b.HasIndex("IsActive", "SortOrder");
+
+                    b.ToTable("Partners", (string)null);
+                });
+
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Post", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1104,6 +1151,128 @@ namespace ProjectCore.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.SiteAppearance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DarkBackgroundColor")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid?>("DarkLogoMediaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DarkPrimaryColor")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("DarkTextColor")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("FontFamily")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("LightBackgroundColor")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid?>("LightLogoMediaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LightPrimaryColor")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("LightTextColor")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DarkLogoMediaId");
+
+                    b.HasIndex("LightLogoMediaId");
+
+                    b.ToTable("SiteAppearances", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Testimonial", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid?>("AvatarMediaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Quote")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("RoleOrCompany")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AvatarMediaId");
+
+                    b.HasIndex("IsActive", "SortOrder");
+
+                    b.ToTable("Testimonials", (string)null);
+                });
+
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Video", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1396,6 +1565,17 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Partner", b =>
+                {
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Media", "LogoMedia")
+                        .WithMany()
+                        .HasForeignKey("LogoMediaId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("LogoMedia");
+                });
+
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Post", b =>
                 {
                     b.HasOne("ProjectCore.Domain.Entities.Content.Media", "CoverMedia")
@@ -1553,6 +1733,33 @@ namespace ProjectCore.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.SiteAppearance", b =>
+                {
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Media", "DarkLogoMedia")
+                        .WithMany()
+                        .HasForeignKey("DarkLogoMediaId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Media", "LightLogoMedia")
+                        .WithMany()
+                        .HasForeignKey("LightLogoMediaId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("DarkLogoMedia");
+
+                    b.Navigation("LightLogoMedia");
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Testimonial", b =>
+                {
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Media", "AvatarMedia")
+                        .WithMany()
+                        .HasForeignKey("AvatarMediaId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("AvatarMedia");
                 });
 
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Video", b =>

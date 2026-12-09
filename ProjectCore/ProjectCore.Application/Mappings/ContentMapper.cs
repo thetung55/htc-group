@@ -91,6 +91,26 @@ public static class ContentMapper
     public static VideoDto ToDto(this Video v)
         => new(v.Id, v.Title, v.VideoMediaId, Url(v.VideoMedia), v.ThumbnailMediaId, Url(v.ThumbnailMedia), v.SortOrder, v.IsActive);
 
+    public static PartnerDto ToDto(this Partner p)
+        => new(p.Id, p.Name, p.LogoMediaId, Url(p.LogoMedia), p.WebsiteUrl, p.SortOrder, p.IsActive);
+
+    public static TestimonialDto ToDto(this Testimonial t)
+        => new(t.Id, t.AuthorName, t.RoleOrCompany, t.AvatarMediaId, Url(t.AvatarMedia), t.Quote, t.SortOrder, t.IsActive);
+
+    public static SiteAppearanceDto ToDto(this SiteAppearance? a) => new(
+        a?.LightLogoMediaId,
+        Url(a?.LightLogoMedia),
+        a?.DarkLogoMediaId,
+        Url(a?.DarkLogoMedia),
+        a?.FontFamily ?? SiteAppearance.DefaultFontFamily,
+        a?.LightPrimaryColor ?? SiteAppearance.DefaultLightPrimaryColor,
+        a?.LightBackgroundColor ?? SiteAppearance.DefaultLightBackgroundColor,
+        a?.LightTextColor ?? SiteAppearance.DefaultLightTextColor,
+        a?.DarkPrimaryColor ?? SiteAppearance.DefaultDarkPrimaryColor,
+        a?.DarkBackgroundColor ?? SiteAppearance.DefaultDarkBackgroundColor,
+        a?.DarkTextColor ?? SiteAppearance.DefaultDarkTextColor,
+        SiteAppearance.SupportedFonts);
+
     public static ContactMessageDto ToDto(this ContactMessage m) => new(
         m.Id, m.FullName, m.Email, m.Phone, m.Company, m.Message, m.MessageStatus, m.SourcePage,
         m.CreatedDate, m.UpdatedDate, m.UpdatedBy);

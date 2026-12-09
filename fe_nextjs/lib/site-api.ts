@@ -8,6 +8,7 @@ import type { ApiResponse, PagedResult } from "@/types/api";
 import type {
   Banner,
   Category,
+  HomeContentData,
   PostDetail,
   PostListItem,
   PostType,
@@ -17,8 +18,10 @@ import type {
   PublicDownloadFile,
   PublicProjectTypeFilter,
   SearchResultItem,
+  SiteAppearance,
   Video,
 } from "@/types/content";
+import { DEFAULT_SITE_APPEARANCE } from "@/lib/site-theme";
 
 const SERVER_API_URL =
   normalizeBaseUrl(process.env.API_URL) ||
@@ -115,6 +118,8 @@ export const siteApi = {
 
   banners: () => getOr<Banner[]>("/banners", []),
   videos: () => getOr<Video[]>("/videos", []),
+  homeContent: () => getOr<HomeContentData>("/home-content", { partners: [], testimonials: [] }),
+  siteAppearance: () => getOr<SiteAppearance>("/site-appearance", DEFAULT_SITE_APPEARANCE),
 
   search: (q: string, page = 1) =>
     getOr<PagedResult<SearchResultItem>>("/search", emptyPage(), { q, page, pageSize: 10 }),

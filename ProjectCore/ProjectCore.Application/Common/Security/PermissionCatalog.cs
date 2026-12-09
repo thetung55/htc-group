@@ -27,6 +27,9 @@ public static class PermissionCatalog
         new("Media", "Thư viện media", ContentGroup, 70),
         new("Banners", "Banner trang chủ", ContentGroup, 80),
         new("Videos", "Video trang chủ", ContentGroup, 90),
+        new("Partners", "Đối tác", ContentGroup, 92),
+        new("Testimonials", "Nhận xét khách hàng", ContentGroup, 94),
+        new("SiteAppearance", "Cấu hình giao diện", ContentGroup, 96),
         new("ContactMessages", "Tin nhắn liên hệ", ContactGroup, 100),
         new("Users", "Người dùng", SystemGroup, 110),
         new("Roles", "Vai trò", SystemGroup, 120),
@@ -37,6 +40,7 @@ public static class PermissionCatalog
     private static readonly (string Action, string Name)[] Actions =
     [
         ("GetAll", "Xem danh sách"),
+        ("Get", "Xem cấu hình"),
         ("GetById", "Xem chi tiết"),
         ("Create", "Thêm mới"),
         ("Upload", "Tải tệp lên"),
@@ -70,6 +74,11 @@ public static class PermissionCatalog
         ["Banners.Update"] = ["Media.GetAll", "Media.Upload"],
         ["Videos.Create"] = ["Media.GetAll", "Media.Upload"],
         ["Videos.Update"] = ["Media.GetAll", "Media.Upload"],
+        ["Partners.Create"] = ["Media.GetAll", "Media.Upload"],
+        ["Partners.Update"] = ["Media.GetAll", "Media.Upload"],
+        ["Testimonials.Create"] = ["Media.GetAll", "Media.Upload"],
+        ["Testimonials.Update"] = ["Media.GetAll", "Media.Upload"],
+        ["SiteAppearance.Update"] = ["SiteAppearance.Get", "Media.GetAll", "Media.Upload"],
         // Role / user administration.
         ["Users.SetRoles"] = ["Users.GetRoles", "Roles.GetAll"],
         ["Roles.Create"] = ["Permissions.GetAll"],

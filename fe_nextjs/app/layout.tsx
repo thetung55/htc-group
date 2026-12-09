@@ -1,5 +1,15 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans, JetBrains_Mono, Roboto } from "next/font/google";
+import {
+  Be_Vietnam_Pro,
+  Cormorant_Garamond,
+  DM_Sans,
+  Inter,
+  JetBrains_Mono,
+  Montserrat,
+  Noto_Sans,
+  Plus_Jakarta_Sans,
+  Roboto,
+} from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 import { company, SITE_URL } from "@/lib/site-config";
@@ -23,12 +33,51 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500", "700"],
 });
 
-// Public site font (06-design-system: Roboto)
+// Supported Vietnamese-capable public site fonts (Step 4)
 const roboto = Roboto({
   variable: "--font-roboto",
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "700"],
 });
+
+const beVietnamPro = Be_Vietnam_Pro({
+  variable: "--font-be-vietnam-pro",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const notoSans = Noto_Sans({
+  variable: "--font-noto-sans",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta-sans",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const siteFontVariables = [
+  roboto.variable,
+  beVietnamPro.variable,
+  inter.variable,
+  notoSans.variable,
+  montserrat.variable,
+  plusJakartaSans.variable,
+].join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -44,7 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${roboto.variable} ${cormorant.variable} ${dmSans.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${siteFontVariables} ${cormorant.variable} ${dmSans.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}

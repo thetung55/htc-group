@@ -8,6 +8,7 @@ using ProjectCore.Application.UseCases.Content.Categories.Queries.GetCategories;
 using ProjectCore.Application.UseCases.Content.ContactMessages.Commands.SubmitContactMessage;
 using ProjectCore.Application.UseCases.Content.Downloads.Commands.RegisterDownload;
 using ProjectCore.Application.UseCases.Content.Downloads.Queries.GetPublicDownloadFiles;
+using ProjectCore.Application.UseCases.Content.HomeContent;
 using ProjectCore.Application.UseCases.Content.HomeMedia.Queries.GetBanners;
 using ProjectCore.Application.UseCases.Content.HomeMedia.Queries.GetVideos;
 using ProjectCore.Application.UseCases.Content.Posts.Commands.RegisterPostView;
@@ -164,6 +165,14 @@ public sealed class PublicHomeController(IMediator mediator) : ControllerBase
     [HttpGet("videos")]
     public async Task<IActionResult> GetVideos(CancellationToken cancellationToken)
         => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetVideosQuery { ActiveOnly = true }, cancellationToken)));
+
+    [HttpGet("home-content")]
+    public async Task<IActionResult> GetHomeContent(CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetHomeContentQuery(), cancellationToken)));
+
+    [HttpGet("site-appearance")]
+    public async Task<IActionResult> GetSiteAppearance(CancellationToken cancellationToken)
+        => Ok(ApiResponse<object>.Ok(await mediator.Send(new GetSiteAppearanceQuery(), cancellationToken)));
 
     /// <summary>Search published public content, 10 per page.</summary>
     [HttpGet("search")]

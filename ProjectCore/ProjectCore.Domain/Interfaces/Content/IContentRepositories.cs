@@ -98,6 +98,28 @@ public interface IVideoRepository
     void Remove(Video video);
 }
 
+public interface IPartnerRepository
+{
+    Task<Partner?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Partner>> GetAllAsync(bool activeOnly, CancellationToken cancellationToken = default);
+    Task AddAsync(Partner partner, CancellationToken cancellationToken = default);
+    void Remove(Partner partner);
+}
+
+public interface ITestimonialRepository
+{
+    Task<Testimonial?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Testimonial>> GetAllAsync(bool activeOnly, CancellationToken cancellationToken = default);
+    Task AddAsync(Testimonial testimonial, CancellationToken cancellationToken = default);
+    void Remove(Testimonial testimonial);
+}
+
+public interface ISiteAppearanceRepository
+{
+    Task<SiteAppearance?> GetAsync(CancellationToken cancellationToken = default);
+    Task AddAsync(SiteAppearance appearance, CancellationToken cancellationToken = default);
+}
+
 public interface IContactMessageRepository
 {
     Task<ContactMessage?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);

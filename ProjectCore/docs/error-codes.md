@@ -44,6 +44,7 @@ Mọi lỗi trả về cùng một dạng:
 | 2700–2799 | [Contact](#contact) | Liên hệ |
 | 2800–2899 | [Import](#import) | Nhập dữ liệu |
 | 2900–2999 | [Project](#project) | Dự án |
+| 3000–3099 | [HomeContent](#homecontent) | Trang chủ & Giao diện |
 
 ## Common
 
@@ -235,3 +236,15 @@ Dự án — dải 2900–2999.
 | 2910 | `ErrorCodes.Project.InvalidAreaRangeOrder` | Validation | 400 | Diện tích tối thiểu phải nhỏ hơn diện tích tối đa. |
 | 2911 | `ErrorCodes.Project.InvalidFilter` | Validation | 400 | Tổ hợp bộ lọc dự án không hợp lệ. |
 | 2912 | `ErrorCodes.Project.MigrationConflict` | Conflict | 409 | Phát hiện xung đột dữ liệu khi chuyển đổi dự án. |
+
+## HomeContent
+
+Trang chủ & Giao diện — dải 3000–3099.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 3001 | `ErrorCodes.HomeContent.PartnerNotFound` | NotFound | 404 | Không tìm thấy đối tác. |
+| 3002 | `ErrorCodes.HomeContent.InvalidPartnerWebsite` | Validation | 400 | Liên kết website đối tác không hợp lệ (chỉ chấp nhận http:// hoặc https://). |
+| 3003 | `ErrorCodes.HomeContent.TestimonialNotFound` | NotFound | 404 | Không tìm thấy nhận xét khách hàng. |
+| 3004 | `ErrorCodes.HomeContent.InvalidColorHex` | Validation | 400 | Mã màu '{0}' không hợp lệ (cần định dạng #RRGGBB). |
+| 3005 | `ErrorCodes.HomeContent.UnsupportedFont` | Validation | 400 | Phông chữ '{0}' không nằm trong danh sách được hỗ trợ. |

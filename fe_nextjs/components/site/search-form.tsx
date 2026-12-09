@@ -17,9 +17,9 @@ export function SearchForm({ defaultValue = "", className = "", autoFocus = fals
         required
         maxLength={200}
         autoFocus={autoFocus}
-        className="w-full rounded-full border border-white/70 bg-transparent py-2 pl-4 pr-10 text-sm text-white placeholder:text-site-muted focus:border-site-accent focus:outline-none"
+        className="w-full rounded-full border border-site-line bg-site-surface/60 py-2 pl-4 pr-10 text-sm text-site-text placeholder:text-site-muted focus:border-site-accent focus:outline-none"
       />
-      <button type="submit" aria-label="Tìm kiếm" className="absolute right-3 top-1/2 -translate-y-1/2 text-white hover:text-site-accent">
+      <button type="submit" aria-label="Tìm kiếm" className="absolute right-3 top-1/2 -translate-y-1/2 text-site-text hover:text-site-accent">
         <Search size={16} />
       </button>
     </form>

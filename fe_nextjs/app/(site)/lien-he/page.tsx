@@ -34,7 +34,7 @@ export default function ContactPage() {
                 <Icon size={22} className="mt-1 shrink-0 text-site-accent" aria-hidden />
                 <div>
                   <h3 className="inline-block border-b border-site-accent pb-1 text-lg font-medium text-site-accent">{title}</h3>
-                  <p className="mt-2 text-sm text-white">
+                  <p className="mt-2 text-sm text-site-text">
                     {href ? <a href={href} className="hover:text-site-accent">{value}</a> : value}
                   </p>
                 </div>

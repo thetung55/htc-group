@@ -55,7 +55,7 @@ export default async function ProjectsListingPage({ searchParams }: Props) {
     `inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
       active
         ? "border-site-accent bg-site-accent text-site-ink"
-        : "border-site-line bg-site-surface text-white hover:border-site-accent hover:text-site-accent"
+        : "border-site-line bg-site-surface text-site-text hover:border-site-accent hover:text-site-accent"
     }`;
 
   const pageNumbers = Array.from({ length: projects.totalPages }, (_, i) => i + 1).filter(

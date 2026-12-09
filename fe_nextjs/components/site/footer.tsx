@@ -8,14 +8,22 @@ import type { PublicProjectTypeFilter } from "@/types/content";
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="mb-4 text-lg font-bold text-white">{title}</h2>
+      <h2 className="mb-4 text-lg font-bold text-site-text">{title}</h2>
       {children}
     </div>
   );
 }
 
-/** UI-023. Visitor counters of the original are not rebuilt (Q-024 still open). */
-export function Footer({ projectTypes = [] }: { projectTypes?: PublicProjectTypeFilter[] }) {
+/** UI-023. */
+export function Footer({
+  projectTypes = [],
+  lightLogoUrl,
+  darkLogoUrl,
+}: {
+  projectTypes?: PublicProjectTypeFilter[];
+  lightLogoUrl?: string | null;
+  darkLogoUrl?: string | null;
+}) {
   const contactRows = [
     { icon: MapPin, label: "Địa chỉ", value: company.address },
     { icon: Headphones, label: "CSKH", value: `${company.customerCare.phone} ${company.customerCare.contact}`, href: `tel:${company.customerCare.phone}` },
@@ -25,7 +33,7 @@ export function Footer({ projectTypes = [] }: { projectTypes?: PublicProjectType
   ];
 
   return (
-    <footer className="mt-16 border-t-[3px] border-site-accent bg-black text-sm">
+    <footer className="mt-16 border-t-[3px] border-site-accent bg-site-header text-sm">
       <div className="site-container grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4">
         <Column title={company.name}>
           <ul className="space-y-3 text-site-muted">
@@ -33,7 +41,7 @@ export function Footer({ projectTypes = [] }: { projectTypes?: PublicProjectType
               <li key={label} className="flex gap-3">
                 <Icon size={16} className="mt-0.5 shrink-0 text-site-accent" aria-hidden />
                 <span>
-                  <span className="block text-white">{label}</span>
+                  <span className="block text-site-text">{label}</span>
                   {href ? <a href={href} className="hover:text-site-accent">{value}</a> : value}
                 </span>
               </li>
@@ -72,14 +80,14 @@ export function Footer({ projectTypes = [] }: { projectTypes?: PublicProjectType
             src={company.mapEmbedUrl}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="h-44 w-full border-2 border-white"
+            className="h-44 w-full border-2 border-site-line"
           />
         </Column>
       </div>
 
       <div className="border-t border-site-line">
         <div className="site-container flex flex-col items-center gap-5 py-8 text-center">
-          <Logo size="lg" />
+          <Logo size="lg" lightLogoUrl={lightLogoUrl} darkLogoUrl={darkLogoUrl} />
           <div className="flex gap-3">
             <a href={company.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-site-accent text-site-ink hover:bg-site-accent2">
               <FacebookIcon />

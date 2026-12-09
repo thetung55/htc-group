@@ -91,6 +91,52 @@ public sealed class VideoRepository(ApplicationDbContext context) : IVideoReposi
     public void Remove(Video video) => context.Videos.Remove(video);
 }
 
+public sealed class PartnerRepository(ApplicationDbContext context) : IPartnerRepository
+{
+    public Task<Partner?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => context.Partners.Include(x => x.LogoMedia).FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<Partner>> GetAllAsync(bool activeOnly, CancellationToken cancellationToken = default)
+        => await context.Partners.Include(x => x.LogoMedia).AsNoTracking()
+            .Where(x => !activeOnly || x.IsActive)
+            .OrderBy(x => x.SortOrder).ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+
+    public async Task AddAsync(Partner partner, CancellationToken cancellationToken = default)
+        => await context.Partners.AddAsync(partner, cancellationToken);
+
+    public void Remove(Partner partner) => context.Partners.Remove(partner);
+}
+
+public sealed class TestimonialRepository(ApplicationDbContext context) : ITestimonialRepository
+{
+    public Task<Testimonial?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => context.Testimonials.Include(x => x.AvatarMedia).FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<Testimonial>> GetAllAsync(bool activeOnly, CancellationToken cancellationToken = default)
+        => await context.Testimonials.Include(x => x.AvatarMedia).AsNoTracking()
+            .Where(x => !activeOnly || x.IsActive)
+            .OrderBy(x => x.SortOrder).ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+
+    public async Task AddAsync(Testimonial testimonial, CancellationToken cancellationToken = default)
+        => await context.Testimonials.AddAsync(testimonial, cancellationToken);
+
+    public void Remove(Testimonial testimonial) => context.Testimonials.Remove(testimonial);
+}
+
+public sealed class SiteAppearanceRepository(ApplicationDbContext context) : ISiteAppearanceRepository
+{
+    public Task<SiteAppearance?> GetAsync(CancellationToken cancellationToken = default)
+        => context.SiteAppearances
+            .Include(x => x.LightLogoMedia)
+            .Include(x => x.DarkLogoMedia)
+            .FirstOrDefaultAsync(x => x.Id == SiteAppearance.SingletonId, cancellationToken);
+
+    public async Task AddAsync(SiteAppearance appearance, CancellationToken cancellationToken = default)
+        => await context.SiteAppearances.AddAsync(appearance, cancellationToken);
+}
+
 public sealed class ContactMessageRepository(ApplicationDbContext context) : IContactMessageRepository
 {
     public Task<ContactMessage?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)

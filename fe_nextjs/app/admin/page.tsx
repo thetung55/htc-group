@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Download, FileText, FolderTree, Images, Layers, Mail, Package, Ruler, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Download, FileText, FolderTree, Handshake, Images, Layers, Mail, MessageSquareQuote, Package, Palette, Ruler, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { Header } from "@/components/layout/header";
 import { P, useCan } from "@/lib/permissions";
@@ -43,6 +43,9 @@ const cards: Card[] = [
     icon: Images, href: "/admin/media/", perm: P.media.list, count: () => total(mediaAdmin.list({ pageSize: 1 })), countLabel: "tệp" },
   { key: "banners", title: "Banner", description: "Ảnh trình chiếu đầu trang chủ.", icon: SlidersHorizontal, href: "/admin/banners/", perm: P.banners.list },
   { key: "videos", title: "Video", description: "Video giới thiệu trên trang chủ.", icon: Video, href: "/admin/videos/", perm: P.videos.list },
+  { key: "partners", title: "Đối tác", description: "Logo và liên kết các đối tác hiển thị trên trang chủ.", icon: Handshake, href: "/admin/partners/", perm: P.partners.list },
+  { key: "testimonials", title: "Nhận xét khách hàng", description: "Đánh giá của khách hàng cho mục Khách hàng nói về chúng tôi.", icon: MessageSquareQuote, href: "/admin/testimonials/", perm: P.testimonials.list },
+  { key: "appearance", title: "Giao diện", description: "Cấu hình logo, font tiếng Việt và màu sắc Sáng / Tối.", icon: Palette, href: "/admin/appearance/", perm: P.siteAppearance.get },
   { key: "contacts", title: "Tin nhắn liên hệ", description: "Tin nhắn khách hàng gửi từ trang Liên hệ.",
     icon: Mail, href: "/admin/contacts/", perm: P.contacts.list, count: () => total(contactAdmin.list({ messageStatus: "New", pageSize: 1 })), countLabel: "tin mới" },
   { key: "users", title: "Người dùng", description: "Tài khoản quản trị và vai trò của từng người.", icon: Users, href: "/admin/users/", perm: P.users.list },

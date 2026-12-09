@@ -76,15 +76,15 @@ export default async function PostDetailPage({ params }: Props) {
         {(post.previous || post.next) && (
           <nav aria-label="Bài viết liền kề" className="mt-12 grid gap-4 border-t border-site-line pt-6 sm:grid-cols-2">
             {post.previous ? (
-              <Link href={postHref(post.previous.slug)} className="rounded-lg bg-site-surface p-4 hover:text-site-accent">
+              <Link href={postHref(post.previous.slug)} className="rounded-lg border border-site-line bg-site-surface p-4 hover:border-site-accent hover:text-site-accent">
                 <span className="block text-xs uppercase text-site-muted">← Bài trước</span>
-                <span className="mt-1 block font-medium text-white">{post.previous.title}</span>
+                <span className="mt-1 block font-medium text-site-text">{post.previous.title}</span>
               </Link>
             ) : <span />}
             {post.next && (
-              <Link href={postHref(post.next.slug)} className="rounded-lg bg-site-surface p-4 text-right hover:text-site-accent">
+              <Link href={postHref(post.next.slug)} className="rounded-lg border border-site-line bg-site-surface p-4 text-right hover:border-site-accent hover:text-site-accent">
                 <span className="block text-xs uppercase text-site-muted">Bài tiếp →</span>
-                <span className="mt-1 block font-medium text-white">{post.next.title}</span>
+                <span className="mt-1 block font-medium text-site-text">{post.next.title}</span>
               </Link>
             )}
           </nav>

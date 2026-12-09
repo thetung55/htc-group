@@ -73,6 +73,9 @@ namespace ProjectCore.Infrastructure
             services.AddScoped<IDownloadFileRepository, DownloadFileRepository>();
             services.AddScoped<IBannerRepository, BannerRepository>();
             services.AddScoped<IVideoRepository, VideoRepository>();
+            services.AddScoped<IPartnerRepository, PartnerRepository>();
+            services.AddScoped<ITestimonialRepository, TestimonialRepository>();
+            services.AddScoped<ISiteAppearanceRepository, SiteAppearanceRepository>();
             services.AddScoped<IContactMessageRepository, ContactMessageRepository>();
 
             services.AddMemoryCache();

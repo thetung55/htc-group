@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Briefcase, Download, ExternalLink, FileText, FolderTree, Images, Layers, LayoutDashboard, LogOut, Mail, Package,
-  Ruler, Shield, SlidersHorizontal, UserCog, Users, Video, type LucideIcon,
+  Briefcase, Download, ExternalLink, FileText, FolderTree, Handshake, Images, Layers, LayoutDashboard, LogOut, Mail,
+  MessageSquareQuote, Package, Palette, Ruler, Shield, SlidersHorizontal, UserCog, Users, Video, type LucideIcon,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
@@ -35,6 +35,9 @@ const groups: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/banners/", label: "Banner", icon: SlidersHorizontal, perm: P.banners.list },
       { href: "/admin/videos/", label: "Video", icon: Video, perm: P.videos.list },
+      { href: "/admin/partners/", label: "Đối tác", icon: Handshake, perm: P.partners.list },
+      { href: "/admin/testimonials/", label: "Nhận xét khách hàng", icon: MessageSquareQuote, perm: P.testimonials.list },
+      { href: "/admin/appearance/", label: "Giao diện", icon: Palette, perm: P.siteAppearance.get },
     ],
   },
   { title: "Khách hàng", items: [{ href: "/admin/contacts/", label: "Tin nhắn liên hệ", icon: Mail, perm: P.contacts.list }] },

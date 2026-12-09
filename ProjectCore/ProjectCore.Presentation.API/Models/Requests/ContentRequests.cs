@@ -184,6 +184,88 @@ public sealed class SaveVideoRequest
     public bool IsActive { get; set; } = true;
 }
 
+public sealed class SavePartnerRequest
+{
+    [Display(Name = "Tên đối tác")]
+    [Required, StringLength(200)]
+    public string Name { get; set; } = default!;
+
+    [Display(Name = "Logo đối tác")]
+    [Required]
+    public Guid LogoMediaId { get; set; }
+
+    [Display(Name = "Liên kết website")]
+    [StringLength(1000)]
+    public string? WebsiteUrl { get; set; }
+
+    [Display(Name = "Thứ tự")]
+    public int SortOrder { get; set; }
+
+    [Display(Name = "Đang hiển thị")]
+    public bool IsActive { get; set; } = true;
+}
+
+public sealed class SaveTestimonialRequest
+{
+    [Display(Name = "Tên người nhận xét")]
+    [Required, StringLength(150)]
+    public string AuthorName { get; set; } = default!;
+
+    [Display(Name = "Công ty / chức danh")]
+    [StringLength(200)]
+    public string? RoleOrCompany { get; set; }
+
+    [Display(Name = "Ảnh đại diện")]
+    public Guid? AvatarMediaId { get; set; }
+
+    [Display(Name = "Nội dung nhận xét")]
+    [Required, StringLength(2000)]
+    public string Quote { get; set; } = default!;
+
+    [Display(Name = "Thứ tự")]
+    public int SortOrder { get; set; }
+
+    [Display(Name = "Đang hiển thị")]
+    public bool IsActive { get; set; } = true;
+}
+
+public sealed class UpdateSiteAppearanceRequest
+{
+    [Display(Name = "Logo chế độ sáng")]
+    public Guid? LightLogoMediaId { get; set; }
+
+    [Display(Name = "Logo chế độ tối")]
+    public Guid? DarkLogoMediaId { get; set; }
+
+    [Display(Name = "Phông chữ")]
+    [Required, StringLength(80)]
+    public string FontFamily { get; set; } = default!;
+
+    [Display(Name = "Màu chủ đạo (Sáng)")]
+    [Required, StringLength(16)]
+    public string LightPrimaryColor { get; set; } = default!;
+
+    [Display(Name = "Màu nền (Sáng)")]
+    [Required, StringLength(16)]
+    public string LightBackgroundColor { get; set; } = default!;
+
+    [Display(Name = "Màu chữ (Sáng)")]
+    [Required, StringLength(16)]
+    public string LightTextColor { get; set; } = default!;
+
+    [Display(Name = "Màu chủ đạo (Tối)")]
+    [Required, StringLength(16)]
+    public string DarkPrimaryColor { get; set; } = default!;
+
+    [Display(Name = "Màu nền (Tối)")]
+    [Required, StringLength(16)]
+    public string DarkBackgroundColor { get; set; } = default!;
+
+    [Display(Name = "Màu chữ (Tối)")]
+    [Required, StringLength(16)]
+    public string DarkTextColor { get; set; } = default!;
+}
+
 public sealed class GetMediaRequest
 {
     [Display(Name = "Từ khóa")]

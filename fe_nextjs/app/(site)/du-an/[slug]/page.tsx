@@ -60,7 +60,7 @@ export default async function ProjectDetailPage({ params }: Props) {
             </Link>
           )}
           {project.areaSqm != null && (
-            <span className="text-xs text-site-muted">Diện tích: <strong className="text-white">{formatAreaSqm(project.areaSqm)}</strong></span>
+            <span className="text-xs text-site-muted">Diện tích: <strong className="text-site-text">{formatAreaSqm(project.areaSqm)}</strong></span>
           )}
         </div>
 
@@ -81,15 +81,15 @@ export default async function ProjectDetailPage({ params }: Props) {
         {(project.previous || project.next) && (
           <nav aria-label="Dự án liền kề" className="mt-12 grid gap-4 border-t border-site-line pt-6 sm:grid-cols-2">
             {project.previous ? (
-              <Link href={projectHref(project.previous.slug)} className="rounded-lg bg-site-surface p-4 hover:text-site-accent">
+              <Link href={projectHref(project.previous.slug)} className="rounded-lg border border-site-line bg-site-surface p-4 hover:border-site-accent hover:text-site-accent">
                 <span className="block text-xs uppercase text-site-muted">← Dự án trước</span>
-                <span className="mt-1 block font-medium text-white">{project.previous.title}</span>
+                <span className="mt-1 block font-medium text-site-text">{project.previous.title}</span>
               </Link>
             ) : <span />}
             {project.next && (
-              <Link href={projectHref(project.next.slug)} className="rounded-lg bg-site-surface p-4 text-right hover:text-site-accent">
+              <Link href={projectHref(project.next.slug)} className="rounded-lg border border-site-line bg-site-surface p-4 text-right hover:border-site-accent hover:text-site-accent">
                 <span className="block text-xs uppercase text-site-muted">Dự án tiếp →</span>
-                <span className="mt-1 block font-medium text-white">{project.next.title}</span>
+                <span className="mt-1 block font-medium text-site-text">{project.next.title}</span>
               </Link>
             )}
           </nav>

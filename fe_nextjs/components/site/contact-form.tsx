@@ -19,7 +19,7 @@ type FormValues = z.infer<typeof schema>;
 const FIELDS = ["fullName", "email", "phone", "company", "message"] as const;
 
 const input =
-  "w-full border border-site-muted bg-site-surface p-[15px] text-sm text-white placeholder:text-neutral-500 focus:border-site-accent focus:outline-none";
+  "w-full border border-site-line bg-site-surface p-[15px] text-sm text-site-text placeholder:text-site-muted/70 focus:border-site-accent focus:outline-none";
 
 function Field({ id, label, required, error, children }: {
   id: string;
@@ -30,7 +30,7 @@ function Field({ id, label, required, error, children }: {
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm text-white">
+      <label htmlFor={id} className="mb-1.5 block text-sm text-site-text">
         {label}
         {required && <span className="text-site-accent"> *</span>}
       </label>
@@ -95,7 +95,7 @@ export function ContactForm() {
       </Field>
 
       {status && (
-        <p role={status.kind === "ok" ? "status" : "alert"} className={`px-4 py-3 text-sm ${status.kind === "ok" ? "bg-green-900/40 text-green-200" : "bg-red-900/40 text-red-200"}`}>
+        <p role={status.kind === "ok" ? "status" : "alert"} className={`border px-4 py-3 text-sm ${status.kind === "ok" ? "border-green-500/40 bg-green-500/15 text-site-text" : "border-red-500/40 bg-red-500/15 text-site-text"}`}>
           {status.text}
         </p>
       )}

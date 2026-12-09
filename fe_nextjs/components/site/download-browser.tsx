@@ -68,7 +68,7 @@ export function DownloadBrowser({ categories, files, initialCategory }: {
               aria-selected={selected}
               onClick={() => select(t.slug)}
               className={`flex flex-col items-center gap-2 rounded-lg border px-3 py-4 text-center text-sm transition-colors ${
-                selected ? "border-site-accent bg-site-accent text-site-ink" : "border-site-line bg-site-surface text-white hover:border-site-accent"
+                selected ? "border-site-accent bg-site-accent text-site-ink" : "border-site-line bg-site-surface text-site-text hover:border-site-accent"
               }`}
             >
               <FolderOpen size={22} aria-hidden />
@@ -78,7 +78,7 @@ export function DownloadBrowser({ categories, files, initialCategory }: {
         })}
       </div>
 
-      {error && <p role="alert" className="mb-4 rounded bg-red-900/40 px-4 py-3 text-sm text-red-200">{error}</p>}
+      {error && <p role="alert" className="mb-4 rounded border border-red-500/40 bg-red-500/15 px-4 py-3 text-sm text-red-500">{error}</p>}
 
       {visible.length === 0 ? (
         <p className="py-12 text-center text-site-muted">Chưa có tài liệu trong danh mục này.</p>
@@ -89,7 +89,7 @@ export function DownloadBrowser({ categories, files, initialCategory }: {
               <div className="flex gap-3">
                 <FileText size={36} className="shrink-0 text-[#FF6B35]" aria-hidden />
                 <div className="min-w-0">
-                  <h3 className="font-medium text-white">{f.title}</h3>
+                  <h3 className="font-medium text-site-text">{f.title}</h3>
                   <p className="mt-1 text-xs text-site-muted">
                     {f.fileType.toUpperCase()} · {formatSize(f.fileSizeBytes)}
                   </p>

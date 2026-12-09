@@ -30,7 +30,7 @@ export default function AboutPage() {
           {aboutContent.services.map((s, i) => (
             <li key={s.title} className="rounded-lg border border-site-line bg-site-surface p-6">
               <span className="text-4xl font-bold text-site-accent">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-3 text-lg font-bold text-white">{s.title}</h3>
+              <h3 className="mt-3 text-lg font-bold text-site-text">{s.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-site-muted">{s.text}</p>
             </li>
           ))}
@@ -43,7 +43,7 @@ export default function AboutPage() {
             {homeContent.aboutStats.map((s) => (
               <div key={s.label} className="text-center">
                 <p className="text-[48px] font-bold leading-none text-site-accent">{s.value}</p>
-                <p className="mt-2 text-sm text-white">{s.label}</p>
+                <p className="mt-2 text-sm text-site-text">{s.label}</p>
               </div>
             ))}
           </div>

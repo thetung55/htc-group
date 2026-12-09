@@ -90,6 +90,26 @@ public sealed record BannerDto(Guid Id, Guid MediaId, string? ImageUrl, string? 
 
 public sealed record VideoDto(Guid Id, string Title, Guid VideoMediaId, string? VideoUrl, Guid? ThumbnailMediaId, string? ThumbnailUrl, int SortOrder, bool IsActive);
 
+public sealed record PartnerDto(Guid Id, string Name, Guid LogoMediaId, string? LogoUrl, string? WebsiteUrl, int SortOrder, bool IsActive);
+
+public sealed record TestimonialDto(Guid Id, string AuthorName, string? RoleOrCompany, Guid? AvatarMediaId, string? AvatarUrl, string Quote, int SortOrder, bool IsActive);
+
+public sealed record HomeContentDto(IReadOnlyList<PartnerDto> Partners, IReadOnlyList<TestimonialDto> Testimonials);
+
+public sealed record SiteAppearanceDto(
+    Guid? LightLogoMediaId,
+    string? LightLogoUrl,
+    Guid? DarkLogoMediaId,
+    string? DarkLogoUrl,
+    string FontFamily,
+    string LightPrimaryColor,
+    string LightBackgroundColor,
+    string LightTextColor,
+    string DarkPrimaryColor,
+    string DarkBackgroundColor,
+    string DarkTextColor,
+    IReadOnlyList<string> SupportedFonts);
+
 public sealed record ContactMessageDto(
     Guid Id, string FullName, string Email, string? Phone, string? Company, string? Message,
     ContactMessageStatus MessageStatus, string? SourcePage, DateTime CreatedDate, DateTime? UpdatedDate, Guid? UpdatedBy);

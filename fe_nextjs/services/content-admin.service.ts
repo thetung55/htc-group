@@ -1,11 +1,11 @@
 import api from "@/lib/api";
 import type { ApiResponse, PagedResult } from "@/types/api";
 import type {
-  AdminBanner, AdminCategory, AdminDownloadFile, AdminPostDetail, AdminPostListItem, AdminProductDetail,
+  AdminBanner, AdminCategory, AdminDownloadFile, AdminPartner, AdminPostDetail, AdminPostListItem, AdminProductDetail,
   AdminProductListItem, AdminProjectAreaRange, AdminProjectDetail, AdminProjectListItem, AdminProjectType,
-  AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
-  MediaItem, PostInput, ProductInput, ProjectInput, PublishStatus, SaveBanner, SaveCategory,
-  SaveProjectAreaRange, SaveProjectType, SaveVideo,
+  AdminSiteAppearance, AdminTestimonial, AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
+  MediaItem, PostInput, ProductInput, ProjectInput, PublishStatus, SaveBanner, SaveCategory, SavePartner,
+  SaveProjectAreaRange, SaveProjectType, SaveSiteAppearance, SaveTestimonial, SaveVideo,
 } from "@/types/admin-content";
 import type { PostType, ProjectKind } from "@/types/content";
 
@@ -114,6 +114,25 @@ export const videoAdmin = {
   create: (v: SaveVideo) => post<{ id: string }>("/api/admin/videos", v),
   update: (id: string, v: SaveVideo) => put(`/api/admin/videos/${id}`, v),
   remove: (id: string) => del(`/api/admin/videos/${id}`),
+};
+
+export const partnerAdmin = {
+  list: () => get<AdminPartner[]>("/api/admin/partners"),
+  create: (p: SavePartner) => post<{ id: string }>("/api/admin/partners", p),
+  update: (id: string, p: SavePartner) => put(`/api/admin/partners/${id}`, p),
+  remove: (id: string) => del(`/api/admin/partners/${id}`),
+};
+
+export const testimonialAdmin = {
+  list: () => get<AdminTestimonial[]>("/api/admin/testimonials"),
+  create: (t: SaveTestimonial) => post<{ id: string }>("/api/admin/testimonials", t),
+  update: (id: string, t: SaveTestimonial) => put(`/api/admin/testimonials/${id}`, t),
+  remove: (id: string) => del(`/api/admin/testimonials/${id}`),
+};
+
+export const siteAppearanceAdmin = {
+  get: () => get<AdminSiteAppearance>("/api/admin/site-appearance"),
+  update: (a: SaveSiteAppearance) => put("/api/admin/site-appearance", a),
 };
 
 export const contactAdmin = {

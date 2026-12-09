@@ -272,6 +272,71 @@ export interface SaveVideo {
   isActive: boolean;
 }
 
+export interface AdminPartner {
+  id: string;
+  name: string;
+  logoMediaId: string;
+  logoUrl: string | null;
+  websiteUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface SavePartner {
+  name: string;
+  logoMediaId: string;
+  websiteUrl?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminTestimonial {
+  id: string;
+  authorName: string;
+  roleOrCompany: string | null;
+  avatarMediaId: string | null;
+  avatarUrl: string | null;
+  quote: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface SaveTestimonial {
+  authorName: string;
+  roleOrCompany?: string | null;
+  avatarMediaId?: string | null;
+  quote: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminSiteAppearance {
+  lightLogoMediaId: string | null;
+  lightLogoUrl: string | null;
+  darkLogoMediaId: string | null;
+  darkLogoUrl: string | null;
+  fontFamily: string;
+  lightPrimaryColor: string;
+  lightBackgroundColor: string;
+  lightTextColor: string;
+  darkPrimaryColor: string;
+  darkBackgroundColor: string;
+  darkTextColor: string;
+  supportedFonts: string[];
+}
+
+export interface SaveSiteAppearance {
+  lightLogoMediaId?: string | null;
+  darkLogoMediaId?: string | null;
+  fontFamily: string;
+  lightPrimaryColor: string;
+  lightBackgroundColor: string;
+  lightTextColor: string;
+  darkPrimaryColor: string;
+  darkBackgroundColor: string;
+  darkTextColor: string;
+}
+
 export interface ContactMessage {
   id: string;
   fullName: string;

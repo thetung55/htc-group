@@ -45,6 +45,9 @@ namespace ProjectCore.Infrastructure.Persistence
         public DbSet<DownloadFileCategoryLink> DownloadFileCategoryLinks => Set<DownloadFileCategoryLink>();
         public DbSet<Banner> Banners => Set<Banner>();
         public DbSet<Video> Videos => Set<Video>();
+        public DbSet<Partner> Partners => Set<Partner>();
+        public DbSet<Testimonial> Testimonials => Set<Testimonial>();
+        public DbSet<SiteAppearance> SiteAppearances => Set<SiteAppearance>();
         public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
