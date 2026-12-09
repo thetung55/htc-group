@@ -151,3 +151,6 @@ $RECYCLE.BIN/
 # website-reverse-engineering skill: browser session files contain cookies — never commit
 **/.auth/
 *.storage-state.json
+
+# Installed AI agent skills (restore via `npx skills install` from skills-lock.json)
+.agents/skills/

@@ -56,6 +56,27 @@ public sealed class ValidationMessagesTests
         AssertError(response, "name", 1003, "Tên sản phẩm tối đa 255 ký tự.");
     }
 
+    [Theory]
+    [InlineData(24, true)]
+    [InlineData(25, false)]
+    public void Auth_passwords_respect_the_72_byte_UTF8_limit(int count, bool valid)
+    {
+        var password = new string('ắ', count);
+        var register = Validate(new RegisterRequest { UserName = "alice", Email = "a@example.com", Password = password });
+        var change = Validate(new ChangePasswordRequest { CurrentPassword = "old-password", NewPassword = password });
+        var reset = Validate(new ResetPasswordRequest { Token = "reset-token", NewPassword = password });
+
+        Assert.Equal(valid, register.Errors.Count == 0);
+        Assert.Equal(valid, change.Errors.Count == 0);
+        Assert.Equal(valid, reset.Errors.Count == 0);
+        if (!valid)
+        {
+            AssertError(register, "password", 1005, "Mật khẩu phải có ít nhất 8 ký tự và tối đa 72 byte UTF-8.");
+            AssertError(change, "newPassword", 1005, "Mật khẩu mới phải có ít nhất 8 ký tự và tối đa 72 byte UTF-8.");
+            AssertError(reset, "newPassword", 1005, "Mật khẩu mới phải có ít nhất 8 ký tự và tối đa 72 byte UTF-8.");
+        }
+    }
+
     [Fact]
     public void Malformed_json_gives_a_single_1011_error()
     {

@@ -256,7 +256,7 @@ Tự đăng ký tài khoản (bật/tắt bằng `AuthFlow:RegistrationEnabled`)
 **Auth:** Không yêu cầu · Rate limit: 10 lần / 5 phút / IP (chung với login)
 
 ```json
-{ "userName": "alice", "email": "alice@example.com", "password": "8-72 ký tự", "fullName": "Alice (tùy chọn)" }
+{ "userName": "alice", "email": "alice@example.com", "password": "Ít nhất 8 ký tự, tối đa 72 byte UTF-8", "fullName": "Alice (tùy chọn)" }
 ```
 
 `201` → `data` giống login (`accessToken`, `refreshToken`, `user`). Lỗi: `409` 1202/1203 (trùng email/tên đăng nhập), `403` 1109 (đăng ký đang tắt), `400` 1001 (validation).
@@ -274,7 +274,7 @@ Xem / sửa hồ sơ của chính người đăng nhập (id lấy từ token, k
 **Auth:** Yêu cầu Bearer Token
 
 ```json
-{ "currentPassword": "...", "newPassword": "8-72 ký tự" }
+{ "currentPassword": "...", "newPassword": "Ít nhất 8 ký tự, tối đa 72 byte UTF-8" }
 ```
 
 `200` → `data` = cặp token mới (như login): mọi refresh token cũ của user bị thu hồi, thiết bị hiện tại dùng cặp mới. Gửi email thông báo. Lỗi: `400` 1107 (sai mật khẩu hiện tại), `400` 1108 (trùng mật khẩu cũ).
@@ -294,7 +294,7 @@ Luôn trả `200` cùng một message dù email có tồn tại hay không. Nế
 **Auth:** Không yêu cầu · Rate limit: 5 lần / 15 phút / IP
 
 ```json
-{ "token": "token từ link email", "newPassword": "8-72 ký tự" }
+{ "token": "token từ link email", "newPassword": "Ít nhất 8 ký tự, tối đa 72 byte UTF-8" }
 ```
 
 `200` → đặt mật khẩu mới, thu hồi mọi phiên đăng nhập, gửi email thông báo. Lỗi: `400` 1106 (token sai / hết hạn / đã dùng).
