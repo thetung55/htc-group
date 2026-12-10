@@ -7,6 +7,9 @@ vi.mock("next/navigation", () => navigationMock);
 vi.mock("@/services/auth.service", () => ({ authService: { logout: vi.fn() } }));
 
 import { Sidebar } from "@/components/layout/sidebar";
+import RemovedAdminProductsPage from "@/app/(backoffice)/admin/products/page";
+import RemovedAdminNewProductPage from "@/app/(backoffice)/admin/products/new/page";
+import RemovedAdminEditProductPage from "@/app/(backoffice)/admin/products/[id]/page";
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -60,5 +63,20 @@ describe("Sidebar", () => {
 
     expect(useAuthStore.getState().accessToken).toBe("new-acc");
     expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("omits Products from admin Sidebar even with legacy product permissions and returns 404 on /admin/products routes", () => {
+    useAuthStore.getState().setAuth(
+      { id: "u3", userName: "admin", email: "admin@ravenblack.vn", permissions: ["PRODUCTS.GETALL", "PRODUCTCATEGORIES.GETALL"] },
+      "acc",
+      "ref",
+    );
+    render(<Sidebar />);
+    expect(screen.queryByRole("link", { name: "Sản phẩm" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Danh mục" })).not.toBeInTheDocument();
+
+    expect(() => RemovedAdminProductsPage()).toThrow();
+    expect(() => RemovedAdminNewProductPage()).toThrow();
+    expect(() => RemovedAdminEditProductPage()).toThrow();
   });
 });

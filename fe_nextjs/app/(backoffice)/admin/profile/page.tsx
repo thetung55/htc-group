@@ -26,7 +26,7 @@ export default function ProfilePage() {
   return (
     <AdminPage title="Tài khoản của tôi" subtitle="Hồ sơ cá nhân">
       {error ? <p className="text-sm text-danger">{error}</p>
-        : !data ? (loading ? <div className="max-w-lg border border-rim bg-surface p-7"><FormSkeleton fields={5} /></div> : null)
+        : !data ? (loading ? <div className="max-w-lg rounded-xl border border-rim bg-surface p-7"><FormSkeleton fields={5} /></div> : null)
         : (
           <div className="flex flex-wrap items-start gap-6">
             <ProfileForm key={JSON.stringify(data)} user={data} onSaved={reload} />

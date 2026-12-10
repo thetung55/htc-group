@@ -1,30 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  /* Core palette */
-  --void:       #090b0e;
-  --surface:    #0f1117;
-  --surface-hi: #161921;
-  --rim:        #1e2336;
-  --rim-hi:     #2a3050;
+  /* Admin Console — Deep Obsidian & Raven Black Cyan (#00cdff) */
+  --void:       #070b12;
+  --surface:    #0d1320;
+  --surface-hi: #141d2e;
+  --rim:        #1d293f;
+  --rim-hi:     #2d4061;
 
-  /* Gold accent */
-  --gold:       #c89b4f;
-  --gold-hi:    #ddb870;
-  --gold-dim:   #7a5e2a;
-  --gold-ghost: #2a2010;
+  /* Primary Accent (mapped to --gold utility tokens for full-console consistency) */
+  --gold:       #00cdff;
+  --gold-hi:    #5ce1ff;
+  --gold-dim:   #0095bd;
+  --gold-ghost: #082734;
 
-  /* Text */
-  --chalk:      #ddd9cf;
-  --mist:       #9896a4;
-  --dim:        #4a4840;
-  --ash:        #252420;
+  /* High-contrast Text Scale (WCAG AA+) */
+  --chalk:      #f1f6fb;
+  --mist:       #b6c4d6;
+  --dim:        #8394ab;
+  --ash:        #55657d;
 
   /* State */
-  --danger:     #c05050;
-  --danger-dim: #3d1818;
-  --ok:         #4a8a65;
-  --ok-dim:     #1a2f22;
+  --danger:     #f87171;
+  --danger-dim: #36151c;
+  --ok:         #34d399;
+  --ok-dim:     #0f2c24;
 }
 
 @theme inline {
@@ -46,27 +46,30 @@
   --color-ok:         var(--ok);
   --color-ok-dim:     var(--ok-dim);
 
-  --font-sans:    var(--font-dm-sans),    system-ui, sans-serif;
-  --font-display: var(--font-cormorant),  Georgia,   serif;
-  --font-mono:    var(--font-jetbrains),  monospace;
+  --font-sans:    var(--font-be-vietnam-pro), 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-display: var(--font-be-vietnam-pro), 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-mono:    var(--font-jetbrains), monospace;
 }
 
 /* Admin console look — applied by the admin and login layouts only. */
 .admin-theme {
   background-color: var(--void);
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -12%, rgba(0, 205, 255, 0.08) 0%, transparent 65%);
   color: var(--chalk);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  color-scheme: dark;
+  font-family: var(--font-be-vietnam-pro), 'Be Vietnam Pro', system-ui, sans-serif;
 }
 
-/* Thin scrollbar (admin) */
-.admin-theme ::-webkit-scrollbar         { width: 3px; height: 3px; }
-.admin-theme ::-webkit-scrollbar-track   { background: var(--void); }
-.admin-theme ::-webkit-scrollbar-thumb   { background: var(--ash); }
+/* Clean rounded scrollbar (admin) */
+.admin-theme ::-webkit-scrollbar             { width: 6px; height: 6px; }
+.admin-theme ::-webkit-scrollbar-track       { background: var(--void); }
+.admin-theme ::-webkit-scrollbar-thumb       { background: var(--rim-hi); border-radius: 9999px; }
 .admin-theme ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
 
 /* Selection (admin) */
 .admin-theme ::selection {
-  background: var(--gold-dim);
+  background: rgba(0, 205, 255, 0.25);
   color: var(--chalk);
 }
 
@@ -384,9 +387,11 @@
     0 0 24px 6px color-mix(in srgb, var(--site-warm) 35%, transparent);
 }
 
-[data-lighting-paused="true"] .bar-sparkle-node {
+[data-lighting-paused="true"] .bar-sparkle-node,
+[data-lighting-paused="true"] .banner-stage-mote,
+.site-theme[data-bar-lights="off"] .bar-sparkle-node,
+.site-theme[data-bar-lights="off"] .banner-stage-mote {
   animation-play-state: paused;
-  opacity: 0.35;
 }
 
 /* Marquee ticker inside Banner Slider */
@@ -449,48 +454,177 @@
 .admin-rich img.ProseMirror-selectednode { outline: 2px solid var(--gold); }
 .admin-rich:focus { outline: none; }
 
-/* Floating contact pulse/ripple & phone ring animations */
+/* Banner Bar & Karaoke Stage Lighting Rig (inspired by FX Lab spotlight-cone & god-rays) */
+.banner-stage-beam {
+  position: absolute;
+  top: -12%;
+  width: 38%;
+  min-width: 240px;
+  max-width: 560px;
+  height: 135%;
+  transform-origin: 50% 0%;
+  mix-blend-mode: screen;
+  filter: blur(14px);
+  will-change: transform, opacity;
+}
+
+.banner-stage-beam--primary {
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 0deg,
+    transparent 158deg,
+    rgb(var(--site-accent-rgb) / 0.24) 173deg,
+    rgb(var(--site-accent-rgb) / 0.62) 180deg,
+    rgb(var(--site-accent-rgb) / 0.24) 187deg,
+    transparent 202deg,
+    transparent 360deg
+  );
+}
+
+.banner-stage-beam--magenta {
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 0deg,
+    transparent 160deg,
+    rgba(255, 42, 133, 0.2) 174deg,
+    rgba(255, 72, 158, 0.56) 180deg,
+    rgba(255, 42, 133, 0.2) 186deg,
+    transparent 200deg,
+    transparent 360deg
+  );
+}
+
+.banner-stage-beam--amber {
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 0deg,
+    transparent 160deg,
+    rgba(255, 184, 0, 0.2) 174deg,
+    rgba(255, 204, 64, 0.54) 180deg,
+    rgba(255, 184, 0, 0.2) 186deg,
+    transparent 200deg,
+    transparent 360deg
+  );
+}
+
+.banner-stage-beam--emerald {
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 0deg,
+    transparent 162deg,
+    rgba(0, 245, 180, 0.18) 175deg,
+    rgba(0, 245, 196, 0.48) 180deg,
+    rgba(0, 245, 180, 0.18) 185deg,
+    transparent 198deg,
+    transparent 360deg
+  );
+}
+
+.banner-laser-ray {
+  position: absolute;
+  top: -6%;
+  width: 2px;
+  height: 120%;
+  transform-origin: 50% 0%;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.banner-truss-lamp {
+  position: absolute;
+  top: -8px;
+  width: 44px;
+  height: 22px;
+  border-radius: 9999px;
+  mix-blend-mode: screen;
+  filter: blur(7px);
+  will-change: opacity, transform;
+}
+
+.banner-stage-mote {
+  position: absolute;
+  border-radius: 9999px;
+  mix-blend-mode: screen;
+  animation: banner-mote-float var(--mote-dur, 5.5s) ease-in-out infinite;
+  animation-delay: var(--mote-delay, 0s);
+  will-change: transform, opacity;
+}
+
+@keyframes banner-mote-float {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  45% {
+    opacity: 0.85;
+    transform: translate3d(10px, -18px, 0) scale(1.2);
+  }
+  75% {
+    opacity: 0.45;
+    transform: translate3d(-6px, -28px, 0) scale(0.95);
+  }
+}
+
+/* Floating contact balanced pulse/ripple & phone ring animations */
 @keyframes contact-ripple {
   0% {
     transform: scale(1);
-    opacity: 0.65;
+    opacity: 0.68;
   }
-  70%, 100% {
-    transform: scale(1.55);
+  72%, 100% {
+    transform: scale(1.62);
     opacity: 0;
   }
 }
 
 @keyframes contact-glow {
   0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
     box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--contact-color) 25%, transparent),
+      0 0 0 3px color-mix(in srgb, var(--contact-color) 28%, transparent),
       0 0 12px color-mix(in srgb, var(--contact-color) 55%, transparent);
   }
   50% {
+    transform: scale(1.045);
+    filter: brightness(1.08);
     box-shadow:
-      0 0 0 8px color-mix(in srgb, var(--contact-color) 45%, transparent),
-      0 0 24px var(--contact-color);
+      0 0 0 7px color-mix(in srgb, var(--contact-color) 42%, transparent),
+      0 0 22px 2px color-mix(in srgb, var(--contact-color) 85%, transparent);
   }
 }
 
 @keyframes contact-ring {
-  0%, 35%, 100% { transform: rotate(0deg); }
-  5%  { transform: rotate(-14deg); }
-  10% { transform: rotate(14deg); }
-  15% { transform: rotate(-12deg); }
-  20% { transform: rotate(12deg); }
-  25% { transform: rotate(-6deg); }
-  30% { transform: rotate(6deg); }
+  0%, 42%, 100% { transform: rotate(0deg) scale(1); }
+  7%  { transform: rotate(-15deg) scale(1.05); }
+  14% { transform: rotate(15deg) scale(1.05); }
+  21% { transform: rotate(-12deg) scale(1.03); }
+  28% { transform: rotate(12deg) scale(1.03); }
+  35% { transform: rotate(-6deg) scale(1); }
+}
+
+@keyframes contact-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 
 .floating-contact-btn {
   position: relative;
   box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--contact-color) 25%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--contact-color) 28%, transparent),
     0 0 12px color-mix(in srgb, var(--contact-color) 55%, transparent);
-  animation: contact-glow 2.4s ease-in-out infinite;
+  animation: contact-glow 1.9s ease-in-out infinite;
   animation-delay: var(--contact-delay, 0s);
+  will-change: transform, box-shadow;
+}
+
+.floating-contact-btn:hover {
+  animation-play-state: paused;
+  transform: scale(1.09);
+  filter: brightness(1.1);
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--contact-color) 45%, transparent),
+    0 0 24px 2px var(--contact-color);
 }
 
 .floating-contact-btn::before {
@@ -502,19 +636,28 @@
   opacity: 0;
   pointer-events: none;
   z-index: -1;
-  animation: contact-ripple 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+  animation: contact-ripple 1.9s cubic-bezier(0.24, 0, 0.38, 1) infinite;
   animation-delay: var(--contact-delay, 0s);
 }
 
 .floating-contact-ring {
   display: inline-flex;
-  animation: contact-ring 2.4s ease-in-out infinite;
+  animation: contact-ring 1.9s ease-in-out infinite;
+  animation-delay: var(--contact-delay, 0s);
+}
+
+.floating-contact-pop {
+  display: inline-flex;
+  animation: contact-pop 1.9s ease-in-out infinite;
+  animation-delay: var(--contact-delay, 0s);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .floating-contact-btn,
   .floating-contact-btn::before,
   .floating-contact-ring,
+  .floating-contact-pop,
+  .banner-stage-mote,
   .site-marquee-track,
   .bar-sparkle-node,
   .site-fade {

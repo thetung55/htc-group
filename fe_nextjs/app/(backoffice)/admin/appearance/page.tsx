@@ -50,7 +50,7 @@ function ColorInput({
           aria-label={`Chọn ${label}`}
           value={pickerVal}
           onChange={(e) => onChange(e.target.value)}
-          className="h-9 w-11 shrink-0 cursor-pointer border border-rim bg-void p-0.5"
+          className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-rim bg-void p-1"
         />
         <input
           id={id}
@@ -202,7 +202,7 @@ function AppearanceForm() {
                         darkTextColor: preset.darkTextColor,
                       }))
                     }
-                    className="group flex flex-col items-start gap-2 border border-rim bg-void p-3.5 text-left transition-colors hover:border-gold"
+                    className="group flex cursor-pointer flex-col items-start gap-2 rounded-xl border border-rim bg-void/80 p-4 text-left transition-all hover:border-gold/60 hover:bg-surface-hi"
                   >
                     <div className="flex items-center gap-2">
                       <span
@@ -234,7 +234,7 @@ function AppearanceForm() {
                     url={f.lightLogoUrl}
                     onChange={(id, m) => setF({ ...f, lightLogoMediaId: id, lightLogoUrl: m?.url ?? null })}
                   />
-                  <p className="mt-1 text-xs text-dim">Hiển thị trên nền sáng. Nếu bỏ trống sẽ dùng logo chế độ Tối hoặc chữ HTC GROUP.</p>
+                  <p className="mt-1 text-xs text-dim">Hiển thị trên nền sáng. Nếu bỏ trống sẽ dùng logo chế độ Tối hoặc chữ RAVEN BLACK.</p>
                 </div>
                 <div>
                   <FieldLabel>Logo chế độ Tối</FieldLabel>
@@ -243,7 +243,7 @@ function AppearanceForm() {
                     url={f.darkLogoUrl}
                     onChange={(id, m) => setF({ ...f, darkLogoMediaId: id, darkLogoUrl: m?.url ?? null })}
                   />
-                  <p className="mt-1 text-xs text-dim">Hiển thị trên nền tối. Nếu bỏ trống sẽ dùng logo chế độ Sáng hoặc chữ HTC GROUP.</p>
+                  <p className="mt-1 text-xs text-dim">Hiển thị trên nền tối. Nếu bỏ trống sẽ dùng logo chế độ Sáng hoặc chữ RAVEN BLACK.</p>
                 </div>
                 <div>
                   <FieldLabel htmlFor="sa-font" required>Font chữ website (hỗ trợ tiếng Việt)</FieldLabel>
@@ -276,7 +276,7 @@ function AppearanceForm() {
                   <div className="mb-3 flex items-center justify-between">
                     <span className="text-[11px] uppercase tracking-wider opacity-70">Chế độ Sáng</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {previewLightLogo ? <img src={previewLightLogo} alt="Logo sáng" className="h-8 w-auto object-contain" /> : <strong style={{ color: f.lightPrimaryColor }}>HTC GROUP</strong>}
+                    {previewLightLogo ? <img src={previewLightLogo} alt="Logo sáng" className="h-8 w-auto object-contain" /> : <strong style={{ color: f.lightPrimaryColor }}>RAVEN BLACK</strong>}
                   </div>
                   <p className="text-lg font-bold" style={{ color: f.lightPrimaryColor }}>Thiết kế không gian Bar &amp; Beer Garden</p>
                   <p className="mt-1 text-xs opacity-80">Thiết kế &amp; thi công không gian quán bar, tiệc, beer garden và hệ thống ánh sáng chuyên nghiệp.</p>
@@ -293,7 +293,7 @@ function AppearanceForm() {
                   <div className="mb-3 flex items-center justify-between">
                     <span className="text-[11px] uppercase tracking-wider opacity-70">Chế độ Tối</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {previewDarkLogo ? <img src={previewDarkLogo} alt="Logo tối" className="h-8 w-auto object-contain" /> : <strong style={{ color: f.darkPrimaryColor }}>HTC GROUP</strong>}
+                    {previewDarkLogo ? <img src={previewDarkLogo} alt="Logo tối" className="h-8 w-auto object-contain" /> : <strong style={{ color: f.darkPrimaryColor }}>RAVEN BLACK</strong>}
                   </div>
                   <p className="text-lg font-bold" style={{ color: f.darkPrimaryColor }}>Thiết kế không gian Bar &amp; Beer Garden</p>
                   <p className="mt-1 text-xs opacity-80">Thiết kế &amp; thi công không gian quán bar, tiệc, beer garden và hệ thống ánh sáng chuyên nghiệp.</p>
@@ -320,7 +320,7 @@ function AppearanceForm() {
                         darkTextColor: preset.darkTextColor,
                       }))
                     }
-                    className="group flex flex-col items-start gap-2 border border-rim bg-void p-3.5 text-left transition-colors hover:border-gold"
+                    className="group flex cursor-pointer flex-col items-start gap-2 rounded-xl border border-rim bg-void/80 p-4 text-left transition-all hover:border-gold/60 hover:bg-surface-hi"
                   >
                     <div className="flex items-center gap-2">
                       <span

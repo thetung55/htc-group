@@ -112,8 +112,8 @@ export function TextField({ id, label, value, onChange, required, placeholder, h
   return (
     <div>
       {labelAction ? (
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <label htmlFor={id} className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <label htmlFor={id} className="block text-xs font-medium tracking-wide text-mist">
             {label}
             {required && <span className="text-gold" aria-hidden> *</span>}
           </label>
@@ -165,8 +165,8 @@ export function LangTabs({ lang, onChange, right }: {
   right?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rim pb-2">
-      <div role="tablist" aria-label="Ngôn ngữ nội dung" className="flex gap-1">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rim pb-3">
+      <div role="tablist" aria-label="Ngôn ngữ nội dung" className="inline-flex gap-1 rounded-lg border border-rim bg-void p-1">
         {(["vi", "en"] as const).map((code) => (
           <button
             key={code}
@@ -174,8 +174,10 @@ export function LangTabs({ lang, onChange, right }: {
             role="tab"
             aria-selected={lang === code}
             onClick={() => onChange(code)}
-            className={`border-b-2 px-3 py-1.5 text-xs uppercase tracking-widest transition-colors ${
-              lang === code ? "border-gold text-chalk" : "border-transparent text-dim hover:text-mist"
+            className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-medium transition-all ${
+              lang === code
+                ? "bg-gold/15 text-gold ring-1 ring-gold/35"
+                : "text-dim hover:text-chalk"
             }`}
           >
             {code === "vi" ? "Tiếng Việt" : "Tiếng Anh (EN)"}
@@ -208,7 +210,7 @@ export function SpecsEditor({
         const hasSource = Boolean((s.label ?? "").trim() || s.value.trim());
         const busy = retranslatingRow === i;
         return (
-          <div key={i} className="space-y-1.5 border border-rim/60 bg-void/40 p-2.5">
+          <div key={i} className="space-y-2 rounded-lg border border-rim bg-void/50 p-3">
             <div className="flex gap-2">
               <input aria-label={`Tên thông số ${i + 1}`} placeholder="Tên VI (vd: Công suất)" className={`${boxInput} max-w-[40%]`}
                 value={s.label ?? ""} onChange={(e) => set(i, { label: e.target.value })} />

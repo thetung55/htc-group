@@ -40,7 +40,7 @@ export function Logo({
       ) : (
         <span className="flex flex-col leading-none" style={{ height, justifyContent: "center" }}>
           <span className={`font-bold tracking-wide text-site-accent-text ${size === "lg" ? "text-4xl" : "text-2xl"}`}>
-            HTC GROUP
+            RAVEN BLACK
           </span>
           <span className="mt-1 text-[10px] tracking-[0.28em] text-site-muted">BAR · BEER GARDEN · LIGHTING</span>
         </span>

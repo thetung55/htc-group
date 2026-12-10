@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Download, FileText, FolderTree, Handshake, Images, Layers, Mail, MessageSquareQuote, Package, Palette, Ruler, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Download, FileText, FolderTree, Handshake, Images, Layers, Mail, MessageSquareQuote, Palette, Ruler, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { Header } from "@/components/layout/header";
 import { P, useCan } from "@/lib/permissions";
-import { contactAdmin, downloadAdmin, mediaAdmin, postAdmin, productAdmin, projectAdmin } from "@/services/content-admin.service";
+import { contactAdmin, downloadAdmin, mediaAdmin, postAdmin, projectAdmin } from "@/services/content-admin.service";
 
 interface Card {
   key: string;
@@ -33,10 +33,8 @@ const cards: Card[] = [
     icon: Ruler, href: "/admin/projects/area-ranges/", perm: P.projectAreaRanges.list },
   { key: "posts", title: "Bài viết", description: "Tin tức, chính sách và các bài viết biên tập.",
     icon: FileText, href: "/admin/posts/", perm: P.posts.list, count: () => total(postAdmin.list({ pageSize: 1 })), countLabel: "bài viết" },
-  { key: "products", title: "Sản phẩm", description: "Quản lý nội bộ danh mục, thông tin, ảnh và thông số kỹ thuật sản phẩm.",
-    icon: Package, href: "/admin/products/", perm: P.products.list, count: () => total(productAdmin.list({ pageSize: 1 })), countLabel: "sản phẩm" },
-  { key: "categories", title: "Danh mục", description: "Danh mục sản phẩm, bài viết và tài liệu tải về.",
-    icon: FolderTree, href: "/admin/categories/", perm: [P.productCategories.list, P.postCategories.list, P.downloadCategories.list] },
+  { key: "categories", title: "Danh mục", description: "Danh mục bài viết và tài liệu tải về.",
+    icon: FolderTree, href: "/admin/categories/", perm: [P.postCategories.list, P.downloadCategories.list] },
   { key: "downloads", title: "Tài liệu tải về", description: "Catalogue, bảng giá, phần mềm cho trang Download.",
     icon: Download, href: "/admin/downloads/", perm: P.downloads.list, count: () => total(downloadAdmin.list({ pageSize: 1 })), countLabel: "tài liệu" },
   { key: "media", title: "Thư viện media", description: "Ảnh, video và tệp đã tải lên.",
@@ -77,29 +75,40 @@ export default function DashboardPage() {
       <Header subtitle="Tổng quan" title={`${greeting}, ${user?.userName ?? ""}`} />
 
       {visible.length === 0 ? (
-        <p className="text-sm text-dim">Tài khoản chưa được cấp quyền nào. Liên hệ quản trị viên.</p>
+        <div className="rounded-xl border border-rim bg-surface p-8 text-center">
+          <p className="text-sm text-mist">Tài khoản chưa được cấp quyền nào. Liên hệ quản trị viên.</p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((card) => (
-            <Link key={card.key} href={card.href}
-              className="group relative block overflow-hidden border border-rim bg-surface p-6 transition-all duration-200 hover:border-gold-dim hover:bg-surface-hi">
-              <div className="mb-4 flex items-start justify-between">
-                <div className="flex h-9 w-9 items-center justify-center border border-rim bg-void transition-colors group-hover:border-gold-dim">
-                  <card.icon className="h-4 w-4 text-dim transition-colors group-hover:text-gold" />
+            <Link
+              key={card.key}
+              href={card.href}
+              className="group relative flex flex-col overflow-hidden rounded-xl border border-rim bg-surface p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/50 hover:bg-surface-hi hover:shadow-[0_14px_32px_-16px_rgba(0,205,255,0.28)]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-gold/70 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              />
+              <div className="mb-4 flex items-start justify-between gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-rim bg-void transition-colors group-hover:border-gold/45 group-hover:bg-gold-ghost">
+                  <card.icon className="h-4.5 w-4.5 text-mist transition-colors group-hover:text-gold" />
                 </div>
                 {card.count && (
                   <span className="text-right">
-                    <span className="block text-2xl leading-none text-chalk" style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}>
+                    <span className="block font-mono text-2xl font-bold leading-none text-chalk tabular-nums">
                       {counts[card.key] ?? "…"}
                     </span>
-                    <span className="text-[10px] uppercase tracking-widest text-dim">{card.countLabel}</span>
+                    <span className="mt-1 block text-[11px] font-medium text-dim">{card.countLabel}</span>
                   </span>
                 )}
               </div>
-              <h3 className="mb-2 text-base text-chalk" style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}>{card.title}</h3>
-              <p className="mb-4 text-xs leading-relaxed text-dim">{card.description}</p>
-              <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-gold-dim transition-colors group-hover:text-gold">
-                Mở <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+              <h3 className="mb-1.5 text-base font-semibold tracking-tight text-chalk transition-colors group-hover:text-gold">
+                {card.title}
+              </h3>
+              <p className="mb-5 flex-1 text-xs leading-relaxed text-mist">{card.description}</p>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dim transition-colors group-hover:text-gold">
+                Quản lý <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
           ))}

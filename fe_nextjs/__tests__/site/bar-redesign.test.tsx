@@ -7,6 +7,10 @@ import {
   SITE_THEME_PRESETS,
 } from "@/lib/site-theme";
 import { classifyProjectGroup, splitHomeProjects } from "@/lib/project-groups";
+import { company } from "@/lib/site-config";
+import { getDictionary, getLocalizedCompany } from "@/lib/i18n";
+import { Logo } from "@/components/site/logo";
+import { FloatingContact } from "@/components/site/floating-contact";
 import { BannerSlider } from "@/components/site/banner-slider";
 import { ProjectsShowcase } from "@/components/site/projects-showcase";
 import { BarAmbientBackdrop } from "@/components/site/bar-ambient-backdrop";
@@ -61,6 +65,7 @@ describe("Bar & Beer Garden public site redesign", () => {
 
     expect(screen.getAllByText(/THIẾT KẾ & THI CÔNG KHÔNG GIAN QUÁN BAR/i)).toHaveLength(2);
     expect(screen.getAllByText(/BEER GARDEN & CLUB HIỆN ĐẠI/i)).toHaveLength(2);
+    expect(screen.getByTestId("banner-stage-lights")).toHaveAttribute("aria-hidden", "true");
 
     const marqueeBox = container.querySelector(".site-marquee");
     expect(marqueeBox).toHaveAttribute("data-paused", "false");
@@ -126,18 +131,59 @@ describe("Bar & Beer Garden public site redesign", () => {
     expect(screen.getByRole("link", { name: "Xem tất cả" }).getAttribute("href")).toMatch(/^\/du-an\/?$/);
   });
 
-  it("renders non-blocking BarAmbientBackdrop and toggles lighting motion state", () => {
-    render(<BarAmbientBackdrop locale="vi" />);
+  it("renders non-blocking BarAmbientBackdrop and synchronizes ON/OFF state with BannerStageLights", () => {
+    const { container } = render(
+      <div className="site-theme">
+        <BarAmbientBackdrop locale="vi" />
+        <BannerSlider
+          locale="vi"
+          banners={[{ id: "b1", title: "Club Stage", imageUrl: "/uploads/club.webp", linkUrl: null, sortOrder: 1 }]}
+        />
+      </div>,
+    );
 
+    const themeRoot = container.querySelector(".site-theme") as HTMLElement;
     const backdrop = screen.getByTestId("bar-ambient-backdrop");
+    const stageLights = screen.getByTestId("banner-stage-lights");
+
     expect(backdrop).toHaveAttribute("aria-hidden", "true");
     expect(backdrop).toHaveAttribute("data-lighting-paused", "false");
+    expect(backdrop.className).toContain("opacity-100");
+    expect(stageLights).toHaveAttribute("data-lighting-paused", "false");
+    expect(stageLights.className).toContain("opacity-100");
 
     const toggle = screen.getByRole("button", { name: /Tạm dừng hiệu ứng ánh sáng không gian Bar/i });
     expect(toggle).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(toggle);
+    expect(themeRoot).toHaveAttribute("data-bar-lights", "off");
     expect(backdrop).toHaveAttribute("data-lighting-paused", "true");
+    expect(backdrop.className).toContain("opacity-0");
+    expect(stageLights).toHaveAttribute("data-lighting-paused", "true");
+    expect(stageLights.className).toContain("opacity-0");
     expect(screen.getByRole("button", { name: /Bật hiệu ứng ánh sáng không gian Bar/i })).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(screen.getByRole("button", { name: /Bật hiệu ứng ánh sáng không gian Bar/i }));
+    expect(themeRoot).toHaveAttribute("data-bar-lights", "on");
+    expect(backdrop).toHaveAttribute("data-lighting-paused", "false");
+    expect(stageLights).toHaveAttribute("data-lighting-paused", "false");
+  });
+
+  it("rebrands public company info, logo fallback, and dictionary labels to Công Ty Cổ Phần Raven Black", () => {
+    expect(company.name).toBe("Công Ty Cổ Phần Raven Black");
+    expect(company.shortName).toBe("Raven Black");
+    expect(company.brand).toBe("Raven Black");
+    expect(getLocalizedCompany("en").name).toBe("Raven Black Joint Stock Company");
+    expect(getDictionary("vi").home.videos).toBe("Video Raven Black");
+    expect(getDictionary("en").home.videos).toBe("Raven Black Videos");
+
+    render(<Logo locale="vi" />);
+    expect(screen.getByText("RAVEN BLACK")).toBeInTheDocument();
+    expect(screen.queryByText(/HTC/i)).not.toBeInTheDocument();
+
+    const { container } = render(<FloatingContact locale="vi" />);
+    expect(container.querySelectorAll(".floating-contact-btn")).toHaveLength(4);
+    expect(container.querySelectorAll(".floating-contact-ring")).toHaveLength(1);
+    expect(container.querySelectorAll(".floating-contact-pop")).toHaveLength(3);
   });
 });

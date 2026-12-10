@@ -26,7 +26,7 @@ function Tool({ title, active, disabled, onClick, children }: {
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={`flex h-7 w-7 items-center justify-center transition-colors disabled:opacity-30 ${
+      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors disabled:opacity-30 ${
         active ? "bg-gold-ghost text-gold" : "text-mist hover:bg-surface-hi hover:text-chalk"
       }`}
     >
@@ -64,7 +64,7 @@ function Toolbar({ editor, source, onToggleSource, onImage }: {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-rim bg-void px-2 py-1.5" role="toolbar" aria-label="Định dạng">
+    <div className="flex flex-wrap items-center gap-1 border-b border-rim bg-void/90 px-2.5 py-2" role="toolbar" aria-label="Định dạng">
       <Tool title="Hoàn tác" disabled={off || !s.canUndo} onClick={() => c().undo().run()}><Undo2 className="h-3.5 w-3.5" /></Tool>
       <Tool title="Làm lại" disabled={off || !s.canRedo} onClick={() => c().redo().run()}><Redo2 className="h-3.5 w-3.5" /></Tool>
       <Sep />
@@ -161,7 +161,7 @@ export function RichEditor({ value, onChange, placeholder = "Nhập nội dung�
   };
 
   return (
-    <div className="border border-rim bg-void focus-within:border-gold-dim">
+    <div className="overflow-hidden rounded-xl border border-rim bg-void transition-colors focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/20">
       {editor ? (
         <Toolbar editor={editor} source={source} onToggleSource={toggleSource} onImage={() => setPicker(true)} />
       ) : (

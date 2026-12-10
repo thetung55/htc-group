@@ -14,7 +14,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
+          <label
+            htmlFor={inputId}
+            className="mb-1.5 block text-xs font-medium tracking-wide text-mist"
+          >
             {label}
           </label>
         )}
@@ -23,26 +26,27 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           aria-invalid={error ? true : undefined}
           className={`
-            w-full bg-transparent
-            px-0 py-2
+            w-full rounded-lg border bg-void/90
+            px-3.5 py-2.5
             text-sm text-chalk
-            border-b transition-colors duration-150
+            transition-colors duration-150
             outline-none
             placeholder:text-ash
-            ${error
-              ? "border-b-danger"
-              : "border-b-rim focus:border-b-gold"
+            focus:ring-2
+            disabled:cursor-not-allowed disabled:opacity-50
+            ${
+              error
+                ? "border-danger focus:border-danger focus:ring-danger/20"
+                : "border-rim hover:border-rim-hi focus:border-gold focus:ring-gold/20"
             }
             ${className}
           `}
           {...props}
         />
-        {error && (
-          <p className="mt-1.5 text-[11px] text-danger">{error}</p>
-        )}
+        {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = "Input";

@@ -68,8 +68,8 @@ export const SITE_THEME_PRESETS: readonly SiteThemePreset[] = [
   },
   {
     id: "gold-classic",
-    label: "HTC Gold Classic (#ffb700)",
-    description: "Bảng màu vàng ánh kim truyền thống.",
+    label: "Raven Black Gold (#ffb700)",
+    description: "Bảng màu vàng ánh kim sang trọng.",
     lightPrimaryColor: "#d99500",
     lightBackgroundColor: "#ffffff",
     lightTextColor: "#141414",

@@ -9,6 +9,8 @@ import { ChevronLeft, ChevronRight, Pause, Play, Sparkles } from "lucide-react";
 import type { Banner } from "@/types/content";
 import { isRemovedProductUrl } from "@/lib/public-product-guard";
 import { getDictionary, localizedHref, type Locale } from "@/lib/i18n";
+import { useBarLightsEnabled } from "@/lib/bar-lighting";
+import { BannerStageLights } from "./banner-stage-lights";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -88,6 +90,7 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
   const slides = banners.filter((b) => b.imageUrl);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [lightsOn] = useBarLightsEnabled();
   const sectionRef = useRef<HTMLElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
   const count = slides.length;
@@ -169,7 +172,8 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
   if (count === 0) {
     return (
       <section ref={sectionRef} aria-label="Banner" className="relative overflow-hidden border-b border-site-line site-hero-bg">
-        <div className="site-container relative z-10 py-16 md:py-24">
+        <BannerStageLights />
+        <div className="site-container relative z-20 py-16 md:py-24">
           <div className="js-hero-badge max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-site-accent/40 bg-site-surface/80 px-4 py-1.5 text-xs font-semibold tracking-[0.16em] text-site-accent-text uppercase">
               <Sparkles size={13} className="text-site-accent" aria-hidden />
@@ -210,11 +214,13 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
     >
       {/* Main slide viewport with subtle GSAP scroll parallax */}
       <div className="relative overflow-hidden">
-        {/* Pointer-reactive subtle bar glow */}
+        {/* Pointer-reactive subtle bar glow (follows global bar lights switch) */}
         <div
           ref={spotlightRef}
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-10 hidden h-[360px] w-[360px] rounded-full opacity-40 blur-3xl md:block"
+          className={`pointer-events-none absolute left-0 top-0 z-10 hidden h-[360px] w-[360px] rounded-full blur-3xl transition-opacity duration-500 md:block ${
+            lightsOn ? "opacity-40" : "opacity-0"
+          }`}
           style={{
             background: "radial-gradient(circle, rgb(var(--site-accent-rgb) / 0.32) 0%, transparent 70%)",
           }}
@@ -260,8 +266,11 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
         {/* Architectural gradient scrim for clean contrast at the bottom edge */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/75 via-black/15 to-black/25"
+          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/78 via-black/20 to-black/35"
         />
+
+        {/* Bar & Karaoke DMX moving-head floodlights, color washes, and laser rays */}
+        <BannerStageLights />
 
         {/* Editorial badge + active slide title aligned on equal container edges */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pb-12 md:pb-14">

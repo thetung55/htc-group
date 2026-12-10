@@ -25,30 +25,31 @@ export function Pagination({
   for (let i = start; i <= end; i++) pages.push(i);
 
   const btnBase =
-    "inline-flex items-center justify-center w-7 h-7 text-xs transition-colors duration-150 border";
+    "inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-xs font-medium transition-colors duration-150 cursor-pointer";
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1.5">
       <button
+        type="button"
+        aria-label="Trang trước"
         disabled={!hasPreviousPage}
         onClick={() => onPageChange(pageIndex - 1)}
-        className={`${btnBase} border-rim text-dim hover:border-rim-hi hover:text-chalk disabled:opacity-30 disabled:cursor-not-allowed`}
+        className={`${btnBase} border-rim bg-surface text-mist hover:border-rim-hi hover:text-chalk disabled:cursor-not-allowed disabled:opacity-35`}
       >
-        <ChevronLeft className="w-3.5 h-3.5" />
+        <ChevronLeft className="h-3.5 w-3.5" />
       </button>
 
       {start > 1 && (
         <>
           <button
+            type="button"
             onClick={() => onPageChange(1)}
-            className={`${btnBase} border-rim text-dim hover:border-rim-hi hover:text-chalk`}
+            className={`${btnBase} border-rim bg-surface text-mist hover:border-rim-hi hover:text-chalk`}
           >
             1
           </button>
           {start > 2 && (
-            <span className="w-7 h-7 flex items-center justify-center text-xs text-ash">
-              ···
-            </span>
+            <span className="flex h-8 w-6 items-center justify-center text-xs text-ash">···</span>
           )}
         </>
       )}
@@ -56,11 +57,13 @@ export function Pagination({
       {pages.map((page) => (
         <button
           key={page}
+          type="button"
+          aria-current={page === pageIndex ? "page" : undefined}
           onClick={() => onPageChange(page)}
           className={`${btnBase} ${
             page === pageIndex
-              ? "border-gold bg-gold text-void font-semibold"
-              : "border-rim text-dim hover:border-rim-hi hover:text-chalk"
+              ? "border-gold bg-gold font-semibold text-[#041019] shadow-[0_0_14px_-4px_rgba(0,205,255,0.7)]"
+              : "border-rim bg-surface text-mist hover:border-rim-hi hover:text-chalk"
           }`}
         >
           {page}
@@ -70,13 +73,12 @@ export function Pagination({
       {end < totalPages && (
         <>
           {end < totalPages - 1 && (
-            <span className="w-7 h-7 flex items-center justify-center text-xs text-ash">
-              ···
-            </span>
+            <span className="flex h-8 w-6 items-center justify-center text-xs text-ash">···</span>
           )}
           <button
+            type="button"
             onClick={() => onPageChange(totalPages)}
-            className={`${btnBase} border-rim text-dim hover:border-rim-hi hover:text-chalk`}
+            className={`${btnBase} border-rim bg-surface text-mist hover:border-rim-hi hover:text-chalk`}
           >
             {totalPages}
           </button>
@@ -84,11 +86,13 @@ export function Pagination({
       )}
 
       <button
+        type="button"
+        aria-label="Trang sau"
         disabled={!hasNextPage}
         onClick={() => onPageChange(pageIndex + 1)}
-        className={`${btnBase} border-rim text-dim hover:border-rim-hi hover:text-chalk disabled:opacity-30 disabled:cursor-not-allowed`}
+        className={`${btnBase} border-rim bg-surface text-mist hover:border-rim-hi hover:text-chalk disabled:cursor-not-allowed disabled:opacity-35`}
       >
-        <ChevronRight className="w-3.5 h-3.5" />
+        <ChevronRight className="h-3.5 w-3.5" />
       </button>
     </div>
   );

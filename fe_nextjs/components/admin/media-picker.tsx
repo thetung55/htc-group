@@ -60,7 +60,9 @@ export function UploadProgress({ progress }: { progress: { name: string; pct: nu
       {progress.map((p, i) => (
         <li key={i} className="text-xs text-mist">
           <div className="flex justify-between"><span className="truncate">{p.name}</span><span>{p.pct}%</span></div>
-          <div className="mt-1 h-0.5 bg-rim"><div className="h-full bg-gold transition-all" style={{ width: `${p.pct}%` }} /></div>
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-rim">
+            <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${p.pct}%` }} />
+          </div>
         </li>
       ))}
     </ul>
@@ -141,10 +143,10 @@ export function MediaPicker({ open, onClose, onSelect, multiple = false, accept 
             const sel = picked.some((x) => x.id === m.id);
             return (
               <button key={m.id} type="button" onClick={() => toggle(m)} title={m.fileName}
-                className={`group relative aspect-square overflow-hidden border ${sel ? "border-gold ring-1 ring-gold" : "border-rim hover:border-rim-hi"}`}>
+                className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg border transition-all ${sel ? "border-gold ring-2 ring-gold/40" : "border-rim hover:border-rim-hi"}`}>
                 <MediaPreview item={m} />
-                {sel && <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center bg-gold text-void"><Check className="h-3 w-3" /></span>}
-                <span className="absolute inset-x-0 bottom-0 truncate bg-black/70 px-1 py-0.5 text-[10px] text-mist opacity-0 group-hover:opacity-100">{formatBytes(m.sizeBytes)}</span>
+                {sel && <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-md bg-gold text-[#041019]"><Check className="h-3 w-3" /></span>}
+                <span className="absolute inset-x-0 bottom-0 truncate bg-black/75 px-1.5 py-0.5 text-[10px] text-mist opacity-0 transition-opacity group-hover:opacity-100">{formatBytes(m.sizeBytes)}</span>
               </button>
             );
           })}
@@ -181,14 +183,14 @@ export function MediaField({ value, url, onChange, accept = "image/", label = "C
   return (
     <div>
       {value && url ? (
-        <div className="relative h-36 w-full max-w-xs border border-rim">
+        <div className="relative h-36 w-full max-w-xs overflow-hidden rounded-xl border border-rim bg-void">
           {accept === "video/" ? (
             <video src={url} className="h-full w-full bg-black object-contain" controls preload="metadata" />
           ) : (
             <MediaPreview item={{ url, mimeType: accept === "image/" ? "image/*" : "", fileName: url.split("/").pop() ?? "", altText: null }} />
           )}
           <button type="button" aria-label="Bỏ chọn" onClick={() => onChange(null, null)}
-            className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center bg-black/80 text-chalk hover:text-danger">
+            className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-black/80 text-chalk transition-colors hover:bg-danger hover:text-[#041019]">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -219,7 +221,7 @@ export function GalleryField({ value, onChange }: {
       {value.length > 0 && (
         <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {value.map((img, i) => (
-            <li key={img.mediaId} className="relative aspect-square border border-rim">
+            <li key={img.mediaId} className="relative aspect-square overflow-hidden rounded-lg border border-rim">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.url} alt="" className="h-full w-full object-cover" />
               <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/75 p-0.5">

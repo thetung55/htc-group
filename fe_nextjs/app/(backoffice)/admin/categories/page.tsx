@@ -5,10 +5,9 @@ import toast from "react-hot-toast";
 import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AdminPage, DataTable, FieldLabel, FormActions, IconButton, Modal, Thumb, boxInput, td, th, useConfirm,
+  AdminPage, DataTable, FieldLabel, FormActions, IconButton, Modal, boxInput, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, flattenTree, nn } from "@/components/admin/content-fields";
-import { MediaField } from "@/components/admin/media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
@@ -16,8 +15,7 @@ import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/err
 import { categoryAdmin, type TranslationResource } from "@/services/content-admin.service";
 import type { AdminCategory, CategoryKind, SaveCategory } from "@/types/admin-content";
 
-const TABS: { kind: CategoryKind; label: string; perm: Record<"list" | "create" | "update" | "delete", string>; publicPrefix: string | null }[] = [
-  { kind: "product", label: "Danh mục sản phẩm", perm: P.productCategories, publicPrefix: null },
+const TABS: { kind: Exclude<CategoryKind, "product">; label: string; perm: Record<"list" | "create" | "update" | "delete", string>; publicPrefix: string }[] = [
   { kind: "post", label: "Danh mục bài viết", perm: P.postCategories, publicPrefix: "/category/" },
   { kind: "download", label: "Danh mục tài liệu", perm: P.downloadCategories, publicPrefix: "/danh-muc-download/" },
 ];
@@ -25,7 +23,7 @@ const TABS: { kind: CategoryKind; label: string; perm: Record<"list" | "create" 
 export default function CategoriesPage() {
   const can = useCan();
   const tabs = TABS.filter((t) => can(t.perm.list));
-  const [active, setActive] = useState<CategoryKind | null>(null);
+  const [active, setActive] = useState<Exclude<CategoryKind, "product"> | null>(null);
   const current = tabs.find((t) => t.kind === active) ?? tabs[0];
 
   if (!current)
@@ -38,12 +36,20 @@ export default function CategoriesPage() {
 
   return (
     <AdminPage title="Danh mục" subtitle="Nội dung">
-      <div role="tablist" aria-label="Loại danh mục" className="mb-6 flex gap-1 border-b border-rim">
+      <div role="tablist" aria-label="Loại danh mục" className="mb-6 inline-flex gap-1 rounded-lg border border-rim bg-void p-1">
         {tabs.map((t) => (
-          <button key={t.kind} role="tab" type="button" aria-selected={t.kind === current.kind} onClick={() => setActive(t.kind)}
-            className={`-mb-px border-b-2 px-4 py-2.5 text-xs uppercase tracking-widest transition-colors ${
-              t.kind === current.kind ? "border-gold text-chalk" : "border-transparent text-dim hover:text-mist"
-            }`}>
+          <button
+            key={t.kind}
+            role="tab"
+            type="button"
+            aria-selected={t.kind === current.kind}
+            onClick={() => setActive(t.kind)}
+            className={`cursor-pointer rounded-md px-4 py-2 text-xs font-medium transition-all ${
+              t.kind === current.kind
+                ? "bg-gold/15 text-gold ring-1 ring-gold/35"
+                : "text-dim hover:text-chalk"
+            }`}
+          >
             {t.label}
           </button>
         ))}
@@ -96,16 +102,11 @@ function CategoryTab({ tab }: { tab: (typeof TABS)[number] }) {
           <tr key={c.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
             <td className={td}>
               <div className="flex items-center gap-3" style={{ paddingLeft: depth * 20 }}>
-                {tab.kind === "product" && <Thumb src={c.imageUrl} />}
                 <span className="font-medium text-chalk">{depth > 0 && <span className="text-ash">— </span>}{c.name}</span>
               </div>
             </td>
             <td className={`${td} text-xs text-dim`}>
-              {tab.publicPrefix ? (
-                <a href={`${tab.publicPrefix}${c.slug}/`} target="_blank" rel="noopener" className="hover:text-gold">{tab.publicPrefix}{c.slug}/</a>
-              ) : (
-                <span>{c.slug}</span>
-              )}
+              <a href={`${tab.publicPrefix}${c.slug}/`} target="_blank" rel="noopener" className="hover:text-gold">{tab.publicPrefix}{c.slug}/</a>
             </td>
             <td className={`${td} text-right text-xs text-mist`}>{c.itemCount}</td>
             <td className={`${td} text-right text-xs text-mist`}>{c.sortOrder}</td>
@@ -144,7 +145,7 @@ function selfAndDescendants(all: AdminCategory[], id: string) {
 }
 
 function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
-  kind: CategoryKind;
+  kind: Exclude<CategoryKind, "product">;
   all: AdminCategory[];
   initial: AdminCategory | null;
   onClose: () => void;
@@ -160,14 +161,11 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
     descriptionEn: initial?.descriptionEn ?? "",
     parentId: initial?.parentId ?? "",
     sortOrder: initial?.sortOrder ?? 0,
-    imageMediaId: initial?.imageMediaId ?? (null as string | null),
-    imageUrl: initial?.imageUrl ?? (null as string | null),
   });
   const excluded = initial ? selfAndDescendants(all, initial.id) : new Set<string>();
   const parents = flattenTree(all).filter(({ cat }) => !excluded.has(cat.id));
 
-  const translationResource: TranslationResource =
-    kind === "product" ? "productCategory" : kind === "post" ? "postCategory" : "downloadCategory";
+  const translationResource: TranslationResource = kind === "post" ? "postCategory" : "downloadCategory";
 
   const qt = useQuickTranslate({
     resource: translationResource,
@@ -192,7 +190,7 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
       descriptionEn: enField(f.descriptionEn),
       parentId: f.parentId || null,
       sortOrder: f.sortOrder,
-      imageMediaId: kind === "product" ? f.imageMediaId : null,
+      imageMediaId: null,
     };
     setSaving(true);
     try {
@@ -260,12 +258,6 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
           }
         />
         <NumberField id="cat-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} hint="Số nhỏ đứng trước." />
-        {kind === "product" && (
-          <div>
-            <FieldLabel>Ảnh danh mục</FieldLabel>
-            <MediaField value={f.imageMediaId} url={f.imageUrl} onChange={(id, m) => setF({ ...f, imageMediaId: id, imageUrl: m?.url ?? null })} />
-          </div>
-        )}
         <FormActions saving={saving} onCancel={onClose} submitLabel={initial ? "Lưu" : "Tạo danh mục"} />
       </form>
     </Modal>

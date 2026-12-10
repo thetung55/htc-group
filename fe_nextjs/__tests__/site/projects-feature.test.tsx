@@ -119,15 +119,17 @@ describe("Step 3 — Projects admin permissions, public nav, legacy redirects, s
     expect(screen.queryByRole("link", { name: "Bài viết" })).not.toBeInTheDocument();
   });
 
-  it("includes Dự án alongside Thi công and Thiết kế in top-level public navigation", () => {
+  it("shows Dự án and Thiết kế while temporarily hiding Thi công, Tin tức, and Download from public navigation", () => {
     render(<Header />);
     const navLinks = screen.getAllByRole("link").map((a) => ({
       text: a.textContent?.trim(),
       href: (a.getAttribute("href") ?? "").replace(/\/$/, "") || "/",
     }));
     expect(navLinks).toContainEqual({ text: "Dự án", href: "/du-an" });
-    expect(navLinks).toContainEqual({ text: "Thi công", href: "/category/du-an" });
     expect(navLinks).toContainEqual({ text: "Thiết kế", href: "/category/du-an-thiet-ke" });
+    expect(navLinks).not.toContainEqual({ text: "Thi công", href: "/category/du-an" });
+    expect(navLinks).not.toContainEqual({ text: "Tin tức", href: "/category/tin-tuc" });
+    expect(navLinks).not.toContainEqual({ text: "Download", href: "/download" });
   });
 
   it("renders HomePage projects section from siteApi.projects and links Xem tất cả to /du-an/", async () => {

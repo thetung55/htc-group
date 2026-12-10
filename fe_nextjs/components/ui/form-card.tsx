@@ -13,7 +13,7 @@ interface FormCardProps {
 export function FormCard({ children, className = "" }: FormCardProps) {
   return (
     <motion.div
-      className={`max-w-lg bg-surface border border-rim p-7 ${className}`}
+      className={`max-w-lg rounded-xl border border-rim bg-surface p-6 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.55)] sm:p-7 ${className}`}
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
@@ -25,19 +25,16 @@ export function FormCard({ children, className = "" }: FormCardProps) {
 
 /** Single animated form field wrapper */
 export function FormField({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div variants={fieldReveal}>
-      {children}
-    </motion.div>
-  );
+  return <motion.div variants={fieldReveal}>{children}</motion.div>;
 }
 
-/** Animated select — matches Input underline style */
+/** Animated select — unified boxed style matching Input & boxInput */
 export function SelectField({
   label,
   error,
   children,
   id,
+  className = "",
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement> & { label?: string; error?: string }) {
   const autoId = useId();
@@ -45,29 +42,32 @@ export function SelectField({
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={fieldId} className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
+        <label htmlFor={fieldId} className="mb-1.5 block text-xs font-medium tracking-wide text-mist">
           {label}
         </label>
       )}
       <select
         id={fieldId}
-        className={`w-full bg-transparent px-0 py-2 text-sm text-chalk border-b transition-colors duration-150 outline-none
-          ${error ? "border-b-danger" : "border-b-rim focus:border-b-gold"}
-        `}
+        className={`w-full rounded-lg border bg-void/90 px-3.5 py-2.5 text-sm text-chalk outline-none transition-colors duration-150 focus:ring-2 [&>option]:bg-surface ${
+          error
+            ? "border-danger focus:border-danger focus:ring-danger/20"
+            : "border-rim hover:border-rim-hi focus:border-gold focus:ring-gold/20"
+        } ${className}`}
         {...props}
       >
         {children}
       </select>
-      {error && <p className="mt-1.5 text-[11px] text-danger">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   );
 }
 
-/** Animated textarea — matches Input underline style */
+/** Animated textarea — unified boxed style matching Input & boxInput */
 export function TextareaField({
   label,
   error,
   id,
+  className = "",
   ...props
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; error?: string }) {
   const autoId = useId();
@@ -75,18 +75,20 @@ export function TextareaField({
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={fieldId} className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
+        <label htmlFor={fieldId} className="mb-1.5 block text-xs font-medium tracking-wide text-mist">
           {label}
         </label>
       )}
       <textarea
         id={fieldId}
-        className={`w-full bg-transparent px-0 py-2 text-sm text-chalk border-b transition-colors duration-150 outline-none resize-none placeholder:text-ash
-          ${error ? "border-b-danger" : "border-b-rim focus:border-b-gold"}
-        `}
+        className={`w-full resize-y rounded-lg border bg-void/90 px-3.5 py-2.5 text-sm text-chalk outline-none transition-colors duration-150 placeholder:text-ash focus:ring-2 ${
+          error
+            ? "border-danger focus:border-danger focus:ring-danger/20"
+            : "border-rim hover:border-rim-hi focus:border-gold focus:ring-gold/20"
+        } ${className}`}
         {...props}
       />
-      {error && <p className="mt-1.5 text-[11px] text-danger">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   );
 }

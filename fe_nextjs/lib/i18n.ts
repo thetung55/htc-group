@@ -73,14 +73,18 @@ export function getLocalizedNav(locale: Locale): NavItem[] {
     "/download/": d.nav.download,
     "/lien-he/": d.nav.contact,
   };
-  return mainNav.map((item) => ({
-    label: labels[item.href] ?? item.label,
-    href: localizedHref(item.href, locale),
-    children: item.children?.map((c) => ({
-      label: labels[c.href] ?? c.label,
-      href: localizedHref(c.href, locale),
-    })),
-  }));
+  return mainNav
+    .filter((item) => !item.hidden)
+    .map((item) => ({
+      label: labels[item.href] ?? item.label,
+      href: localizedHref(item.href, locale),
+      children: item.children
+        ?.filter((c) => !c.hidden)
+        .map((c) => ({
+          label: labels[c.href] ?? c.label,
+          href: localizedHref(c.href, locale),
+        })),
+    }));
 }
 
 export function getLocalizedPolicyLinks(locale: Locale): NavItem[] {
@@ -100,10 +104,10 @@ export function getLocalizedPolicyLinks(locale: Locale): NavItem[] {
 export function getLocalizedHomeContent(locale: Locale) {
   if (locale === "vi") return homeContent;
   return {
-    aboutTitle: "About HTC Light",
+    aboutTitle: "About Raven Black",
     aboutParagraphs: [
-      "HTC Group Equipment & Technology Co., Ltd. is a high-tech enterprise specializing in designing, developing, manufacturing, distributing, and servicing professional stage lighting equipment.",
-      "Since its founding, HTC Light has prioritized independent research and innovation with our in-house team of software, electronics, and mechanical engineers.",
+      "Raven Black Joint Stock Company specializes in designing and building Bar, party, and Beer Garden venues alongside professional stage lighting systems.",
+      "Since its founding, Raven Black has prioritized independent research, spatial creativity, and technical innovation with our in-house team of architects and lighting engineers.",
     ],
     aboutStats: [
       { value: "30+", label: "Patents" },
@@ -158,7 +162,7 @@ export function getLocalizedAboutContent(locale: Locale) {
     timeline: [
       {
         label: "Company Founded",
-        text: "Founded in 2016, HTC Light is a high-tech enterprise specializing in designing, developing, manufacturing, and servicing professional stage lighting systems.",
+        text: "Founded in 2016, Raven Black specializes in designing and building iconic Bar, Beer Garden, and party venues with synchronized professional stage lighting systems.",
       },
       { label: "Corporate Vision", text: null as string | null },
       { label: "Corporate Mission", text: null as string | null },
@@ -177,7 +181,7 @@ export function getLocalizedCompany(locale: Locale) {
   if (locale === "vi") return company;
   return {
     ...company,
-    name: "HTC Group Equipment & Technology Co., Ltd.",
+    name: "Raven Black Joint Stock Company",
     workingHours: "Morning 8:00–11:00 and Afternoon 14:00–16:00, Monday to Friday (closed Sat & Sun).",
   };
 }
@@ -252,7 +256,7 @@ const DICTIONARIES = {
       beerGardenGroupTitle: "Không gian Beer Garden & Tiệc",
       beerGardenGroupSubtitle: "Beer Garden · Bar Beer · Hội trường tiệc — Không gian mở phóng khoáng, sôi động & giàu cảm xúc",
       beerGardenGroupCta: "Xem dự án Beer Garden",
-      beerGardenGroupEmpty: "Khám phá giải pháp thiết kế Beer Garden & không gian tiệc trọn gói cùng đội ngũ kiến trúc sư HTC Group.",
+      beerGardenGroupEmpty: "Khám phá giải pháp thiết kế Beer Garden & không gian tiệc trọn gói cùng đội ngũ kiến trúc sư Raven Black.",
       exploreDesignCta: "Nhận tư vấn thiết kế",
       viewAll: "Xem tất cả",
       learnMore: "Tìm hiểu thêm",
@@ -260,7 +264,7 @@ const DICTIONARIES = {
       partners: "Đối tác",
       testimonials: "Khách hàng nói về chúng tôi",
       ourActivities: "Hoạt động của chúng tôi",
-      videos: "Video HTC Light",
+      videos: "Video Raven Black",
     },
     lighting: {
       onLabel: "Đèn Bar: Bật",
@@ -471,7 +475,7 @@ const DICTIONARIES = {
       partners: "Our Partners",
       testimonials: "What Our Clients Say",
       ourActivities: "Latest News & Activities",
-      videos: "HTC Light Videos",
+      videos: "Raven Black Videos",
     },
     lighting: {
       onLabel: "Bar Lights: On",
