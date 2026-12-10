@@ -70,8 +70,10 @@ export function DownloadBrowser({ categories, files, initialCategory, locale = "
               role="tab"
               aria-selected={selected}
               onClick={() => select(t.slug)}
-              className={`flex flex-col items-center gap-2 rounded-lg border px-3 py-4 text-center text-sm transition-colors ${
-                selected ? "border-site-accent bg-site-accent text-site-ink" : "border-site-line bg-site-surface text-site-text hover:border-site-accent"
+              className={`site-btn flex flex-col items-center gap-2 rounded-xl border px-3 py-4 text-center text-sm ${
+                selected
+                  ? "border-site-accent bg-site-accent font-semibold text-site-ink shadow-[0_0_18px_-4px_rgb(var(--site-accent-rgb)/0.65)]"
+                  : "border-site-line bg-site-surface/75 text-site-text hover:border-site-accent hover:text-site-accent-text"
               }`}
             >
               <FolderOpen size={22} aria-hidden />
@@ -88,11 +90,11 @@ export function DownloadBrowser({ categories, files, initialCategory, locale = "
       ) : (
         <ul role="tabpanel" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((f) => (
-            <li key={f.id} className="flex flex-col rounded-lg border border-site-line bg-site-surface p-5">
+            <li key={f.id} className="site-card flex flex-col rounded-xl p-5 backdrop-blur-sm">
               <div className="flex gap-3">
-                <FileText size={36} className="shrink-0 text-[#FF6B35]" aria-hidden />
+                <FileText size={36} className="shrink-0 text-site-accent" aria-hidden />
                 <div className="min-w-0">
-                  <h3 className="font-medium text-site-text">{f.title}</h3>
+                  <h3 className="font-semibold text-site-text">{f.title}</h3>
                   <p className="mt-1 text-xs text-site-muted">
                     {f.fileType.toUpperCase()} · {formatSize(f.fileSizeBytes)}
                   </p>
@@ -103,7 +105,7 @@ export function DownloadBrowser({ categories, files, initialCategory, locale = "
                 type="button"
                 onClick={() => download(f)}
                 disabled={!f.hasFile || busyId === f.id}
-                className="mt-4 flex items-center justify-center gap-2 rounded-[7px] bg-site-accent2 px-4 py-2.5 text-sm font-medium text-site-ink hover:bg-site-accent disabled:cursor-not-allowed disabled:opacity-50"
+                className="site-btn mt-4 flex items-center justify-center gap-2 rounded-lg bg-site-accent px-4 py-2.5 text-sm font-semibold text-site-ink hover:bg-site-accent2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busyId === f.id ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Download size={16} aria-hidden />}
                 {f.hasFile ? d.downloads.downloadBtn : d.downloads.noFile}

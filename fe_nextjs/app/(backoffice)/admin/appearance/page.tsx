@@ -11,6 +11,7 @@ import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
 import {
   DEFAULT_SITE_APPEARANCE,
+  SITE_THEME_PRESETS,
   SUPPORTED_SITE_FONTS,
   isValidHexColor,
   resolveSiteFontStack,
@@ -57,7 +58,7 @@ function ColorInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           maxLength={7}
-          placeholder="#ffb700"
+          placeholder="#00cdff"
           className={`${boxInput} font-mono ${error ? "border-danger" : ""}`}
         />
       </div>
@@ -183,6 +184,46 @@ function AppearanceForm() {
         <p className="text-sm text-dim">Đang tải cấu hình…</p>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-6">
+          {canEdit && (
+            <Panel title="Bộ màu gợi ý nhanh">
+              <div className="grid gap-3 md:grid-cols-3">
+                {SITE_THEME_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      setF((prev) => ({
+                        ...prev,
+                        lightPrimaryColor: preset.lightPrimaryColor,
+                        lightBackgroundColor: preset.lightBackgroundColor,
+                        lightTextColor: preset.lightTextColor,
+                        darkPrimaryColor: preset.darkPrimaryColor,
+                        darkBackgroundColor: preset.darkBackgroundColor,
+                        darkTextColor: preset.darkTextColor,
+                      }))
+                    }
+                    className="group flex flex-col items-start gap-2 border border-rim bg-void p-3.5 text-left transition-colors hover:border-gold"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-4 w-4 rounded-full border border-white/20"
+                        style={{ backgroundColor: preset.darkPrimaryColor }}
+                        aria-hidden
+                      />
+                      <span
+                        className="h-4 w-4 rounded-full border border-white/20"
+                        style={{ backgroundColor: preset.lightPrimaryColor }}
+                        aria-hidden
+                      />
+                      <span className="text-xs font-semibold text-chalk group-hover:text-gold">{preset.label}</span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-dim">{preset.description}</p>
+                  </button>
+                ))}
+              </div>
+            </Panel>
+          )}
+
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel title="Logo & Font chữ">
               <div className="space-y-5">
@@ -237,15 +278,15 @@ function AppearanceForm() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {previewLightLogo ? <img src={previewLightLogo} alt="Logo sáng" className="h-8 w-auto object-contain" /> : <strong style={{ color: f.lightPrimaryColor }}>HTC GROUP</strong>}
                   </div>
-                  <p className="text-lg font-bold" style={{ color: f.lightPrimaryColor }}>Dự án ánh sáng HTC Light</p>
-                  <p className="mt-1 text-xs opacity-80">Thiết kế &amp; thi công ánh sáng chuyên nghiệp cho bar, karaoke, lounge.</p>
+                  <p className="text-lg font-bold" style={{ color: f.lightPrimaryColor }}>Thiết kế không gian Bar &amp; Beer Garden</p>
+                  <p className="mt-1 text-xs opacity-80">Thiết kế &amp; thi công không gian quán bar, tiệc, beer garden và hệ thống ánh sáng chuyên nghiệp.</p>
                 </div>
 
                 <div
                   className="rounded border p-5"
                   style={{
-                    backgroundColor: isValidHexColor(f.darkBackgroundColor) ? f.darkBackgroundColor : "#050505",
-                    color: isValidHexColor(f.darkTextColor) ? f.darkTextColor : "#ffffff",
+                    backgroundColor: isValidHexColor(f.darkBackgroundColor) ? f.darkBackgroundColor : "#06090f",
+                    color: isValidHexColor(f.darkTextColor) ? f.darkTextColor : "#f3f7fa",
                     borderColor: "rgba(128,128,128,0.3)",
                   }}
                 >
@@ -254,12 +295,52 @@ function AppearanceForm() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {previewDarkLogo ? <img src={previewDarkLogo} alt="Logo tối" className="h-8 w-auto object-contain" /> : <strong style={{ color: f.darkPrimaryColor }}>HTC GROUP</strong>}
                   </div>
-                  <p className="text-lg font-bold" style={{ color: f.darkPrimaryColor }}>Dự án ánh sáng HTC Light</p>
-                  <p className="mt-1 text-xs opacity-80">Thiết kế &amp; thi công ánh sáng chuyên nghiệp cho bar, karaoke, lounge.</p>
+                  <p className="text-lg font-bold" style={{ color: f.darkPrimaryColor }}>Thiết kế không gian Bar &amp; Beer Garden</p>
+                  <p className="mt-1 text-xs opacity-80">Thiết kế &amp; thi công không gian quán bar, tiệc, beer garden và hệ thống ánh sáng chuyên nghiệp.</p>
                 </div>
               </div>
             </Panel>
           </div>
+
+          {canEdit && (
+            <Panel title="Bộ màu gợi ý nhanh">
+              <div className="grid gap-3 md:grid-cols-3">
+                {SITE_THEME_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      setF((prev) => ({
+                        ...prev,
+                        lightPrimaryColor: preset.lightPrimaryColor,
+                        lightBackgroundColor: preset.lightBackgroundColor,
+                        lightTextColor: preset.lightTextColor,
+                        darkPrimaryColor: preset.darkPrimaryColor,
+                        darkBackgroundColor: preset.darkBackgroundColor,
+                        darkTextColor: preset.darkTextColor,
+                      }))
+                    }
+                    className="group flex flex-col items-start gap-2 border border-rim bg-void p-3.5 text-left transition-colors hover:border-gold"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-4 w-4 rounded-full border border-white/20"
+                        style={{ backgroundColor: preset.darkPrimaryColor }}
+                        aria-hidden
+                      />
+                      <span
+                        className="h-4 w-4 rounded-full border border-white/20"
+                        style={{ backgroundColor: preset.lightPrimaryColor }}
+                        aria-hidden
+                      />
+                      <span className="text-xs font-semibold text-chalk group-hover:text-gold">{preset.label}</span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-dim">{preset.description}</p>
+                  </button>
+                ))}
+              </div>
+            </Panel>
+          )}
 
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel title="Bảng màu chế độ Sáng (Light)">

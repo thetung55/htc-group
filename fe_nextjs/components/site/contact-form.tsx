@@ -11,7 +11,7 @@ import { getDictionary, type Locale } from "@/lib/i18n";
 const FIELDS = ["fullName", "email", "phone", "company", "message"] as const;
 
 const input =
-  "w-full border border-site-line bg-site-surface p-[15px] text-sm text-site-text placeholder:text-site-muted/70 focus:border-site-accent focus:outline-none";
+  "w-full rounded-xl border border-site-line bg-site-bg/80 p-3.5 text-sm text-site-text placeholder:text-site-muted/70 transition-colors focus:border-site-accent focus:ring-2 focus:ring-site-accent/25 focus:outline-none";
 
 function Field({ id, label, required, error, children }: {
   id: string;
@@ -108,7 +108,7 @@ export function ContactForm({ locale = "vi" }: { locale?: Locale }) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="flex h-[55px] w-full items-center justify-center gap-2 bg-site-accent text-lg font-medium text-site-ink hover:bg-site-accent2 disabled:opacity-60"
+        className="site-btn site-accent-glow flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-site-accent text-base font-semibold text-site-ink hover:bg-site-accent2 disabled:opacity-60"
       >
         {isSubmitting && <Loader2 size={18} className="animate-spin" aria-hidden />}
         {f.submit}

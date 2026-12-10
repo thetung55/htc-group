@@ -1,86 +1,341 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ChevronLeft, ChevronRight, Pause, Play, Sparkles } from "lucide-react";
 import type { Banner } from "@/types/content";
 import { isRemovedProductUrl } from "@/lib/public-product-guard";
 import { getDictionary, localizedHref, type Locale } from "@/lib/i18n";
 
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
 /* eslint-disable @next/next/no-img-element */
 
-/** UI-005 banner variant: one slide per frame, round arrows, dots; autoplay 5 s. */
+function MarqueeStrip({
+  items,
+  ariaLabel,
+  pauseLabel,
+  playLabel,
+}: {
+  items: readonly string[];
+  ariaLabel: string;
+  pauseLabel: string;
+  playLabel: string;
+}) {
+  const [tickerPaused, setTickerPaused] = useState(false);
+
+  return (
+    <div
+      role="region"
+      aria-label={ariaLabel}
+      className="relative z-20 border-y border-site-accent/35 bg-site-bg/92 backdrop-blur-md"
+    >
+      <div className="flex items-center">
+        <div
+          className="site-marquee flex-1 py-3 md:py-3.5"
+          data-paused={tickerPaused ? "true" : "false"}
+        >
+          <div className="site-marquee-track items-center">
+            {[0, 1].map((dupIndex) => (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1 ? "true" : undefined}
+                className="flex shrink-0 items-center"
+              >
+                {items.map((text, itemIdx) => (
+                  <span
+                    key={`${dupIndex}-${itemIdx}`}
+                    className="inline-flex items-center gap-4 px-5 text-xs font-semibold tracking-[0.18em] text-site-text uppercase md:text-[13px]"
+                  >
+                    <span
+                      className="inline-block h-1.5 w-1.5 rotate-45 bg-site-accent shadow-[0_0_10px_var(--site-accent)]"
+                      aria-hidden
+                    />
+                    <span>{text}</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setTickerPaused((p) => !p)}
+          aria-pressed={tickerPaused}
+          aria-label={tickerPaused ? playLabel : pauseLabel}
+          title={tickerPaused ? playLabel : pauseLabel}
+          className="site-btn mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-site-line bg-site-surface text-site-muted hover:border-site-accent hover:text-site-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent md:mr-5 motion-reduce:hidden"
+        >
+          {tickerPaused ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Hero Banner Slider with:
+ * - Dynamic theme accent controls (inherits configurable --site-accent)
+ * - GSAP ScrollTrigger parallax on slide imagery + subtle pointer spotlight
+ * - Integrated running marquee strip introducing Bar / Beer Garden / Party design specialties
+ * - Strictly preserves valid banner links only (product URLs stripped via isRemovedProductUrl)
+ */
 export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; locale?: Locale }) {
   const slides = banners.filter((b) => b.imageUrl);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
   const count = slides.length;
   const d = getDictionary(locale);
 
   useEffect(() => {
     if (count < 2 || paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 5000);
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 5500);
     return () => window.clearInterval(id);
   }, [count, paused]);
 
-  if (count === 0) return null;
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(
+        {
+          isDesktop: "(min-width: 768px)",
+          finePointer: "(hover: hover) and (pointer: fine)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          const { isDesktop, finePointer, reduceMotion } = context.conditions ?? {};
+          if (reduceMotion) return;
+
+          // Hero entrance once on mount (GPU transform + opacity only)
+          gsap.fromTo(
+            ".js-hero-media-frame",
+            { scale: 1.05 },
+            { scale: 1, duration: 1.15, ease: "power3.out", clearProps: "scale" },
+          );
+
+          gsap.fromTo(
+            ".js-hero-badge",
+            { y: 14, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.75, ease: "power3.out", delay: 0.15 },
+          );
+
+          // Scroll-driven parallax on the media wrapper (never on text)
+          if (isDesktop && sectionRef.current) {
+            gsap.to(".js-hero-parallax", {
+              yPercent: 14,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top top",
+                end: "bottom top",
+                scrub: 0.7,
+              },
+            });
+          }
+
+          // Smooth pointer-reactive neon spotlight using gsap.quickTo()
+          if (finePointer && sectionRef.current && spotlightRef.current) {
+            const el = sectionRef.current;
+            const spot = spotlightRef.current;
+            const xTo = gsap.quickTo(spot, "x", { duration: 0.45, ease: "power3.out" });
+            const yTo = gsap.quickTo(spot, "y", { duration: 0.45, ease: "power3.out" });
+
+            const onMove = (e: PointerEvent) => {
+              const rect = el.getBoundingClientRect();
+              xTo(e.clientX - rect.left - 180);
+              yTo(e.clientY - rect.top - 180);
+            };
+
+            el.addEventListener("pointermove", onMove, { passive: true });
+            return () => el.removeEventListener("pointermove", onMove);
+          }
+        },
+      );
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
+  // Graceful architectural brand hero when no banner images are uploaded yet
+  if (count === 0) {
+    return (
+      <section ref={sectionRef} aria-label="Banner" className="relative overflow-hidden border-b border-site-line site-hero-bg">
+        <div className="site-container relative z-10 py-16 md:py-24">
+          <div className="js-hero-badge max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-site-accent/40 bg-site-surface/80 px-4 py-1.5 text-xs font-semibold tracking-[0.16em] text-site-accent-text uppercase">
+              <Sparkles size={13} className="text-site-accent" aria-hidden />
+              {d.home.heroBadge}
+            </span>
+            <p className="mt-5 text-3xl font-bold tracking-tight text-site-text sm:text-4xl lg:text-5xl lg:leading-[1.12]">
+              {d.home.heroHeadline}
+            </p>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-site-muted md:text-lg">
+              {d.home.heroLead}
+            </p>
+          </div>
+        </div>
+        <MarqueeStrip
+          items={d.home.marqueeItems}
+          ariaLabel={d.home.marqueeAria}
+          pauseLabel={d.carousel.pauseTicker}
+          playLabel={d.carousel.playTicker}
+        />
+      </section>
+    );
+  }
+
+  const safeIndex = index % count;
+  const activeSlide = slides[safeIndex];
   const go = (i: number) => setIndex((i + count) % count);
-  const arrow = "absolute top-1/2 z-10 flex h-[50px] w-[50px] -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-[#4A6EE0] shadow-[0_2px_10px_rgba(0,0,0,.2)]";
+  const arrow =
+    "site-btn absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md hover:border-site-accent hover:bg-site-accent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent md:h-12 md:w-12";
 
   return (
     <section
+      ref={sectionRef}
       aria-roledescription="carousel"
       aria-label="Banner"
-      className="relative overflow-hidden bg-site-surface"
+      className="relative overflow-hidden bg-site-bg"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="flex transition-transform duration-700 ease-out" style={{ transform: `translateX(-${index * 100}%)` }}>
-        {slides.map((b, i) => {
-          const img = (
-            <img
-              src={b.imageUrl!}
-              alt={b.title ?? `Banner ${i + 1}`}
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : undefined}
-              className="block w-full shrink-0 object-cover"
-            />
-          );
-          const trimmedLink = b.linkUrl?.trim() ?? "";
-          const safeLink =
-            trimmedLink && !trimmedLink.startsWith("//") && !isRemovedProductUrl(trimmedLink)
-              ? localizedHref(trimmedLink, locale)
-              : null;
-          return (
-            <div key={b.id} className="w-full shrink-0" aria-hidden={i !== index}>
-              {safeLink ? <Link href={safeLink} tabIndex={i === index ? 0 : -1}>{img}</Link> : img}
+      {/* Main slide viewport with subtle GSAP scroll parallax */}
+      <div className="relative overflow-hidden">
+        {/* Pointer-reactive subtle bar glow */}
+        <div
+          ref={spotlightRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-10 hidden h-[360px] w-[360px] rounded-full opacity-40 blur-3xl md:block"
+          style={{
+            background: "radial-gradient(circle, rgb(var(--site-accent-rgb) / 0.32) 0%, transparent 70%)",
+          }}
+        />
+
+        <div className="js-hero-parallax will-change-transform">
+          <div className="js-hero-media-frame">
+            <div
+              className="flex transition-transform duration-700 ease-out"
+              style={{ transform: `translateX(-${safeIndex * 100}%)` }}
+            >
+              {slides.map((b, i) => {
+                const img = (
+                  <img
+                    src={b.imageUrl!}
+                    alt={b.title ?? `Banner ${i + 1}`}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    fetchPriority={i === 0 ? "high" : undefined}
+                    className="block aspect-[16/10] max-h-[78vh] w-full shrink-0 object-cover sm:aspect-[16/9] lg:aspect-[21/9]"
+                  />
+                );
+                const trimmedLink = b.linkUrl?.trim() ?? "";
+                const safeLink =
+                  trimmedLink && !trimmedLink.startsWith("//") && !isRemovedProductUrl(trimmedLink)
+                    ? localizedHref(trimmedLink, locale)
+                    : null;
+                return (
+                  <div key={b.id} className="relative w-full shrink-0" aria-hidden={i !== safeIndex}>
+                    {safeLink ? (
+                      <Link href={safeLink} tabIndex={i === safeIndex ? 0 : -1} className="block">
+                        {img}
+                      </Link>
+                    ) : (
+                      img
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-      </div>
-      {count > 1 && (
-        <>
-          <button type="button" aria-label={d.carousel.bannerPrev} onClick={() => go(index - 1)} className={`${arrow} left-3 md:left-6`}>
-            <ChevronLeft />
-          </button>
-          <button type="button" aria-label={d.carousel.bannerNext} onClick={() => go(index + 1)} className={`${arrow} right-3 md:right-6`}>
-            <ChevronRight />
-          </button>
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
-            {slides.map((b, i) => (
-              <button
-                key={b.id}
-                type="button"
-                aria-label={`Banner ${i + 1}`}
-                aria-current={i === index}
-                onClick={() => go(i)}
-                className={`h-3 w-3 rounded-full ${i === index ? "bg-[#4A6EE0]" : "bg-white/70"}`}
-              />
-            ))}
           </div>
-        </>
-      )}
+        </div>
+
+        {/* Architectural gradient scrim for clean contrast at the bottom edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/75 via-black/15 to-black/25"
+        />
+
+        {/* Editorial badge + active slide title aligned on equal container edges */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pb-12 md:pb-14">
+          <div className="site-container flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div className="js-hero-badge max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-site-accent/50 bg-black/60 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-white uppercase backdrop-blur-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-site-accent shadow-[0_0_8px_var(--site-accent)]" aria-hidden />
+                {d.home.heroBadge}
+              </span>
+              {activeSlide?.title && (
+                <p
+                  key={activeSlide.id}
+                  className="site-fade mt-2.5 text-xl font-bold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:text-2xl md:text-3xl"
+                >
+                  {activeSlide.title}
+                </p>
+              )}
+            </div>
+
+            {count > 1 && (
+              <div className="hidden items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 font-mono text-xs text-white/90 backdrop-blur-md md:inline-flex">
+                <span className="font-bold text-site-accent">{String(safeIndex + 1).padStart(2, "0")}</span>
+                <span className="opacity-50">/</span>
+                <span>{String(count).padStart(2, "0")}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label={d.carousel.bannerPrev}
+              onClick={() => go(safeIndex - 1)}
+              className={`${arrow} left-3 md:left-6`}
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              aria-label={d.carousel.bannerNext}
+              onClick={() => go(safeIndex + 1)}
+              className={`${arrow} right-3 md:right-6`}
+            >
+              <ChevronRight size={20} />
+            </button>
+            <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+              {slides.map((b, i) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  aria-label={`Banner ${i + 1}`}
+                  aria-current={i === safeIndex}
+                  onClick={() => go(i)}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    i === safeIndex
+                      ? "w-8 bg-site-accent shadow-[0_0_12px_var(--site-accent)]"
+                      : "w-2.5 bg-white/55 hover:bg-white/85"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Running ticker introducing Bar / Beer Garden / Party spatial design */}
+      <MarqueeStrip
+        items={d.home.marqueeItems}
+        ariaLabel={d.home.marqueeAria}
+        pauseLabel={d.carousel.pauseTicker}
+        playLabel={d.carousel.playTicker}
+      />
     </section>
   );
 }

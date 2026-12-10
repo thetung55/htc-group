@@ -76,49 +76,68 @@ export function Header({
   }, [menuOpen, searchOpen]);
 
   return (
-    <header className={`sticky top-0 z-40 border-b border-site-line/60 bg-site-header transition-shadow ${scrolled ? "shadow-[0_2px_12px_rgba(0,0,0,.25)]" : ""}`}>
+    <header
+      className={`sticky top-0 z-40 border-b bg-site-header backdrop-blur-md transition-all duration-300 ${
+        scrolled
+          ? "border-site-accent/35 shadow-[0_6px_28px_-8px_rgba(0,0,0,0.45)]"
+          : "border-site-line/60"
+      }`}
+    >
       {/* Desktop */}
-      <div className="site-container hidden lg:flex items-center gap-3 xl:gap-4 py-3">
+      <div className="site-container hidden items-center gap-3 py-2.5 lg:flex xl:gap-4">
         <Logo lightLogoUrl={lightLogoUrl} darkLogoUrl={darkLogoUrl} locale={locale} />
         <nav aria-label={d.nav.mainAria} className="flex-1">
-          <ul className="flex items-center justify-center gap-2.5 xl:gap-4">
-            {nav.map((item) => (
-              <li key={item.href} className="group relative">
-                <Link
-                  href={item.href}
-                  className={`flex items-center gap-1 whitespace-nowrap py-3 text-sm xl:text-[15px] font-medium transition-colors hover:text-site-accent ${
-                    isActive(pathname, item.href, homeHref) ? "text-site-accent" : "text-site-text"
-                  }`}
-                >
-                  {item.label}
-                  {item.children && <ChevronDown size={14} aria-hidden />}
-                </Link>
-                {item.children && (
-                  <ul className="invisible absolute left-0 top-full min-w-52 border border-site-line bg-site-surface py-2 opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                    {item.children.map((c) => (
-                      <li key={c.href}>
-                        <Link href={c.href} className="block px-4 py-2 text-sm text-site-text hover:bg-site-bg hover:text-site-accent">
-                          {c.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
+          <ul className="flex items-center justify-center gap-2 xl:gap-4">
+            {nav.map((item) => {
+              const active = isActive(pathname, item.href, homeHref);
+              return (
+                <li key={item.href} className="group relative">
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative flex items-center gap-1 whitespace-nowrap px-1 py-3 text-sm font-medium transition-colors hover:text-site-accent-text xl:text-[15px] ${
+                      active ? "text-site-accent-text" : "text-site-text"
+                    }`}
+                  >
+                    {item.label}
+                    {item.children && <ChevronDown size={14} aria-hidden />}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 bottom-1 h-[2px] origin-left rounded-full bg-site-accent transition-transform duration-200 ${
+                        active ? "scale-x-100 shadow-[0_0_10px_var(--site-accent)]" : "scale-x-0 group-hover:scale-x-100"
+                      }`}
+                    />
+                  </Link>
+                  {item.children && (
+                    <ul className="invisible absolute left-0 top-full min-w-52 rounded-xl border border-site-line bg-site-surface/95 py-2 opacity-0 shadow-2xl backdrop-blur-md transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      {item.children.map((c) => (
+                        <li key={c.href}>
+                          <Link
+                            href={c.href}
+                            className="block px-4 py-2 text-sm text-site-text hover:bg-site-surface2 hover:text-site-accent-text"
+                          >
+                            {c.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </nav>
-        <SearchForm locale={locale} className="w-32 xl:w-40 shrink-0" />
+        <SearchForm locale={locale} className="w-32 shrink-0 xl:w-40" />
         <LanguageSwitcher locale={locale} />
         <ThemeSwitcher initialTheme={initialTheme} value={theme} onChange={setTheme} locale={locale} compact />
         <a
           href={`tel:${company.hotline.phone}`}
-          className="flex shrink-0 items-center gap-2 rounded-full bg-site-accent px-3.5 py-1.5 text-site-ink hover:bg-site-accent2"
+          className="site-btn site-accent-glow flex shrink-0 items-center gap-2 rounded-full bg-site-accent px-4 py-1.5 text-site-ink hover:bg-site-accent2"
         >
-          <Phone size={18} aria-hidden />
+          <Phone size={17} aria-hidden />
           <span className="flex flex-col leading-tight">
-            <span className="text-[11px] font-bold">HOTLINE</span>
-            <span className="text-sm font-bold">{company.hotline.phone}</span>
+            <span className="text-[10px] font-bold tracking-wider">HOTLINE</span>
+            <span className="font-mono text-sm font-bold">{company.hotline.phone}</span>
           </span>
         </a>
       </div>
@@ -134,21 +153,25 @@ export function Header({
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={d.nav.openSearch}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-site-line bg-site-surface text-site-text"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-site-line bg-site-surface text-site-text hover:border-site-accent"
             >
               <Search size={18} />
             </button>
           </div>
         </div>
         <div className="grid grid-cols-3 border-t border-site-line text-sm">
-          <Link href={homeHref} className="border-r border-site-line py-3 text-center text-site-text">{d.nav.homeMobile}</Link>
-          <Link href={localizedHref("/ve-chung-toi/", locale)} className="border-r border-site-line py-3 text-center text-site-text">{d.nav.about}</Link>
+          <Link href={homeHref} className="border-r border-site-line py-3 text-center text-site-text hover:text-site-accent-text">
+            {d.nav.homeMobile}
+          </Link>
+          <Link href={localizedHref("/ve-chung-toi/", locale)} className="border-r border-site-line py-3 text-center text-site-text hover:text-site-accent-text">
+            {d.nav.about}
+          </Link>
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="flex items-center justify-center gap-2 py-3 text-site-text"
+            className="flex items-center justify-center gap-2 py-3 text-site-text hover:text-site-accent-text"
           >
             {d.nav.moreMobile} <Menu size={16} aria-hidden />
           </button>
@@ -156,12 +179,18 @@ export function Header({
       </div>
 
       {menuOpen && (
-        <div id="mobile-menu" role="dialog" aria-modal="true" aria-label={d.nav.mobileAria} className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-site-bg/95 site-fade lg:hidden">
+        <div
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label={d.nav.mobileAria}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-site-bg/95 backdrop-blur-md site-fade lg:hidden"
+        >
           <button
             type="button"
             onClick={() => setMenuOpen(false)}
             aria-label={d.nav.closeMenu}
-            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-site-accent text-site-ink"
+            className="site-btn absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-site-accent text-site-ink"
           >
             <X size={20} />
           </button>
@@ -169,7 +198,12 @@ export function Header({
             <ul className="space-y-5 text-center">
               {nav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={`text-lg ${isActive(pathname, item.href, homeHref) ? "text-site-accent" : "text-site-text"}`}>
+                  <Link
+                    href={item.href}
+                    className={`text-lg font-semibold ${
+                      isActive(pathname, item.href, homeHref) ? "text-site-accent-text" : "text-site-text"
+                    }`}
+                  >
                     {item.label}
                   </Link>
                 </li>
@@ -184,12 +218,17 @@ export function Header({
       )}
 
       {searchOpen && (
-        <div role="dialog" aria-modal="true" aria-label={d.search.submitAria} className="fixed inset-0 z-50 flex items-start justify-center bg-site-bg/95 px-6 pt-28 site-fade lg:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={d.search.submitAria}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-site-bg/95 px-6 pt-28 backdrop-blur-md site-fade lg:hidden"
+        >
           <button
             type="button"
             onClick={() => setSearchOpen(false)}
             aria-label={d.nav.closeSearch}
-            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-site-accent text-site-ink"
+            className="site-btn absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-site-accent text-site-ink"
           >
             <X size={20} />
           </button>

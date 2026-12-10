@@ -5,10 +5,17 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 /**
- * UI-005 card carousel: scroll-snap track with arrow buttons; `rows` stacks items in columns (2×4 on the home page),
- * `autoplayMs` advances one page at a time and loops back to the start. Autoplay pauses on hover/focus.
+ * Horizontal scroll-snap card carousel with dynamic theme-accent controls.
+ * Supports 1 or 2 stacked rows per column, optional autoplay with hover/focus pause,
+ * and automatic prefers-reduced-motion handling.
  */
-export function Carousel({ children, rows = 1, autoplayMs, label, locale = "vi" }: {
+export function Carousel({
+  children,
+  rows = 1,
+  autoplayMs,
+  label,
+  locale = "vi",
+}: {
   children: React.ReactNode;
   rows?: 1 | 2;
   autoplayMs?: number;
@@ -37,7 +44,7 @@ export function Carousel({ children, rows = 1, autoplayMs, label, locale = "vi" 
     if (!el) return;
     const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
     if (dir === 1 && atEnd && loop) el.scrollTo({ left: 0, behavior: "smooth" });
-    else el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" });
+    else el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
   }, []);
 
   useEffect(() => {
@@ -59,7 +66,8 @@ export function Carousel({ children, rows = 1, autoplayMs, label, locale = "vi" 
     return () => window.clearInterval(id);
   }, [autoplayMs, paused, scroll]);
 
-  const arrow = "absolute top-1/2 z-10 hidden h-[50px] w-[50px] -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-[#4A6EE0] shadow-[0_2px_10px_rgba(0,0,0,.2)] disabled:opacity-30 md:flex";
+  const arrow =
+    "site-btn absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-site-line bg-site-bg/90 text-site-text shadow-lg backdrop-blur-md hover:border-site-accent hover:bg-site-accent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent disabled:pointer-events-none disabled:opacity-25 md:flex";
 
   return (
     <div
@@ -72,21 +80,37 @@ export function Carousel({ children, rows = 1, autoplayMs, label, locale = "vi" 
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <button type="button" aria-label={d.carousel.prev} onClick={() => scroll(-1)} disabled={!canPrev} className={`${arrow} -left-3 xl:-left-6`}>
-        <ChevronLeft />
+      <button
+        type="button"
+        aria-label={d.carousel.prev}
+        onClick={() => scroll(-1)}
+        disabled={!canPrev}
+        className={`${arrow} -left-3 xl:-left-5`}
+      >
+        <ChevronLeft size={20} />
       </button>
       <div
         ref={track}
-        className="grid snap-x snap-mandatory auto-cols-[calc((100%-16px)/2)] grid-flow-col gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] md:auto-cols-[calc((100%-40px)/3)] md:gap-5 lg:auto-cols-[calc((100%-60px)/4)] [&::-webkit-scrollbar]:hidden"
+        className="grid snap-x snap-mandatory auto-cols-[82%] grid-flow-col gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] sm:auto-cols-[calc((100%-16px)/2)] md:auto-cols-[calc((100%-40px)/3)] md:gap-5 lg:auto-cols-[calc((100%-60px)/4)] [&::-webkit-scrollbar]:hidden"
       >
         {columns.map((col, i) => (
-          <div key={i} className="grid snap-start gap-4 md:gap-5" style={{ gridTemplateRows: `repeat(${col.length}, minmax(0, 1fr))` }}>
+          <div
+            key={i}
+            className="grid snap-start gap-4 md:gap-5"
+            style={{ gridTemplateRows: `repeat(${col.length}, minmax(0, 1fr))` }}
+          >
             {col}
           </div>
         ))}
       </div>
-      <button type="button" aria-label={d.carousel.next} onClick={() => scroll(1)} disabled={!canNext} className={`${arrow} -right-3 xl:-right-6`}>
-        <ChevronRight />
+      <button
+        type="button"
+        aria-label={d.carousel.next}
+        onClick={() => scroll(1)}
+        disabled={!canNext}
+        className={`${arrow} -right-3 xl:-right-5`}
+      >
+        <ChevronRight size={20} />
       </button>
     </div>
   );

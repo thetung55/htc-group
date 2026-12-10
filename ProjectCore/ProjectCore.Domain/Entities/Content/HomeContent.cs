@@ -140,13 +140,13 @@ public partial class SiteAppearance : DomainEntity<Guid>
         "Plus Jakarta Sans",
     ];
 
-    public const string DefaultFontFamily = "Roboto";
-    public const string DefaultLightPrimaryColor = "#d99500";
-    public const string DefaultLightBackgroundColor = "#ffffff";
-    public const string DefaultLightTextColor = "#141414";
-    public const string DefaultDarkPrimaryColor = "#ffb700";
-    public const string DefaultDarkBackgroundColor = "#050505";
-    public const string DefaultDarkTextColor = "#ffffff";
+    public const string DefaultFontFamily = "Be Vietnam Pro";
+    public const string DefaultLightPrimaryColor = "#0098c7";
+    public const string DefaultLightBackgroundColor = "#f7fafc";
+    public const string DefaultLightTextColor = "#0f1722";
+    public const string DefaultDarkPrimaryColor = "#00cdff";
+    public const string DefaultDarkBackgroundColor = "#06090f";
+    public const string DefaultDarkTextColor = "#f3f7fa";
 
     [GeneratedRegex("^#[0-9A-Fa-f]{6}$")]
     private static partial Regex HexColorRegex();
