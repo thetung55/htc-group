@@ -1,84 +1,22 @@
-import {
-  Be_Vietnam_Pro,
-  Cormorant_Garamond,
-  DM_Sans,
-  Inter,
-  JetBrains_Mono,
-  Montserrat,
-  Noto_Sans,
-  Plus_Jakarta_Sans,
-  Roboto,
-} from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "@/app/globals.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
-});
+const GOOGLE_FONTS_STYLESHEET_URL =
+  "https://fonts.googleapis.com/css2?" +
+  [
+    "family=Be+Vietnam+Pro:wght@400;500;600;700",
+    "family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700",
+    "family=DM+Sans:wght@300;400;500;600;700",
+    "family=Inter:wght@400;500;600;700",
+    "family=JetBrains+Mono:wght@400;500;700",
+    "family=Montserrat:wght@400;500;600;700",
+    "family=Noto+Sans:wght@400;500;600;700",
+    "family=Plus+Jakarta+Sans:wght@400;500;600;700",
+    "family=Roboto:wght@400;500;700",
+    "display=swap",
+  ].join("&");
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
-
-// Supported Vietnamese-capable public site fonts
-const roboto = Roboto({
-  variable: "--font-roboto",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "700"],
-});
-
-const beVietnamPro = Be_Vietnam_Pro({
-  variable: "--font-be-vietnam-pro",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const notoSans = Noto_Sans({
-  variable: "--font-noto-sans",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-});
-
-export const rootFontClassName = [
-  roboto.variable,
-  beVietnamPro.variable,
-  inter.variable,
-  notoSans.variable,
-  montserrat.variable,
-  plusJakartaSans.variable,
-  cormorant.variable,
-  dmSans.variable,
-  jetbrains.variable,
-].join(" ");
+export const rootFontClassName = "";
 
 export function RootShell({
   lang = "vi",
@@ -88,7 +26,13 @@ export function RootShell({
   children: React.ReactNode;
 }) {
   return (
-    <html lang={lang} className={`${rootFontClassName} h-full antialiased`}>
+    <html lang={lang} className="h-full antialiased">
+      {/* eslint-disable-next-line @next/next/no-head-element */}
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_STYLESHEET_URL} />
+      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <Toaster

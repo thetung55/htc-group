@@ -25,6 +25,17 @@
   --danger-dim: #36151c;
   --ok:         #34d399;
   --ok-dim:     #0f2c24;
+
+  /* Font families (loaded via Google Fonts stylesheet in RootShell) */
+  --font-roboto:            "Roboto";
+  --font-be-vietnam-pro:    "Be Vietnam Pro";
+  --font-inter:             "Inter";
+  --font-noto-sans:         "Noto Sans";
+  --font-montserrat:        "Montserrat";
+  --font-plus-jakarta-sans: "Plus Jakarta Sans";
+  --font-cormorant:         "Cormorant Garamond";
+  --font-dm-sans:           "DM Sans";
+  --font-jetbrains:         "JetBrains Mono";
 }
 
 @theme inline {
