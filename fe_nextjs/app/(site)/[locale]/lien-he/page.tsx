@@ -42,36 +42,40 @@ export default async function ContactPage({ params }: Props) {
     <>
       <PageHero title={d.contact.title} />
       <Breadcrumb items={[{ label: d.contact.title }]} locale={locale} />
-      <div className="site-container grid gap-12 py-12 lg:grid-cols-2">
-        <section aria-labelledby="contact-info">
+      <div className="site-container grid gap-10 py-14 lg:grid-cols-2 lg:gap-12">
+        <section aria-labelledby="contact-info" className="rounded-2xl border border-site-line bg-site-surface/70 p-6 backdrop-blur-sm sm:p-8">
           <h2 id="contact-info" className="sr-only">{d.contact.infoHeading}</h2>
           <ul className="space-y-6">
             {rows.map(({ icon: Icon, title, value, href }) => (
               <li key={title} className="flex gap-4">
-                <Icon size={22} className="mt-1 shrink-0 text-site-accent" aria-hidden />
+                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-site-accent/35 bg-site-accent/12 text-site-accent">
+                  <Icon size={19} aria-hidden />
+                </span>
                 <div>
-                  <h3 className="inline-block border-b border-site-accent pb-1 text-lg font-medium text-site-accent">{title}</h3>
-                  <p className="mt-2 text-sm text-site-text">
-                    {href ? <a href={href} className="hover:text-site-accent">{value}</a> : value}
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-site-accent-text">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-site-text">
+                    {href ? <a href={href} className="transition-colors hover:text-site-accent-text">{value}</a> : value}
                   </p>
                 </div>
               </li>
             ))}
           </ul>
         </section>
-        <section aria-labelledby="contact-form">
-          <h2 id="contact-form" className="text-[26px] font-bold uppercase text-site-accent">{d.contact.title}</h2>
+        <section aria-labelledby="contact-form" className="rounded-2xl border border-site-line bg-site-surface/70 p-6 backdrop-blur-sm sm:p-8">
+          <h2 id="contact-form" className="text-[26px] font-bold uppercase tracking-tight text-site-accent-text">{d.contact.title}</h2>
           <p className="mb-6 mt-3 text-sm leading-relaxed text-site-muted">{intro}</p>
           <ContactForm locale={locale} />
         </section>
       </div>
-      <iframe
-        title={d.contact.mapTitle}
-        src={company.mapEmbedUrl}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        className="block h-[300px] w-full border-0"
-      />
+      <div className="site-container pb-4">
+        <iframe
+          title={d.contact.mapTitle}
+          src={company.mapEmbedUrl}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="block h-[340px] w-full rounded-2xl border border-site-line"
+        />
+      </div>
     </>
   );
 }

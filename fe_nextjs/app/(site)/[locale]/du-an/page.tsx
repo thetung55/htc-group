@@ -5,6 +5,7 @@ import { siteApi } from "@/lib/site-api";
 import { buildProjectListUrl, formatAreaRange, resolveProjectFilterParams } from "@/lib/project-filter-url";
 import { buildLanguageAlternates, getDictionary, localizedHref, normalizeLocale } from "@/lib/i18n";
 import { Breadcrumb, ButtonLink, EmptyState, PageHero, ProjectCard } from "@/components/site/ui";
+import { RevealSection } from "@/components/site/motion-stage";
 
 const PAGE_SIZE = 12;
 
@@ -61,10 +62,10 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
   ];
 
   const pillClass = (active: boolean) =>
-    `inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+    `site-btn inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium ${
       active
-        ? "border-site-accent bg-site-accent text-site-ink"
-        : "border-site-line bg-site-surface text-site-text hover:border-site-accent hover:text-site-accent"
+        ? "border-site-accent bg-site-accent text-site-ink font-semibold shadow-[0_0_18px_-4px_rgb(var(--site-accent-rgb)/0.65)]"
+        : "border-site-line bg-site-bg/70 text-site-text hover:border-site-accent hover:text-site-accent-text"
     }`;
 
   const pageNumbers = Array.from({ length: projects.totalPages }, (_, i) => i + 1).filter(
@@ -83,9 +84,9 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
       />
       <Breadcrumb items={crumbs} locale={locale} />
 
-      <div className="site-container py-10">
+      <div className="site-container py-12">
         {filters.length > 0 && (
-          <div className="mb-8 space-y-4 rounded-lg border border-site-line bg-site-surface/50 p-5">
+          <div className="mb-10 space-y-5 rounded-2xl border border-site-line bg-site-surface/70 p-5 backdrop-blur-sm sm:p-6">
             <div>
               <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-site-muted">{d.projects.typeLabel}</p>
               <nav aria-label={d.projects.typeFilterAria} className="flex flex-wrap gap-2">
@@ -143,11 +144,15 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
             )}
           </EmptyState>
         ) : (
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {projects.items.map((p) => (
-              <li key={p.id}><ProjectCard project={p} locale={locale} /></li>
-            ))}
-          </ul>
+          <RevealSection>
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {projects.items.map((p) => (
+                <li key={p.id} className="js-reveal-item">
+                  <ProjectCard project={p} locale={locale} />
+                </li>
+              ))}
+            </ul>
+          </RevealSection>
         )}
 
         {projects.totalPages > 1 && (
@@ -155,7 +160,7 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
             {resolved.page > 1 && (
               <Link
                 href={buildProjectListUrl({ type: resolved.type, range: resolved.range, page: resolved.page - 1 }, basePath)}
-                className="flex min-w-10 items-center justify-center rounded bg-site-accent px-3 py-2 text-sm text-site-ink"
+                className="site-btn flex min-w-10 items-center justify-center rounded-lg border border-site-line bg-site-surface px-3.5 py-2 text-sm text-site-text hover:border-site-accent hover:text-site-accent-text"
               >
                 {d.pagination.prev}
               </Link>
@@ -164,13 +169,16 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
               <span key={n} className="flex items-center gap-2">
                 {i > 0 && n - pageNumbers[i - 1] > 1 && <span className="text-site-muted">…</span>}
                 {n === resolved.page ? (
-                  <span aria-current="page" className="flex min-w-10 items-center justify-center rounded bg-red-600 px-3 py-2 text-sm text-white">
+                  <span
+                    aria-current="page"
+                    className="flex min-w-10 items-center justify-center rounded-lg border border-site-accent bg-site-accent px-3.5 py-2 text-sm font-semibold text-site-ink shadow-[0_0_16px_-4px_rgb(var(--site-accent-rgb)/0.65)]"
+                  >
                     {n}
                   </span>
                 ) : (
                   <Link
                     href={buildProjectListUrl({ type: resolved.type, range: resolved.range, page: n }, basePath)}
-                    className="flex min-w-10 items-center justify-center rounded bg-site-accent px-3 py-2 text-sm text-site-ink hover:bg-site-accent2"
+                    className="site-btn flex min-w-10 items-center justify-center rounded-lg border border-site-line bg-site-surface px-3.5 py-2 text-sm text-site-text hover:border-site-accent hover:text-site-accent-text"
                   >
                     {n}
                   </Link>
@@ -180,7 +188,7 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
             {resolved.page < projects.totalPages && (
               <Link
                 href={buildProjectListUrl({ type: resolved.type, range: resolved.range, page: resolved.page + 1 }, basePath)}
-                className="flex min-w-10 items-center justify-center rounded bg-site-accent px-3 py-2 text-sm text-site-ink"
+                className="site-btn flex min-w-10 items-center justify-center rounded-lg border border-site-line bg-site-surface px-3.5 py-2 text-sm text-site-text hover:border-site-accent hover:text-site-accent-text"
               >
                 {d.pagination.next}
               </Link>

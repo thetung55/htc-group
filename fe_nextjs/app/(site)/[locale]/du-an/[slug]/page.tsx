@@ -55,25 +55,25 @@ export default async function ProjectDetailPage({ params }: Props) {
       <Breadcrumb items={crumbs} locale={locale} />
       <article className="site-container max-w-[900px] py-10">
         <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
-          <span className="rounded bg-site-surface px-2.5 py-0.5 text-xs font-medium text-site-muted">
+          <span className="rounded-full border border-site-line bg-site-surface px-3 py-0.5 text-xs font-medium text-site-muted">
             {project.kind === "Design" ? d.projects.kindDesign : d.projects.kindProject}
           </span>
           {project.projectType && (
             <Link
               href={buildProjectListUrl({ type: project.projectType.slug }, projectsBase)}
-              className="rounded bg-site-accent/15 px-2.5 py-0.5 text-xs font-medium text-site-accent hover:underline"
+              className="rounded-full border border-site-accent/35 bg-site-accent/15 px-3 py-0.5 text-xs font-semibold text-site-accent-text hover:bg-site-accent hover:text-site-ink transition-colors"
             >
               {project.projectType.name}
             </Link>
           )}
           {project.areaSqm != null && (
             <span className="text-xs text-site-muted">
-              {d.projects.areaPrefix} <strong className="text-site-text">{formatAreaSqm(project.areaSqm, locale)}</strong>
+              {d.projects.areaPrefix} <strong className="font-mono text-site-text">{formatAreaSqm(project.areaSqm, locale)}</strong>
             </span>
           )}
         </div>
 
-        <h1 className="text-[26px] font-bold leading-tight text-site-accent md:text-[32px]">{project.title}</h1>
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-site-accent-text md:text-[36px]">{project.title}</h1>
         <div className="mt-3">
           <ProjectViewCounter key={project.slug} slug={project.slug} initial={project.viewCount} locale={locale} />
         </div>
@@ -90,15 +90,15 @@ export default async function ProjectDetailPage({ params }: Props) {
         {(project.previous || project.next) && (
           <nav aria-label={d.projects.adjacentAria} className="mt-12 grid gap-4 border-t border-site-line pt-6 sm:grid-cols-2">
             {project.previous ? (
-              <Link href={projectHref(project.previous.slug, locale)} className="rounded-lg border border-site-line bg-site-surface p-4 hover:border-site-accent hover:text-site-accent">
+              <Link href={projectHref(project.previous.slug, locale)} className="site-card rounded-xl p-4 hover:text-site-accent-text">
                 <span className="block text-xs uppercase text-site-muted">{d.projects.prevProject}</span>
-                <span className="mt-1 block font-medium text-site-text">{project.previous.title}</span>
+                <span className="mt-1 block font-semibold text-site-text">{project.previous.title}</span>
               </Link>
             ) : <span />}
             {project.next && (
-              <Link href={projectHref(project.next.slug, locale)} className="rounded-lg border border-site-line bg-site-surface p-4 text-right hover:border-site-accent hover:text-site-accent">
+              <Link href={projectHref(project.next.slug, locale)} className="site-card rounded-xl p-4 text-right hover:text-site-accent-text">
                 <span className="block text-xs uppercase text-site-muted">{d.projects.nextProject}</span>
-                <span className="mt-1 block font-medium text-site-text">{project.next.title}</span>
+                <span className="mt-1 block font-semibold text-site-text">{project.next.title}</span>
               </Link>
             )}
           </nav>
