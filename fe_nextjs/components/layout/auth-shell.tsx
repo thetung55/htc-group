@@ -1,6 +1,6 @@
 /**
  * Two-column frame of the sign-in pages (login, forgot / reset password):
- * decorative panel on the left (desktop), the form column on the right.
+ * Raven Black obsidian cyan architectural panel on desktop, unified rounded form card on the right.
  */
 export function AuthShell({ eyebrow, title, description, children }: {
   eyebrow: string;
@@ -9,109 +9,90 @@ export function AuthShell({ eyebrow, title, description, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-void flex">
+    <div className="flex min-h-screen bg-void">
       {/* Left decorative panel */}
-      <div className="hidden lg:flex w-1/2 relative flex-col justify-between p-12 border-r border-rim overflow-hidden">
+      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden border-r border-rim bg-surface/50 p-12 lg:flex">
         {/* Background grid lines */}
         <div
-          className="absolute inset-0 opacity-[0.03]"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
           style={{
             backgroundImage:
-              "linear-gradient(var(--chalk) 1px, transparent 1px), linear-gradient(90deg, var(--chalk) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
+              "linear-gradient(var(--gold) 1px, transparent 1px), linear-gradient(90deg, var(--gold) 1px, transparent 1px)",
+            backgroundSize: "52px 52px",
           }}
         />
 
-        {/* Corner accent */}
-        <div className="absolute top-0 left-0 w-24 h-24">
-          <div className="absolute top-0 left-0 w-full h-px bg-gold opacity-40" />
-          <div className="absolute top-0 left-0 h-full w-px bg-gold opacity-40" />
-        </div>
-        <div className="absolute bottom-0 right-0 w-24 h-24">
-          <div className="absolute bottom-0 right-0 w-full h-px bg-gold opacity-40" />
-          <div className="absolute bottom-0 right-0 h-full w-px bg-gold opacity-40" />
-        </div>
+        {/* Ambient cyan spotlight glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full opacity-20 blur-3xl"
+          style={{ background: "radial-gradient(circle, var(--gold) 0%, transparent 70%)" }}
+        />
 
         {/* Top label */}
-        <div className="relative z-10">
-          <span className="text-[10px] uppercase tracking-[0.25em] text-gold">
-            HTC Group
-          </span>
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-gold/40 bg-gold-ghost shadow-[0_0_18px_-4px_rgba(0,205,255,0.5)]">
+            <span className="font-mono text-xs font-bold tracking-wider text-gold">RB</span>
+          </div>
+          <div>
+            <span className="block text-sm font-bold tracking-tight text-chalk">Raven Black</span>
+            <span className="block text-[10px] uppercase tracking-[0.18em] text-gold">Bar · Beer Garden · Lighting</span>
+          </div>
         </div>
 
-        {/* Big decorative text */}
+        {/* Center editorial typography */}
         <div className="relative z-10 select-none">
-          <p
-            className="text-[120px] leading-none font-light text-chalk opacity-[0.04] absolute -top-10 -left-4 pointer-events-none"
-            style={{ fontFamily: "var(--font-cormorant)" }}
-          >
-            HTC
+          <p className="pointer-events-none absolute -left-2 -top-14 font-mono text-[110px] font-bold leading-none text-gold opacity-[0.05]">
+            RB
           </p>
-          <h2
-            className="text-5xl leading-tight text-chalk"
-            style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300 }}
-          >
-            Trang
+          <h2 className="text-4xl font-bold leading-tight tracking-tight text-chalk xl:text-5xl">
+            Hệ thống
             <br />
-            <span className="text-gold italic">quản trị</span>
+            <span className="text-gold">quản trị nội dung</span>
           </h2>
-          <p className="mt-4 text-sm text-dim max-w-xs leading-relaxed">
-            Quản lý sản phẩm, bài viết, media và tài khoản của website.
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">
+            Quản lý dự án Bar &amp; Beer Garden, giao diện thương hiệu, thư viện media, bài viết và phân quyền thành viên.
           </p>
         </div>
 
         {/* Bottom system info */}
-        <div
-          className="relative z-10 text-[10px] text-ash space-y-1"
-          style={{ fontFamily: "var(--font-jetbrains)" }}
-        >
-          <p>HTC GROUP · CMS</p>
+        <div className="relative z-10 flex items-center gap-2 font-mono text-[11px] text-dim">
+          <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden />
+          <p>RAVEN BLACK · CMS CONSOLE</p>
         </div>
       </div>
 
       {/* Right form panel */}
-      <div className="flex-1 flex items-center justify-center p-8 lg:p-16">
-        <div className="w-full max-w-sm animate-fade-in">
+      <div className="flex flex-1 items-center justify-center p-6 sm:p-10 lg:p-16">
+        <div className="w-full max-w-md animate-fade-in">
           {/* Mobile logo */}
-          <div className="lg:hidden mb-10 flex items-center gap-2.5">
-            <div className="w-7 h-7 bg-gold-ghost border border-gold-dim flex items-center justify-center">
-              <span
-                className="text-gold text-xs font-bold"
-                style={{ fontFamily: "var(--font-jetbrains)" }}
-              >
-                HTC
-              </span>
+          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold/40 bg-gold-ghost">
+              <span className="font-mono text-xs font-bold text-gold">RB</span>
             </div>
-            <span
-              className="text-chalk text-lg"
-              style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
-            >
-              HTC Group
-            </span>
+            <span className="text-base font-bold tracking-tight text-chalk">Raven Black</span>
           </div>
 
-          {/* Heading */}
-          <div className="mb-10">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-gold mb-3">
-              {eyebrow}
-            </p>
-            <h1
-              className="text-4xl text-chalk leading-none"
-              style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
-            >
-              {title}
-            </h1>
-            {description && <p className="text-sm text-dim mt-2">{description}</p>}
-          </div>
+          <div className="rounded-2xl border border-rim bg-surface/90 p-7 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)] backdrop-blur-sm sm:p-8">
+            {/* Heading */}
+            <div className="mb-7">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
+                {eyebrow}
+              </p>
+              <h1 className="text-2xl font-bold leading-tight tracking-tight text-chalk sm:text-3xl">
+                {title}
+              </h1>
+              {description && <p className="mt-2 text-sm leading-relaxed text-mist">{description}</p>}
+            </div>
 
-          {children}
+            {children}
+          </div>
 
           {/* Footer */}
-          <p
-            className="mt-10 text-[10px] text-ash text-center tracking-widest uppercase"
-            style={{ fontFamily: "var(--font-jetbrains)" }}
-          >
-            HTC Group · Khu vực quản trị
+          <p className="mt-6 text-center font-mono text-[11px] uppercase tracking-widest text-dim">
+            Công Ty Cổ Phần Raven Black · Khu vực quản trị
           </p>
         </div>
       </div>

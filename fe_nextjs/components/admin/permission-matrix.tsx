@@ -31,6 +31,8 @@ function ModuleCheckbox({ label, checked, indeterminate, disabled, onChange }: {
  * "select all" per module. Lists the permissions the selection still needs to be usable in the admin
  * (e.g. editing a product needs the product detail and the media library) with a button to add them.
  */
+const HIDDEN_ADMIN_MODULES = new Set(["products", "productcategories"]);
+
 export function PermissionMatrix({ modules, value, onChange, readOnly }: {
   modules: PermissionModule[];
   /** Selected permission ids. */
@@ -38,14 +40,18 @@ export function PermissionMatrix({ modules, value, onChange, readOnly }: {
   onChange?: (ids: string[]) => void;
   readOnly?: boolean;
 }) {
+  const visibleModules = useMemo(
+    () => modules.filter((m) => !HIDDEN_ADMIN_MODULES.has(m.module.toLowerCase())),
+    [modules],
+  );
   const selected = useMemo(() => new Set(value), [value]);
-  const all = useMemo(() => modules.flatMap((m) => m.permissions.map((p) => ({ ...p, moduleName: m.name }))), [modules]);
+  const all = useMemo(() => visibleModules.flatMap((m) => m.permissions.map((p) => ({ ...p, moduleName: m.name }))), [visibleModules]);
   const byCode = useMemo(() => new Map(all.map((p) => [p.code, p])), [all]);
   const groups = useMemo(() => {
     const map = new Map<string, PermissionModule[]>();
-    for (const m of modules) map.set(m.group, [...(map.get(m.group) ?? []), m]);
+    for (const m of visibleModules) map.set(m.group, [...(map.get(m.group) ?? []), m]);
     return [...map.entries()];
-  }, [modules]);
+  }, [visibleModules]);
 
   // Permissions needed by the selection but not selected: code → names of the permissions needing it.
   const missing = useMemo(() => {
@@ -78,8 +84,8 @@ export function PermissionMatrix({ modules, value, onChange, readOnly }: {
       <p className="text-xs text-dim" aria-live="polite">Đã chọn {value.filter((id) => all.some((p) => p.id === id)).length}/{all.length} quyền.</p>
       {groups.map(([group, mods]) => (
         <section key={group}>
-          <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-gold">{group}</h3>
-          <div className="divide-y divide-rim/60 border border-rim">
+          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-gold">{group}</h3>
+          <div className="divide-y divide-rim/60 overflow-hidden rounded-xl border border-rim bg-void/40">
             {mods.map((m) => {
               const ids = m.permissions.map((p) => p.id);
               const count = ids.filter((id) => selected.has(id)).length;
@@ -105,7 +111,7 @@ export function PermissionMatrix({ modules, value, onChange, readOnly }: {
         </section>
       ))}
       {!disabled && missing.size > 0 && (
-        <div className="border border-gold/40 bg-gold/5 p-4 text-sm" role="status">
+        <div className="rounded-xl border border-gold/40 bg-gold-ghost/60 p-4 text-sm" role="status">
           <p className="mb-2 flex items-center gap-2 font-medium text-chalk">
             <AlertTriangle className="h-4 w-4 text-gold" aria-hidden />
             Các quyền đã chọn cần thêm {missing.size} quyền sau để dùng được trên trang quản trị:

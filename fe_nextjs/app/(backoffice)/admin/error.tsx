@@ -14,26 +14,20 @@ export default function DashboardError({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div className="flex items-center justify-center py-32 animate-fade-in">
-      <div className="text-center max-w-sm">
-        <p className="text-[10px] uppercase tracking-[0.25em] text-danger mb-4">
-          Lỗi
+    <div className="flex items-center justify-center py-28 animate-fade-in">
+      <div className="max-w-md rounded-2xl border border-rim bg-surface p-8 text-center shadow-xl">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-danger">
+          Lỗi hệ thống
         </p>
-        <h2
-          className="text-2xl text-chalk mb-3 leading-none"
-          style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
-        >
+        <h2 className="mb-3 text-2xl font-bold tracking-tight text-chalk">
           Đã xảy ra lỗi
         </h2>
-        <p className="text-sm text-dim mb-2 leading-relaxed">
+        <p className="mb-3 text-sm leading-relaxed text-mist">
           {error.message || "Có lỗi không mong muốn khi tải trang này."}
         </p>
         {error.digest && (
-          <p
-            className="text-[10px] text-ash mb-6"
-            style={{ fontFamily: "var(--font-jetbrains)" }}
-          >
-            Mã: {error.digest}
+          <p className="mb-6 font-mono text-xs text-dim">
+            Mã lỗi: {error.digest}
           </p>
         )}
         <Button variant="secondary" size="sm" onClick={reset}>

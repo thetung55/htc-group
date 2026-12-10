@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import { Sparkles } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { useBarLightsEnabled } from "@/lib/bar-lighting";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger);
 
 const SPARKLE_LIGHTS = [
   { left: "8%", top: "14%", dur: "3.6s", delay: "0s", warm: false },
@@ -22,132 +22,128 @@ const SPARKLE_LIGHTS = [
 ] as const;
 
 /**
- * Ambient nightclub / cocktail-bar lighting backdrop:
- * - Volumetric moving-head light beams sweeping from upper truss corners (GSAP GPU transforms)
- * - Soft pulsing bar-counter neon light pools inheriting the configurable primary color (--site-accent)
- * - Subtle twinkling bar lights + scroll parallax depth
- * - Respects prefers-reduced-motion and provides an accessible pause/resume toggle
+ * Ambient nightclub / cocktail-bar lighting backdrop + global Bar Lights ON/OFF switch.
+ * Controls BOTH this page-wide ambient layer AND the BannerStageLights DMX rig via shared state.
  */
 export function BarAmbientBackdrop({ locale = "vi" }: { locale?: Locale }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
+  const [lightsOn, setLightsOn] = useBarLightsEnabled();
+  const paused = !lightsOn;
   const d = getDictionary(locale);
 
-  useGSAP(
-    () => {
-      if (paused) return;
-      const mm = gsap.matchMedia();
+  useEffect(() => {
+    if (!lightsOn || !rootRef.current) return;
+    const mm = gsap.matchMedia();
 
-      mm.add(
-        {
-          isDesktop: "(min-width: 768px)",
-          isMobile: "(max-width: 767px)",
-          reduceMotion: "(prefers-reduced-motion: reduce)",
-        },
-        (context) => {
-          const { isDesktop, reduceMotion } = context.conditions ?? {};
-          if (reduceMotion) return;
+    mm.add(
+      {
+        isDesktop: "(min-width: 768px)",
+        isMobile: "(max-width: 767px)",
+        reduceMotion: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { isDesktop, reduceMotion } = context.conditions ?? {};
+        if (reduceMotion) return;
 
-          // Moving-head bar beams: slow volumetric sweep (GPU transform + opacity only)
-          gsap.fromTo(
-            ".js-beam-left",
-            { rotation: -26, opacity: 0.45 },
-            {
-              rotation: 12,
-              opacity: 0.92,
-              duration: isDesktop ? 7.5 : 9.5,
-              ease: "sine.inOut",
-              repeat: -1,
-              yoyo: true,
-            },
-          );
-
-          gsap.fromTo(
-            ".js-beam-right",
-            { rotation: 24, opacity: 0.4 },
-            {
-              rotation: -14,
-              opacity: 0.88,
-              duration: isDesktop ? 8.8 : 10.5,
-              ease: "sine.inOut",
-              repeat: -1,
-              yoyo: true,
-              delay: 1.2,
-            },
-          );
-
-          if (isDesktop) {
-            gsap.fromTo(
-              ".js-beam-center",
-              { rotation: -9, opacity: 0.28 },
-              {
-                rotation: 11,
-                opacity: 0.72,
-                duration: 10.2,
-                ease: "sine.inOut",
-                repeat: -1,
-                yoyo: true,
-                delay: 0.6,
-              },
-            );
-          }
-
-          // Atmospheric neon bokeh orbs pulsing asynchronously like backlit bar shelves
-          gsap.to(".js-bar-orb-1", {
-            xPercent: 8,
-            yPercent: 6,
-            scale: 1.12,
-            opacity: 0.95,
-            duration: 6.4,
+        // Moving-head bar beams: slow volumetric sweep (GPU transform + opacity only)
+        gsap.fromTo(
+          ".js-beam-left",
+          { rotation: -26, opacity: 0.45 },
+          {
+            rotation: 12,
+            opacity: 0.92,
+            duration: isDesktop ? 7.5 : 9.5,
             ease: "sine.inOut",
             repeat: -1,
             yoyo: true,
-          });
+          },
+        );
 
-          gsap.to(".js-bar-orb-2", {
-            xPercent: -10,
-            yPercent: -6,
-            scale: 1.16,
+        gsap.fromTo(
+          ".js-beam-right",
+          { rotation: 24, opacity: 0.4 },
+          {
+            rotation: -14,
             opacity: 0.88,
-            duration: 7.8,
+            duration: isDesktop ? 8.8 : 10.5,
             ease: "sine.inOut",
             repeat: -1,
             yoyo: true,
-            delay: 1.4,
+            delay: 1.2,
+          },
+        );
+
+        if (isDesktop) {
+          gsap.fromTo(
+            ".js-beam-center",
+            { rotation: -9, opacity: 0.28 },
+            {
+              rotation: 11,
+              opacity: 0.72,
+              duration: 10.2,
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+              delay: 0.6,
+            },
+          );
+        }
+
+        // Atmospheric neon bokeh orbs pulsing asynchronously like backlit bar shelves
+        gsap.to(".js-bar-orb-1", {
+          xPercent: 8,
+          yPercent: 6,
+          scale: 1.12,
+          opacity: 0.95,
+          duration: 6.4,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+        });
+
+        gsap.to(".js-bar-orb-2", {
+          xPercent: -10,
+          yPercent: -6,
+          scale: 1.16,
+          opacity: 0.88,
+          duration: 7.8,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+          delay: 1.4,
+        });
+
+        gsap.to(".js-bar-orb-3", {
+          xPercent: 6,
+          yPercent: -8,
+          scale: 1.1,
+          opacity: 0.82,
+          duration: 8.6,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+          delay: 2.2,
+        });
+
+        // Subtle scroll parallax depth on the ambient lighting layer
+        if (isDesktop && typeof document !== "undefined") {
+          gsap.to(".js-ambient-parallax", {
+            yPercent: -10,
+            ease: "none",
+            scrollTrigger: {
+              trigger: document.documentElement,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 1.2,
+            },
           });
+        }
+      },
+      rootRef,
+    );
 
-          gsap.to(".js-bar-orb-3", {
-            xPercent: 6,
-            yPercent: -8,
-            scale: 1.1,
-            opacity: 0.82,
-            duration: 8.6,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true,
-            delay: 2.2,
-          });
-
-          // Subtle scroll parallax depth on the ambient lighting layer
-          if (isDesktop && typeof document !== "undefined") {
-            gsap.to(".js-ambient-parallax", {
-              yPercent: -10,
-              ease: "none",
-              scrollTrigger: {
-                trigger: document.documentElement,
-                start: "top top",
-                end: "bottom bottom",
-                scrub: 1.2,
-              },
-            });
-          }
-        },
-      );
-
-      return () => mm.revert();
-    },
-    { scope: rootRef, dependencies: [paused], revertOnUpdate: true },
-  );
+    return () => mm.revert();
+  }, [lightsOn]);
 
   return (
     <div ref={rootRef}>
@@ -155,7 +151,9 @@ export function BarAmbientBackdrop({ locale = "vi" }: { locale?: Locale }) {
         aria-hidden="true"
         data-testid="bar-ambient-backdrop"
         data-lighting-paused={paused ? "true" : "false"}
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+        className={`pointer-events-none fixed inset-0 z-0 overflow-hidden select-none transition-opacity duration-500 ${
+          lightsOn ? "opacity-100" : "opacity-0"
+        }`}
       >
         <div className="js-ambient-parallax absolute -inset-y-[12%] inset-x-0">
           {/* Architectural lighting truss grid */}
@@ -189,18 +187,28 @@ export function BarAmbientBackdrop({ locale = "vi" }: { locale?: Locale }) {
         </div>
       </div>
 
-      {/* Discreet lighting effect toggle (bottom-left, opposite FloatingContact) */}
+      {/* Global Bar & Stage Lighting toggle (bottom-left, opposite FloatingContact) */}
       <button
         type="button"
-        onClick={() => setPaused((p) => !p)}
-        aria-pressed={!paused}
+        onClick={() => setLightsOn(!lightsOn)}
+        aria-pressed={lightsOn}
         aria-label={paused ? d.lighting.enableAria : d.lighting.pauseAria}
         title={paused ? d.lighting.enableAria : d.lighting.pauseAria}
-        className="site-btn fixed bottom-4 left-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-site-line bg-site-surface/85 px-3 py-2 text-xs font-medium text-site-muted backdrop-blur-md hover:border-site-accent hover:text-site-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent md:bottom-6 md:left-6 motion-reduce:hidden"
+        className={`site-btn fixed bottom-4 left-3 z-30 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent md:bottom-6 md:left-6 motion-reduce:hidden ${
+          lightsOn
+            ? "border-site-accent/60 bg-site-surface/90 text-site-text shadow-[0_0_18px_-4px_rgb(var(--site-accent-rgb)/0.5)] hover:border-site-accent"
+            : "border-site-line bg-site-surface/80 text-site-muted hover:border-site-accent/60 hover:text-site-text"
+        }`}
       >
+        <span
+          aria-hidden="true"
+          className={`h-2 w-2 rounded-full transition-colors ${
+            lightsOn ? "bg-site-accent shadow-[0_0_8px_var(--site-accent)]" : "bg-site-muted/50"
+          }`}
+        />
         <Sparkles
           size={14}
-          className={paused ? "text-site-muted" : "text-site-accent"}
+          className={lightsOn ? "text-site-accent" : "text-site-muted"}
           aria-hidden
         />
         <span className="hidden sm:inline">

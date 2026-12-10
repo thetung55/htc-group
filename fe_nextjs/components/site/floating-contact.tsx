@@ -28,7 +28,7 @@ export function FloatingContact({ locale = "vi" }: { locale?: Locale }) {
   ];
 
   return (
-    <div className="fixed bottom-4 right-3 z-30 flex flex-col gap-3 md:bottom-[30px] md:right-[30px] md:gap-4">
+    <div className="fixed bottom-4 right-3 z-30 flex flex-col gap-3.5 md:bottom-[30px] md:right-[30px] md:gap-4">
       {buttons.map((b, i) => (
         <a
           key={b.label}
@@ -36,16 +36,16 @@ export function FloatingContact({ locale = "vi" }: { locale?: Locale }) {
           aria-label={b.label}
           title={b.label}
           {...(b.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="floating-contact-btn flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform hover:scale-110 md:h-14 md:w-14"
+          className="floating-contact-btn flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform md:h-14 md:w-14"
           style={
             {
               backgroundColor: b.color,
               "--contact-color": b.color,
-              "--contact-delay": `${i * 0.4}s`,
+              "--contact-delay": `${i * 0.3}s`,
             } as CSSProperties
           }
         >
-          <span className={b.ring ? "floating-contact-ring" : "inline-flex"}>{b.icon}</span>
+          <span className={b.ring ? "floating-contact-ring" : "floating-contact-pop"}>{b.icon}</span>
         </a>
       ))}
     </div>

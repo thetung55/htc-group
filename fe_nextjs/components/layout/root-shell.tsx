@@ -97,10 +97,11 @@ export function RootShell({
             style: {
               background: "var(--surface)",
               color: "var(--chalk)",
-              border: "1px solid var(--rim)",
-              borderRadius: "0",
-              fontFamily: "var(--font-dm-sans)",
+              border: "1px solid var(--rim-hi)",
+              borderRadius: "10px",
+              fontFamily: "var(--font-be-vietnam-pro), 'Be Vietnam Pro', system-ui, sans-serif",
               fontSize: "13px",
+              boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
             },
             success: {
               iconTheme: { primary: "var(--gold)", secondary: "var(--void)" },

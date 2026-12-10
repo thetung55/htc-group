@@ -4,9 +4,9 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export const company = {
-  name: "Công Ty TNHH Thiết Bị và Công Nghệ HTC Group",
-  shortName: "HTC Group",
-  brand: "HTC Light",
+  name: "Công Ty Cổ Phần Raven Black",
+  shortName: "Raven Black",
+  brand: "Raven Black",
   address: "Số 9, Ngõ 45 Bùi Huy Bích, Phường Hoàng Mai, Thành Phố Hà Nội",
   salesOffice: "N3 Nguyễn Công Trứ Q . Hai Bà Trưng tp Hà Nội",
   customerCare: { phone: "0981828286", contact: "Mr .Trường" },
@@ -17,7 +17,7 @@ export const company = {
     "https://maps.google.com/maps?q=S%E1%BB%91%209%2C%20Ng%C3%B5%2045%20B%C3%B9i%20Huy%20B%C3%ADch%2C%20Ph%C6%B0%E1%BB%9Dng%20Ho%C3%A0ng%20Mai%2C%20Th%C3%A0nh%20Ph%E1%BB%91%20H%C3%A0%20N%E1%BB%99i&t=m&z=10&output=embed&iwloc=near",
   facebookUrl: "https://www.facebook.com/thietkequanruou",
   zaloUrl: "https://zalo.me/0834397997",
-  copyright: "Copyright © 2024 Htc-light.vn",
+  copyright: "Copyright © 2024 Raven Black",
 };
 
 /**
@@ -31,6 +31,7 @@ export const brandAssets = {
 export interface NavItem {
   label: string;
   href: string;
+  hidden?: boolean;
   children?: NavItem[];
 }
 
@@ -38,10 +39,10 @@ export const mainNav: NavItem[] = [
   { label: "Trang chủ", href: "/" },
   { label: "Về chúng tôi", href: "/ve-chung-toi/" },
   { label: "Dự án", href: "/du-an/" },
-  { label: "Thi công", href: "/category/du-an/" },
+  { label: "Thi công", href: "/category/du-an/", hidden: true },
   { label: "Thiết kế", href: "/category/du-an-thiet-ke/" },
-  { label: "Tin tức", href: "/category/tin-tuc/" },
-  { label: "Download", href: "/download/" },
+  { label: "Tin tức", href: "/category/tin-tuc/", hidden: true },
+  { label: "Download", href: "/download/", hidden: true },
   { label: "Liên hệ", href: "/lien-he/" },
 ];
 
@@ -60,10 +61,10 @@ export const projectCategorySlugs = ["du-an", "du-an-thiet-ke"];
 export const hiddenPostCategorySlugs = ["uncategorized"];
 
 export const homeContent = {
-  aboutTitle: "Về HTC Light",
+  aboutTitle: "Về Raven Black",
   aboutParagraphs: [
-    "Công Ty TNHH Thiết Bị và Công Nghệ HTC Group là một doanh nghiệp công nghệ cao, chuyên thiết kế, phát triển, sản xuất, kinh doanh và dịch vụ các thiết bị chiếu sáng sân khấu chuyên nghiệp.",
-    "Ngay từ khi thành lập công ty, HTC Light đã luôn nhấn mạnh vào việc nghiên cứu và đổi mới độc lập với đội ngũ kỹ sư lập trình, điện tử và cơ khí của riêng mình.",
+    "Công Ty Cổ Phần Raven Black là đơn vị tiên phong chuyên thiết kế, thi công không gian quán Bar, tiệc, Beer Garden và cung cấp giải pháp chiếu sáng sân khấu chuyên nghiệp.",
+    "Ngay từ khi thành lập, Raven Black luôn chú trọng sáng tạo kiến trúc và đổi mới công nghệ với đội ngũ kiến trúc sư, kỹ sư lập trình, điện tử và cơ khí giàu kinh nghiệm.",
   ],
   aboutStats: [
     { value: "30+", label: "Patents" },
@@ -117,7 +118,7 @@ export const aboutContent = {
   timeline: [
     {
       label: "Doanh nghiệp thành lập",
-      text: "HTC Light, được thành lập vào năm 2016, là một doanh nghiệp công nghệ cao, chuyên thiết kế, phát triển, sản xuất, kinh doanh và dịch vụ các thiết bị chiếu sáng sân khấu chuyên nghiệp.",
+      text: "Raven Black, được thành lập vào năm 2016, là đơn vị chuyên thiết kế, thi công không gian quán Bar, Beer Garden, tiệc sự kiện và cung cấp giải pháp chiếu sáng sân khấu chuyên nghiệp.",
     },
     { label: "Tầm nhìn doanh nghiệp", text: null as string | null },
     { label: "Sứ mệnh doanh nghiệp", text: null as string | null },

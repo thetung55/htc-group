@@ -22,10 +22,10 @@ public sealed class HttpContentTranslator(
     private const string DefaultGeminiBaseUrl = "https://generativelanguage.googleapis.com/v1beta";
 
     private const string SystemPrompt =
-        "You are a professional Vietnamese-to-English translator for a stage lighting and interior construction company (HTC Light / HTC Group). " +
+        "You are a professional Vietnamese-to-English translator for a bar, beer garden, party venue interior design and stage lighting company (Raven Black / Công Ty Cổ Phần Raven Black). " +
         "Translate each value in the input JSON object from Vietnamese into clear, natural business English. " +
         "Return ONLY a valid JSON object containing the exact same keys as the input JSON object. " +
-        "Do not add, remove, or rename keys. Preserve brand names (HTC Light, HTC Group), proper nouns, numbers, and technical units (m², W, V, DMX, IP65).";
+        "Do not add, remove, or rename keys. Preserve brand names (Raven Black), proper nouns, numbers, and technical units (m², W, V, DMX, IP65).";
 
     public async Task<IReadOnlyDictionary<string, string>> TranslateToEnglishAsync(
         IReadOnlyDictionary<string, string> segments,
