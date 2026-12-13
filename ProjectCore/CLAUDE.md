@@ -12,7 +12,7 @@ Tài liệu này là **bộ quy tắc chính** cho Claude Code khi làm việc v
 | **Tên solution** | `ProjectCore` |
 | **Mục đích** | User & Role Management API — nền tảng quản lý người dùng, phân quyền theo role/permission |
 | **Kiến trúc** | Clean Architecture + CQRS (MediatR) + DDD tactical patterns |
-| **Framework** | ASP.NET Core 9 (Presentation), .NET 8 (Domain/Application/Infrastructure) |
+| **Framework** | .NET 9 (tất cả 5 projects: Domain, Application, Infrastructure, Presentation.API, Tests) |
 | **Database** | PostgreSQL 16 (EF Core 9 + Npgsql) |
 | **Auth** | JWT Bearer (HS256) + Refresh Token |
 | **Frontend** | Next.js (localhost:3000) |
@@ -52,7 +52,7 @@ Domain  ←  Application  ←  Infrastructure
 | Controller không gọi Repository trực tiếp | Luồng nghiệp vụ đi qua Application layer (MediatR.Send) |
 | Infrastructure implement interface của Domain/Application | `IUserRepository` ở Domain → `UserRepository` ở Infrastructure |
 
-> **Ngoại lệ chấp nhận:** `Infrastructure` reference `Application` là OK vì một số interface (`IUnitOfWork`, `IPermissionQueryRepository`, `IPasswordHasher`) đặt ở Application.
+> **Ngoại lệ chấp nhận:** `Infrastructure` reference `Application` là OK vì các port như `IJwtTokenService`, `IDateTimeProvider`, `IPermissionQueryRepository`, `IPasswordHasher`, `IMediaUrlResolver`, `IDatabaseMigrator` đặt ở Application (`IUnitOfWork` đặt ở `Domain/Abstractions`).
 
 ---
 
@@ -61,16 +61,17 @@ Domain  ←  Application  ←  Infrastructure
 Mọi use case **phải** triển khai pattern sau:
 
 ```
-Command/Query (IRequest<TResponse>)  ←→  Handler (IRequestHandler<TRequest, TResponse>)
+Command/Query (ICommand / ICommand<TResponse> / IQuery<TResponse>)
+    ←→  Handler (ICommandHandler / IQueryHandler)
 ```
 
 ### Quy tắc bắt buộc
 
-- **Command**: thay đổi state → `IRequest<Guid>` (create) hoặc `IRequest<Unit>` (update/delete)
-- **Query**: đọc dữ liệu → `IRequest<TDto>` hoặc `IRequest<PagedResult<TDto>>`
-- **Handler**: `sealed class`, inject interface (không inject class concrete)
+- **Command**: thay đổi state → `ICommand` (Unit) hoặc `ICommand<TResponse>` (ví dụ `Guid` khi create)
+- **Query**: đọc dữ liệu → `IQuery<TDto>` hoặc `IQuery<PagedResult<TDto>>`
+- **Handler**: `sealed class`, implement `ICommandHandler<...>` / `IQueryHandler<...>` (hoặc `IDomainEventHandler<T>`), inject interface (không inject class concrete)
 - **Dispatch**: luôn qua `IMediator.Send(command, cancellationToken)` — không gọi handler trực tiếp
-- **Pipeline**: `LoggingBehavior<,>` đã đăng ký — tự động log start/end/duration/error
+- **Pipeline**: `LoggingBehavior<,>` → `ValidationBehavior<,>` (FluentValidation) trong `Application/Abstractions/Behaviors/` — tự động log và validate trước khi vào handler
 
 ### File structure cho mỗi use case
 
@@ -84,9 +85,11 @@ UseCases/{Domain}/{Commands|Queries}/{UseCaseName}/
 
 ## 5. Domain Layer — Quy tắc
 
-### Entities
+### Entities & Domain Events
 
-- `DomainEntity<TKey>` là base class — **không** thêm public setter trên property domain
+- `DomainEntity<TKey>` là base class (implement `IHasDomainEvents`) — **không** thêm public setter trên property domain
+- Mọi Aggregate Root đánh dấu `IAggregateRoot` (`Domain/Abstractions/IAggregateRoot.cs`); Domain Repository chỉ thao tác trên Aggregate Root (được khóa bởi `ArchitectureTests`)
+- Domain Events: khai báo pure interface `IDomainEvent` ở `Domain/Abstractions/`, phát sự kiện trong entity qua `RaiseDomainEvent(...)`, dispatch in-process sau `SaveChangesAsync` bởi `DomainEventDispatchInterceptor` tới `IDomainEventHandler<T>` ở Application
 - Thay đổi state qua method có tên rõ ý nghĩa: `UpdateProfile()`, `AssignRole()`, `UpdateDetails()`
 - ID luôn là `Guid` — tạo `Guid.NewGuid()` ở Application layer khi gọi constructor entity
 
@@ -102,6 +105,10 @@ UseCases/{Domain}/{Commands|Queries}/{UseCaseName}/
 | `Avatar` | Valid URI hoặc file path |
 | `RoleName` | Max 50 chars, non-empty |
 | `PermissionCode` | Format: `MODULE.ACTION` (uppercase) |
+| `Slug` | Lowercase ASCII + digits + single dash (max 200) |
+| `HexColor` | 6-digit CSS hex (`^#[0-9A-Fa-f]{6}$`), lowercase |
+| `WebsiteUrl` | Absolute HTTP/HTTPS URL (max 1000) |
+| `AreaRange` | `0 < MinSqm < MaxSqm` (inclusive bounds) |
 
 - Value Object **immutable**: chỉ set lúc khởi tạo, validate trong constructor
 - Value Object **không cho phép null** thuộc tính cốt lõi — throw `DomainException` nếu invalid
@@ -131,14 +138,17 @@ UseCases/{Domain}/{Commands|Queries}/{UseCaseName}/
 ### DependencyInjection
 
 - File: `DependencyInjection.cs`, class `DependencyInjection`, method `AddApplication()`
-- Đăng ký MediatR + `LoggingBehavior`
-- **TODO:** đổi tên theo convention: `ApplicationLayerExtension.cs` / `AddApplicationLayer()`
+- Đăng ký MediatR (`LoggingBehavior<,>`, `ValidationBehavior<,>`), FluentValidation validators và các helper dùng chung
 
-### Interfaces (port) đặt ở Application
+### Interfaces (port) đặt ở Domain & Application
 
-- `IUnitOfWork` — `SaveChangesAsync`, `BeginTransactionAsync`, `CommitAsync`, `RollbackAsync`
-- `IPermissionQueryRepository` — `GetPermissionsByUserIdAsync(userId)`
-- `IPasswordHasher` — `Hash(password)`, `Verify(hashedPassword, plainPassword)`
+- `Domain/Abstractions/IUnitOfWork` — `SaveChangesAsync`, `BeginTransactionAsync`, `CommitAsync`, `RollbackAsync`
+- `Application/Abstractions/Authentication/IJwtTokenService` — tạo & kiểm tra JWT access token
+- `Application/Abstractions/Clock/IDateTimeProvider` — abstraction thời gian UTC (`DateTimeProvider` ở Infrastructure)
+- `Application/Interfaces/IPermissionQueryRepository` — `GetPermissionsByUserIdAsync(userId)`
+- `Application/Interfaces/IMediaUrlResolver` — resolve đường dẫn media sang public URL (local/R2)
+- `Application/Interfaces/IDatabaseMigrator` — chạy EF Core migration khi startup
+- `Application/Common/Security/IPasswordHasher` — `Hash(password)`, `Verify(hashedPassword, plainPassword)`
 - `IPermissionScanner` — `Scan()` → `IEnumerable<PermissionScanResult>` (**TODO:** nên chuyển sang Presentation layer)
 
 ### DTOs
@@ -160,8 +170,8 @@ new PagedResult<T>(items, totalCount, pageIndex, pageSize)
 
 ### DependencyInjection
 
-- File: `DependencyInjection.cs`, method `AddInfrastructure(IConfiguration)`
-- **TODO:** đổi tên: `InfrastructureLayerExtension.cs` / `AddInfrastructureLayer(config)`
+- File: `DependencyInjection.cs`, method `AddInfrastructure(IConfiguration, contentRootPath)` được tách gọn theo trách nhiệm: `AddPersistence`, `AddAuthentication`, `AddAuthorization`, `AddMailing`, `AddContentServices`, `AddFileStorage`, `AddBootstrapOptions`, `AddHealthChecks` (`PostgresHealthCheck` → `GET /health`)
+- Interceptors EF Core: `AuditSaveChangesInterceptor` + `DomainEventDispatchInterceptor`
 
 ### Repository pattern
 
@@ -215,11 +225,13 @@ Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`; mọi message (lỗi
   (bị ghi đè bởi `Validation/ValidationMessages.cs`). JSON sai định dạng / sai kiểu → 1011.
 - 401/403 của JWT và filter quyền, 429 của rate limit dùng cùng cấu trúc (1102/1105/1090).
 
-### Middleware
+### Composition Root & Middleware
 
-- `ExceptionMiddleware`: bắt domain exceptions → map HTTP status code
-- `SerilogRequestLogging`: log mọi request/response
-- Thứ tự: `SerilogRequestLogging` → `ExceptionMiddleware` → `UseHttpsRedirection` → `UseCors` → `UseAuthentication` → `UseAuthorization` → `MapControllers`
+- `Program.cs` (~39 dòng) chỉ làm composition root: `AddObservability()` → `AddApplication()` → `AddInfrastructure()` → `AddPresentation()` → `UsePresentationPipeline()`.
+- 3 lệnh CLI (`export-error-codes`, `import-legacy`, `migrate-projects`) tách vào `Presentation.API/Cli/`; cấu hình DI/middleware/observability/bootstrap tách vào `Presentation.API/Extensions/`.
+- `ExceptionMiddleware`: bắt `RequestValidationException` (FluentValidation → 400 / 1001) và `DomainException` → map HTTP status code.
+- Endpoint hệ thống: `/metrics` (Prometheus) và `/health` (PostgreSQL health check).
+- Thứ tự pipeline: `UseForwardedHeaders` → `UseSerilogRequestLogging` → `UseSwagger` → `UseCors` → `ExceptionMiddleware` → Static `/uploads` (nếu local) → `UseHttpsRedirection` (non-dev) → `UseAuthentication` → `UseAuthorization` → `UseRateLimiter` → `UseHttpMetrics` / `MapMetrics` / `MapHealthChecks` → `MapControllers`.
 
 ### JWT
 
@@ -270,14 +282,9 @@ Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`; mọi message (lỗi
 
 | # | Mức độ | Vị trí | Vấn đề |
 |---|--------|--------|---------|
-| 1 | 🔴 Critical | `GetAllUsersHandler` | Không implement `IRequestHandler<,>` — không dispatch được qua MediatR |
-| 3 | 🟠 High | `IPermissionScanner` | Đặt ở Application nhưng là Presentation concern — vi phạm layer boundary |
-| 4 | 🟠 High | `Program.cs` SeedDataHandler | `GetRequiredService<SeedDataHandler>()` cần có DI registration rõ ràng |
-| 5 | 🟡 Medium | DI naming | `DependencyInjection.cs` → `*LayerExtension.cs`, `AddApplication()` → `AddApplicationLayer()` |
-| 6 | 🟡 Medium | TFM | Domain/Application/Infrastructure target `net8.0`, Presentation.API target `net9.0` — nên đồng nhất |
-| 7 | 🟡 Medium | `UserNotFoundException` | Không truyền userId vào message — không nhất quán với `RoleNotFoundException(id)` |
-| 8 | 🟡 Medium | DI order | `Program.cs` gọi `AddInfrastructure` trước `AddApplication` — nên đảo lại |
-| 10 | 🟢 Low | Thừa `using` | `IPermissionScanner.cs`, `GetAllUsersHandler.cs`, các DTO files — có ImplicitUsings nhưng vẫn còn using thủ công |
+| 1 | 🟠 High | `IPermissionScanner` | Đặt ở Application nhưng là Presentation concern — cân nhắc chuyển sang Presentation layer |
+| 2 | 🟡 Medium | `UserNotFoundException` | Không truyền userId vào message — chưa nhất quán với `RoleNotFoundException(id)` |
+| 3 | 🟢 Low | Architecture Guard | Mọi quy tắc tầng & DDD cốt lõi được bảo vệ tự động bởi `ProjectCore.Tests/Architecture/ArchitectureTests.cs` |
 
 ---
 
@@ -285,8 +292,9 @@ Mọi API trả về `ApiResponse<T>` hoặc `ApiResponse`; mọi message (lỗi
 
 1. **Domain** (nếu cần): thêm method vào Entity hoặc interface Repository
 2. **Application**: tạo folder `UseCases/{Domain}/{Commands|Queries}/{UseCaseName}/`
-   - `{UseCase}Command.cs` (hoặc `Query.cs`) implement `IRequest<TResponse>`
-   - `{UseCase}Handler.cs` implement `IRequestHandler<TCommand, TResponse>`
+   - `{UseCase}Command.cs` implement `ICommand` / `ICommand<TResponse>` (hoặc `{UseCase}Query.cs` implement `IQuery<TResponse>`)
+   - `{UseCase}Handler.cs` implement `ICommandHandler<...>` (hoặc `IQueryHandler<...>`)
+   - `{UseCase}CommandValidator.cs` (khuyến nghị) kế thừa `AbstractValidator<TCommand>` để `ValidationBehavior` tự động kiểm tra
 3. **Infrastructure** (nếu cần): thêm method vào Repository implementation
 4. **Presentation.API**: thêm action vào Controller, tạo Request model nếu cần, map sang Command/Query
 5. **Không** cần đăng ký thủ công — MediatR auto-scan assembly

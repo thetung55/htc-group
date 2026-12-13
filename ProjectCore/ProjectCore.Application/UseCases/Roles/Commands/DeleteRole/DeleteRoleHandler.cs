@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.RoleRepository;
@@ -15,7 +17,7 @@ public sealed class DeleteRoleHandler(
     IUserRepository userRepository,
     IAdminRoleSeedConfig adminRoleConfig,
     IUnitOfWork unitOfWork,
-    ILogger<DeleteRoleHandler> logger) : IRequestHandler<DeleteRoleCommand, Unit>
+    ILogger<DeleteRoleHandler> logger) : ICommandHandler<DeleteRoleCommand>
 {
     public async Task<Unit> Handle(DeleteRoleCommand command, CancellationToken cancellationToken)
     {

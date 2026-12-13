@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.ValueObjects.User;
 using ProjectCore.Domain.Errors;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Exceptions;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Message sent from the contact form. Phase 1: stored in the database only (Q-002).</summary>
-public class ContactMessage : DomainEntity<Guid>
+public class ContactMessage : DomainEntity<Guid>, IAggregateRoot
 {
     public string FullName { get; private set; } = default!;
     public string Email { get; private set; } = default!;

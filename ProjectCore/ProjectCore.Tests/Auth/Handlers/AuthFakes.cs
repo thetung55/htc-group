@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Clock;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Entities.Auth;
 using ProjectCore.Domain.Interfaces.AuthRepository;
@@ -121,4 +123,9 @@ internal sealed class TestAuthFlowConfig : IAuthFlowConfig
     public string ResetPasswordUrl { get; set; } = "https://site.test/reset-password";
     public TimeSpan ResetTokenLifetime { get; set; } = TimeSpan.FromMinutes(30);
     public TimeSpan ResetEmailCooldown { get; set; } = TimeSpan.FromSeconds(60);
+}
+
+internal sealed class FakeDateTimeProvider(DateTime? fixedUtcNow = null) : IDateTimeProvider
+{
+    public DateTime UtcNow => fixedUtcNow ?? DateTime.UtcNow;
 }

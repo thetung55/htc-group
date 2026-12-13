@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -5,7 +6,7 @@ using ProjectCore.Domain.Enums;
 
 namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetProjects;
 
-public sealed class GetProjectsQuery : IRequest<PagedResult<ProjectListItemDto>>
+public sealed class GetProjectsQuery : IQuery<PagedResult<ProjectListItemDto>>
 {
     public string? Keyword { get; init; }
     public ProjectKind? Kind { get; init; }

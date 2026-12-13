@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Exceptions;
@@ -14,7 +16,7 @@ public sealed class UpdateCategoryHandler(
     CategoryRepositories repositories,
     IMediaRepository mediaRepository,
     IUnitOfWork unitOfWork,
-    ILogger<UpdateCategoryHandler> logger) : IRequestHandler<UpdateCategoryCommand, Unit>
+    ILogger<UpdateCategoryHandler> logger) : ICommandHandler<UpdateCategoryCommand>
 {
     public async Task<Unit> Handle(UpdateCategoryCommand command, CancellationToken cancellationToken)
     {

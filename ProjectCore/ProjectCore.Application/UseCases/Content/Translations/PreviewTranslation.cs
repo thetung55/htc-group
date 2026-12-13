@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using MediatR;
@@ -118,7 +119,7 @@ public static partial class TranslationResourceCatalog
     }
 }
 
-public sealed class PreviewTranslationCommand : IRequest<PreviewTranslationResult>
+public sealed class PreviewTranslationCommand : ICommand<PreviewTranslationResult>
 {
     public string Resource { get; init; } = default!;
     public Guid? Id { get; init; }
@@ -132,7 +133,7 @@ public sealed class PreviewTranslationHandler(
     IContentTranslator translator,
     IHtmlTranslationProcessor htmlProcessor,
     TranslationOptions options,
-    ILogger<PreviewTranslationHandler> logger) : IRequestHandler<PreviewTranslationCommand, PreviewTranslationResult>
+    ILogger<PreviewTranslationHandler> logger) : ICommandHandler<PreviewTranslationCommand, PreviewTranslationResult>
 {
     public async Task<PreviewTranslationResult> Handle(PreviewTranslationCommand command, CancellationToken cancellationToken)
     {

@@ -1,7 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.Content;
@@ -12,7 +14,7 @@ public sealed class UpdateDownloadFileHandler(
     IDownloadFileRepository repository,
     DownloadFileWriter writer,
     IUnitOfWork unitOfWork,
-    ILogger<UpdateDownloadFileHandler> logger) : IRequestHandler<UpdateDownloadFileCommand, Unit>
+    ILogger<UpdateDownloadFileHandler> logger) : ICommandHandler<UpdateDownloadFileCommand>
 {
     public async Task<Unit> Handle(UpdateDownloadFileCommand command, CancellationToken cancellationToken)
     {

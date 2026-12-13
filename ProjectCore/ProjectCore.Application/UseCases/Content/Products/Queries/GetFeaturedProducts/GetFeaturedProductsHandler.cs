@@ -1,12 +1,14 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Products.Queries.GetFeaturedProducts;
 
-public sealed class GetFeaturedProductsHandler(IProductRepository productRepository)
-    : IRequestHandler<GetFeaturedProductsQuery, IReadOnlyList<ProductListItemDto>>
+public sealed class GetFeaturedProductsHandler(IProductRepository productRepository, IMediaUrlResolver mediaUrls)
+    : IQueryHandler<GetFeaturedProductsQuery, IReadOnlyList<ProductListItemDto>>
 {
     public async Task<IReadOnlyList<ProductListItemDto>> Handle(GetFeaturedProductsQuery query, CancellationToken cancellationToken)
     {
@@ -20,6 +22,6 @@ public sealed class GetFeaturedProductsHandler(IProductRepository productReposit
             Page = 1,
             PageSize = limit,
         }, cancellationToken);
-        return data.Select(p => p.ToListItem()).ToList();
+        return data.Select(p => p.ToListItem(mediaUrls)).ToList();
     }
 }

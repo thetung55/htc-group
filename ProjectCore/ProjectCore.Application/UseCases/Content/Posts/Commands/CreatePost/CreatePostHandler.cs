@@ -1,7 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Interfaces.Content;
@@ -12,7 +14,7 @@ public sealed class CreatePostHandler(
     IPostRepository postRepository,
     PostWriter writer,
     IUnitOfWork unitOfWork,
-    ILogger<CreatePostHandler> logger) : IRequestHandler<CreatePostCommand, Guid>
+    ILogger<CreatePostHandler> logger) : ICommandHandler<CreatePostCommand, Guid>
 {
     public async Task<Guid> Handle(CreatePostCommand command, CancellationToken cancellationToken)
     {

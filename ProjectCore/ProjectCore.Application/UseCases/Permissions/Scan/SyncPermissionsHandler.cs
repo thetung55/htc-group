@@ -1,12 +1,14 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
 
 namespace ProjectCore.Application.UseCases.Permissions.Scan;
 
-public sealed class SyncPermissionsHandler : IRequestHandler<SyncPermissionsCommand, Unit>
+public sealed class SyncPermissionsHandler : ICommandHandler<SyncPermissionsCommand>
 {
     private readonly IPermissionScanner _scanner;
     private readonly IPermissionRepository _repository;

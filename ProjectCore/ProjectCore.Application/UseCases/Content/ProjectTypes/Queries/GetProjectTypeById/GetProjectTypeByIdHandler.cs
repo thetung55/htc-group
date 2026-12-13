@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -7,13 +8,13 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.ProjectTypes.Queries.GetProjectTypeById;
 
-public sealed class GetProjectTypeByIdQuery : IRequest<ProjectTypeDto>
+public sealed class GetProjectTypeByIdQuery : IQuery<ProjectTypeDto>
 {
     public Guid Id { get; init; }
 }
 
 public sealed class GetProjectTypeByIdHandler(IProjectTypeRepository repository)
-    : IRequestHandler<GetProjectTypeByIdQuery, ProjectTypeDto>
+    : IQueryHandler<GetProjectTypeByIdQuery, ProjectTypeDto>
 {
     public async Task<ProjectTypeDto> Handle(GetProjectTypeByIdQuery query, CancellationToken cancellationToken)
     {

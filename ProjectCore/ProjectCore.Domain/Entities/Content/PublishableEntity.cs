@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.ValueObjects.Content;
 using ProjectCore.Domain.Errors;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Exceptions;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Shared state for content that has a slug and a draft/published lifecycle.</summary>
-public abstract class PublishableEntity : DomainEntity<Guid>
+public abstract class PublishableEntity : DomainEntity<Guid>, IAggregateRoot
 {
     public Slug Slug { get; protected set; } = default!;
     public PublishStatus PublishStatus { get; private set; } = PublishStatus.Draft;

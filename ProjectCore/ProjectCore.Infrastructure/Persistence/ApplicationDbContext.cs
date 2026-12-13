@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using ProjectCore.Domain.Entities;
+using ProjectCore.Domain.Entities.Audit;
 using ProjectCore.Domain.Entities.Auth;
 using ProjectCore.Domain.Entities.Content;
 
@@ -25,6 +26,9 @@ namespace ProjectCore.Infrastructure.Persistence
         // ===== Auth =====
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
         public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+
+        // ===== Audit =====
+        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
         // ===== Content (CMS) =====
         public DbSet<Media> Media => Set<Media>();

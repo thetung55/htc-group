@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Exceptions;
@@ -14,7 +16,7 @@ public sealed class SaveVideoHandler(
     IVideoRepository videoRepository,
     IMediaRepository mediaRepository,
     IUnitOfWork unitOfWork,
-    ILogger<SaveVideoHandler> logger) : IRequestHandler<SaveVideoCommand, Guid>
+    ILogger<SaveVideoHandler> logger) : ICommandHandler<SaveVideoCommand, Guid>
 {
     public async Task<Guid> Handle(SaveVideoCommand command, CancellationToken cancellationToken)
     {

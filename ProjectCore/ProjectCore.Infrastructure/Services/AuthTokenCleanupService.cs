@@ -1,12 +1,16 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ProjectCore.Application.Abstractions.Clock;
 using ProjectCore.Domain.Interfaces.AuthRepository;
 
 namespace ProjectCore.Infrastructure.Services;
 
 /// <summary>Every 6 hours deletes refresh / reset tokens that expired or were revoked/used more than 7 days ago.</summary>
-public sealed class AuthTokenCleanupService(IServiceScopeFactory scopeFactory, ILogger<AuthTokenCleanupService> logger) : BackgroundService
+public sealed class AuthTokenCleanupService(
+    IServiceScopeFactory scopeFactory,
+    IDateTimeProvider dateTimeProvider,
+    ILogger<AuthTokenCleanupService> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromHours(6);
     private static readonly TimeSpan Retention = TimeSpan.FromDays(7);
@@ -22,7 +26,7 @@ public sealed class AuthTokenCleanupService(IServiceScopeFactory scopeFactory, I
             try
             {
                 using var scope = scopeFactory.CreateScope();
-                var cutoff = DateTime.UtcNow - Retention;
+                var cutoff = dateTimeProvider.UtcNow - Retention;
                 var refresh = await scope.ServiceProvider.GetRequiredService<IRefreshTokenRepository>().DeleteStaleAsync(cutoff, stoppingToken);
                 var reset = await scope.ServiceProvider.GetRequiredService<IPasswordResetTokenRepository>().DeleteStaleAsync(cutoff, stoppingToken);
                 if (refresh + reset > 0)

@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Entities.Content;
@@ -11,7 +13,7 @@ namespace ProjectCore.Application.UseCases.Content.ContactMessages.Commands.Subm
 public sealed class SubmitContactMessageHandler(
     IContactMessageRepository repository,
     IUnitOfWork unitOfWork,
-    ILogger<SubmitContactMessageHandler> logger) : IRequestHandler<SubmitContactMessageCommand, Guid>
+    ILogger<SubmitContactMessageHandler> logger) : ICommandHandler<SubmitContactMessageCommand, Guid>
 {
     public async Task<Guid> Handle(SubmitContactMessageCommand command, CancellationToken cancellationToken)
     {

@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Enums;
 namespace ProjectCore.Application.UseCases.Content.Products.Queries.GetProducts;
 
 /// <summary>Admin list (drafts included).</summary>
-public sealed class GetProductsQuery : IRequest<PagedResult<ProductListItemDto>>
+public sealed class GetProductsQuery : IQuery<PagedResult<ProductListItemDto>>
 {
     public string? Keyword { get; init; }
     public Guid? CategoryId { get; init; }

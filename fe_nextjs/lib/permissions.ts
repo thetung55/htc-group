@@ -28,6 +28,7 @@ export const P = {
   users: { list: "USERS.GETALL", get: "USERS.GETBYID", create: "USERS.CREATE", update: "USERS.UPDATE", delete: "USERS.DELETE", roles: "USERS.GETROLES", setRoles: "USERS.SETROLES" },
   roles: { list: "ROLES.GETALL", get: "ROLES.GETBYID", create: "ROLES.CREATE", update: "ROLES.UPDATE", delete: "ROLES.DELETE", setPermissions: "ROLES.SETPERMISSIONS" },
   permissions: { list: "PERMISSIONS.GETALL" },
+  auditLogs: { list: "AUDITLOGS.GETALL", detail: "AUDITLOGS.GETBYID" },
 } as const;
 
 /** Returns a checker: can("PRODUCTS.CREATE"). Re-renders when the logged-in user changes. */

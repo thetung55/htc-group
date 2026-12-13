@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
@@ -12,7 +14,7 @@ public sealed class UpdateProjectHandler(
     IProjectRepository projectRepository,
     ProjectWriter writer,
     IUnitOfWork unitOfWork,
-    ILogger<UpdateProjectHandler> logger) : IRequestHandler<UpdateProjectCommand, Unit>
+    ILogger<UpdateProjectHandler> logger) : ICommandHandler<UpdateProjectCommand>
 {
     public async Task<Unit> Handle(UpdateProjectCommand command, CancellationToken cancellationToken)
     {

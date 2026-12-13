@@ -1,3 +1,4 @@
+using ProjectCore.Application.Exceptions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
@@ -8,7 +9,8 @@ namespace ProjectCore.Presentation.API.Middleware;
 
 /// <summary>
 /// Turns exceptions into <see cref="ApiResponse"/> with an error code (<see cref="ErrorCodes"/>).
-/// Domain errors carry their own code; anything else is a bug and returns 1099 without internal details.
+/// Domain errors carry their own code; validation errors return 1001 with field details;
+/// anything else is a bug and returns 1099 without internal details.
 /// </summary>
 public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
 {
@@ -30,14 +32,41 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
 
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        var (error, message) = exception switch
+        ErrorDefinition error;
+        string message;
+        List<ApiError>? fieldErrors = null;
+        int status;
+
+        switch (exception)
         {
-            DomainException d => (d.Error, d.Message),
+            case RequestValidationException validation:
+                error = ErrorCodes.Common.ValidationFailed;
+                message = validation.Message;
+                fieldErrors = validation.Errors
+                    .Select(e => new ApiError(e.Field, e.Code, e.Message))
+                    .ToList();
+                status = ErrorHttp.StatusOf(error);
+                break;
+
+            case DomainException domain:
+                error = domain.Error;
+                message = domain.Message;
+                status = ErrorHttp.StatusOf(error);
+                break;
+
             // Body too large, unreadable form, bad multipart… (Kestrel/ASP.NET input errors)
-            BadHttpRequestException => (ErrorCodes.Common.MalformedRequest, ErrorCodes.Common.MalformedRequest.Message),
-            _ => (ErrorCodes.Common.Internal, ErrorCodes.Common.Internal.Message),
-        };
-        var status = exception is BadHttpRequestException bad ? bad.StatusCode : ErrorHttp.StatusOf(error);
+            case BadHttpRequestException bad:
+                error = ErrorCodes.Common.MalformedRequest;
+                message = ErrorCodes.Common.MalformedRequest.Message;
+                status = bad.StatusCode;
+                break;
+
+            default:
+                error = ErrorCodes.Common.Internal;
+                message = ErrorCodes.Common.Internal.Message;
+                status = ErrorHttp.StatusOf(error);
+                break;
+        }
 
         if (status >= 500)
             logger.LogError(LogEvents.UnhandledException, exception,
@@ -66,6 +95,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
 
         context.Response.StatusCode = status;
         // Same serializer settings as the JWT/429 responses (camelCase, Vietnamese written as-is).
-        await context.Response.WriteAsJsonAsync(ApiResponse.Fail(error, message));
+        await context.Response.WriteAsJsonAsync(ApiResponse.Fail(error, message, fieldErrors));
     }
 }

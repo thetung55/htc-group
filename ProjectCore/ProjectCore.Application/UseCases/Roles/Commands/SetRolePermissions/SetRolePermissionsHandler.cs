@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
@@ -15,7 +17,7 @@ public sealed class SetRolePermissionsHandler(
     IPermissionRepository permissionRepository,
     IAdminRoleSeedConfig adminRoleConfig,
     IUnitOfWork unitOfWork,
-    ILogger<SetRolePermissionsHandler> logger) : IRequestHandler<SetRolePermissionsCommand, Unit>
+    ILogger<SetRolePermissionsHandler> logger) : ICommandHandler<SetRolePermissionsCommand>
 {
     public async Task<Unit> Handle(SetRolePermissionsCommand command, CancellationToken cancellationToken)
     {

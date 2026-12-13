@@ -1,8 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 
 namespace ProjectCore.Application.UseCases.Users.Commands.UpdateUser;
 
-public sealed class UpdateUserCommand : IRequest<Unit>
+public sealed class UpdateUserCommand : ICommand
 {
     public Guid Id { get; init; }
     public string? FullName { get; init; }

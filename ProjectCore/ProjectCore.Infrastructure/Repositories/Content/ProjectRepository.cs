@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProjectCore.Application.Abstractions.Clock;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Interfaces.Content;
@@ -7,7 +8,7 @@ using ProjectCore.Infrastructure.Persistence;
 
 namespace ProjectCore.Infrastructure.Repositories.Content;
 
-public sealed class ProjectRepository(ApplicationDbContext context) : IProjectRepository
+public sealed class ProjectRepository(ApplicationDbContext context, IDateTimeProvider dateTimeProvider) : IProjectRepository
 {
     private IQueryable<Project> Full => context.Projects
         .Include(x => x.CoverMedia)
@@ -31,7 +32,7 @@ public sealed class ProjectRepository(ApplicationDbContext context) : IProjectRe
 
     public async Task<string?> GetPublishedSlugByLegacySlugAsync(Slug legacySlug, CancellationToken cancellationToken = default)
     {
-        var now = DateTime.UtcNow;
+        var now = dateTimeProvider.UtcNow;
         var slug = await context.ProjectLegacySlugs
             .AsNoTracking()
             .Where(x => x.Slug == legacySlug

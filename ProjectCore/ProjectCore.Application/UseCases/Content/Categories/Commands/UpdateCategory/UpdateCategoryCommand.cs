@@ -1,9 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Categories.Commands.UpdateCategory;
 
-public sealed class UpdateCategoryCommand : IRequest<Unit>
+public sealed class UpdateCategoryCommand : ICommand
 {
     public CategoryKind Kind { get; init; }
     public Guid Id { get; init; }

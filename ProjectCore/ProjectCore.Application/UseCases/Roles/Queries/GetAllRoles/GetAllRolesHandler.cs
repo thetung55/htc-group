@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
@@ -11,7 +12,7 @@ namespace ProjectCore.Application.UseCases.Roles.Queries.GetAllRoles;
 public sealed class GetAllRolesHandler(
     IRoleRepository roleRepository,
     IUserRepository userRepository,
-    IAdminRoleSeedConfig adminRoleConfig) : IRequestHandler<GetAllRolesQuery, IEnumerable<RoleDto>>
+    IAdminRoleSeedConfig adminRoleConfig) : IQueryHandler<GetAllRolesQuery, IEnumerable<RoleDto>>
 {
     public async Task<IEnumerable<RoleDto>> Handle(GetAllRolesQuery query, CancellationToken cancellationToken)
     {

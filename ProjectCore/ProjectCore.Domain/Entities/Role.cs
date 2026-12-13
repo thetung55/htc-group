@@ -1,10 +1,10 @@
-using ProjectCore.Domain.Entities;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.ValueObjects.Role;
 
 namespace ProjectCore.Domain.Entities
 {
 
-    public class Role : DomainEntity<Guid>
+    public class Role : DomainEntity<Guid>, IAggregateRoot
     {
         public RoleName Name { get; private set; }
         public string? Description { get; private set; }

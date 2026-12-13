@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Dtos.Users;
 using ProjectCore.Application.Mappings;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Interfaces.UserRepository;
 
 namespace ProjectCore.Application.UseCases.Users.Queries.GetUserByUserNameOrEmail;
 
-public sealed class GetUserByUserNameEmailHandler : IRequestHandler<GetUserByUserNameOrEmailQuery, UserDto>
+public sealed class GetUserByUserNameEmailHandler : IQueryHandler<GetUserByUserNameOrEmailQuery, UserDto>
 {
     private readonly IUserRepository _userRepository;
 

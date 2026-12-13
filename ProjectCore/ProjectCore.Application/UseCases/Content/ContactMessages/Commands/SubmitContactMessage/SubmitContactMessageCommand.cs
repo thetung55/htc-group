@@ -1,9 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 
 namespace ProjectCore.Application.UseCases.Content.ContactMessages.Commands.SubmitContactMessage;
 
 /// <summary>Public contact form. Phase 1 stores the message only (Q-002).</summary>
-public sealed class SubmitContactMessageCommand : IRequest<Guid>
+public sealed class SubmitContactMessageCommand : ICommand<Guid>
 {
     public string FullName { get; init; } = default!;
     public string Email { get; init; } = default!;

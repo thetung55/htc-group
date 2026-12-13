@@ -1,10 +1,14 @@
+using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Auth.Emails;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.AuthRepository;
 using ProjectCore.Domain.Interfaces.UserRepository;
@@ -19,11 +23,13 @@ public sealed class ResetPasswordHandler(
     IUnitOfWork unitOfWork,
     IEmailSender emailSender,
     IAuthFlowConfig config,
-    ILogger<ResetPasswordHandler> logger) : IRequestHandler<ResetPasswordCommand, Unit>
+    IDateTimeProvider dateTimeProvider,
+    ILogger<ResetPasswordHandler> logger,
+    IAuditLogger? auditLogger = null) : ICommandHandler<ResetPasswordCommand>
 {
     public async Task<Unit> Handle(ResetPasswordCommand command, CancellationToken cancellationToken)
     {
-        var now = DateTime.UtcNow;
+        var now = dateTimeProvider.UtcNow;
         var token = await resetTokenRepository.GetByHashAsync(SecureToken.Hash(command.Token), cancellationToken);
         if (token is null || !token.IsUsable(now))
             throw new InvalidPasswordResetTokenException();
@@ -41,6 +47,16 @@ public sealed class ResetPasswordHandler(
 
         logger.LogInformation(LogEvents.AuthPasswordReset,
             "Password reset. UserId={UserId} RevokedSessions={Revoked}", user.Id, revoked);
+
+        if (auditLogger is not null)
+        {
+            await auditLogger.LogAuthEventAsync(
+                AuditAction.ResetPassword,
+                user.Id,
+                user.UserName.ToString(),
+                new { revokedSessions = revoked },
+                cancellationToken);
+        }
 
         await emailSender.SendAsync(
             AuthEmailTemplates.PasswordChanged(user.Email.Value, user.FullName?.Value, config.AppName, now),

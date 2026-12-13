@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Dtos.Users;
 using ProjectCore.Application.Mappings;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Interfaces.UserRepository;
 
 namespace ProjectCore.Application.UseCases.Users.Queries.GetUserById;
 
-public sealed class GetUserByIdHandler : IRequestHandler<GetUserByIdQuery, UserDto>
+public sealed class GetUserByIdHandler : IQueryHandler<GetUserByIdQuery, UserDto>
 {
     private readonly IUserRepository _userRepository;
 

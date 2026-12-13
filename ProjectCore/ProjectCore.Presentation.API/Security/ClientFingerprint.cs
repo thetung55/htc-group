@@ -19,22 +19,34 @@ public static class RateLimitPolicies
 /// Anonymous visitor identifiers. Raw IP addresses are never stored: they are hashed (HMAC-SHA256)
 /// with a server-side key so the hash cannot be reversed by trying all IPv4 addresses.
 /// </summary>
-public static class ClientFingerprint
+public interface IClientFingerprint
 {
-    private static byte[] _key = RandomNumberGenerator.GetBytes(32);
-
-    /// <summary>Set the HMAC key from configuration so hashes stay stable across restarts.</summary>
-    public static void Configure(string? secret)
-    {
-        if (!string.IsNullOrWhiteSpace(secret)) _key = SHA256.HashData(Encoding.UTF8.GetBytes("ip-hash:" + secret));
-    }
-
-    public static string ClientIp(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-
-    public static string IpHash(HttpContext context) => Hash(ClientIp(context));
+    string ClientIp(HttpContext context);
+    string IpHash(HttpContext context);
 
     /// <summary>Key for de-duplicating counters: IP + user agent.</summary>
-    public static string Key(HttpContext context) => Hash(ClientIp(context) + "|" + context.Request.Headers.UserAgent);
+    string Key(HttpContext context);
+}
 
-    private static string Hash(string value) => Convert.ToHexString(HMACSHA256.HashData(_key, Encoding.UTF8.GetBytes(value)));
+public sealed class HmacClientFingerprint : IClientFingerprint
+{
+    private readonly byte[] _key;
+
+    public HmacClientFingerprint(string? secret)
+    {
+        _key = string.IsNullOrWhiteSpace(secret)
+            ? RandomNumberGenerator.GetBytes(32)
+            : SHA256.HashData(Encoding.UTF8.GetBytes("ip-hash:" + secret));
+    }
+
+    public static string ExtractClientIp(HttpContext context) =>
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+    public string ClientIp(HttpContext context) => ExtractClientIp(context);
+
+    public string IpHash(HttpContext context) => Hash(ExtractClientIp(context));
+
+    public string Key(HttpContext context) => Hash(ExtractClientIp(context) + "|" + context.Request.Headers.UserAgent);
+
+    private string Hash(string value) => Convert.ToHexString(HMACSHA256.HashData(_key, Encoding.UTF8.GetBytes(value)));
 }

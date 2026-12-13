@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Enums;
 namespace ProjectCore.Application.UseCases.Content.ContactMessages.Queries.GetContactMessages;
 
 /// <summary>Newest first.</summary>
-public sealed class GetContactMessagesQuery : IRequest<PagedResult<ContactMessageDto>>
+public sealed class GetContactMessagesQuery : IQuery<PagedResult<ContactMessageDto>>
 {
     public string? Keyword { get; init; }
     public ContactMessageStatus? MessageStatus { get; init; }

@@ -1,7 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Exceptions;
@@ -10,7 +12,7 @@ using ProjectCore.Domain.ValueObjects.User;
 
 namespace ProjectCore.Application.UseCases.Users.Commands.CreateUser;
 
-public sealed class CreateUserHandler : IRequestHandler<CreateUserCommand, Guid>
+public sealed class CreateUserHandler : ICommandHandler<CreateUserCommand, Guid>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;

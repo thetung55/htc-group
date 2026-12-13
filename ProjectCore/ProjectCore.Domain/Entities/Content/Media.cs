@@ -1,9 +1,10 @@
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Uploaded file (image, video, document). The binary lives in file storage at <see cref="StoragePath"/>.</summary>
-public class Media : DomainEntity<Guid>
+public class Media : DomainEntity<Guid>, IAggregateRoot
 {
     public string FileName { get; private set; } = default!;
     /// <summary>Path relative to the uploads root, forward slashes (e.g. "2025/12/1-34.webp").</summary>

@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.Content;
@@ -10,7 +12,7 @@ namespace ProjectCore.Application.UseCases.Content.Projects.Commands.RegisterPro
 public sealed class RegisterProjectViewHandler(
     IProjectRepository projectRepository,
     IRecentActionGuard recentActionGuard,
-    IUnitOfWork unitOfWork) : IRequestHandler<RegisterProjectViewCommand, long>
+    IUnitOfWork unitOfWork) : ICommandHandler<RegisterProjectViewCommand, long>
 {
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(30);
 

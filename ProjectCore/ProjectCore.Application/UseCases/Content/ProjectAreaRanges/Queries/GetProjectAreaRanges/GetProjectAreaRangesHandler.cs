@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Mappings;
@@ -7,13 +8,13 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.ProjectAreaRanges.Queries.GetProjectAreaRanges;
 
-public sealed class GetProjectAreaRangesQuery : IRequest<IReadOnlyList<ProjectAreaRangeDto>>
+public sealed class GetProjectAreaRangesQuery : IQuery<IReadOnlyList<ProjectAreaRangeDto>>
 {
     public Guid? ProjectTypeId { get; init; }
 }
 
 public sealed class GetProjectAreaRangesHandler(IProjectAreaRangeRepository repository)
-    : IRequestHandler<GetProjectAreaRangesQuery, IReadOnlyList<ProjectAreaRangeDto>>
+    : IQueryHandler<GetProjectAreaRangesQuery, IReadOnlyList<ProjectAreaRangeDto>>
 {
     public async Task<IReadOnlyList<ProjectAreaRangeDto>> Handle(GetProjectAreaRangesQuery query, CancellationToken cancellationToken)
     {
@@ -22,13 +23,13 @@ public sealed class GetProjectAreaRangesHandler(IProjectAreaRangeRepository repo
     }
 }
 
-public sealed class GetProjectAreaRangeByIdQuery : IRequest<ProjectAreaRangeDto>
+public sealed class GetProjectAreaRangeByIdQuery : IQuery<ProjectAreaRangeDto>
 {
     public Guid Id { get; init; }
 }
 
 public sealed class GetProjectAreaRangeByIdHandler(IProjectAreaRangeRepository repository)
-    : IRequestHandler<GetProjectAreaRangeByIdQuery, ProjectAreaRangeDto>
+    : IQueryHandler<GetProjectAreaRangeByIdQuery, ProjectAreaRangeDto>
 {
     public async Task<ProjectAreaRangeDto> Handle(GetProjectAreaRangeByIdQuery query, CancellationToken cancellationToken)
     {

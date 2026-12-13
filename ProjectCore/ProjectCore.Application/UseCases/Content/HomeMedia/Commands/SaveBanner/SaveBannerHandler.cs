@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Exceptions;
@@ -14,7 +16,7 @@ public sealed class SaveBannerHandler(
     IBannerRepository bannerRepository,
     IMediaRepository mediaRepository,
     IUnitOfWork unitOfWork,
-    ILogger<SaveBannerHandler> logger) : IRequestHandler<SaveBannerCommand, Guid>
+    ILogger<SaveBannerHandler> logger) : ICommandHandler<SaveBannerCommand, Guid>
 {
     public async Task<Guid> Handle(SaveBannerCommand command, CancellationToken cancellationToken)
     {

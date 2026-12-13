@@ -1,16 +1,18 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Domain.Interfaces.RoleRepository;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.UserRepository;
 
 namespace ProjectCore.Application.UseCases.Users.Commands.DeleteUser;
 
-public sealed class DeleteUserHandler : IRequestHandler<DeleteUserCommand, Unit>
+public sealed class DeleteUserHandler : ICommandHandler<DeleteUserCommand>
 {
     private readonly IUserRepository _userRepository;
     private readonly IRoleRepository _roleRepository;

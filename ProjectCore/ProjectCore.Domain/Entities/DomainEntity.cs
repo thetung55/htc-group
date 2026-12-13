@@ -1,9 +1,13 @@
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Enums;
+
 namespace ProjectCore.Domain.Entities;
 
-public abstract class DomainEntity<TKey>
+public abstract class DomainEntity<TKey> : IHasDomainEvents
 {
-    public TKey Id { get; protected set; }
+    private readonly List<IDomainEvent> _domainEvents = [];
+
+    public TKey Id { get; protected set; } = default!;
 
     public DateTime CreatedDate { get; protected set; }
     public Guid CreatedBy { get; protected set; }
@@ -22,6 +26,12 @@ public abstract class DomainEntity<TKey>
         CreatedDate = DateTime.UtcNow;
     }
 
+    public IReadOnlyList<IDomainEvent> GetDomainEvents() => _domainEvents.ToList();
+
+    public void ClearDomainEvents() => _domainEvents.Clear();
+
+    protected void RaiseDomainEvent(IDomainEvent domainEvent) => _domainEvents.Add(domainEvent);
+
     public void MarkUpdated(Guid userId)
     {
         UpdatedBy = userId;
@@ -37,6 +47,3 @@ public abstract class DomainEntity<TKey>
         Status = status;
     }
 }
-
-
-

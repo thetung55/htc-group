@@ -1,13 +1,15 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.ContactMessages.Commands.UpdateContactMessageStatus;
 
 public sealed class UpdateContactMessageStatusHandler(IContactMessageRepository repository, IUnitOfWork unitOfWork)
-    : IRequestHandler<UpdateContactMessageStatusCommand, Unit>
+    : ICommandHandler<UpdateContactMessageStatusCommand>
 {
     public async Task<Unit> Handle(UpdateContactMessageStatusCommand command, CancellationToken cancellationToken)
     {

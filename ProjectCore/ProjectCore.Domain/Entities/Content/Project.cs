@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.ValueObjects.Content;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Project building/venue type used in the public filter (Bar, Karaoke, Pub...).</summary>
-public class ProjectType : DomainEntity<Guid>
+public class ProjectType : DomainEntity<Guid>, IAggregateRoot
 {
     public const int NameMaxLength = 200;
 
@@ -66,12 +67,13 @@ public class ProjectType : DomainEntity<Guid>
 }
 
 /// <summary>Inclusive area filter range (MinSqm &lt;= AreaSqm &lt;= MaxSqm) belonging to a ProjectType.</summary>
-public class ProjectAreaRange : DomainEntity<Guid>
+public class ProjectAreaRange : DomainEntity<Guid>, IAggregateRoot
 {
     public Guid ProjectTypeId { get; private set; }
     public ProjectType? ProjectType { get; private set; }
     public decimal MinSqm { get; private set; }
     public decimal MaxSqm { get; private set; }
+    public AreaRange Range => new(MinSqm, MaxSqm);
     public int SortOrder { get; private set; }
     public bool IsActive { get; private set; } = true;
 
@@ -80,31 +82,23 @@ public class ProjectAreaRange : DomainEntity<Guid>
     public ProjectAreaRange(Guid id, Guid projectTypeId, decimal minSqm, decimal maxSqm, int sortOrder, bool isActive, Guid createdBy)
         : base(id, createdBy)
     {
-        ValidateBounds(minSqm, maxSqm);
+        var range = new AreaRange(minSqm, maxSqm);
         ProjectTypeId = projectTypeId;
-        MinSqm = minSqm;
-        MaxSqm = maxSqm;
+        MinSqm = range.MinSqm;
+        MaxSqm = range.MaxSqm;
         SortOrder = sortOrder;
         IsActive = isActive;
     }
 
     public void Update(Guid projectTypeId, decimal minSqm, decimal maxSqm, int sortOrder, bool isActive, Guid updatedBy)
     {
-        ValidateBounds(minSqm, maxSqm);
+        var range = new AreaRange(minSqm, maxSqm);
         ProjectTypeId = projectTypeId;
-        MinSqm = minSqm;
-        MaxSqm = maxSqm;
+        MinSqm = range.MinSqm;
+        MaxSqm = range.MaxSqm;
         SortOrder = sortOrder;
         IsActive = isActive;
         MarkUpdated(updatedBy);
-    }
-
-    private static void ValidateBounds(decimal minSqm, decimal maxSqm)
-    {
-        if (minSqm <= 0 || maxSqm <= 0)
-            throw new DomainValidationException(ErrorCodes.Project.InvalidAreaRangeBounds);
-        if (minSqm >= maxSqm)
-            throw new DomainValidationException(ErrorCodes.Project.InvalidAreaRangeOrder);
     }
 }
 

@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Users;
@@ -5,7 +6,7 @@ using ProjectCore.Application.Dtos.Users;
 namespace ProjectCore.Application.UseCases.Users.Queries.GetDataUsers;
 
 /// <summary>Paginated + filtered user list query (replaces raw UserSearch input on handler).</summary>
-public sealed class GetUsersQuery : IRequest<PagedResult<UserDto>>
+public sealed class GetUsersQuery : IQuery<PagedResult<UserDto>>
 {
     public string? Keyword { get; init; }
     public string? UserName { get; init; }

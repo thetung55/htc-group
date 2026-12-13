@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Users.Commands.Login;
 using ProjectCore.Domain.Entities;
@@ -21,7 +23,7 @@ public sealed class RegisterHandler(
     IPasswordHasher passwordHasher,
     IUnitOfWork unitOfWork,
     IAuthFlowConfig config,
-    ILogger<RegisterHandler> logger) : IRequestHandler<RegisterCommand, LoginUserResult>
+    ILogger<RegisterHandler> logger) : ICommandHandler<RegisterCommand, LoginUserResult>
 {
     public async Task<LoginUserResult> Handle(RegisterCommand command, CancellationToken cancellationToken)
     {
@@ -49,7 +51,7 @@ public sealed class RegisterHandler(
             if (role is not null)
                 user.AssignRole(role.Id, userId);
             else
-                logger.LogWarning("Default role {RoleName} for registration not found — user created without a role.", config.DefaultRoleName);
+                logger.LogWarning("Default role {RoleName} for registration not found Ã¢â‚¬â€ user created without a role.", config.DefaultRoleName);
         }
 
         await userRepository.AddAsync(user, cancellationToken);

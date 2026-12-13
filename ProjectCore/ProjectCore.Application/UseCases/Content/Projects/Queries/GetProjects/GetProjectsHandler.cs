@@ -1,13 +1,15 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetProjects;
 
-public sealed class GetProjectsHandler(IProjectRepository projectRepository)
-    : IRequestHandler<GetProjectsQuery, PagedResult<ProjectListItemDto>>
+public sealed class GetProjectsHandler(IProjectRepository projectRepository, IMediaUrlResolver mediaUrls)
+    : IQueryHandler<GetProjectsQuery, PagedResult<ProjectListItemDto>>
 {
     public async Task<PagedResult<ProjectListItemDto>> Handle(GetProjectsQuery query, CancellationToken cancellationToken)
     {
@@ -22,6 +24,6 @@ public sealed class GetProjectsHandler(IProjectRepository projectRepository)
             Page = query.Page,
             PageSize = query.PageSize,
         }, cancellationToken);
-        return new PagedResult<ProjectListItemDto>(data.Select(p => p.ToListItem()).ToList(), total, query.Page, query.PageSize);
+        return new PagedResult<ProjectListItemDto>(data.Select(p => p.ToListItem(mediaUrls)).ToList(), total, query.Page, query.PageSize);
     }
 }

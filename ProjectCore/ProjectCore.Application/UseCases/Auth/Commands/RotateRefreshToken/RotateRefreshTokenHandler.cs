@@ -1,7 +1,10 @@
+using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Users.Queries.GetAuthUser;
 using ProjectCore.Domain.Entities.Auth;
@@ -14,11 +17,12 @@ public sealed class RotateRefreshTokenHandler(
     IRefreshTokenRepository refreshTokenRepository,
     IUnitOfWork unitOfWork,
     IMediator mediator,
-    ILogger<RotateRefreshTokenHandler> logger) : IRequestHandler<RotateRefreshTokenCommand, RotateRefreshTokenResult>
+    IDateTimeProvider dateTimeProvider,
+    ILogger<RotateRefreshTokenHandler> logger) : ICommandHandler<RotateRefreshTokenCommand, RotateRefreshTokenResult>
 {
     public async Task<RotateRefreshTokenResult> Handle(RotateRefreshTokenCommand command, CancellationToken cancellationToken)
     {
-        var now = DateTime.UtcNow;
+        var now = dateTimeProvider.UtcNow;
         var stored = await refreshTokenRepository.GetByHashAsync(SecureToken.Hash(command.RefreshToken), cancellationToken);
 
         if (stored is null || stored.UserId != command.ExpectedUserId)
@@ -31,7 +35,7 @@ public sealed class RotateRefreshTokenHandler(
             {
                 await RevokeAllAsync(stored.UserId, now, cancellationToken);
                 logger.LogWarning(LogEvents.AuthRefreshTokenReuse,
-                    "Refresh token reuse detected — all sessions revoked. UserId={UserId}", stored.UserId);
+                    "Refresh token reuse detected Ã¢â‚¬â€ all sessions revoked. UserId={UserId}", stored.UserId);
             }
             throw new InvalidRefreshTokenException();
         }
@@ -39,7 +43,7 @@ public sealed class RotateRefreshTokenHandler(
         if (stored.IsExpired(now))
             throw new InvalidRefreshTokenException();
 
-        // Deleted or deactivated since login → null.
+        // Deleted or deactivated since login Ã¢â€ â€™ null.
         var user = await mediator.Send(new GetAuthUserQuery { UserId = stored.UserId }, cancellationToken);
         if (user is null)
         {

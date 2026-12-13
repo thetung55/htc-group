@@ -19,7 +19,7 @@ public sealed class ChangePasswordHandlerTests
     public ChangePasswordHandlerTests() => _user = _users.Add("alice", "alice@example.com", "hash:OldPass1!", "Alice");
 
     private ChangePasswordHandler Handler() => new(_users, _refresh, new FakePasswordHasher(), _uow, _email,
-        new TestAuthFlowConfig(), NullLogger<ChangePasswordHandler>.Instance);
+        new TestAuthFlowConfig(), new FakeDateTimeProvider(), NullLogger<ChangePasswordHandler>.Instance);
 
     private ChangePasswordCommand Command(string current = "OldPass1!", string next = "NewPass1!") =>
         new() { UserId = _user.Id, CurrentPassword = current, NewPassword = next };
@@ -79,7 +79,8 @@ public sealed class ForgotPasswordHandlerTests
 
     public ForgotPasswordHandlerTests() => _user = _users.Add("alice", "alice@example.com", "hash:x", "Alice <b>");
 
-    private ForgotPasswordHandler Handler() => new(_users, _reset, _uow, _email, _guard, _config, NullLogger<ForgotPasswordHandler>.Instance);
+    private ForgotPasswordHandler Handler() => new(_users, _reset, _uow, _email, _guard, _config,
+        new FakeDateTimeProvider(), NullLogger<ForgotPasswordHandler>.Instance);
 
     private static ForgotPasswordCommand Command(string email = "alice@example.com") => new() { Email = email, ClientIpHash = "iphash" };
 
@@ -175,7 +176,7 @@ public sealed class ResetPasswordHandlerTests
     public ResetPasswordHandlerTests() => _user = _users.Add("alice", "alice@example.com", "hash:Old1!");
 
     private ResetPasswordHandler Handler() => new(_users, _reset, _refresh, new FakePasswordHasher(), _uow, _email,
-        new TestAuthFlowConfig(), NullLogger<ResetPasswordHandler>.Instance);
+        new TestAuthFlowConfig(), new FakeDateTimeProvider(), NullLogger<ResetPasswordHandler>.Instance);
 
     [Fact]
     public async Task Valid_token_sets_the_password_and_signs_out_everywhere()

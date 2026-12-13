@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Briefcase, Download, ExternalLink, FileText, FolderTree, Handshake, Images, Layers, LayoutDashboard, LogOut, Mail,
+  Briefcase, Download, ExternalLink, FileText, FolderTree, Handshake, History, Images, Layers, LayoutDashboard, LogOut, Mail,
   MessageSquareQuote, Palette, Ruler, Shield, SlidersHorizontal, UserCog, Users, Video, X, type LucideIcon,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
@@ -47,6 +47,7 @@ const groups: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/users/", label: "Người dùng", icon: Users, perm: P.users.list },
       { href: "/admin/roles/", label: "Vai trò", icon: Shield, perm: P.roles.list },
+      { href: "/admin/audit-logs/", label: "Nhật ký hoạt động", icon: History, perm: P.auditLogs.list },
     ],
   },
 ];

@@ -1,8 +1,11 @@
+using ProjectCore.Application.Abstractions.Messaging;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.UseCases.Permissions.Scan;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
@@ -13,7 +16,7 @@ using ProjectCore.Domain.ValueObjects.User;
 
 
 namespace ProjectCore.Application.UseCases.SeedData;
-public sealed class SeedDataHandler
+public sealed class SeedDataHandler : ICommandHandler<SeedDataCommand>
 {
     private readonly ILogger<SeedDataHandler> _logger;
     private readonly IUserRepository _userRepository;
@@ -48,6 +51,12 @@ public sealed class SeedDataHandler
         _adminSeedConfig = adminSeedConfig;
         _adminRoleSeedConfig = adminRoleSeedConfig;
         _authFlowConfig = authFlowConfig;
+    }
+
+    public async Task<Unit> Handle(SeedDataCommand request, CancellationToken cancellationToken)
+    {
+        await SeedAsync(cancellationToken);
+        return Unit.Value;
     }
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
@@ -86,7 +95,7 @@ public sealed class SeedDataHandler
             // 4. Ensure admin user
             await EnsureAdminUserAsync(adminRole.Id, systemUserId, cancellationToken);
 
-            // 5. Fresh database only: create the "Người đăng tin" (EDITOR) role with its default permissions (D4).
+            // 5. Fresh database only: create the "NgÃ†Â°Ã¡Â»Âi Ã„â€˜Ã„Æ’ng tin" (EDITOR) role with its default permissions (D4).
             //    Afterwards the role is managed by administrators: never re-created nor re-granted.
             if (adminRoleCreated)
                 await CreateEditorRoleAsync(systemUserId, cancellationToken);
@@ -175,7 +184,7 @@ public sealed class SeedDataHandler
         // Do NOT call _roleRepository.Update() here.
         // adminRole is already tracked by EF (loaded via GetByNameAsync or AddAsync).
         // DbContext.Update() would cascade Modified state to new RolePermission entities,
-        // causing them to be UPDATEd instead of INSERTed → DbUpdateConcurrencyException.
+        // causing them to be UPDATEd instead of INSERTed Ã¢â€ â€™ DbUpdateConcurrencyException.
         // EF change tracker auto-detects the new RolePermissions on SaveChanges.
         _logger.LogInformation("[Step 3/4] Done. {AddedCount} new permission(s) assigned, {SkippedCount} already assigned.",
             addedCount, permissionList.Count - addedCount);
@@ -185,7 +194,7 @@ public sealed class SeedDataHandler
 
     /// <summary>Role for content editors (Q-026): products, posts and their categories, plus media upload.</summary>
     public const string EditorRoleName = "EDITOR";
-    private const string EditorRoleDescription = "Người đăng tin";
+    private const string EditorRoleDescription = "NgÃ†Â°Ã¡Â»Âi Ã„â€˜Ã„Æ’ng tin";
 
     /// <summary>Controllers (permission modules) whose actions are all granted to editors.</summary>
     private static readonly string[] EditorModules = ["Products", "ProductCategories", "Posts", "PostCategories"];
@@ -234,7 +243,7 @@ public sealed class SeedDataHandler
         if (await _roleRepository.ExistsByNameAsync(roleName, ct))
             return;
 
-        var role = new Role(Guid.NewGuid(), roleName, "Thành viên (tự đăng ký)", systemUserId);
+        var role = new Role(Guid.NewGuid(), roleName, "ThÃƒÂ nh viÃƒÂªn (tÃ¡Â»Â± Ã„â€˜Ã„Æ’ng kÃƒÂ½)", systemUserId);
         await _roleRepository.AddAsync(role, ct);
         _logger.LogInformation("[Step 6] Created registration role '{RoleName}' (Id={RoleId}) without permissions.", name, role.Id);
     }

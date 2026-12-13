@@ -1,9 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Media.Commands.UploadMedia;
 
-public sealed class UploadMediaCommand : IRequest<MediaDto>
+public sealed class UploadMediaCommand : ICommand<MediaDto>
 {
     public string FileName { get; init; } = default!;
     public long Length { get; init; }

@@ -1,14 +1,16 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Downloads.Queries.GetPublicDownloadFiles;
 
-public sealed class GetPublicDownloadFilesHandler(IDownloadFileRepository repository)
-    : IRequestHandler<GetPublicDownloadFilesQuery, PagedResult<PublicDownloadFileDto>>
+public sealed class GetPublicDownloadFilesHandler(IDownloadFileRepository repository, IMediaUrlResolver mediaUrls)
+    : IQueryHandler<GetPublicDownloadFilesQuery, PagedResult<PublicDownloadFileDto>>
 {
     public async Task<PagedResult<PublicDownloadFileDto>> Handle(GetPublicDownloadFilesQuery query, CancellationToken cancellationToken)
     {
@@ -22,6 +24,6 @@ public sealed class GetPublicDownloadFilesHandler(IDownloadFileRepository reposi
             Page = query.Page,
             PageSize = query.PageSize,
         }, cancellationToken);
-        return new PagedResult<PublicDownloadFileDto>(data.Select(f => f.ToPublicDto(isEn)).ToList(), total, query.Page, query.PageSize);
+        return new PagedResult<PublicDownloadFileDto>(data.Select(f => f.ToPublicDto(mediaUrls, isEn)).ToList(), total, query.Page, query.PageSize);
     }
 }

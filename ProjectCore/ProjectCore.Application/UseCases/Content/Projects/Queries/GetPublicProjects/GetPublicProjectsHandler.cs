@@ -1,7 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
@@ -13,8 +15,9 @@ namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetPublicPro
 public sealed class GetPublicProjectsHandler(
     IProjectRepository projectRepository,
     IProjectTypeRepository projectTypeRepository,
-    IProjectAreaRangeRepository areaRangeRepository)
-    : IRequestHandler<GetPublicProjectsQuery, PagedResult<ProjectListItemDto>>
+    IProjectAreaRangeRepository areaRangeRepository,
+    IMediaUrlResolver mediaUrls)
+    : IQueryHandler<GetPublicProjectsQuery, PagedResult<ProjectListItemDto>>
 {
     public async Task<PagedResult<ProjectListItemDto>> Handle(GetPublicProjectsQuery query, CancellationToken cancellationToken)
     {
@@ -67,6 +70,6 @@ public sealed class GetPublicProjectsHandler(
             PageSize = query.PageSize,
         }, cancellationToken);
 
-        return new PagedResult<ProjectListItemDto>(data.Select(p => p.ToListItem(isEn)).ToList(), total, query.Page, query.PageSize);
+        return new PagedResult<ProjectListItemDto>(data.Select(p => p.ToListItem(mediaUrls, isEn)).ToList(), total, query.Page, query.PageSize);
     }
 }

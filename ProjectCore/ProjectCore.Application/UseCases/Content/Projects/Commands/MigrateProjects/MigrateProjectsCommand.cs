@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 
 namespace ProjectCore.Application.UseCases.Content.Projects.Commands.MigrateProjects;
@@ -9,7 +10,7 @@ public enum MigrateProjectsMode
     Verify,
 }
 
-public sealed class MigrateProjectsCommand : IRequest<MigrateProjectsResult>
+public sealed class MigrateProjectsCommand : ICommand<MigrateProjectsResult>
 {
     public MigrateProjectsMode Mode { get; init; }
 }

@@ -1,5 +1,6 @@
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Entities.Content;
 
 namespace ProjectCore.Application.Mappings;
@@ -7,12 +8,13 @@ namespace ProjectCore.Application.Mappings;
 /// <summary>Entity → DTO. Navigation properties (media, categories) must be loaded by the repository.</summary>
 public static class ContentMapper
 {
-    public static string? Url(Media? media) => media is null ? null : MediaRules.ToPublicUrl(media.StoragePath);
+    public static string? Url(Media? media, IMediaUrlResolver mediaUrls)
+        => media is null ? null : mediaUrls.ToPublicUrl(media.StoragePath);
 
-    public static MediaDto ToDto(this Media m)
-        => new(m.Id, m.FileName, MediaRules.ToPublicUrl(m.StoragePath), m.MimeType, m.SizeBytes, m.AltText, m.CreatedDate);
+    public static MediaDto ToDto(this Media m, IMediaUrlResolver mediaUrls)
+        => new(m.Id, m.FileName, mediaUrls.ToPublicUrl(m.StoragePath), m.MimeType, m.SizeBytes, m.AltText, m.CreatedDate);
 
-    public static CategoryDto ToDto(this CategoryBase c, int itemCount, bool isEn = false)
+    public static CategoryDto ToDto(this CategoryBase c, int itemCount, IMediaUrlResolver mediaUrls, bool isEn = false)
     {
         var pc = c as ProductCategory;
         return new(
@@ -23,7 +25,7 @@ public static class ContentMapper
             c.ParentId,
             c.SortOrder,
             pc?.ImageMediaId,
-            Url(pc?.ImageMedia),
+            Url(pc?.ImageMedia, mediaUrls),
             itemCount,
             c.NameEn,
             c.DescriptionEn);
@@ -33,30 +35,30 @@ public static class ContentMapper
         ? new CategoryRefDto(id, string.Empty, string.Empty)
         : new CategoryRefDto(c.Id, ContentLocale.Pick(c.Name, c.NameEn, isEn), c.Slug.Value);
 
-    public static ProductListItemDto ToListItem(this Product p) => new(
-        p.Id, p.Name, p.Slug.Value, CardImageUrl(p), p.ShowOnHome, p.PublishStatus, p.PublishedAt, p.UpdatedDate,
+    public static ProductListItemDto ToListItem(this Product p, IMediaUrlResolver mediaUrls) => new(
+        p.Id, p.Name, p.Slug.Value, CardImageUrl(p, mediaUrls), p.ShowOnHome, p.PublishStatus, p.PublishedAt, p.UpdatedDate,
         p.Categories.Select(c => Ref(c.Category, c.CategoryId)).ToList(), p.ShortDescription, p.NameEn);
 
     /// <summary>Cover image, or the first gallery image when the product has no cover.</summary>
-    private static string? CardImageUrl(Product p)
-        => Url(p.CoverMedia) ?? Url(p.Images.OrderBy(i => i.SortOrder).FirstOrDefault()?.Media);
+    private static string? CardImageUrl(Product p, IMediaUrlResolver mediaUrls)
+        => Url(p.CoverMedia, mediaUrls) ?? Url(p.Images.OrderBy(i => i.SortOrder).FirstOrDefault()?.Media, mediaUrls);
 
-    public static ProductDetailDto ToDetail(this Product p) => new(
-        p.Id, p.Name, p.Slug.Value, p.ShortDescription, p.ContentHtml, p.CoverMediaId, Url(p.CoverMedia),
+    public static ProductDetailDto ToDetail(this Product p, IMediaUrlResolver mediaUrls) => new(
+        p.Id, p.Name, p.Slug.Value, p.ShortDescription, p.ContentHtml, p.CoverMediaId, Url(p.CoverMedia, mediaUrls),
         p.ShowOnHome, p.SortOrder, p.PublishStatus, p.PublishedAt, p.SeoTitle, p.SeoDescription,
         p.Categories.Select(c => Ref(c.Category, c.CategoryId)).ToList(),
-        p.Images.OrderBy(i => i.SortOrder).Select(i => new ImageDto(i.MediaId, Url(i.Media) ?? string.Empty, i.SortOrder)).ToList(),
+        p.Images.OrderBy(i => i.SortOrder).Select(i => new ImageDto(i.MediaId, Url(i.Media, mediaUrls) ?? string.Empty, i.SortOrder)).ToList(),
         p.Specs.OrderBy(s => s.SortOrder).Select(s => new SpecDto(s.Label, s.Value, s.LabelEn, s.ValueEn)).ToList(),
         p.CreatedDate, p.UpdatedDate,
         p.NameEn, p.ShortDescriptionEn, p.ContentHtmlEn, p.SeoTitleEn, p.SeoDescriptionEn);
 
-    public static PostListItemDto ToListItem(this Post p, bool isEn = false) => new(
+    public static PostListItemDto ToListItem(this Post p, IMediaUrlResolver mediaUrls, bool isEn = false) => new(
         p.Id,
         ContentLocale.Pick(p.Title, p.TitleEn, isEn),
         p.Slug.Value,
         p.Type,
         ContentLocale.PickOptional(p.Excerpt, p.ExcerptEn, isEn),
-        Url(p.CoverMedia),
+        Url(p.CoverMedia, mediaUrls),
         p.IsSticky,
         p.ViewCount,
         p.PublishStatus,
@@ -65,7 +67,7 @@ public static class ContentMapper
         p.Categories.Select(c => Ref(c.Category, c.CategoryId, isEn)).ToList(),
         p.TitleEn);
 
-    public static PostDetailDto ToDetail(this Post p, Post? previous = null, Post? next = null, bool isEn = false)
+    public static PostDetailDto ToDetail(this Post p, IMediaUrlResolver mediaUrls, Post? previous = null, Post? next = null, bool isEn = false)
     {
         var seoTitle = isEn
             ? (FirstNonBlank(p.SeoTitleEn) ?? FirstNonBlank(p.TitleEn) ?? p.SeoTitle)
@@ -82,7 +84,7 @@ public static class ContentMapper
             ContentLocale.PickOptional(p.Excerpt, p.ExcerptEn, isEn),
             ContentLocale.PickOptional(p.ContentHtml, p.ContentHtmlEn, isEn),
             p.CoverMediaId,
-            Url(p.CoverMedia),
+            Url(p.CoverMedia, mediaUrls),
             p.IsSticky,
             p.ViewCount,
             p.AuthorId,
@@ -112,13 +114,13 @@ public static class ContentMapper
         r.Id, r.ProjectTypeId, r.ProjectType?.Name ?? string.Empty, r.ProjectType?.Slug.Value ?? string.Empty,
         r.MinSqm, r.MaxSqm, r.SortOrder, r.IsActive);
 
-    public static ProjectListItemDto ToListItem(this Project p, bool isEn = false) => new(
+    public static ProjectListItemDto ToListItem(this Project p, IMediaUrlResolver mediaUrls, bool isEn = false) => new(
         p.Id,
         ContentLocale.Pick(p.Title, p.TitleEn, isEn),
         p.Slug.Value,
         p.Kind,
         ContentLocale.PickOptional(p.Excerpt, p.ExcerptEn, isEn),
-        Url(p.CoverMedia),
+        Url(p.CoverMedia, mediaUrls),
         p.ProjectTypeId,
         Ref(p.ProjectType, isEn),
         p.AreaSqm,
@@ -129,7 +131,7 @@ public static class ContentMapper
         p.UpdatedDate,
         p.TitleEn);
 
-    public static ProjectDetailDto ToDetail(this Project p, Project? previous = null, Project? next = null, bool isEn = false)
+    public static ProjectDetailDto ToDetail(this Project p, IMediaUrlResolver mediaUrls, Project? previous = null, Project? next = null, bool isEn = false)
     {
         var seoTitle = isEn
             ? (FirstNonBlank(p.SeoTitleEn) ?? FirstNonBlank(p.TitleEn) ?? p.SeoTitle)
@@ -146,7 +148,7 @@ public static class ContentMapper
             ContentLocale.PickOptional(p.Excerpt, p.ExcerptEn, isEn),
             ContentLocale.PickOptional(p.ContentHtml, p.ContentHtmlEn, isEn),
             p.CoverMediaId,
-            Url(p.CoverMedia),
+            Url(p.CoverMedia, mediaUrls),
             p.ProjectTypeId,
             Ref(p.ProjectType, isEn),
             p.AreaSqm,
@@ -168,58 +170,59 @@ public static class ContentMapper
             p.SeoDescriptionEn);
     }
 
-    public static string? FileUrl(this DownloadFile f) => f.ExternalUrl ?? Url(f.FileMedia);
+    public static string? FileUrl(this DownloadFile f, IMediaUrlResolver mediaUrls)
+        => f.ExternalUrl ?? Url(f.FileMedia, mediaUrls);
 
-    public static DownloadFileDto ToDto(this DownloadFile f) => new(
-        f.Id, f.Title, f.Slug.Value, f.CoverMediaId, Url(f.CoverMedia), f.FileMediaId, f.ExternalUrl, f.FileUrl(),
+    public static DownloadFileDto ToDto(this DownloadFile f, IMediaUrlResolver mediaUrls) => new(
+        f.Id, f.Title, f.Slug.Value, f.CoverMediaId, Url(f.CoverMedia, mediaUrls), f.FileMediaId, f.ExternalUrl, f.FileUrl(mediaUrls),
         f.FileType, f.FileSizeBytes, f.DownloadCount, f.SortOrder, f.PublishStatus, f.PublishedAt,
         f.Categories.Select(c => Ref(c.Category, c.CategoryId)).ToList(), f.TitleEn);
 
-    public static PublicDownloadFileDto ToPublicDto(this DownloadFile f, bool isEn = false) => new(
+    public static PublicDownloadFileDto ToPublicDto(this DownloadFile f, IMediaUrlResolver mediaUrls, bool isEn = false) => new(
         f.Id,
         ContentLocale.Pick(f.Title, f.TitleEn, isEn),
         f.Slug.Value,
-        Url(f.CoverMedia),
+        Url(f.CoverMedia, mediaUrls),
         f.FileType,
         f.FileSizeBytes,
         f.DownloadCount,
         f.HasFile,
         f.Categories.Select(c => Ref(c.Category, c.CategoryId, isEn)).ToList());
 
-    public static BannerDto ToDto(this Banner b, bool isEn = false)
-        => new(b.Id, b.MediaId, Url(b.Media), ContentLocale.PickOptional(b.Title, b.TitleEn, isEn), b.LinkUrl, b.SortOrder, b.IsActive, b.TitleEn);
+    public static BannerDto ToDto(this Banner b, IMediaUrlResolver mediaUrls, bool isEn = false)
+        => new(b.Id, b.MediaId, Url(b.Media, mediaUrls), ContentLocale.PickOptional(b.Title, b.TitleEn, isEn), b.LinkUrl, b.SortOrder, b.IsActive, b.TitleEn);
 
-    public static VideoDto ToDto(this Video v, bool isEn = false)
-        => new(v.Id, ContentLocale.Pick(v.Title, v.TitleEn, isEn), v.VideoMediaId, Url(v.VideoMedia), v.ThumbnailMediaId, Url(v.ThumbnailMedia), v.SortOrder, v.IsActive, v.TitleEn);
+    public static VideoDto ToDto(this Video v, IMediaUrlResolver mediaUrls, bool isEn = false)
+        => new(v.Id, ContentLocale.Pick(v.Title, v.TitleEn, isEn), v.VideoMediaId, Url(v.VideoMedia, mediaUrls), v.ThumbnailMediaId, Url(v.ThumbnailMedia, mediaUrls), v.SortOrder, v.IsActive, v.TitleEn);
 
-    public static PartnerDto ToDto(this Partner p)
-        => new(p.Id, p.Name, p.LogoMediaId, Url(p.LogoMedia), p.WebsiteUrl, p.SortOrder, p.IsActive);
+    public static PartnerDto ToDto(this Partner p, IMediaUrlResolver mediaUrls)
+        => new(p.Id, p.Name, p.LogoMediaId, Url(p.LogoMedia, mediaUrls), p.WebsiteUrl?.Value, p.SortOrder, p.IsActive);
 
-    public static TestimonialDto ToDto(this Testimonial t, bool isEn = false)
+    public static TestimonialDto ToDto(this Testimonial t, IMediaUrlResolver mediaUrls, bool isEn = false)
         => new(
             t.Id,
             t.AuthorName,
             ContentLocale.PickOptional(t.RoleOrCompany, t.RoleOrCompanyEn, isEn),
             t.AvatarMediaId,
-            Url(t.AvatarMedia),
+            Url(t.AvatarMedia, mediaUrls),
             ContentLocale.Pick(t.Quote, t.QuoteEn, isEn),
             t.SortOrder,
             t.IsActive,
             t.RoleOrCompanyEn,
             t.QuoteEn);
 
-    public static SiteAppearanceDto ToDto(this SiteAppearance? a) => new(
+    public static SiteAppearanceDto ToDto(this SiteAppearance? a, IMediaUrlResolver mediaUrls) => new(
         a?.LightLogoMediaId,
-        Url(a?.LightLogoMedia),
+        Url(a?.LightLogoMedia, mediaUrls),
         a?.DarkLogoMediaId,
-        Url(a?.DarkLogoMedia),
+        Url(a?.DarkLogoMedia, mediaUrls),
         a?.FontFamily ?? SiteAppearance.DefaultFontFamily,
-        a?.LightPrimaryColor ?? SiteAppearance.DefaultLightPrimaryColor,
-        a?.LightBackgroundColor ?? SiteAppearance.DefaultLightBackgroundColor,
-        a?.LightTextColor ?? SiteAppearance.DefaultLightTextColor,
-        a?.DarkPrimaryColor ?? SiteAppearance.DefaultDarkPrimaryColor,
-        a?.DarkBackgroundColor ?? SiteAppearance.DefaultDarkBackgroundColor,
-        a?.DarkTextColor ?? SiteAppearance.DefaultDarkTextColor,
+        a?.LightPrimaryColor.Value ?? SiteAppearance.DefaultLightPrimaryColor,
+        a?.LightBackgroundColor.Value ?? SiteAppearance.DefaultLightBackgroundColor,
+        a?.LightTextColor.Value ?? SiteAppearance.DefaultLightTextColor,
+        a?.DarkPrimaryColor.Value ?? SiteAppearance.DefaultDarkPrimaryColor,
+        a?.DarkBackgroundColor.Value ?? SiteAppearance.DefaultDarkBackgroundColor,
+        a?.DarkTextColor.Value ?? SiteAppearance.DefaultDarkTextColor,
         SiteAppearance.SupportedFonts);
 
     public static ContactMessageDto ToDto(this ContactMessage m) => new(

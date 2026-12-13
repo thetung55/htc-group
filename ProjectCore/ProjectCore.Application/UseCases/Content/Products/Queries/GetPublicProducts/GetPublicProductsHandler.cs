@@ -1,13 +1,15 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Products.Queries.GetPublicProducts;
 
-public sealed class GetPublicProductsHandler(IProductRepository productRepository)
-    : IRequestHandler<GetPublicProductsQuery, PagedResult<ProductListItemDto>>
+public sealed class GetPublicProductsHandler(IProductRepository productRepository, IMediaUrlResolver mediaUrls)
+    : IQueryHandler<GetPublicProductsQuery, PagedResult<ProductListItemDto>>
 {
     public async Task<PagedResult<ProductListItemDto>> Handle(GetPublicProductsQuery query, CancellationToken cancellationToken)
     {
@@ -21,6 +23,6 @@ public sealed class GetPublicProductsHandler(IProductRepository productRepositor
             Page = query.Page,
             PageSize = query.PageSize,
         }, cancellationToken);
-        return new PagedResult<ProductListItemDto>(data.Select(p => p.ToListItem()).ToList(), total, query.Page, query.PageSize);
+        return new PagedResult<ProductListItemDto>(data.Select(p => p.ToListItem(mediaUrls)).ToList(), total, query.Page, query.PageSize);
     }
 }

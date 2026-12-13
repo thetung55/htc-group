@@ -34,6 +34,7 @@ public static class PermissionCatalog
         new("Users", "Người dùng", SystemGroup, 110),
         new("Roles", "Vai trò", SystemGroup, 120),
         new("Permissions", "Quyền", SystemGroup, 130),
+        new("AuditLogs", "Nhật ký hoạt động", SystemGroup, 140),
     ];
 
     /// <summary>Action names, in display order.</summary>

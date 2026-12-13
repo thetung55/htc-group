@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Dtos.Permissions;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Interfaces.PermissionRepository;
 namespace ProjectCore.Application.UseCases.Permissions.Queries.GetPermissions;
 
 public sealed class GetPermissionsHandler(IPermissionRepository permissionRepository)
-    : IRequestHandler<GetPermissionsQuery, IReadOnlyList<PermissionModuleDto>>
+    : IQueryHandler<GetPermissionsQuery, IReadOnlyList<PermissionModuleDto>>
 {
     public async Task<IReadOnlyList<PermissionModuleDto>> Handle(GetPermissionsQuery query, CancellationToken cancellationToken)
     {

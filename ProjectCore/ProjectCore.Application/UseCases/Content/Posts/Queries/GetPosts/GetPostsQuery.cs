@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Enums;
 namespace ProjectCore.Application.UseCases.Content.Posts.Queries.GetPosts;
 
 /// <summary>Admin list (drafts included).</summary>
-public sealed class GetPostsQuery : IRequest<PagedResult<PostListItemDto>>
+public sealed class GetPostsQuery : IQuery<PagedResult<PostListItemDto>>
 {
     public string? Keyword { get; init; }
     public PostType? Type { get; init; }

@@ -1,9 +1,10 @@
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Home-page hero banner (the original stores only an ordered list of images).</summary>
-public class Banner : DomainEntity<Guid>
+public class Banner : DomainEntity<Guid>, IAggregateRoot
 {
     public Guid MediaId { get; private set; }
     public Media? Media { get; private set; }
@@ -36,7 +37,7 @@ public class Banner : DomainEntity<Guid>
 }
 
 /// <summary>Home-page video library item: an uploaded MP4 + title.</summary>
-public class Video : DomainEntity<Guid>
+public class Video : DomainEntity<Guid>, IAggregateRoot
 {
     public string Title { get; private set; } = default!;
     public string? TitleEn { get; private set; }
