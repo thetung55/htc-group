@@ -1,13 +1,14 @@
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Categories.Queries.GetCategories;
 
-public sealed class GetCategoriesHandler(CategoryRepositories repositories)
+public sealed class GetCategoriesHandler(CategoryRepositories repositories, IMediaUrlResolver mediaUrls)
     : IRequestHandler<GetCategoriesQuery, IReadOnlyList<CategoryDto>>
 {
     public Task<IReadOnlyList<CategoryDto>> Handle(GetCategoriesQuery query, CancellationToken cancellationToken)
@@ -22,14 +23,14 @@ public sealed class GetCategoriesHandler(CategoryRepositories repositories)
         };
     }
 
-    private static async Task<IReadOnlyList<CategoryDto>> ListAsync<T>(ICategoryRepository<T> repository, bool isEn,
+    private async Task<IReadOnlyList<CategoryDto>> ListAsync<T>(ICategoryRepository<T> repository, bool isEn,
         CancellationToken cancellationToken) where T : CategoryBase
     {
         var categories = await repository.GetAllAsync(cancellationToken);
         var counts = await repository.CountPublishedItemsAsync(cancellationToken);
         return categories
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
-            .Select(c => c.ToDto(counts.TryGetValue(c.Id, out var n) ? n : 0, isEn))
+            .Select(c => c.ToDto(counts.TryGetValue(c.Id, out var n) ? n : 0, mediaUrls, isEn))
             .ToList();
     }
 }

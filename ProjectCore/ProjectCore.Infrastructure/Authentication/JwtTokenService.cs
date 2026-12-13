@@ -1,20 +1,17 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using ProjectCore.Application.Abstractions.Authentication;
 
-namespace ProjectCore.Presentation.API.Authentication;
+namespace ProjectCore.Infrastructure.Authentication;
 
-public sealed class JwtTokenService : IJwtTokenService
+public sealed class JwtTokenService(IOptions<JwtSettings> settings) : IJwtTokenService
 {
-    private readonly JwtSettings _settings;
+    private readonly JwtSettings _settings = settings.Value;
 
-    public JwtTokenService(IOptions<JwtSettings> settings)
-    {
-        _settings = settings.Value;
-    }
+    public TimeSpan RefreshTokenLifetime => TimeSpan.FromDays(_settings.RefreshTokenExpirationDays);
 
     public string GenerateAccessToken(
         Guid userId,
@@ -29,13 +26,11 @@ public sealed class JwtTokenService : IJwtTokenService
         {
             new(ClaimTypes.NameIdentifier, userId.ToString()),
             new(ClaimTypes.Name, userName),
-            new(ClaimTypes.Email, email)
+            new(ClaimTypes.Email, email),
         };
 
         foreach (var permission in permissions)
-        {
             claims.Add(new Claim("permission", permission));
-        }
 
         var token = new JwtSecurityToken(
             issuer: _settings.Issuer,
@@ -47,7 +42,7 @@ public sealed class JwtTokenService : IJwtTokenService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public ClaimsPrincipal? ValidateExpiredToken(string token)
+    public Guid? ExtractUserIdFromExpiredToken(string token)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
 
@@ -59,7 +54,7 @@ public sealed class JwtTokenService : IJwtTokenService
             ValidateIssuerSigningKey = true,
             ValidIssuer = _settings.Issuer,
             ValidAudience = _settings.Audience,
-            IssuerSigningKey = key
+            IssuerSigningKey = key,
         };
 
         var handler = new JwtSecurityTokenHandler();
@@ -71,7 +66,7 @@ public sealed class JwtTokenService : IJwtTokenService
         }
         catch (Exception ex) when (ex is SecurityTokenException or ArgumentException)
         {
-            // Malformed, wrongly signed or foreign token: not a server error, the caller answers 401.
+            // Malformed, wrongly signed or foreign token: not a server error, caller answers 401.
             return null;
         }
 
@@ -81,6 +76,8 @@ public sealed class JwtTokenService : IJwtTokenService
             return null;
         }
 
-        return principal;
+        return Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)
+            ? userId
+            : null;
     }
 }

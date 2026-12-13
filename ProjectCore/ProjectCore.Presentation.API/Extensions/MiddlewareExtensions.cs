@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.FileProviders;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Presentation.API.Middleware;
@@ -43,6 +45,10 @@ public static class MiddlewareExtensions
         app.UseRateLimiter();
 
         app.UseObservabilityMetrics();
+        app.MapHealthChecks("/health", new HealthCheckOptions
+        {
+            ResponseWriter = WriteHealthCheckResponseAsync,
+        });
         app.MapExternalMediaRedirects();
         app.MapControllers();
 
@@ -77,5 +83,24 @@ public static class MiddlewareExtensions
         var publicBaseUrl = serving.RedirectBaseUrl;
         app.MapMethods("/uploads/{**path}", ["GET", "HEAD"], (string path) =>
             Results.Redirect(publicBaseUrl + path.TrimStart('/'), permanent: false));
+    }
+
+    private static Task WriteHealthCheckResponseAsync(HttpContext context, HealthReport report)
+    {
+        var payload = new
+        {
+            status = report.Status.ToString(),
+            totalDurationMs = Math.Round(report.TotalDuration.TotalMilliseconds, 2),
+            checks = report.Entries.ToDictionary(
+                e => e.Key,
+                e => new
+                {
+                    status = e.Value.Status.ToString(),
+                    description = e.Value.Description,
+                    durationMs = Math.Round(e.Value.Duration.TotalMilliseconds, 2),
+                }),
+        };
+
+        return context.Response.WriteAsJsonAsync(payload);
     }
 }

@@ -21,6 +21,10 @@ public sealed class UserNotFoundException() : UserDomainException(ErrorCodes.Use
 
 public sealed class InvalidLoginException() : DomainException(ErrorCodes.Auth.InvalidLogin);
 
+public sealed class UnauthenticatedException() : DomainException(ErrorCodes.Auth.Unauthenticated);
+
+public sealed class InvalidAccessTokenException() : DomainException(ErrorCodes.Auth.InvalidAccessToken);
+
 public sealed class InvalidRefreshTokenException() : DomainException(ErrorCodes.Auth.InvalidRefreshToken);
 
 public sealed class InvalidPasswordResetTokenException() : DomainException(ErrorCodes.Auth.InvalidResetToken);

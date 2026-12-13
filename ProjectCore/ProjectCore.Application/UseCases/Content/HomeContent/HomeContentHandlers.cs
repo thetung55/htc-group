@@ -19,11 +19,11 @@ public sealed class GetPartnersQuery : IRequest<IReadOnlyList<PartnerDto>>
     public bool ActiveOnly { get; init; }
 }
 
-public sealed class GetPartnersHandler(IPartnerRepository repository)
+public sealed class GetPartnersHandler(IPartnerRepository repository, IMediaUrlResolver mediaUrls)
     : IRequestHandler<GetPartnersQuery, IReadOnlyList<PartnerDto>>
 {
     public async Task<IReadOnlyList<PartnerDto>> Handle(GetPartnersQuery query, CancellationToken cancellationToken)
-        => (await repository.GetAllAsync(query.ActiveOnly, cancellationToken)).Select(x => x.ToDto()).ToList();
+        => (await repository.GetAllAsync(query.ActiveOnly, cancellationToken)).Select(x => x.ToDto(mediaUrls)).ToList();
 }
 
 public sealed class SavePartnerCommand : IRequest<Guid>
@@ -96,11 +96,11 @@ public sealed class GetTestimonialsQuery : IRequest<IReadOnlyList<TestimonialDto
     public bool ActiveOnly { get; init; }
 }
 
-public sealed class GetTestimonialsHandler(ITestimonialRepository repository)
+public sealed class GetTestimonialsHandler(ITestimonialRepository repository, IMediaUrlResolver mediaUrls)
     : IRequestHandler<GetTestimonialsQuery, IReadOnlyList<TestimonialDto>>
 {
     public async Task<IReadOnlyList<TestimonialDto>> Handle(GetTestimonialsQuery query, CancellationToken cancellationToken)
-        => (await repository.GetAllAsync(query.ActiveOnly, cancellationToken)).Select(x => x.ToDto()).ToList();
+        => (await repository.GetAllAsync(query.ActiveOnly, cancellationToken)).Select(x => x.ToDto(mediaUrls)).ToList();
 }
 
 public sealed class SaveTestimonialCommand : IRequest<Guid>
@@ -180,7 +180,8 @@ public sealed class GetHomeContentQuery : IRequest<HomeContentDto>
 
 public sealed class GetHomeContentHandler(
     IPartnerRepository partnerRepository,
-    ITestimonialRepository testimonialRepository) : IRequestHandler<GetHomeContentQuery, HomeContentDto>
+    ITestimonialRepository testimonialRepository,
+    IMediaUrlResolver mediaUrls) : IRequestHandler<GetHomeContentQuery, HomeContentDto>
 {
     public async Task<HomeContentDto> Handle(GetHomeContentQuery query, CancellationToken cancellationToken)
     {
@@ -188,8 +189,8 @@ public sealed class GetHomeContentHandler(
         var partners = await partnerRepository.GetAllAsync(activeOnly: true, cancellationToken);
         var testimonials = await testimonialRepository.GetAllAsync(activeOnly: true, cancellationToken);
         return new HomeContentDto(
-            partners.Select(p => p.ToDto()).ToList(),
-            testimonials.Select(t => t.ToDto(isEn)).ToList());
+            partners.Select(p => p.ToDto(mediaUrls)).ToList(),
+            testimonials.Select(t => t.ToDto(mediaUrls, isEn)).ToList());
     }
 }
 
@@ -197,11 +198,11 @@ public sealed class GetHomeContentHandler(
 
 public sealed class GetSiteAppearanceQuery : IRequest<SiteAppearanceDto> { }
 
-public sealed class GetSiteAppearanceHandler(ISiteAppearanceRepository repository)
+public sealed class GetSiteAppearanceHandler(ISiteAppearanceRepository repository, IMediaUrlResolver mediaUrls)
     : IRequestHandler<GetSiteAppearanceQuery, SiteAppearanceDto>
 {
     public async Task<SiteAppearanceDto> Handle(GetSiteAppearanceQuery query, CancellationToken cancellationToken)
-        => (await repository.GetAsync(cancellationToken)).ToDto();
+        => (await repository.GetAsync(cancellationToken)).ToDto(mediaUrls);
 }
 
 public sealed class UpdateSiteAppearanceCommand : IRequest<Unit>

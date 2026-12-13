@@ -3,23 +3,17 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Options;
-using ProjectCore.Application.Interfaces;
-using ProjectCore.Application.Logging;
-using ProjectCore.Application.UseCases.Auth.Commands.ChangePassword;
+using ProjectCore.Application.UseCases.Auth;
+using ProjectCore.Application.UseCases.Auth.Commands.ChangePasswordSession;
 using ProjectCore.Application.UseCases.Auth.Commands.ForgotPassword;
-using ProjectCore.Application.UseCases.Auth.Commands.IssueRefreshToken;
-using ProjectCore.Application.UseCases.Auth.Commands.Register;
+using ProjectCore.Application.UseCases.Auth.Commands.LoginSession;
+using ProjectCore.Application.UseCases.Auth.Commands.Logout;
+using ProjectCore.Application.UseCases.Auth.Commands.RefreshSession;
+using ProjectCore.Application.UseCases.Auth.Commands.RegisterSession;
 using ProjectCore.Application.UseCases.Auth.Commands.ResetPassword;
-using ProjectCore.Application.UseCases.Auth.Commands.RevokeRefreshToken;
-using ProjectCore.Application.UseCases.Auth.Commands.RotateRefreshToken;
 using ProjectCore.Application.UseCases.Users.Commands.Login;
 using ProjectCore.Application.UseCases.Users.Commands.UpdateUser;
-using ProjectCore.Application.UseCases.Users.Queries.GetAuthUser;
 using ProjectCore.Application.UseCases.Users.Queries.GetUserById;
-using ProjectCore.Domain.Enums;
-using ProjectCore.Domain.Errors;
-using ProjectCore.Presentation.API.Authentication;
 using ProjectCore.Presentation.API.Models.Requests;
 using ProjectCore.Presentation.API.Models.Responses;
 using ProjectCore.Presentation.API.Permissions;
@@ -34,31 +28,12 @@ namespace ProjectCore.Presentation.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [SkipPermissionCheck]
-public class AuthController : ControllerBase
+public sealed class AuthController(
+    IMediator mediator,
+    IClientFingerprint clientFingerprint) : ControllerBase
 {
-    private readonly IMediator _mediator;
-    private readonly IJwtTokenService _jwtTokenService;
-    private readonly JwtSettings _jwtSettings;
-    private readonly ILogger<AuthController> _logger;
-    private readonly IAuditLogger _auditLogger;
-
-    public AuthController(
-        IMediator mediator,
-        IJwtTokenService jwtTokenService,
-        IOptions<JwtSettings> jwtSettings,
-        ILogger<AuthController> logger,
-        IAuditLogger auditLogger)
-    {
-        _mediator = mediator;
-        _jwtTokenService = jwtTokenService;
-        _jwtSettings = jwtSettings.Value;
-        _logger = logger;
-        _auditLogger = auditLogger;
-    }
-
     private Guid CurrentUserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-    private TimeSpan RefreshLifetime => TimeSpan.FromDays(_jwtSettings.RefreshTokenExpirationDays);
-    private string ClientIpHash => ClientFingerprint.IpHash(HttpContext);
+    private string ClientIpHash => clientFingerprint.IpHash(HttpContext);
 
     // ============================== SESSION ==============================
 
@@ -67,13 +42,14 @@ public class AuthController : ControllerBase
     [EnableRateLimiting(RateLimitPolicies.AuthLogin)]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new LoginUserCommand
+        var session = await mediator.Send(new LoginSessionCommand
         {
             UserNameOrEmail = request.UserNameOrEmail,
-            Password        = request.Password,
+            Password = request.Password,
+            ClientIpHash = ClientIpHash,
         }, cancellationToken);
 
-        return Ok(ApiResponse<LoginResponse>.Ok(await IssueTokensAsync(result, cancellationToken), SuccessMessages.Auth.LoggedIn));
+        return Ok(ApiResponse<LoginResponse>.Ok(ToLoginResponse(session), SuccessMessages.Auth.LoggedIn));
     }
 
     /// <summary>
@@ -83,34 +59,14 @@ public class AuthController : ControllerBase
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request, CancellationToken cancellationToken)
     {
-        var principal = _jwtTokenService.ValidateExpiredToken(request.AccessToken);
-        if (principal is null || !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var tokenUserId))
+        var session = await mediator.Send(new RefreshSessionCommand
         {
-            _logger.LogWarning(LogEvents.AuthViolation,
-                "Token refresh rejected — invalid access token. ErrorCode={ErrorCode}", ErrorCodes.Auth.InvalidAccessToken.Code);
-            return Unauthorized(ApiResponse.Fail(ErrorCodes.Auth.InvalidAccessToken));
-        }
-
-        // Invalid / expired / revoked / foreign refresh token → InvalidRefreshTokenException → 401 (1104).
-        var rotated = await _mediator.Send(new RotateRefreshTokenCommand
-        {
-            RefreshToken   = request.RefreshToken,
-            ExpectedUserId = tokenUserId,
-            Lifetime       = RefreshLifetime,
-            ClientIpHash   = ClientIpHash,
+            AccessToken = request.AccessToken,
+            RefreshToken = request.RefreshToken,
+            ClientIpHash = ClientIpHash,
         }, cancellationToken);
 
-        var user = rotated.User;
-        _logger.LogInformation(LogEvents.AuthTokenRefreshed,
-            "Token refreshed. UserId={UserId} UserName={UserName} PermissionCount={PermissionCount}",
-            user.UserId, user.UserName, user.Permissions.Count);
-
-        return Ok(ApiResponse<RefreshTokenResponse>.Ok(new RefreshTokenResponse
-        {
-            AccessToken  = _jwtTokenService.GenerateAccessToken(user.UserId, user.UserName, user.Email, user.Permissions),
-            RefreshToken = rotated.RefreshToken,
-            User         = ToInfo(user),
-        }, SuccessMessages.Auth.Refreshed));
+        return Ok(ApiResponse<RefreshTokenResponse>.Ok(ToRefreshResponse(session), SuccessMessages.Auth.Refreshed));
     }
 
     /// <summary>Return current user info decoded from the access token claims.</summary>
@@ -120,9 +76,9 @@ public class AuthController : ControllerBase
     {
         return Ok(ApiResponse<AuthUserInfo>.Ok(new AuthUserInfo
         {
-            Id          = CurrentUserId,
-            UserName    = User.FindFirstValue(ClaimTypes.Name)!,
-            Email       = User.FindFirstValue(ClaimTypes.Email)!,
+            Id = CurrentUserId,
+            UserName = User.FindFirstValue(ClaimTypes.Name)!,
+            Email = User.FindFirstValue(ClaimTypes.Email)!,
             Permissions = User.FindAll("permission").Select(c => c.Value).ToList(),
         }));
     }
@@ -132,16 +88,13 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Logout([FromBody] LogoutRequest? request, CancellationToken cancellationToken)
     {
-        if (!string.IsNullOrEmpty(request?.RefreshToken))
-            await _mediator.Send(new RevokeRefreshTokenCommand { RefreshToken = request.RefreshToken, UserId = CurrentUserId }, cancellationToken);
+        await mediator.Send(new LogoutCommand
+        {
+            UserId = CurrentUserId,
+            UserName = User.FindFirstValue(ClaimTypes.Name),
+            RefreshToken = request?.RefreshToken,
+        }, cancellationToken);
 
-        _logger.LogInformation(LogEvents.AuthLogout, "User logged out. UserId={UserId}", CurrentUserId);
-        await _auditLogger.LogAuthEventAsync(
-            AuditAction.Logout,
-            CurrentUserId,
-            User.FindFirstValue(ClaimTypes.Name),
-            null,
-            cancellationToken);
         return Ok(ApiResponse.Ok(SuccessMessages.Auth.LoggedOut));
     }
 
@@ -152,16 +105,17 @@ public class AuthController : ControllerBase
     [EnableRateLimiting(RateLimitPolicies.AuthLogin)]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new RegisterCommand
+        var session = await mediator.Send(new RegisterSessionCommand
         {
             UserName = request.UserName,
-            Email    = request.Email,
+            Email = request.Email,
             Password = request.Password,
             FullName = request.FullName,
+            ClientIpHash = ClientIpHash,
         }, cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created,
-            ApiResponse<LoginResponse>.Ok(await IssueTokensAsync(result, cancellationToken), SuccessMessages.Auth.Registered));
+            ApiResponse<LoginResponse>.Ok(ToLoginResponse(session), SuccessMessages.Auth.Registered));
     }
 
     // ============================== PROFILE ==============================
@@ -171,7 +125,7 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> GetProfile(CancellationToken cancellationToken)
     {
-        var user = await _mediator.Send(new GetUserByIdQuery { UserId = CurrentUserId }, cancellationToken);
+        var user = await mediator.Send(new GetUserByIdQuery { UserId = CurrentUserId }, cancellationToken);
         return Ok(ApiResponse<object>.Ok(user));
     }
 
@@ -180,16 +134,16 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateUserRequest request, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new UpdateUserCommand
+        await mediator.Send(new UpdateUserCommand
         {
-            Id          = CurrentUserId,
-            FullName    = request.FullName,
+            Id = CurrentUserId,
+            FullName = request.FullName,
             PhoneNumber = request.PhoneNumber,
-            Gender      = request.Gender,
+            Gender = request.Gender,
             DateOfBirth = request.DateOfBirth,
-            Address     = request.Address,
-            AvatarUrl   = request.AvatarUrl,
-            UpdatedBy   = CurrentUserId,
+            Address = request.Address,
+            AvatarUrl = request.AvatarUrl,
+            UpdatedBy = CurrentUserId,
         }, cancellationToken);
 
         return Ok(ApiResponse.Ok(SuccessMessages.Auth.ProfileUpdated));
@@ -206,18 +160,15 @@ public class AuthController : ControllerBase
     [EnableRateLimiting(RateLimitPolicies.AuthLogin)]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new ChangePasswordCommand
+        var session = await mediator.Send(new ChangePasswordSessionCommand
         {
-            UserId          = CurrentUserId,
+            UserId = CurrentUserId,
             CurrentPassword = request.CurrentPassword,
-            NewPassword     = request.NewPassword,
+            NewPassword = request.NewPassword,
+            ClientIpHash = ClientIpHash,
         }, cancellationToken);
 
-        var user = await _mediator.Send(new GetAuthUserQuery { UserId = CurrentUserId }, cancellationToken);
-        if (user is null)
-            return Unauthorized(ApiResponse.Fail(ErrorCodes.Auth.Unauthenticated));
-
-        return Ok(ApiResponse<LoginResponse>.Ok(await IssueTokensAsync(user, cancellationToken), SuccessMessages.Auth.PasswordChanged));
+        return Ok(ApiResponse<LoginResponse>.Ok(ToLoginResponse(session), SuccessMessages.Auth.PasswordChanged));
     }
 
     /// <summary>Send a reset link to the email. Same answer whether or not the email is registered.</summary>
@@ -225,7 +176,7 @@ public class AuthController : ControllerBase
     [EnableRateLimiting(RateLimitPolicies.AuthPasswordReset)]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new ForgotPasswordCommand { Email = request.Email, ClientIpHash = ClientIpHash }, cancellationToken);
+        await mediator.Send(new ForgotPasswordCommand { Email = request.Email, ClientIpHash = ClientIpHash }, cancellationToken);
         return Ok(ApiResponse.Ok(SuccessMessages.Auth.ResetEmailSent));
     }
 
@@ -234,37 +185,31 @@ public class AuthController : ControllerBase
     [EnableRateLimiting(RateLimitPolicies.AuthPasswordReset)]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new ResetPasswordCommand { Token = request.Token, NewPassword = request.NewPassword }, cancellationToken);
+        await mediator.Send(new ResetPasswordCommand { Token = request.Token, NewPassword = request.NewPassword }, cancellationToken);
         return Ok(ApiResponse.Ok(SuccessMessages.Auth.PasswordReset));
     }
 
-    // ============================== HELPERS ==============================
+    // ============================== MAPPERS ==============================
 
-    private async Task<LoginResponse> IssueTokensAsync(LoginUserResult user, CancellationToken cancellationToken)
+    private static LoginResponse ToLoginResponse(AuthSessionResult session) => new()
     {
-        var refreshToken = await _mediator.Send(new IssueRefreshTokenCommand
-        {
-            UserId       = user.UserId,
-            Lifetime     = RefreshLifetime,
-            ClientIpHash = ClientIpHash,
-        }, cancellationToken);
+        AccessToken = session.AccessToken,
+        RefreshToken = session.RefreshToken,
+        User = ToInfo(session.User),
+    };
 
-        _logger.LogInformation(LogEvents.AuthLoginSuccess,
-            "Token issued. UserId={UserId} UserName={UserName}", user.UserId, user.UserName);
-
-        return new LoginResponse
-        {
-            AccessToken  = _jwtTokenService.GenerateAccessToken(user.UserId, user.UserName, user.Email, user.Permissions),
-            RefreshToken = refreshToken,
-            User         = ToInfo(user),
-        };
-    }
+    private static RefreshTokenResponse ToRefreshResponse(AuthSessionResult session) => new()
+    {
+        AccessToken = session.AccessToken,
+        RefreshToken = session.RefreshToken,
+        User = ToInfo(session.User),
+    };
 
     private static AuthUserInfo ToInfo(LoginUserResult user) => new()
     {
-        Id          = user.UserId,
-        UserName    = user.UserName,
-        Email       = user.Email,
+        Id = user.UserId,
+        UserName = user.UserName,
+        Email = user.Email,
         Permissions = user.Permissions,
     };
 }

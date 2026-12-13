@@ -47,7 +47,7 @@ public sealed class PublicCategoriesController(IMediator mediator) : ControllerB
 [ApiController]
 [AllowAnonymous]
 [Route("api/public/posts")]
-public sealed class PublicPostsController(IMediator mediator) : ControllerBase
+public sealed class PublicPostsController(IMediator mediator, IClientFingerprint clientFingerprint) : ControllerBase
 {
     /// <summary>Posts by type (Project, Design, News, Policy) and/or category slug, newest first, 12 per page.</summary>
     [HttpGet]
@@ -73,7 +73,7 @@ public sealed class PublicPostsController(IMediator mediator) : ControllerBase
         var count = await mediator.Send(new RegisterPostViewCommand
         {
             Slug = slug,
-            ClientKey = ClientFingerprint.Key(HttpContext),
+            ClientKey = clientFingerprint.Key(HttpContext),
         }, cancellationToken);
         return Ok(ApiResponse<object>.Ok(new { viewCount = count }));
     }
@@ -82,7 +82,7 @@ public sealed class PublicPostsController(IMediator mediator) : ControllerBase
 [ApiController]
 [AllowAnonymous]
 [Route("api/public/projects")]
-public sealed class PublicProjectsController(IMediator mediator) : ControllerBase
+public sealed class PublicProjectsController(IMediator mediator, IClientFingerprint clientFingerprint) : ControllerBase
 {
     /// <summary>Published projects, newest first, filtered by optional kind, type slug and area range ID.</summary>
     [HttpGet]
@@ -125,7 +125,7 @@ public sealed class PublicProjectsController(IMediator mediator) : ControllerBas
         var count = await mediator.Send(new RegisterProjectViewCommand
         {
             Slug = slug,
-            ClientKey = ClientFingerprint.Key(HttpContext),
+            ClientKey = clientFingerprint.Key(HttpContext),
         }, cancellationToken);
         return Ok(ApiResponse<object>.Ok(new { viewCount = count }));
     }
@@ -134,7 +134,7 @@ public sealed class PublicProjectsController(IMediator mediator) : ControllerBas
 [ApiController]
 [AllowAnonymous]
 [Route("api/public/downloads")]
-public sealed class PublicDownloadsController(IMediator mediator) : ControllerBase
+public sealed class PublicDownloadsController(IMediator mediator, IClientFingerprint clientFingerprint) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? category,
@@ -153,7 +153,7 @@ public sealed class PublicDownloadsController(IMediator mediator) : ControllerBa
         => Ok(ApiResponse<object>.Ok(await mediator.Send(new RegisterDownloadCommand
         {
             Id = id,
-            ClientKey = ClientFingerprint.Key(HttpContext),
+            ClientKey = clientFingerprint.Key(HttpContext),
         }, cancellationToken)));
 }
 
@@ -193,7 +193,7 @@ public sealed class PublicHomeController(IMediator mediator) : ControllerBase
 [ApiController]
 [AllowAnonymous]
 [Route("api/public/contact-messages")]
-public sealed class PublicContactMessagesController(IMediator mediator) : ControllerBase
+public sealed class PublicContactMessagesController(IMediator mediator, IClientFingerprint clientFingerprint) : ControllerBase
 {
     /// <summary>Contact form. Limited to a few messages per visitor IP (429 when exceeded).</summary>
     [HttpPost]
@@ -208,7 +208,7 @@ public sealed class PublicContactMessagesController(IMediator mediator) : Contro
             Company = request.Company,
             Message = request.Message,
             SourcePage = request.SourcePage,
-            IpHash = ClientFingerprint.IpHash(HttpContext),
+            IpHash = clientFingerprint.IpHash(HttpContext),
             UserAgent = Request.Headers.UserAgent.ToString(),
         }, cancellationToken);
         return StatusCode(StatusCodes.Status201Created,

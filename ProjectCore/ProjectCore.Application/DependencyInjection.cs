@@ -19,6 +19,9 @@ public static class DependencyInjection
             cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         });
 
+        // Auth session helper shared by auth flow handlers
+        services.AddScoped<UseCases.Auth.AuthSessionIssuer>();
+
         // Content (CMS) helpers shared by several handlers
         services.AddScoped<Common.Content.CategoryRepositories>();
         services.AddScoped<UseCases.Content.Products.ProductWriter>();

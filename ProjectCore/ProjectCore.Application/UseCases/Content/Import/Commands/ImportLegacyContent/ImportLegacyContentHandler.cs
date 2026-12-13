@@ -26,6 +26,7 @@ public sealed partial class ImportLegacyContentHandler(
     IBannerRepository bannerRepository,
     IVideoRepository videoRepository,
     IFileStorage fileStorage,
+    IMediaUrlResolver mediaUrls,
     IHtmlSanitizer htmlSanitizer,
     IUnitOfWork unitOfWork,
     ILogger<ImportLegacyContentHandler> logger) : IRequestHandler<ImportLegacyContentCommand, ImportLegacyContentResult>
@@ -368,7 +369,7 @@ public sealed partial class ImportLegacyContentHandler(
             if (replacements.ContainsKey(m.Value)) continue;
             var media = await GetMediaAsync(m.Value, null, ct);
             if (media is null) _result.Warnings.Add($"{section}: content references a file that is not in the export ({m.Value}).");
-            else replacements[m.Value] = MediaRules.ToPublicUrl(media.StoragePath);
+            else replacements[m.Value] = mediaUrls.ToPublicUrl(media.StoragePath);
         }
         return replacements.Count == 0 ? html : UploadUrlRegex().Replace(html, m => replacements.GetValueOrDefault(m.Value, m.Value));
     }

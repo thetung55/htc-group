@@ -13,6 +13,7 @@ namespace ProjectCore.Application.UseCases.Content.Downloads.Commands.RegisterDo
 public sealed class RegisterDownloadHandler(
     IDownloadFileRepository repository,
     IRecentActionGuard recentActionGuard,
+    IMediaUrlResolver mediaUrls,
     IUnitOfWork unitOfWork,
     ILogger<RegisterDownloadHandler> logger) : IRequestHandler<RegisterDownloadCommand, DownloadLinkDto>
 {
@@ -23,7 +24,7 @@ public sealed class RegisterDownloadHandler(
         var file = await repository.GetByIdAsync(command.Id, cancellationToken);
         if (file is null || !file.IsPublished || file.PublishedAt > DateTime.UtcNow)
             throw new ContentNotFoundException(ErrorCodes.Download.NotFound);
-        var url = file.FileUrl() ?? throw new ContentNotFoundException(ErrorCodes.Download.FileMissing);
+        var url = file.FileUrl(mediaUrls) ?? throw new ContentNotFoundException(ErrorCodes.Download.FileMissing);
 
         if (recentActionGuard.TryRegister($"download:{file.Id}:{command.ClientKey}", Window))
         {

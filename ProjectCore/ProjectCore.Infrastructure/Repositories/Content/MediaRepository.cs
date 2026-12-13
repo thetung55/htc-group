@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectCore.Application.Common.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Infrastructure.Persistence;
@@ -7,7 +8,7 @@ using ProjectCore.Infrastructure.Repositories;
 
 namespace ProjectCore.Infrastructure.Repositories.Content;
 
-public sealed class MediaRepository(ApplicationDbContext context) : IMediaRepository
+public sealed class MediaRepository(ApplicationDbContext context, IMediaUrlResolver mediaUrls) : IMediaRepository
 {
     public Task<Media?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         => context.Media.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -27,7 +28,7 @@ public sealed class MediaRepository(ApplicationDbContext context) : IMediaReposi
     public async Task<bool> IsInUseAsync(Media media, CancellationToken cancellationToken = default)
     {
         var id = media.Id;
-        var url = MediaRules.ToPublicUrl(media.StoragePath);
+        var url = mediaUrls.ToPublicUrl(media.StoragePath);
         var legacyUrl = MediaRules.DefaultPublicUrlPrefix + media.StoragePath.TrimStart('/');
         return await context.Products.AnyAsync(x => x.CoverMediaId == id
                 || (x.ContentHtml != null && (x.ContentHtml.Contains(url) || x.ContentHtml.Contains(legacyUrl)))

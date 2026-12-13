@@ -1,15 +1,12 @@
-using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.UseCases.Permissions.Scan;
 using ProjectCore.Domain.Errors;
-using ProjectCore.Presentation.API.Authentication;
 using ProjectCore.Presentation.API.Models.Responses;
 using ProjectCore.Presentation.API.Permissions;
 using ProjectCore.Presentation.API.Security;
@@ -27,18 +24,19 @@ public static class PresentationServiceExtensions
         IConfiguration configuration,
         IHostEnvironment environment)
     {
-        var jwtSecretKey = configuration["JwtSettings:SecretKey"]!;
+        var jwtSecretKey = configuration["JwtSettings:SecretKey"];
 
         AddApiControllers(services);
         AddSwaggerDocumentation(services);
-        AddJwtAuthentication(services, configuration, jwtSecretKey);
+        ConfigureJwtBearerResponses(services);
         AddReverseProxyHeaders(services);
         AddCorsPolicy(services, configuration, environment);
-        AddApiRateLimiting(services, jwtSecretKey);
+        AddApiRateLimiting(services);
 
+        services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
-        services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IPermissionScanner, ApiPermissionScanner>();
+        services.AddSingleton<IClientFingerprint>(new HmacClientFingerprint(jwtSecretKey));
 
         return services;
     }
@@ -97,36 +95,14 @@ public static class PresentationServiceExtensions
         });
     }
 
-    private static void AddJwtAuthentication(
-        IServiceCollection services,
-        IConfiguration configuration,
-        string secretKey)
+    /// <summary>
+    /// Formats 401/403 produced by [Authorize] with the API's standard <see cref="ApiResponse"/> envelope
+    /// while keeping JWT validation configuration in the Infrastructure layer.
+    /// </summary>
+    private static void ConfigureJwtBearerResponses(IServiceCollection services)
     {
-        var jwtSettings = configuration.GetSection("JwtSettings");
-        services.Configure<JwtSettings>(jwtSettings);
-
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
-
-        services.AddAuthentication(options =>
+        services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
         {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = jwtSettings["Issuer"],
-                ValidAudience = jwtSettings["Audience"],
-                IssuerSigningKey = key,
-                ClockSkew = TimeSpan.Zero,
-            };
-
-            // 401/403 produced by [Authorize] use the same envelope as every other error.
             options.Events = new JwtBearerEvents
             {
                 OnChallenge = async context =>
@@ -146,9 +122,6 @@ public static class PresentationServiceExtensions
                 },
             };
         });
-
-        services.AddAuthorization();
-        services.AddHttpContextAccessor();
     }
 
     private static void AddReverseProxyHeaders(IServiceCollection services)
@@ -196,10 +169,8 @@ public static class PresentationServiceExtensions
         });
     }
 
-    private static void AddApiRateLimiting(IServiceCollection services, string secretKey)
+    private static void AddApiRateLimiting(IServiceCollection services)
     {
-        ClientFingerprint.Configure(secretKey);
-
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -211,19 +182,19 @@ public static class PresentationServiceExtensions
             };
 
             options.AddPolicy(RateLimitPolicies.ContactForm, http => RateLimitPartition.GetFixedWindowLimiter(
-                ClientFingerprint.ClientIp(http),
+                HmacClientFingerprint.ExtractClientIp(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
 
             options.AddPolicy(RateLimitPolicies.Counter, http => RateLimitPartition.GetFixedWindowLimiter(
-                ClientFingerprint.ClientIp(http),
+                HmacClientFingerprint.ExtractClientIp(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 
             options.AddPolicy(RateLimitPolicies.AuthLogin, http => RateLimitPartition.GetFixedWindowLimiter(
-                ClientFingerprint.ClientIp(http),
+                HmacClientFingerprint.ExtractClientIp(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 }));
 
             options.AddPolicy(RateLimitPolicies.AuthPasswordReset, http => RateLimitPartition.GetFixedWindowLimiter(
-                ClientFingerprint.ClientIp(http),
+                HmacClientFingerprint.ExtractClientIp(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 }));
         });
     }

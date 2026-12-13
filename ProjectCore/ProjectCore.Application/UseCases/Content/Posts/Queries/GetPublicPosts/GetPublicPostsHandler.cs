@@ -2,12 +2,13 @@ using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Posts.Queries.GetPublicPosts;
 
-public sealed class GetPublicPostsHandler(IPostRepository postRepository)
+public sealed class GetPublicPostsHandler(IPostRepository postRepository, IMediaUrlResolver mediaUrls)
     : IRequestHandler<GetPublicPostsQuery, PagedResult<PostListItemDto>>
 {
     public async Task<PagedResult<PostListItemDto>> Handle(GetPublicPostsQuery query, CancellationToken cancellationToken)
@@ -26,6 +27,6 @@ public sealed class GetPublicPostsHandler(IPostRepository postRepository)
             Page = query.Page,
             PageSize = query.PageSize,
         }, cancellationToken);
-        return new PagedResult<PostListItemDto>(data.Select(p => p.ToListItem(isEn)).ToList(), total, query.Page, query.PageSize);
+        return new PagedResult<PostListItemDto>(data.Select(p => p.ToListItem(mediaUrls, isEn)).ToList(), total, query.Page, query.PageSize);
     }
 }

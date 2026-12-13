@@ -16,6 +16,7 @@ namespace ProjectCore.Application.UseCases.Content.Media.Commands.UploadMedia;
 public sealed class UploadMediaHandler(
     IMediaRepository mediaRepository,
     IFileStorage fileStorage,
+    IMediaUrlResolver mediaUrls,
     IMediaUploadConfig uploadConfig,
     IUnitOfWork unitOfWork,
     ILogger<UploadMediaHandler> logger) : IRequestHandler<UploadMediaCommand, MediaDto>
@@ -47,7 +48,7 @@ public sealed class UploadMediaHandler(
             logger.LogInformation(LogEvents.MediaUploaded,
                 "Media uploaded. MediaId={MediaId} Path={Path} Size={Size} By={UserId}",
                 media.Id, storedPath, command.Length, command.CreatedBy);
-            return media.ToDto();
+            return media.ToDto(mediaUrls);
         }
         catch
         {

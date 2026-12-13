@@ -2,12 +2,16 @@ using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Search.Queries.SearchContent;
 
-public sealed class SearchContentHandler(IPostRepository postRepository, IProjectRepository projectRepository)
+public sealed class SearchContentHandler(
+    IPostRepository postRepository,
+    IProjectRepository projectRepository,
+    IMediaUrlResolver mediaUrls)
     : IRequestHandler<SearchContentQuery, PagedResult<SearchResultItemDto>>
 {
     public async Task<PagedResult<SearchResultItemDto>> Handle(SearchContentQuery query, CancellationToken cancellationToken)
@@ -48,14 +52,14 @@ public sealed class SearchContentHandler(IPostRepository postRepository, IProjec
                 ContentLocale.Pick(p.Title, p.TitleEn, isEn),
                 p.Slug.Value,
                 ContentLocale.PickOptional(p.Excerpt, p.ExcerptEn, isEn),
-                ContentMapper.Url(p.CoverMedia),
+                ContentMapper.Url(p.CoverMedia, mediaUrls),
                 p.PublishedAt))
             .Concat(posts.Select(p => new SearchResultItemDto(
                 "post",
                 ContentLocale.Pick(p.Title, p.TitleEn, isEn),
                 p.Slug.Value,
                 ContentLocale.PickOptional(p.Excerpt, p.ExcerptEn, isEn),
-                ContentMapper.Url(p.CoverMedia),
+                ContentMapper.Url(p.CoverMedia, mediaUrls),
                 p.PublishedAt)))
             .OrderByDescending(x => x.PublishedAt)
             .ThenBy(x => x.Type, StringComparer.Ordinal)

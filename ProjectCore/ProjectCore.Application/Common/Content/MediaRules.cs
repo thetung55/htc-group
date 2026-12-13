@@ -8,16 +8,6 @@ public static class MediaRules
 {
     public const string DefaultPublicUrlPrefix = "/uploads/";
 
-    /// <summary>Public URL prefix prepended to stored paths. Defaults to "/uploads/" for local storage, or R2 PublicBaseUrl when using R2.</summary>
-    public static string PublicUrlPrefix { get; private set; } = DefaultPublicUrlPrefix;
-
-    public static void ConfigurePublicUrlPrefix(string? baseUrl)
-    {
-        PublicUrlPrefix = string.IsNullOrWhiteSpace(baseUrl)
-            ? DefaultPublicUrlPrefix
-            : baseUrl.Trim().TrimEnd('/') + "/";
-    }
-
     private static readonly Dictionary<string, string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         [".webp"] = "image/webp",
@@ -42,8 +32,6 @@ public static class MediaRules
     /// <summary>MIME type for an allowed extension, or null if the extension is not allowed.</summary>
     public static string? GetMimeType(string fileName)
         => AllowedExtensions.TryGetValue(Path.GetExtension(fileName), out var mime) ? mime : null;
-
-    public static string ToPublicUrl(string storagePath) => PublicUrlPrefix + storagePath.TrimStart('/');
 
     public static DownloadFileType ToDownloadFileType(string? extensionOrName)
     {
