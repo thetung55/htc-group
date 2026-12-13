@@ -1,10 +1,12 @@
+using ProjectCore.Domain.Abstractions;
+
 namespace ProjectCore.Domain.Entities.Auth;
 
 /// <summary>
 /// A refresh token issued at login. Only the SHA-256 hash of the token is stored, never the token itself.
 /// Rotated on every refresh: the used token is revoked and points to its replacement.
 /// </summary>
-public class RefreshToken
+public class RefreshToken : IAggregateRoot
 {
     public Guid Id { get; private set; }
     public Guid UserId { get; private set; }

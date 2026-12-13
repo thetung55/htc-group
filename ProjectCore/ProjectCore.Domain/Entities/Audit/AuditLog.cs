@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Enums;
 
 namespace ProjectCore.Domain.Entities.Audit;
@@ -5,7 +6,7 @@ namespace ProjectCore.Domain.Entities.Audit;
 /// <summary>
 /// Immutable append-only audit log entry recording authenticated user operations and auth events.
 /// </summary>
-public sealed class AuditLog
+public sealed class AuditLog : IAggregateRoot
 {
     public const int MaxUserNameLength = 256;
     public const int MaxEntityNameLength = 128;

@@ -1,8 +1,8 @@
-﻿using ProjectCore.Domain.Entities;
+﻿using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.ValueObjects.Permission;
 
 namespace ProjectCore.Domain.Entities;
-    public class Permission : DomainEntity<Guid>
+    public class Permission : DomainEntity<Guid>, IAggregateRoot
     {
         public PermissionCode Code { get; private set; }   // Ví dụ: USER_CREATE
         public string Module { get; private set; } // User

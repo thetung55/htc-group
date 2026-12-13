@@ -11,6 +11,10 @@ namespace ProjectCore.Infrastructure.Persistence;
 internal static class ContentMapping
 {
     public static readonly ValueConverter<Slug, string> SlugConverter = new(s => s.Value, v => new Slug(v));
+    public static readonly ValueConverter<HexColor, string> HexColorConverter = new(c => c.Value, v => new HexColor(v));
+    public static readonly ValueConverter<WebsiteUrl?, string?> WebsiteUrlConverter = new(
+        u => u == null ? null : u.Value,
+        v => WebsiteUrl.FromNullable(v));
 
     public static void MapSlug<T>(this EntityTypeBuilder<T> builder, System.Linq.Expressions.Expression<Func<T, Slug>> slug)
         where T : class
@@ -225,6 +229,7 @@ public sealed class ProjectAreaRangeConfiguration : BaseEntityConfiguration<Proj
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.MinSqm).HasPrecision(12, 2).IsRequired();
         builder.Property(x => x.MaxSqm).HasPrecision(12, 2).IsRequired();
+        builder.Ignore(x => x.Range);
         builder.Property(x => x.SortOrder).IsRequired();
         builder.Property(x => x.IsActive).IsRequired();
         builder.HasIndex(x => new { x.ProjectTypeId, x.IsActive, x.SortOrder });
@@ -348,7 +353,7 @@ public sealed class PartnerConfiguration : BaseEntityConfiguration<Partner, Guid
         builder.ToTable("Partners");
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Name).HasMaxLength(Partner.NameMaxLength).IsRequired();
-        builder.Property(x => x.WebsiteUrl).HasMaxLength(1000);
+        builder.Property(x => x.WebsiteUrl).HasConversion(ContentMapping.WebsiteUrlConverter).HasMaxLength(WebsiteUrl.MaxLength);
         builder.HasIndex(x => new { x.IsActive, x.SortOrder });
         builder.HasOne(x => x.LogoMedia).WithMany().HasForeignKey(x => x.LogoMediaId).OnDelete(DeleteBehavior.NoAction);
     }
@@ -379,12 +384,12 @@ public sealed class SiteAppearanceConfiguration : BaseEntityConfiguration<SiteAp
         builder.ToTable("SiteAppearances");
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.FontFamily).HasMaxLength(80).IsRequired();
-        builder.Property(x => x.LightPrimaryColor).HasMaxLength(16).IsRequired();
-        builder.Property(x => x.LightBackgroundColor).HasMaxLength(16).IsRequired();
-        builder.Property(x => x.LightTextColor).HasMaxLength(16).IsRequired();
-        builder.Property(x => x.DarkPrimaryColor).HasMaxLength(16).IsRequired();
-        builder.Property(x => x.DarkBackgroundColor).HasMaxLength(16).IsRequired();
-        builder.Property(x => x.DarkTextColor).HasMaxLength(16).IsRequired();
+        builder.Property(x => x.LightPrimaryColor).HasConversion(ContentMapping.HexColorConverter).HasMaxLength(HexColor.MaxLength).IsRequired();
+        builder.Property(x => x.LightBackgroundColor).HasConversion(ContentMapping.HexColorConverter).HasMaxLength(HexColor.MaxLength).IsRequired();
+        builder.Property(x => x.LightTextColor).HasConversion(ContentMapping.HexColorConverter).HasMaxLength(HexColor.MaxLength).IsRequired();
+        builder.Property(x => x.DarkPrimaryColor).HasConversion(ContentMapping.HexColorConverter).HasMaxLength(HexColor.MaxLength).IsRequired();
+        builder.Property(x => x.DarkBackgroundColor).HasConversion(ContentMapping.HexColorConverter).HasMaxLength(HexColor.MaxLength).IsRequired();
+        builder.Property(x => x.DarkTextColor).HasConversion(ContentMapping.HexColorConverter).HasMaxLength(HexColor.MaxLength).IsRequired();
         builder.HasOne(x => x.LightLogoMedia).WithMany().HasForeignKey(x => x.LightLogoMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(x => x.DarkLogoMedia).WithMany().HasForeignKey(x => x.DarkLogoMediaId).OnDelete(DeleteBehavior.NoAction);
     }

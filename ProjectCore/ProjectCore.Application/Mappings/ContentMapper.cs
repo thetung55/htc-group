@@ -196,7 +196,7 @@ public static class ContentMapper
         => new(v.Id, ContentLocale.Pick(v.Title, v.TitleEn, isEn), v.VideoMediaId, Url(v.VideoMedia, mediaUrls), v.ThumbnailMediaId, Url(v.ThumbnailMedia, mediaUrls), v.SortOrder, v.IsActive, v.TitleEn);
 
     public static PartnerDto ToDto(this Partner p, IMediaUrlResolver mediaUrls)
-        => new(p.Id, p.Name, p.LogoMediaId, Url(p.LogoMedia, mediaUrls), p.WebsiteUrl, p.SortOrder, p.IsActive);
+        => new(p.Id, p.Name, p.LogoMediaId, Url(p.LogoMedia, mediaUrls), p.WebsiteUrl?.Value, p.SortOrder, p.IsActive);
 
     public static TestimonialDto ToDto(this Testimonial t, IMediaUrlResolver mediaUrls, bool isEn = false)
         => new(
@@ -217,12 +217,12 @@ public static class ContentMapper
         a?.DarkLogoMediaId,
         Url(a?.DarkLogoMedia, mediaUrls),
         a?.FontFamily ?? SiteAppearance.DefaultFontFamily,
-        a?.LightPrimaryColor ?? SiteAppearance.DefaultLightPrimaryColor,
-        a?.LightBackgroundColor ?? SiteAppearance.DefaultLightBackgroundColor,
-        a?.LightTextColor ?? SiteAppearance.DefaultLightTextColor,
-        a?.DarkPrimaryColor ?? SiteAppearance.DefaultDarkPrimaryColor,
-        a?.DarkBackgroundColor ?? SiteAppearance.DefaultDarkBackgroundColor,
-        a?.DarkTextColor ?? SiteAppearance.DefaultDarkTextColor,
+        a?.LightPrimaryColor.Value ?? SiteAppearance.DefaultLightPrimaryColor,
+        a?.LightBackgroundColor.Value ?? SiteAppearance.DefaultLightBackgroundColor,
+        a?.LightTextColor.Value ?? SiteAppearance.DefaultLightTextColor,
+        a?.DarkPrimaryColor.Value ?? SiteAppearance.DefaultDarkPrimaryColor,
+        a?.DarkBackgroundColor.Value ?? SiteAppearance.DefaultDarkBackgroundColor,
+        a?.DarkTextColor.Value ?? SiteAppearance.DefaultDarkTextColor,
         SiteAppearance.SupportedFonts);
 
     public static ContactMessageDto ToDto(this ContactMessage m) => new(

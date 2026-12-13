@@ -170,14 +170,15 @@ public sealed class ArchitectureTests
             if (!handler.IsSealed)
                 violations.Add($"{handler.Name} must be sealed");
 
-            var implementsCqrsHandler = handler.GetInterfaces().Any(i =>
+            var implementsCqrsOrEventHandler = handler.GetInterfaces().Any(i =>
                 i.IsGenericType
                 && (i.GetGenericTypeDefinition() == typeof(ICommandHandler<>)
                     || i.GetGenericTypeDefinition() == typeof(ICommandHandler<,>)
-                    || i.GetGenericTypeDefinition() == typeof(IQueryHandler<,>)));
+                    || i.GetGenericTypeDefinition() == typeof(IQueryHandler<,>)
+                    || i.GetGenericTypeDefinition() == typeof(IDomainEventHandler<>)));
 
-            if (!implementsCqrsHandler)
-                violations.Add($"{handler.Name} must implement ICommandHandler or IQueryHandler");
+            if (!implementsCqrsOrEventHandler)
+                violations.Add($"{handler.Name} must implement ICommandHandler, IQueryHandler, or IDomainEventHandler");
         }
 
         Assert.Empty(violations);
@@ -234,4 +235,62 @@ public sealed class ArchitectureTests
 
         Assert.Empty(violations);
     }
+
+    [Fact]
+    public void Domain_repositories_only_manage_Aggregate_Roots()
+    {
+        var repositoryInterfaces = DomainAssembly
+            .GetTypes()
+            .Where(t => t.IsInterface && t.Name.EndsWith("Repository", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.NotEmpty(repositoryInterfaces);
+
+        var violations = new List<string>();
+        foreach (var repo in repositoryInterfaces)
+        {
+            foreach (var method in repo.GetMethods())
+            {
+                var entityTypes = method.GetParameters()
+                    .Select(p => p.ParameterType)
+                    .Where(IsDomainEntityType);
+
+                foreach (var entityType in entityTypes)
+                {
+                    if (!typeof(IAggregateRoot).IsAssignableFrom(entityType))
+                        violations.Add($"{repo.Name}.{method.Name} manages non-aggregate-root entity {entityType.Name}");
+                }
+            }
+        }
+
+        Assert.Empty(violations);
+    }
+
+    [Fact]
+    public void Domain_events_are_sealed_and_implement_IDomainEvent()
+    {
+        var events = DomainAssembly
+            .GetTypes()
+            .Where(t => t.IsClass
+                        && !t.IsAbstract
+                        && t.Namespace?.StartsWith("ProjectCore.Domain.Events", StringComparison.Ordinal) == true)
+            .ToList();
+
+        Assert.NotEmpty(events);
+
+        var violations = new List<string>();
+        foreach (var ev in events)
+        {
+            if (!ev.IsSealed) violations.Add($"{ev.Name} must be sealed");
+            if (!typeof(IDomainEvent).IsAssignableFrom(ev)) violations.Add($"{ev.Name} must implement IDomainEvent");
+        }
+
+        Assert.Empty(violations);
+    }
+
+    private static bool IsDomainEntityType(Type type)
+        => type.IsClass
+           && !type.IsAbstract
+           && type.Assembly == DomainAssembly
+           && type.Namespace?.StartsWith("ProjectCore.Domain.Entities", StringComparison.Ordinal) == true;
 }

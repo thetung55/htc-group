@@ -58,12 +58,15 @@ public static class DependencyInjection
     {
         services.AddScoped<AuditSaveChangesInterceptor>(sp =>
             new AuditSaveChangesInterceptor(sp.GetService<ICurrentUserContext>()));
+        services.AddScoped<DomainEventDispatchInterceptor>();
 
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
             options.UseNpgsql(
                 connectionString,
                 b => b.MigrationsAssembly("ProjectCore.Infrastructure"))
-            .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
+            .AddInterceptors(
+                sp.GetRequiredService<AuditSaveChangesInterceptor>(),
+                sp.GetRequiredService<DomainEventDispatchInterceptor>()));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDatabaseMigrator, EfDatabaseMigrator>();

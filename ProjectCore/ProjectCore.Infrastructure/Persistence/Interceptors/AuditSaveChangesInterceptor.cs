@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Entities.Audit;
 using ProjectCore.Domain.Entities.Auth;
 using ProjectCore.Domain.Enums;
@@ -348,6 +349,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
         return value switch
         {
             null => null,
+            ISingleValueObject vo => NormalizeValue(vo.GetRawValue()),
             string s when s.Length > MaxFieldStringLength =>
                 $"{s[..MaxFieldStringLength]}... [truncated, original length: {s.Length} chars]",
             string s => s,

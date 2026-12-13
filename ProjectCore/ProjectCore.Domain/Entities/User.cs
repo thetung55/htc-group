@@ -1,10 +1,11 @@
-﻿using ProjectCore.Domain.Entities;
+﻿using ProjectCore.Domain.Abstractions;
+using ProjectCore.Domain.Events;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.ValueObjects.User;
 
 namespace ProjectCore.Domain.Entities;
 
-public class User : DomainEntity<Guid>
+public class User : DomainEntity<Guid>, IAggregateRoot
 {
     public UserName UserName { get; private set; }
     public Email Email { get; private set; }
@@ -33,6 +34,13 @@ public class User : DomainEntity<Guid>
         UserName = userName ?? throw new ArgumentNullException(nameof(userName));
         Email = email ?? throw new ArgumentNullException(nameof(email));
         PasswordHash = passwordHash ?? throw new ArgumentNullException(nameof(passwordHash));
+
+        RaiseDomainEvent(new UserCreatedDomainEvent(
+            Guid.NewGuid(),
+            CreatedDate,
+            Id,
+            UserName.Value,
+            Email.Value));
     }
 
     // ===== Behavior =====
@@ -74,6 +82,12 @@ public class User : DomainEntity<Guid>
 
         PasswordHash = newPasswordHash;
         MarkUpdated(updatedBy);
+
+        RaiseDomainEvent(new UserPasswordChangedDomainEvent(
+            Guid.NewGuid(),
+            UpdatedDate!.Value,
+            Id,
+            updatedBy));
     }
 
     /// <summary>
@@ -102,6 +116,13 @@ public class User : DomainEntity<Guid>
         foreach (var roleId in wanted)
             AssignRole(roleId, updatedBy);
         MarkUpdated(updatedBy);
+
+        RaiseDomainEvent(new UserRolesUpdatedDomainEvent(
+            Guid.NewGuid(),
+            UpdatedDate!.Value,
+            Id,
+            wanted,
+            updatedBy));
     }
 
     /// <summary>

@@ -1,9 +1,11 @@
+using ProjectCore.Domain.Abstractions;
+
 namespace ProjectCore.Domain.Entities.Auth;
 
 /// <summary>
 /// One-time token sent by email to reset a forgotten password. Only the SHA-256 hash is stored.
 /// </summary>
-public class PasswordResetToken
+public class PasswordResetToken : IAggregateRoot
 {
     public Guid Id { get; private set; }
     public Guid UserId { get; private set; }

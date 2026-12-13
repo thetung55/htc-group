@@ -1,3 +1,4 @@
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.ValueObjects.Content;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
@@ -5,7 +6,7 @@ using ProjectCore.Domain.Exceptions;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Common fields of the three taxonomies (product, post, download categories).</summary>
-public abstract class CategoryBase : DomainEntity<Guid>
+public abstract class CategoryBase : DomainEntity<Guid>, IAggregateRoot
 {
     public const int NameMaxLength = 200;
 
