@@ -1,3 +1,4 @@
+using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Logging;
@@ -13,7 +14,7 @@ using ProjectCore.Domain.ValueObjects.User;
 
 
 namespace ProjectCore.Application.UseCases.SeedData;
-public sealed class SeedDataHandler
+public sealed class SeedDataHandler : IRequestHandler<SeedDataCommand, Unit>
 {
     private readonly ILogger<SeedDataHandler> _logger;
     private readonly IUserRepository _userRepository;
@@ -48,6 +49,12 @@ public sealed class SeedDataHandler
         _adminSeedConfig = adminSeedConfig;
         _adminRoleSeedConfig = adminRoleSeedConfig;
         _authFlowConfig = authFlowConfig;
+    }
+
+    public async Task<Unit> Handle(SeedDataCommand request, CancellationToken cancellationToken)
+    {
+        await SeedAsync(cancellationToken);
+        return Unit.Value;
     }
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)

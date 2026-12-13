@@ -26,9 +26,6 @@ public static class DependencyInjection
         services.AddScoped<UseCases.Content.Projects.ProjectWriter>();
         services.AddScoped<UseCases.Content.Downloads.DownloadFileWriter>();
 
-        // Startup seed (resolved explicitly in Program.cs)
-        services.AddScoped<UseCases.SeedData.SeedDataHandler>();
-
         return services;
     }
 }

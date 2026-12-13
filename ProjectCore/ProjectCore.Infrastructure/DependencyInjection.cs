@@ -44,6 +44,7 @@ namespace ProjectCore.Infrastructure
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IPermissionRepository, PermissionRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IDatabaseMigrator, EfDatabaseMigrator>();
             services.AddScoped<IAuditLogRepository, AuditLogRepository>();
             services.AddScoped<IAuditLogger>(sp =>
                 new AuditLogger(sp.GetRequiredService<ApplicationDbContext>(), sp.GetService<ICurrentUserContext>()));
@@ -119,8 +120,10 @@ namespace ProjectCore.Infrastructure
                     PublicBaseUrl = Environment.GetEnvironmentVariable("R2_PUBLIC_BASE_URL") ?? configuration["Storage:R2:PublicBaseUrl"],
                 };
                 var s3Storage = new S3FileStorage(r2Options);
-                services.AddSingleton(s3Storage);
                 services.AddSingleton<IFileStorage>(s3Storage);
+                services.AddSingleton(new FileStorageServingOptions(
+                    FileStorageServingMode.ExternalRedirect,
+                    RedirectBaseUrl: s3Storage.PublicBaseUrl));
                 MediaRules.ConfigurePublicUrlPrefix(s3Storage.PublicBaseUrl);
             }
             else
@@ -131,8 +134,10 @@ namespace ProjectCore.Infrastructure
                 if (!Path.IsPathRooted(uploadsPath))
                     uploadsPath = Path.Combine(contentRootPath ?? Directory.GetCurrentDirectory(), uploadsPath);
                 var fileStorage = new LocalFileStorage(uploadsPath);
-                services.AddSingleton(fileStorage);
                 services.AddSingleton<IFileStorage>(fileStorage);
+                services.AddSingleton(new FileStorageServingOptions(
+                    FileStorageServingMode.LocalDirectory,
+                    LocalRootPath: fileStorage.RootPath));
                 MediaRules.ConfigurePublicUrlPrefix(null);
             }
 
