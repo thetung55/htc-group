@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.RoleRepository;
@@ -14,7 +16,7 @@ public sealed class UpdateRoleHandler(
     IRoleRepository roleRepository,
     IAdminRoleSeedConfig adminRoleConfig,
     IUnitOfWork unitOfWork,
-    ILogger<UpdateRoleHandler> logger) : IRequestHandler<UpdateRoleCommand, Unit>
+    ILogger<UpdateRoleHandler> logger) : ICommandHandler<UpdateRoleCommand>
 {
     public async Task<Unit> Handle(UpdateRoleCommand command, CancellationToken cancellationToken)
     {
@@ -30,7 +32,7 @@ public sealed class UpdateRoleHandler(
                 throw new RoleNameAlreadyExistsException(newName.Value);
         }
 
-        // Entity is already tracked — no _roleRepository.Update() to avoid EF cascading Modified state.
+        // Entity is already tracked Ã¢â‚¬â€ no _roleRepository.Update() to avoid EF cascading Modified state.
         role.UpdateDetails(command.Name, command.Description, command.UpdatedBy);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

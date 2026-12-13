@@ -1,7 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
@@ -9,7 +11,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.ProjectTypes.Commands.UpdateProjectType;
 
-public sealed class UpdateProjectTypeCommand : IRequest<Unit>
+public sealed class UpdateProjectTypeCommand : ICommand
 {
     public Guid Id { get; init; }
     public string Name { get; init; } = default!;
@@ -23,7 +25,7 @@ public sealed class UpdateProjectTypeCommand : IRequest<Unit>
 public sealed class UpdateProjectTypeHandler(
     IProjectTypeRepository repository,
     IUnitOfWork unitOfWork,
-    ILogger<UpdateProjectTypeHandler> logger) : IRequestHandler<UpdateProjectTypeCommand, Unit>
+    ILogger<UpdateProjectTypeHandler> logger) : ICommandHandler<UpdateProjectTypeCommand>
 {
     public async Task<Unit> Handle(UpdateProjectTypeCommand command, CancellationToken cancellationToken)
     {

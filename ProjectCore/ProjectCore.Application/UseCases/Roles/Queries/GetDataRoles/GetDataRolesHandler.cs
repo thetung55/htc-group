@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Models;
@@ -12,7 +13,7 @@ namespace ProjectCore.Application.UseCases.Roles.Queries.GetDataRoles;
 public sealed class GetDataRolesHandler(
     IRoleRepository roleRepository,
     IUserRepository userRepository,
-    IAdminRoleSeedConfig adminRoleConfig) : IRequestHandler<GetRolesQuery, PagedResult<RoleDto>>
+    IAdminRoleSeedConfig adminRoleConfig) : IQueryHandler<GetRolesQuery, PagedResult<RoleDto>>
 {
     public async Task<PagedResult<RoleDto>> Handle(GetRolesQuery query, CancellationToken cancellationToken)
     {

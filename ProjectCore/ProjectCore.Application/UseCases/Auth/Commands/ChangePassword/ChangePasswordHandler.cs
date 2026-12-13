@@ -1,8 +1,11 @@
+using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Auth.Emails;
 using ProjectCore.Domain.Enums;
@@ -19,8 +22,9 @@ public sealed class ChangePasswordHandler(
     IUnitOfWork unitOfWork,
     IEmailSender emailSender,
     IAuthFlowConfig config,
+    IDateTimeProvider dateTimeProvider,
     ILogger<ChangePasswordHandler> logger,
-    IAuditLogger? auditLogger = null) : IRequestHandler<ChangePasswordCommand, Unit>
+    IAuditLogger? auditLogger = null) : ICommandHandler<ChangePasswordCommand>
 {
     public async Task<Unit> Handle(ChangePasswordCommand command, CancellationToken cancellationToken)
     {
@@ -32,7 +36,7 @@ public sealed class ChangePasswordHandler(
         if (passwordHasher.Verify(user.PasswordHash, command.NewPassword))
             throw new SamePasswordException();
 
-        var now = DateTime.UtcNow;
+        var now = dateTimeProvider.UtcNow;
         user.ChangePassword(passwordHasher.Hash(command.NewPassword), user.Id);
         var revoked = await refreshTokenRepository.RevokeAllAsync(user.Id, now, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);

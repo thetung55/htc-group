@@ -1,7 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.Content;
 
@@ -10,7 +12,7 @@ namespace ProjectCore.Application.UseCases.Content.Posts.Commands.RegisterPostVi
 public sealed class RegisterPostViewHandler(
     IPostRepository postRepository,
     IRecentActionGuard recentActionGuard,
-    IUnitOfWork unitOfWork) : IRequestHandler<RegisterPostViewCommand, long>
+    IUnitOfWork unitOfWork) : ICommandHandler<RegisterPostViewCommand, long>
 {
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(30);
 

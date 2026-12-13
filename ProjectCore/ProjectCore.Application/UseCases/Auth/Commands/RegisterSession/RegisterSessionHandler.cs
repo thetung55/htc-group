@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.UseCases.Auth.Commands.Register;
 
@@ -5,7 +6,7 @@ namespace ProjectCore.Application.UseCases.Auth.Commands.RegisterSession;
 
 public sealed class RegisterSessionHandler(
     IMediator mediator,
-    AuthSessionIssuer sessionIssuer) : IRequestHandler<RegisterSessionCommand, AuthSessionResult>
+    AuthSessionIssuer sessionIssuer) : ICommandHandler<RegisterSessionCommand, AuthSessionResult>
 {
     public async Task<AuthSessionResult> Handle(RegisterSessionCommand command, CancellationToken cancellationToken)
     {

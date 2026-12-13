@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
@@ -8,7 +9,7 @@ namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetPublicPro
 public sealed class GetPublicProjectFiltersHandler(
     IProjectTypeRepository projectTypeRepository,
     IProjectAreaRangeRepository areaRangeRepository)
-    : IRequestHandler<GetPublicProjectFiltersQuery, IReadOnlyList<PublicProjectTypeFilterDto>>
+    : IQueryHandler<GetPublicProjectFiltersQuery, IReadOnlyList<PublicProjectTypeFilterDto>>
 {
     public async Task<IReadOnlyList<PublicProjectTypeFilterDto>> Handle(GetPublicProjectFiltersQuery query, CancellationToken cancellationToken)
     {

@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.UseCases.Users.Commands.Login;
@@ -7,7 +8,7 @@ namespace ProjectCore.Application.UseCases.Users.Queries.GetAuthUser;
 
 public sealed class GetAuthUserHandler(
     IUserRepository userRepository,
-    IPermissionQueryRepository permissionQueryRepository) : IRequestHandler<GetAuthUserQuery, LoginUserResult?>
+    IPermissionQueryRepository permissionQueryRepository) : IQueryHandler<GetAuthUserQuery, LoginUserResult?>
 {
     public async Task<LoginUserResult?> Handle(GetAuthUserQuery query, CancellationToken cancellationToken)
     {

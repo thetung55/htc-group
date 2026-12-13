@@ -1,8 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 
 namespace ProjectCore.Application.UseCases.Auth.Commands.ChangePasswordSession;
 
-public sealed class ChangePasswordSessionCommand : IRequest<AuthSessionResult>
+public sealed class ChangePasswordSessionCommand : ICommand<AuthSessionResult>
 {
     public Guid UserId { get; init; }
     public string CurrentPassword { get; init; } = default!;

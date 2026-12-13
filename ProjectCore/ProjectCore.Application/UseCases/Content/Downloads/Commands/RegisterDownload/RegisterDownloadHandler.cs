@@ -1,8 +1,11 @@
+using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Exceptions;
@@ -15,14 +18,15 @@ public sealed class RegisterDownloadHandler(
     IRecentActionGuard recentActionGuard,
     IMediaUrlResolver mediaUrls,
     IUnitOfWork unitOfWork,
-    ILogger<RegisterDownloadHandler> logger) : IRequestHandler<RegisterDownloadCommand, DownloadLinkDto>
+    IDateTimeProvider dateTimeProvider,
+    ILogger<RegisterDownloadHandler> logger) : ICommandHandler<RegisterDownloadCommand, DownloadLinkDto>
 {
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(30);
 
     public async Task<DownloadLinkDto> Handle(RegisterDownloadCommand command, CancellationToken cancellationToken)
     {
         var file = await repository.GetByIdAsync(command.Id, cancellationToken);
-        if (file is null || !file.IsPublished || file.PublishedAt > DateTime.UtcNow)
+        if (file is null || !file.IsPublished || file.PublishedAt > dateTimeProvider.UtcNow)
             throw new ContentNotFoundException(ErrorCodes.Download.NotFound);
         var url = file.FileUrl(mediaUrls) ?? throw new ContentNotFoundException(ErrorCodes.Download.FileMissing);
 

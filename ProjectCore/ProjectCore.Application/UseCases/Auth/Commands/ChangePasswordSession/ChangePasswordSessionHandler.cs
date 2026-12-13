@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.UseCases.Auth.Commands.ChangePassword;
 using ProjectCore.Application.UseCases.Users.Queries.GetAuthUser;
@@ -7,7 +8,7 @@ namespace ProjectCore.Application.UseCases.Auth.Commands.ChangePasswordSession;
 
 public sealed class ChangePasswordSessionHandler(
     IMediator mediator,
-    AuthSessionIssuer sessionIssuer) : IRequestHandler<ChangePasswordSessionCommand, AuthSessionResult>
+    AuthSessionIssuer sessionIssuer) : ICommandHandler<ChangePasswordSessionCommand, AuthSessionResult>
 {
     public async Task<AuthSessionResult> Handle(ChangePasswordSessionCommand command, CancellationToken cancellationToken)
     {

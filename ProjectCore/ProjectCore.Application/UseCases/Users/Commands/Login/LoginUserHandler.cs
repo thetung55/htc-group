@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Security;
@@ -9,7 +10,7 @@ using ProjectCore.Domain.Interfaces.UserRepository;
 
 namespace ProjectCore.Application.UseCases.Users.Commands.Login;
 
-public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginUserResult>
+public sealed class LoginUserHandler : ICommandHandler<LoginUserCommand, LoginUserResult>
 {
     private readonly IUserRepository _userRepository;
     private readonly IPermissionQueryRepository _permissionQueryRepository;

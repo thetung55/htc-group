@@ -1,7 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Errors;
@@ -10,7 +12,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.ProjectTypes.Commands.CreateProjectType;
 
-public sealed class CreateProjectTypeCommand : IRequest<Guid>
+public sealed class CreateProjectTypeCommand : ICommand<Guid>
 {
     public string Name { get; init; } = default!;
     public string? NameEn { get; init; }
@@ -23,7 +25,7 @@ public sealed class CreateProjectTypeCommand : IRequest<Guid>
 public sealed class CreateProjectTypeHandler(
     IProjectTypeRepository repository,
     IUnitOfWork unitOfWork,
-    ILogger<CreateProjectTypeHandler> logger) : IRequestHandler<CreateProjectTypeCommand, Guid>
+    ILogger<CreateProjectTypeHandler> logger) : ICommandHandler<CreateProjectTypeCommand, Guid>
 {
     public async Task<Guid> Handle(CreateProjectTypeCommand command, CancellationToken cancellationToken)
     {

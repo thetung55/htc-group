@@ -1,8 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 
 namespace ProjectCore.Application.UseCases.Users.Commands.CreateUser;
 
-public sealed class CreateUserCommand : IRequest<Guid>
+public sealed class CreateUserCommand : ICommand<Guid>
 {
     public string UserName { get; init; } = default!;
     public string Email { get; init; } = default!;

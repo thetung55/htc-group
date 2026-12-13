@@ -25,7 +25,7 @@ public sealed class RefreshTokenHandlersTests
             .Returns(new LoginUserResult { UserId = _userId, UserName = "alice", Email = "alice@example.com", Permissions = ["Posts.GetAll"] });
     }
 
-    private RotateRefreshTokenHandler Rotate() => new(_tokens, _uow, _mediator, NullLogger<RotateRefreshTokenHandler>.Instance);
+    private RotateRefreshTokenHandler Rotate() => new(_tokens, _uow, _mediator, new FakeDateTimeProvider(), NullLogger<RotateRefreshTokenHandler>.Instance);
 
     private RotateRefreshTokenCommand RotateCommand(string token, Guid? userId = null) =>
         new() { RefreshToken = token, ExpectedUserId = userId ?? _userId, Lifetime = Week, ClientIpHash = "ip" };
@@ -35,7 +35,7 @@ public sealed class RefreshTokenHandlersTests
     [Fact]
     public async Task Issue_stores_only_the_hash_with_the_requested_lifetime()
     {
-        var raw = await new IssueRefreshTokenHandler(_tokens, _uow).Handle(
+        var raw = await new IssueRefreshTokenHandler(_tokens, _uow, new FakeDateTimeProvider()).Handle(
             new IssueRefreshTokenCommand { UserId = _userId, Lifetime = TimeSpan.FromDays(3), ClientIpHash = "ip" }, default);
 
         var stored = Assert.Single(_tokens.Items);
@@ -102,7 +102,7 @@ public sealed class RefreshTokenHandlersTests
     {
         var loggedOut = _tokens.Seed(_userId, DateTime.UtcNow.AddDays(1));
         var other = _tokens.Seed(_userId, DateTime.UtcNow.AddDays(1));
-        await new RevokeRefreshTokenHandler(_tokens, _uow).Handle(new RevokeRefreshTokenCommand { RefreshToken = loggedOut, UserId = _userId }, default);
+        await new RevokeRefreshTokenHandler(_tokens, _uow, new FakeDateTimeProvider()).Handle(new RevokeRefreshTokenCommand { RefreshToken = loggedOut, UserId = _userId }, default);
 
         await Assert.ThrowsAsync<InvalidRefreshTokenException>(() => Rotate().Handle(RotateCommand(loggedOut), default));
         Assert.False(_tokens.Items.Single(t => t.TokenHash == SecureToken.Hash(other)).IsRevoked);
@@ -124,7 +124,7 @@ public sealed class RefreshTokenHandlersTests
     {
         var mine = _tokens.Seed(_userId, DateTime.UtcNow.AddDays(1));
         var someoneElse = _tokens.Seed(Guid.NewGuid(), DateTime.UtcNow.AddDays(1));
-        var handler = new RevokeRefreshTokenHandler(_tokens, _uow);
+        var handler = new RevokeRefreshTokenHandler(_tokens, _uow, new FakeDateTimeProvider());
 
         await handler.Handle(new RevokeRefreshTokenCommand { RefreshToken = mine, UserId = _userId }, default);
         await handler.Handle(new RevokeRefreshTokenCommand { RefreshToken = someoneElse, UserId = _userId }, default);

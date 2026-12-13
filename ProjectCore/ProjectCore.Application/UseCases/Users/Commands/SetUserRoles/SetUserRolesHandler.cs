@@ -1,9 +1,11 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.RoleRepository;
@@ -17,7 +19,7 @@ public sealed class SetUserRolesHandler(
     IRoleRepository roleRepository,
     IAdminRoleSeedConfig adminRoleConfig,
     IUnitOfWork unitOfWork,
-    ILogger<SetUserRolesHandler> logger) : IRequestHandler<SetUserRolesCommand, Unit>
+    ILogger<SetUserRolesHandler> logger) : ICommandHandler<SetUserRolesCommand>
 {
     public async Task<Unit> Handle(SetUserRolesCommand command, CancellationToken cancellationToken)
     {
@@ -31,10 +33,10 @@ public sealed class SetUserRolesHandler(
         var adminRole = await roleRepository.GetByNameAsync(new RoleName(adminRoleConfig.Name), cancellationToken);
         if (adminRole is not null && user.UserRoles.Any(r => r.RoleId == adminRole.Id) && !roleIds.Contains(adminRole.Id))
         {
-            // Safety: an administrator cannot remove the ADMIN role from their own account (self lock-out)…
+            // Safety: an administrator cannot remove the ADMIN role from their own account (self lock-out)Ã¢â‚¬Â¦
             if (command.UserId == command.UpdatedBy)
                 throw new InvalidRoleOperationException(ErrorCodes.User.CannotRemoveOwnAdminRole);
-            // …and at least one administrator must remain.
+            // Ã¢â‚¬Â¦and at least one administrator must remain.
             await AdminRoleRules.EnsureAnotherAdminRemainsAsync(user, roleRepository, userRepository, adminRoleConfig, cancellationToken);
         }
 

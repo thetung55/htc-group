@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
@@ -8,7 +9,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Posts.Queries.GetPostById;
 
-public sealed class GetPostByIdHandler(IPostRepository postRepository, IMediaUrlResolver mediaUrls) : IRequestHandler<GetPostByIdQuery, PostDetailDto>
+public sealed class GetPostByIdHandler(IPostRepository postRepository, IMediaUrlResolver mediaUrls) : IQueryHandler<GetPostByIdQuery, PostDetailDto>
 {
     public async Task<PostDetailDto> Handle(GetPostByIdQuery query, CancellationToken cancellationToken)
     {

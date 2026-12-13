@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Users;
@@ -6,7 +7,7 @@ using ProjectCore.Domain.Interfaces.UserRepository;
 
 namespace ProjectCore.Application.UseCases.Users.Queries.GetDataUsers;
 
-public sealed class GetDataUserHandler : IRequestHandler<GetUsersQuery, PagedResult<UserDto>>
+public sealed class GetDataUserHandler : IQueryHandler<GetUsersQuery, PagedResult<UserDto>>
 {
     private readonly IUserRepository _userRepository;
 

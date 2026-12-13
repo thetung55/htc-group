@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -7,7 +8,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.ContactMessages.Queries.GetContactMessages;
 
 public sealed class GetContactMessagesHandler(IContactMessageRepository repository)
-    : IRequestHandler<GetContactMessagesQuery, PagedResult<ContactMessageDto>>
+    : IQueryHandler<GetContactMessagesQuery, PagedResult<ContactMessageDto>>
 {
     public async Task<PagedResult<ContactMessageDto>> Handle(GetContactMessagesQuery query, CancellationToken cancellationToken)
     {

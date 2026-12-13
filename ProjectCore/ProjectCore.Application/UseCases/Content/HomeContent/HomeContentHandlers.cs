@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Entities.Content;
@@ -12,21 +14,21 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.HomeContent;
 
-// ───────────────────────────── Partners ─────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Partners Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
-public sealed class GetPartnersQuery : IRequest<IReadOnlyList<PartnerDto>>
+public sealed class GetPartnersQuery : IQuery<IReadOnlyList<PartnerDto>>
 {
     public bool ActiveOnly { get; init; }
 }
 
 public sealed class GetPartnersHandler(IPartnerRepository repository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetPartnersQuery, IReadOnlyList<PartnerDto>>
+    : IQueryHandler<GetPartnersQuery, IReadOnlyList<PartnerDto>>
 {
     public async Task<IReadOnlyList<PartnerDto>> Handle(GetPartnersQuery query, CancellationToken cancellationToken)
         => (await repository.GetAllAsync(query.ActiveOnly, cancellationToken)).Select(x => x.ToDto(mediaUrls)).ToList();
 }
 
-public sealed class SavePartnerCommand : IRequest<Guid>
+public sealed class SavePartnerCommand : ICommand<Guid>
 {
     public Guid? Id { get; init; }
     public string Name { get; init; } = default!;
@@ -41,7 +43,7 @@ public sealed class SavePartnerHandler(
     IPartnerRepository repository,
     IMediaRepository mediaRepository,
     IUnitOfWork unitOfWork,
-    ILogger<SavePartnerHandler> logger) : IRequestHandler<SavePartnerCommand, Guid>
+    ILogger<SavePartnerHandler> logger) : ICommandHandler<SavePartnerCommand, Guid>
 {
     public async Task<Guid> Handle(SavePartnerCommand command, CancellationToken cancellationToken)
     {
@@ -67,7 +69,7 @@ public sealed class SavePartnerHandler(
     }
 }
 
-public sealed class DeletePartnerCommand : IRequest<Unit>
+public sealed class DeletePartnerCommand : ICommand
 {
     public Guid Id { get; init; }
     public Guid DeletedBy { get; init; }
@@ -76,7 +78,7 @@ public sealed class DeletePartnerCommand : IRequest<Unit>
 public sealed class DeletePartnerHandler(
     IPartnerRepository repository,
     IUnitOfWork unitOfWork,
-    ILogger<DeletePartnerHandler> logger) : IRequestHandler<DeletePartnerCommand, Unit>
+    ILogger<DeletePartnerHandler> logger) : ICommandHandler<DeletePartnerCommand>
 {
     public async Task<Unit> Handle(DeletePartnerCommand command, CancellationToken cancellationToken)
     {
@@ -89,21 +91,21 @@ public sealed class DeletePartnerHandler(
     }
 }
 
-// ───────────────────────────── Testimonials ─────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Testimonials Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
-public sealed class GetTestimonialsQuery : IRequest<IReadOnlyList<TestimonialDto>>
+public sealed class GetTestimonialsQuery : IQuery<IReadOnlyList<TestimonialDto>>
 {
     public bool ActiveOnly { get; init; }
 }
 
 public sealed class GetTestimonialsHandler(ITestimonialRepository repository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetTestimonialsQuery, IReadOnlyList<TestimonialDto>>
+    : IQueryHandler<GetTestimonialsQuery, IReadOnlyList<TestimonialDto>>
 {
     public async Task<IReadOnlyList<TestimonialDto>> Handle(GetTestimonialsQuery query, CancellationToken cancellationToken)
         => (await repository.GetAllAsync(query.ActiveOnly, cancellationToken)).Select(x => x.ToDto(mediaUrls)).ToList();
 }
 
-public sealed class SaveTestimonialCommand : IRequest<Guid>
+public sealed class SaveTestimonialCommand : ICommand<Guid>
 {
     public Guid? Id { get; init; }
     public string AuthorName { get; init; } = default!;
@@ -121,7 +123,7 @@ public sealed class SaveTestimonialHandler(
     ITestimonialRepository repository,
     IMediaRepository mediaRepository,
     IUnitOfWork unitOfWork,
-    ILogger<SaveTestimonialHandler> logger) : IRequestHandler<SaveTestimonialCommand, Guid>
+    ILogger<SaveTestimonialHandler> logger) : ICommandHandler<SaveTestimonialCommand, Guid>
 {
     public async Task<Guid> Handle(SaveTestimonialCommand command, CancellationToken cancellationToken)
     {
@@ -149,7 +151,7 @@ public sealed class SaveTestimonialHandler(
     }
 }
 
-public sealed class DeleteTestimonialCommand : IRequest<Unit>
+public sealed class DeleteTestimonialCommand : ICommand
 {
     public Guid Id { get; init; }
     public Guid DeletedBy { get; init; }
@@ -158,7 +160,7 @@ public sealed class DeleteTestimonialCommand : IRequest<Unit>
 public sealed class DeleteTestimonialHandler(
     ITestimonialRepository repository,
     IUnitOfWork unitOfWork,
-    ILogger<DeleteTestimonialHandler> logger) : IRequestHandler<DeleteTestimonialCommand, Unit>
+    ILogger<DeleteTestimonialHandler> logger) : ICommandHandler<DeleteTestimonialCommand>
 {
     public async Task<Unit> Handle(DeleteTestimonialCommand command, CancellationToken cancellationToken)
     {
@@ -171,9 +173,9 @@ public sealed class DeleteTestimonialHandler(
     }
 }
 
-// ───────────────────────────── Public Home Content ─────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Public Home Content Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
-public sealed class GetHomeContentQuery : IRequest<HomeContentDto>
+public sealed class GetHomeContentQuery : IQuery<HomeContentDto>
 {
     public string? Locale { get; init; }
 }
@@ -181,7 +183,7 @@ public sealed class GetHomeContentQuery : IRequest<HomeContentDto>
 public sealed class GetHomeContentHandler(
     IPartnerRepository partnerRepository,
     ITestimonialRepository testimonialRepository,
-    IMediaUrlResolver mediaUrls) : IRequestHandler<GetHomeContentQuery, HomeContentDto>
+    IMediaUrlResolver mediaUrls) : IQueryHandler<GetHomeContentQuery, HomeContentDto>
 {
     public async Task<HomeContentDto> Handle(GetHomeContentQuery query, CancellationToken cancellationToken)
     {
@@ -194,18 +196,18 @@ public sealed class GetHomeContentHandler(
     }
 }
 
-// ───────────────────────────── Site Appearance ─────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Site Appearance Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
-public sealed class GetSiteAppearanceQuery : IRequest<SiteAppearanceDto> { }
+public sealed class GetSiteAppearanceQuery : IQuery<SiteAppearanceDto> { }
 
 public sealed class GetSiteAppearanceHandler(ISiteAppearanceRepository repository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetSiteAppearanceQuery, SiteAppearanceDto>
+    : IQueryHandler<GetSiteAppearanceQuery, SiteAppearanceDto>
 {
     public async Task<SiteAppearanceDto> Handle(GetSiteAppearanceQuery query, CancellationToken cancellationToken)
         => (await repository.GetAsync(cancellationToken)).ToDto(mediaUrls);
 }
 
-public sealed class UpdateSiteAppearanceCommand : IRequest<Unit>
+public sealed class UpdateSiteAppearanceCommand : ICommand
 {
     public Guid? LightLogoMediaId { get; init; }
     public Guid? DarkLogoMediaId { get; init; }
@@ -223,7 +225,7 @@ public sealed class UpdateSiteAppearanceHandler(
     ISiteAppearanceRepository repository,
     IMediaRepository mediaRepository,
     IUnitOfWork unitOfWork,
-    ILogger<UpdateSiteAppearanceHandler> logger) : IRequestHandler<UpdateSiteAppearanceCommand, Unit>
+    ILogger<UpdateSiteAppearanceHandler> logger) : ICommandHandler<UpdateSiteAppearanceCommand>
 {
     public async Task<Unit> Handle(UpdateSiteAppearanceCommand command, CancellationToken cancellationToken)
     {

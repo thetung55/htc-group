@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 
 namespace ProjectCore.Application.UseCases.Content.Import.Commands.ImportLegacyContent;
@@ -6,7 +7,7 @@ namespace ProjectCore.Application.UseCases.Content.Import.Commands.ImportLegacyC
 /// Imports the WordPress export (reverse-engineering/t-design/data-export) into the database and the uploads folder.
 /// Idempotent: items already imported (same LegacyId / SourceUrl) are skipped, so the command can be re-run.
 /// </summary>
-public sealed class ImportLegacyContentCommand : IRequest<ImportLegacyContentResult>
+public sealed class ImportLegacyContentCommand : ICommand<ImportLegacyContentResult>
 {
     /// <summary>Folder that contains "normalized/" and "media/".</summary>
     public string SourceDirectory { get; init; } = default!;

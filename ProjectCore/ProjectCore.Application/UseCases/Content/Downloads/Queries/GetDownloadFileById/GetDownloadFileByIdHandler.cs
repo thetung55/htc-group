@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
@@ -9,7 +10,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Downloads.Queries.GetDownloadFileById;
 
 public sealed class GetDownloadFileByIdHandler(IDownloadFileRepository repository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetDownloadFileByIdQuery, DownloadFileDto>
+    : IQueryHandler<GetDownloadFileByIdQuery, DownloadFileDto>
 {
     public async Task<DownloadFileDto> Handle(GetDownloadFileByIdQuery query, CancellationToken cancellationToken)
     {

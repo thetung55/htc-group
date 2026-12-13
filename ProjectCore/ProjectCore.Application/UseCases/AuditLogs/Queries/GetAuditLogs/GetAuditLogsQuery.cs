@@ -1,9 +1,9 @@
-using MediatR;
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Application.Dtos.Audit;
 
 namespace ProjectCore.Application.UseCases.AuditLogs.Queries.GetAuditLogs;
 
-public sealed record GetAuditLogsQuery : IRequest<AuditLogListResultDto>
+public sealed record GetAuditLogsQuery : IQuery<AuditLogListResultDto>
 {
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 20;

@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Errors;
 using System.Text.Json;
@@ -6,6 +7,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Entities.Content;
@@ -29,7 +31,7 @@ public sealed partial class ImportLegacyContentHandler(
     IMediaUrlResolver mediaUrls,
     IHtmlSanitizer htmlSanitizer,
     IUnitOfWork unitOfWork,
-    ILogger<ImportLegacyContentHandler> logger) : IRequestHandler<ImportLegacyContentCommand, ImportLegacyContentResult>
+    ILogger<ImportLegacyContentHandler> logger) : ICommandHandler<ImportLegacyContentCommand, ImportLegacyContentResult>
 {
     private const string UploadsMarker = "/wp-content/uploads/";
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
@@ -89,7 +91,7 @@ public sealed partial class ImportLegacyContentHandler(
         return _result;
     }
 
-    // ───────────────────────────── categories ─────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ categories Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
     private async Task<Dictionary<int, Guid>> ImportCategoriesAsync<T>(ICategoryRepository<T> repository, string file, string section,
         Func<LegacyCategory, Slug, T> create, Func<T, LegacyCategory, Task>? afterCreate, CancellationToken ct) where T : CategoryBase
@@ -111,7 +113,7 @@ public sealed partial class ImportLegacyContentHandler(
             var slug = new Slug(c.Slug);
             if (await repository.ExistsBySlugAsync(slug, null, ct))
             {
-                _result.Warnings.Add($"{section}: slug '{c.Slug}' already used by another category — skipped wpId {c.WpId}.");
+                _result.Warnings.Add($"{section}: slug '{c.Slug}' already used by another category Ã¢â‚¬â€ skipped wpId {c.WpId}.");
                 _result.Count(section, false);
                 continue;
             }
@@ -135,7 +137,7 @@ public sealed partial class ImportLegacyContentHandler(
         return map;
     }
 
-    // ───────────────────────────── products ─────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ products Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
     private async Task ImportProductsAsync(Dictionary<int, Guid> categoryMap, CancellationToken ct)
     {
@@ -146,7 +148,7 @@ public sealed partial class ImportLegacyContentHandler(
             var slug = new Slug(p.Slug);
             if (await productRepository.ExistsBySlugAsync(slug, null, ct))
             {
-                _result.Warnings.Add($"{section}: slug '{p.Slug}' already used — skipped wpId {p.WpId}.");
+                _result.Warnings.Add($"{section}: slug '{p.Slug}' already used Ã¢â‚¬â€ skipped wpId {p.WpId}.");
                 _result.Count(section, false);
                 continue;
             }
@@ -173,7 +175,7 @@ public sealed partial class ImportLegacyContentHandler(
         }
     }
 
-    // ───────────────────────────── posts ─────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ posts Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
     private async Task ImportPostsAsync(Dictionary<int, Guid> categoryMap, CancellationToken ct)
     {
@@ -191,7 +193,7 @@ public sealed partial class ImportLegacyContentHandler(
                     || await projectRepository.IsLegacySlugReservedAsync(slug, ct)
                     || await projectRepository.ExistsBySlugAsync(slug, null, ct))
                 {
-                    _result.Warnings.Add($"{projectSection}: slug '{p.Slug}' is reserved or already used — skipped wpId {p.WpId}.");
+                    _result.Warnings.Add($"{projectSection}: slug '{p.Slug}' is reserved or already used Ã¢â‚¬â€ skipped wpId {p.WpId}.");
                     _result.Count(projectSection, false);
                     continue;
                 }
@@ -216,7 +218,7 @@ public sealed partial class ImportLegacyContentHandler(
                 || await projectRepository.IsLegacySlugReservedAsync(slug, ct)
                 || await postRepository.ExistsBySlugAsync(slug, null, ct))
             {
-                _result.Warnings.Add($"{section}: slug '{p.Slug}' is reserved or already used — skipped wpId {p.WpId}.");
+                _result.Warnings.Add($"{section}: slug '{p.Slug}' is reserved or already used Ã¢â‚¬â€ skipped wpId {p.WpId}.");
                 _result.Count(section, false);
                 continue;
             }
@@ -233,7 +235,7 @@ public sealed partial class ImportLegacyContentHandler(
         }
     }
 
-    // ───────────────────────────── downloads ─────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ downloads Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
     private async Task ImportDownloadFilesAsync(Dictionary<int, Guid> categoryMap, CancellationToken ct)
     {
@@ -244,7 +246,7 @@ public sealed partial class ImportLegacyContentHandler(
             var slug = new Slug(d.Slug);
             if (await downloadFileRepository.ExistsBySlugAsync(slug, null, ct))
             {
-                _result.Warnings.Add($"{section}: slug '{d.Slug}' already used — skipped wpId {d.WpId}.");
+                _result.Warnings.Add($"{section}: slug '{d.Slug}' already used Ã¢â‚¬â€ skipped wpId {d.WpId}.");
                 _result.Count(section, false);
                 continue;
             }
@@ -259,7 +261,7 @@ public sealed partial class ImportLegacyContentHandler(
                 if (IsLegacyUpload(d.FileUrl))
                 {
                     var media = await GetMediaAsync(d.FileUrl, null, ct);
-                    if (media is null) _result.Warnings.Add($"{section}: file of '{d.Slug}' is missing in the export ({d.FileUrl}) — imported without a file.");
+                    if (media is null) _result.Warnings.Add($"{section}: file of '{d.Slug}' is missing in the export ({d.FileUrl}) Ã¢â‚¬â€ imported without a file.");
                     file.SetFile(media?.Id, media?.SizeBytes, null, type);
                 }
                 else file.SetFile(null, null, d.FileUrl, type);
@@ -275,7 +277,7 @@ public sealed partial class ImportLegacyContentHandler(
         }
     }
 
-    // ───────────────────────────── banners & videos ─────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ banners & videos Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
     private async Task ImportBannersAsync(CancellationToken ct)
     {
@@ -308,7 +310,7 @@ public sealed partial class ImportLegacyContentHandler(
         await unitOfWork.SaveChangesAsync(ct);
     }
 
-    // ───────────────────────────── media ─────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ media Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
     /// <summary>
     /// Returns the Media for a legacy upload URL, importing the file on first use. Resized variants
@@ -343,7 +345,7 @@ public sealed partial class ImportLegacyContentHandler(
         var localFile = Path.GetFullPath(Path.Combine(_root, entry.LocalPath));
         if (!localFile.StartsWith(_root, StringComparison.OrdinalIgnoreCase) || !File.Exists(localFile)) return null;
 
-        // Keep the WordPress folder layout: /wp-content/uploads/2025/12/a.webp → /uploads/2025/12/a.webp
+        // Keep the WordPress folder layout: /wp-content/uploads/2025/12/a.webp Ã¢â€ â€™ /uploads/2025/12/a.webp
         var relative = sourceUrl[(sourceUrl.IndexOf(UploadsMarker, StringComparison.OrdinalIgnoreCase) + UploadsMarker.Length)..];
         if (entry.FallbackUrl is not null) relative = Path.GetDirectoryName(relative)!.Replace('\\', '/') + "/" + Path.GetFileName(localFile);
         var stored = await fileStorage.CopyFromAsync(localFile, relative, ct);
@@ -374,7 +376,7 @@ public sealed partial class ImportLegacyContentHandler(
         return replacements.Count == 0 ? html : UploadUrlRegex().Replace(html, m => replacements.GetValueOrDefault(m.Value, m.Value));
     }
 
-    // ───────────────────────────── helpers ─────────────────────────────
+    // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ helpers Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
     private T Read<T>(string fileName)
     {
@@ -399,7 +401,7 @@ public sealed partial class ImportLegacyContentHandler(
 
     private static bool IsLegacyUpload(string url) => url.Contains(UploadsMarker, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Canonical form: https://t-design.vn/wp-content/uploads/…, without query/fragment.</summary>
+    /// <summary>Canonical form: https://t-design.vn/wp-content/uploads/Ã¢â‚¬Â¦, without query/fragment.</summary>
     private static string Normalize(string url)
     {
         var u = url.Trim();

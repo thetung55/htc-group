@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Abstractions.Authentication;
@@ -11,7 +12,7 @@ namespace ProjectCore.Application.UseCases.Auth.Commands.RefreshSession;
 public sealed class RefreshSessionHandler(
     IMediator mediator,
     IJwtTokenService jwtTokenService,
-    ILogger<RefreshSessionHandler> logger) : IRequestHandler<RefreshSessionCommand, AuthSessionResult>
+    ILogger<RefreshSessionHandler> logger) : ICommandHandler<RefreshSessionCommand, AuthSessionResult>
 {
     public async Task<AuthSessionResult> Handle(RefreshSessionCommand command, CancellationToken cancellationToken)
     {
@@ -19,12 +20,12 @@ public sealed class RefreshSessionHandler(
         if (tokenUserId is null)
         {
             logger.LogWarning(LogEvents.AuthViolation,
-                "Token refresh rejected — invalid access token. ErrorCode={ErrorCode}",
+                "Token refresh rejected â€” invalid access token. ErrorCode={ErrorCode}",
                 ErrorCodes.Auth.InvalidAccessToken.Code);
             throw new InvalidAccessTokenException();
         }
 
-        // Invalid / expired / revoked / foreign refresh token → InvalidRefreshTokenException → 401 (1104).
+        // Invalid / expired / revoked / foreign refresh token â†’ InvalidRefreshTokenException â†’ 401 (1104).
         var rotated = await mediator.Send(new RotateRefreshTokenCommand
         {
             RefreshToken = command.RefreshToken,

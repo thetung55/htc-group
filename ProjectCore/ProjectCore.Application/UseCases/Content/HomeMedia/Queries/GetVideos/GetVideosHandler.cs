@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
@@ -7,7 +8,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.HomeMedia.Queries.GetVideos;
 
-public sealed class GetVideosHandler(IVideoRepository repository, IMediaUrlResolver mediaUrls) : IRequestHandler<GetVideosQuery, IReadOnlyList<VideoDto>>
+public sealed class GetVideosHandler(IVideoRepository repository, IMediaUrlResolver mediaUrls) : IQueryHandler<GetVideosQuery, IReadOnlyList<VideoDto>>
 {
     public async Task<IReadOnlyList<VideoDto>> Handle(GetVideosQuery query, CancellationToken cancellationToken)
     {

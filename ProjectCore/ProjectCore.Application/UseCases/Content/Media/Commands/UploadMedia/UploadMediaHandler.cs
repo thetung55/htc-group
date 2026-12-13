@@ -1,3 +1,5 @@
+using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -5,6 +7,7 @@ using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.Mappings;
 using ProjectCore.Domain.Exceptions;
@@ -19,7 +22,8 @@ public sealed class UploadMediaHandler(
     IMediaUrlResolver mediaUrls,
     IMediaUploadConfig uploadConfig,
     IUnitOfWork unitOfWork,
-    ILogger<UploadMediaHandler> logger) : IRequestHandler<UploadMediaCommand, MediaDto>
+    IDateTimeProvider dateTimeProvider,
+    ILogger<UploadMediaHandler> logger) : ICommandHandler<UploadMediaCommand, MediaDto>
 {
     public async Task<MediaDto> Handle(UploadMediaCommand command, CancellationToken cancellationToken)
     {
@@ -34,7 +38,7 @@ public sealed class UploadMediaHandler(
         if (!await FileSignature.MatchesAsync(command.Content, mimeType!, cancellationToken))
             Reject(command, ErrorCodes.Media.ContentMismatch);
 
-        var now = DateTime.UtcNow;
+        var now = dateTimeProvider.UtcNow;
         var relativePath = $"{now:yyyy}/{now:MM}/{MediaRules.SanitizeFileName(command.FileName)}";
         var storedPath = await fileStorage.SaveAsync(command.Content, relativePath, cancellationToken);
 

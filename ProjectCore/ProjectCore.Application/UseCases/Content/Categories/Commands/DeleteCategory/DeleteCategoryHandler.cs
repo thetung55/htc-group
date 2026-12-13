@@ -1,8 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Exceptions;
@@ -14,7 +16,7 @@ namespace ProjectCore.Application.UseCases.Content.Categories.Commands.DeleteCat
 public sealed class DeleteCategoryHandler(
     CategoryRepositories repositories,
     IUnitOfWork unitOfWork,
-    ILogger<DeleteCategoryHandler> logger) : IRequestHandler<DeleteCategoryCommand, Unit>
+    ILogger<DeleteCategoryHandler> logger) : ICommandHandler<DeleteCategoryCommand>
 {
     public async Task<Unit> Handle(DeleteCategoryCommand command, CancellationToken cancellationToken)
     {

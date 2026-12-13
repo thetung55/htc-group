@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Common.Content;
@@ -10,7 +11,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Categories.Queries.GetCategoryById;
 
-public sealed class GetCategoryByIdHandler(CategoryRepositories repositories, IMediaUrlResolver mediaUrls) : IRequestHandler<GetCategoryByIdQuery, CategoryDto>
+public sealed class GetCategoryByIdHandler(CategoryRepositories repositories, IMediaUrlResolver mediaUrls) : IQueryHandler<GetCategoryByIdQuery, CategoryDto>
 {
     public Task<CategoryDto> Handle(GetCategoryByIdQuery query, CancellationToken cancellationToken)
         => query.Kind switch

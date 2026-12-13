@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
@@ -12,7 +13,7 @@ public sealed class SearchContentHandler(
     IPostRepository postRepository,
     IProjectRepository projectRepository,
     IMediaUrlResolver mediaUrls)
-    : IRequestHandler<SearchContentQuery, PagedResult<SearchResultItemDto>>
+    : IQueryHandler<SearchContentQuery, PagedResult<SearchResultItemDto>>
 {
     public async Task<PagedResult<SearchResultItemDto>> Handle(SearchContentQuery query, CancellationToken cancellationToken)
     {

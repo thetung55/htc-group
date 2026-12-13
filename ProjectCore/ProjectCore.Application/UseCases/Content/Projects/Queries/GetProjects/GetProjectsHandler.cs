@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -8,7 +9,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetProjects;
 
 public sealed class GetProjectsHandler(IProjectRepository projectRepository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetProjectsQuery, PagedResult<ProjectListItemDto>>
+    : IQueryHandler<GetProjectsQuery, PagedResult<ProjectListItemDto>>
 {
     public async Task<PagedResult<ProjectListItemDto>> Handle(GetProjectsQuery query, CancellationToken cancellationToken)
     {

@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using System.Text.Json;
 using MediatR;
 using ProjectCore.Application.Dtos.Audit;
@@ -8,7 +9,7 @@ using ProjectCore.Domain.Interfaces.AuditRepository;
 namespace ProjectCore.Application.UseCases.AuditLogs.Queries.GetAuditLogs;
 
 public sealed class GetAuditLogsHandler(IAuditLogRepository repository)
-    : IRequestHandler<GetAuditLogsQuery, AuditLogListResultDto>
+    : IQueryHandler<GetAuditLogsQuery, AuditLogListResultDto>
 {
     public async Task<AuditLogListResultDto> Handle(GetAuditLogsQuery request, CancellationToken cancellationToken)
     {

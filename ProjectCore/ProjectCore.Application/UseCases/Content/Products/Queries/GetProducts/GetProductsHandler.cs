@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -8,7 +9,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Products.Queries.GetProducts;
 
 public sealed class GetProductsHandler(IProductRepository productRepository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetProductsQuery, PagedResult<ProductListItemDto>>
+    : IQueryHandler<GetProductsQuery, PagedResult<ProductListItemDto>>
 {
     public async Task<PagedResult<ProductListItemDto>> Handle(GetProductsQuery query, CancellationToken cancellationToken)
     {

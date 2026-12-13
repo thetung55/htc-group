@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -7,7 +8,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Media.Queries.GetMedia;
 
-public sealed class GetMediaHandler(IMediaRepository mediaRepository, IMediaUrlResolver mediaUrls) : IRequestHandler<GetMediaQuery, PagedResult<MediaDto>>
+public sealed class GetMediaHandler(IMediaRepository mediaRepository, IMediaUrlResolver mediaUrls) : IQueryHandler<GetMediaQuery, PagedResult<MediaDto>>
 {
     public async Task<PagedResult<MediaDto>> Handle(GetMediaQuery query, CancellationToken cancellationToken)
     {

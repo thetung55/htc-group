@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Interfaces.Content;
@@ -10,7 +12,7 @@ namespace ProjectCore.Application.UseCases.Content.Projects.Commands.MigrateProj
 public sealed class MigrateProjectsHandler(
     IProjectMigrationStore store,
     IUnitOfWork unitOfWork,
-    ILogger<MigrateProjectsHandler> logger) : IRequestHandler<MigrateProjectsCommand, MigrateProjectsResult>
+    ILogger<MigrateProjectsHandler> logger) : ICommandHandler<MigrateProjectsCommand, MigrateProjectsResult>
 {
     public async Task<MigrateProjectsResult> Handle(MigrateProjectsCommand command, CancellationToken cancellationToken)
     {

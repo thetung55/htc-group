@@ -5,9 +5,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using ProjectCore.Application.Abstractions.Authentication;
+using ProjectCore.Application.Abstractions.Clock;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Interfaces.AuditRepository;
 using ProjectCore.Domain.Interfaces.AuthRepository;
 using ProjectCore.Domain.Interfaces.Content;
@@ -15,6 +17,7 @@ using ProjectCore.Domain.Interfaces.PermissionRepository;
 using ProjectCore.Domain.Interfaces.RoleRepository;
 using ProjectCore.Domain.Interfaces.UserRepository;
 using ProjectCore.Infrastructure.Authentication;
+using ProjectCore.Infrastructure.Clock;
 using ProjectCore.Infrastructure.Configuration;
 using ProjectCore.Infrastructure.HealthChecks;
 using ProjectCore.Infrastructure.Mailing;
@@ -36,6 +39,8 @@ public static class DependencyInjection
         string? contentRootPath = null)
     {
         var connectionString = PostgresConnectionString.Resolve(configuration);
+
+        services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
 
         AddPersistence(services, connectionString);
         AddAuthentication(services, configuration);

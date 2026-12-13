@@ -1,9 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 
 namespace ProjectCore.Application.UseCases.Content.HomeMedia.Commands.SaveBanner;
 
 /// <summary>Create (Id = null) or update a home-page banner. Returns the banner id.</summary>
-public sealed class SaveBannerCommand : IRequest<Guid>
+public sealed class SaveBannerCommand : ICommand<Guid>
 {
     public Guid? Id { get; init; }
     public Guid MediaId { get; init; }

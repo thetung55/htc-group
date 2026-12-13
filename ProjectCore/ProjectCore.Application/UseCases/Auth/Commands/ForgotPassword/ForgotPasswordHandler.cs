@@ -1,8 +1,11 @@
+using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Auth.Emails;
 using ProjectCore.Domain.Entities.Auth;
@@ -20,7 +23,8 @@ public sealed class ForgotPasswordHandler(
     IEmailSender emailSender,
     IRecentActionGuard recentActionGuard,
     IAuthFlowConfig config,
-    ILogger<ForgotPasswordHandler> logger) : IRequestHandler<ForgotPasswordCommand, Unit>
+    IDateTimeProvider dateTimeProvider,
+    ILogger<ForgotPasswordHandler> logger) : ICommandHandler<ForgotPasswordCommand>
 {
     public async Task<Unit> Handle(ForgotPasswordCommand command, CancellationToken cancellationToken)
     {
@@ -44,7 +48,7 @@ public sealed class ForgotPasswordHandler(
             return Unit.Value;
         }
 
-        var now = DateTime.UtcNow;
+        var now = dateTimeProvider.UtcNow;
         // Only the newest link works.
         foreach (var old in await resetTokenRepository.GetUsableByUserAsync(user.Id, now, cancellationToken))
             old.MarkUsed(now);

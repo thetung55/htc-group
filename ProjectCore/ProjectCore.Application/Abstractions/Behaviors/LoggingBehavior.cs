@@ -2,23 +2,17 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Logging;
 
-namespace ProjectCore.Application.Pipeline;
+namespace ProjectCore.Application.Abstractions.Behaviors;
 
 /// <summary>
 /// MediatR pipeline behavior that logs every request/response with EventId and timing.
-/// Sits between the controller and the handler — no changes needed in individual handlers.
+/// Sits between the caller and the handler — no changes needed in individual handlers.
 /// </summary>
-public sealed class LoggingBehavior<TRequest, TResponse>
+public sealed class LoggingBehavior<TRequest, TResponse>(
+    ILogger<LoggingBehavior<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
-    private readonly ILogger<LoggingBehavior<TRequest, TResponse>> _logger;
-
-    public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
-    {
-        _logger = logger;
-    }
-
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
@@ -26,7 +20,7 @@ public sealed class LoggingBehavior<TRequest, TResponse>
     {
         var requestName = typeof(TRequest).Name;
 
-        _logger.LogInformation(LogEvents.RequestStarted,
+        logger.LogInformation(LogEvents.RequestStarted,
             "[START] Request={Request}", requestName);
 
         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -35,7 +29,7 @@ public sealed class LoggingBehavior<TRequest, TResponse>
             var response = await next();
             sw.Stop();
 
-            _logger.LogInformation(LogEvents.RequestCompleted,
+            logger.LogInformation(LogEvents.RequestCompleted,
                 "[END] Request={Request} ElapsedMs={ElapsedMs}",
                 requestName, sw.ElapsedMilliseconds);
 
@@ -44,7 +38,7 @@ public sealed class LoggingBehavior<TRequest, TResponse>
         catch (Exception ex)
         {
             sw.Stop();
-            _logger.LogError(LogEvents.RequestFailed, ex,
+            logger.LogError(LogEvents.RequestFailed, ex,
                 "[FAIL] Request={Request} ElapsedMs={ElapsedMs} Error={ErrorMessage}",
                 requestName, sw.ElapsedMilliseconds, ex.Message);
             throw;

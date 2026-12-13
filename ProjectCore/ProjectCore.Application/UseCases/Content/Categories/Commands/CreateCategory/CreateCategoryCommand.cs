@@ -1,9 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 
 namespace ProjectCore.Application.UseCases.Content.Categories.Commands.CreateCategory;
 
-public sealed class CreateCategoryCommand : IRequest<Guid>
+public sealed class CreateCategoryCommand : ICommand<Guid>
 {
     public CategoryKind Kind { get; init; }
     public string Name { get; init; } = default!;

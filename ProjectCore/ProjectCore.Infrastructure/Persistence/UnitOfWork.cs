@@ -1,5 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Storage;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using System;
 using System.Collections.Generic;
 using System.Linq;

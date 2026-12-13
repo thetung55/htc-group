@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -8,7 +9,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Downloads.Queries.GetDownloadFiles;
 
 public sealed class GetDownloadFilesHandler(IDownloadFileRepository repository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetDownloadFilesQuery, PagedResult<DownloadFileDto>>
+    : IQueryHandler<GetDownloadFilesQuery, PagedResult<DownloadFileDto>>
 {
     public async Task<PagedResult<DownloadFileDto>> Handle(GetDownloadFilesQuery query, CancellationToken cancellationToken)
     {

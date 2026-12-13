@@ -1,9 +1,10 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 
 namespace ProjectCore.Application.UseCases.Content.HomeMedia.Commands.SaveVideo;
 
-/// <summary>Create (Id = null) or update a home-page video ("Thư viện video"). Returns the video id.</summary>
-public sealed class SaveVideoCommand : IRequest<Guid>
+/// <summary>Create (Id = null) or update a home-page video ("ThÆ° viá»‡n video"). Returns the video id.</summary>
+public sealed class SaveVideoCommand : ICommand<Guid>
 {
     public Guid? Id { get; init; }
     public string Title { get; init; } = default!;

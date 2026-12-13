@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Models;
 using ProjectCore.Application.Dtos.Content;
@@ -5,7 +6,7 @@ using ProjectCore.Domain.Enums;
 
 namespace ProjectCore.Application.UseCases.Content.Downloads.Queries.GetDownloadFiles;
 
-public sealed class GetDownloadFilesQuery : IRequest<PagedResult<DownloadFileDto>>
+public sealed class GetDownloadFilesQuery : IQuery<PagedResult<DownloadFileDto>>
 {
     public string? Keyword { get; init; }
     public Guid? CategoryId { get; init; }

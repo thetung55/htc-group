@@ -1,7 +1,9 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Interfaces.Content;
@@ -12,7 +14,7 @@ public sealed class CreateProductHandler(
     IProductRepository productRepository,
     ProductWriter writer,
     IUnitOfWork unitOfWork,
-    ILogger<CreateProductHandler> logger) : IRequestHandler<CreateProductCommand, Guid>
+    ILogger<CreateProductHandler> logger) : ICommandHandler<CreateProductCommand, Guid>
 {
     public async Task<Guid> Handle(CreateProductCommand command, CancellationToken cancellationToken)
     {

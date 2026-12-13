@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Common.Content;
@@ -10,7 +11,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Products.Queries.GetRelatedProducts;
 
 public sealed class GetRelatedProductsHandler(IProductRepository productRepository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetRelatedProductsQuery, IReadOnlyList<ProductListItemDto>>
+    : IQueryHandler<GetRelatedProductsQuery, IReadOnlyList<ProductListItemDto>>
 {
     public async Task<IReadOnlyList<ProductListItemDto>> Handle(GetRelatedProductsQuery query, CancellationToken cancellationToken)
     {

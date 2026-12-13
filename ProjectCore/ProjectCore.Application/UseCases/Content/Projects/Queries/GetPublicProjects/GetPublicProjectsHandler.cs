@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Models;
@@ -16,7 +17,7 @@ public sealed class GetPublicProjectsHandler(
     IProjectTypeRepository projectTypeRepository,
     IProjectAreaRangeRepository areaRangeRepository,
     IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetPublicProjectsQuery, PagedResult<ProjectListItemDto>>
+    : IQueryHandler<GetPublicProjectsQuery, PagedResult<ProjectListItemDto>>
 {
     public async Task<PagedResult<ProjectListItemDto>> Handle(GetPublicProjectsQuery query, CancellationToken cancellationToken)
     {

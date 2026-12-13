@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
@@ -10,7 +11,7 @@ namespace ProjectCore.Application.UseCases.Auth.Commands.Logout;
 public sealed class LogoutHandler(
     IMediator mediator,
     ILogger<LogoutHandler> logger,
-    IAuditLogger? auditLogger = null) : IRequestHandler<LogoutCommand, Unit>
+    IAuditLogger? auditLogger = null) : ICommandHandler<LogoutCommand>
 {
     public async Task<Unit> Handle(LogoutCommand command, CancellationToken cancellationToken)
     {

@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
@@ -8,7 +10,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.ProjectTypes.Commands.DeleteProjectType;
 
-public sealed class DeleteProjectTypeCommand : IRequest<Unit>
+public sealed class DeleteProjectTypeCommand : ICommand
 {
     public Guid Id { get; init; }
     public Guid DeletedBy { get; init; }
@@ -17,7 +19,7 @@ public sealed class DeleteProjectTypeCommand : IRequest<Unit>
 public sealed class DeleteProjectTypeHandler(
     IProjectTypeRepository repository,
     IUnitOfWork unitOfWork,
-    ILogger<DeleteProjectTypeHandler> logger) : IRequestHandler<DeleteProjectTypeCommand, Unit>
+    ILogger<DeleteProjectTypeHandler> logger) : ICommandHandler<DeleteProjectTypeCommand>
 {
     public async Task<Unit> Handle(DeleteProjectTypeCommand command, CancellationToken cancellationToken)
     {

@@ -4,10 +4,13 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using ProjectCore.Application.Abstractions.Authentication;
+using ProjectCore.Application.Abstractions.Clock;
 
 namespace ProjectCore.Infrastructure.Authentication;
 
-public sealed class JwtTokenService(IOptions<JwtSettings> settings) : IJwtTokenService
+public sealed class JwtTokenService(
+    IOptions<JwtSettings> settings,
+    IDateTimeProvider dateTimeProvider) : IJwtTokenService
 {
     private readonly JwtSettings _settings = settings.Value;
 
@@ -36,7 +39,7 @@ public sealed class JwtTokenService(IOptions<JwtSettings> settings) : IJwtTokenS
             issuer: _settings.Issuer,
             audience: _settings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(_settings.AccessTokenExpirationMinutes),
+            expires: dateTimeProvider.UtcNow.AddMinutes(_settings.AccessTokenExpirationMinutes),
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);

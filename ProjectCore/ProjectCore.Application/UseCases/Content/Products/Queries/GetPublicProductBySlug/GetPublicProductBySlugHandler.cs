@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Dtos.Content;
@@ -10,7 +11,7 @@ using ProjectCore.Application.Common.Content;
 namespace ProjectCore.Application.UseCases.Content.Products.Queries.GetPublicProductBySlug;
 
 public sealed class GetPublicProductBySlugHandler(IProductRepository productRepository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetPublicProductBySlugQuery, ProductDetailDto>
+    : IQueryHandler<GetPublicProductBySlugQuery, ProductDetailDto>
 {
     public async Task<ProductDetailDto> Handle(GetPublicProductBySlugQuery query, CancellationToken cancellationToken)
     {

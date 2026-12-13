@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Errors;
@@ -9,7 +11,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Application.UseCases.Content.ProjectAreaRanges.Commands.ManageProjectAreaRanges;
 
-public sealed class CreateProjectAreaRangeCommand : IRequest<Guid>
+public sealed class CreateProjectAreaRangeCommand : ICommand<Guid>
 {
     public Guid ProjectTypeId { get; init; }
     public decimal MinSqm { get; init; }
@@ -23,7 +25,7 @@ public sealed class CreateProjectAreaRangeHandler(
     IProjectAreaRangeRepository repository,
     IProjectTypeRepository projectTypeRepository,
     IUnitOfWork unitOfWork,
-    ILogger<CreateProjectAreaRangeHandler> logger) : IRequestHandler<CreateProjectAreaRangeCommand, Guid>
+    ILogger<CreateProjectAreaRangeHandler> logger) : ICommandHandler<CreateProjectAreaRangeCommand, Guid>
 {
     public async Task<Guid> Handle(CreateProjectAreaRangeCommand command, CancellationToken cancellationToken)
     {
@@ -41,7 +43,7 @@ public sealed class CreateProjectAreaRangeHandler(
     }
 }
 
-public sealed class UpdateProjectAreaRangeCommand : IRequest<Unit>
+public sealed class UpdateProjectAreaRangeCommand : ICommand
 {
     public Guid Id { get; init; }
     public Guid ProjectTypeId { get; init; }
@@ -56,7 +58,7 @@ public sealed class UpdateProjectAreaRangeHandler(
     IProjectAreaRangeRepository repository,
     IProjectTypeRepository projectTypeRepository,
     IUnitOfWork unitOfWork,
-    ILogger<UpdateProjectAreaRangeHandler> logger) : IRequestHandler<UpdateProjectAreaRangeCommand, Unit>
+    ILogger<UpdateProjectAreaRangeHandler> logger) : ICommandHandler<UpdateProjectAreaRangeCommand>
 {
     public async Task<Unit> Handle(UpdateProjectAreaRangeCommand command, CancellationToken cancellationToken)
     {
@@ -74,7 +76,7 @@ public sealed class UpdateProjectAreaRangeHandler(
     }
 }
 
-public sealed class DeleteProjectAreaRangeCommand : IRequest<Unit>
+public sealed class DeleteProjectAreaRangeCommand : ICommand
 {
     public Guid Id { get; init; }
     public Guid DeletedBy { get; init; }
@@ -83,7 +85,7 @@ public sealed class DeleteProjectAreaRangeCommand : IRequest<Unit>
 public sealed class DeleteProjectAreaRangeHandler(
     IProjectAreaRangeRepository repository,
     IUnitOfWork unitOfWork,
-    ILogger<DeleteProjectAreaRangeHandler> logger) : IRequestHandler<DeleteProjectAreaRangeCommand, Unit>
+    ILogger<DeleteProjectAreaRangeHandler> logger) : ICommandHandler<DeleteProjectAreaRangeCommand>
 {
     public async Task<Unit> Handle(DeleteProjectAreaRangeCommand command, CancellationToken cancellationToken)
     {

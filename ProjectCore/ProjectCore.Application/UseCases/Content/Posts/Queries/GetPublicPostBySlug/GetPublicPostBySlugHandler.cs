@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using ProjectCore.Domain.Errors;
 using MediatR;
 using ProjectCore.Application.Common.Content;
@@ -10,7 +11,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Posts.Queries.GetPublicPostBySlug;
 
 public sealed class GetPublicPostBySlugHandler(IPostRepository postRepository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetPublicPostBySlugQuery, PostDetailDto>
+    : IQueryHandler<GetPublicPostBySlugQuery, PostDetailDto>
 {
     public async Task<PostDetailDto> Handle(GetPublicPostBySlugQuery query, CancellationToken cancellationToken)
     {

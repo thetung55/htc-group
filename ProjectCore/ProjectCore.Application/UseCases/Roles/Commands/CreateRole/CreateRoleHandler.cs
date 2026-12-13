@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Exceptions;
@@ -10,7 +12,7 @@ using ProjectCore.Domain.ValueObjects.Role;
 
 namespace ProjectCore.Application.UseCases.Roles.Commands.CreateRole;
 
-public sealed class CreateRoleHandler : IRequestHandler<CreateRoleCommand, Guid>
+public sealed class CreateRoleHandler : ICommandHandler<CreateRoleCommand, Guid>
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;

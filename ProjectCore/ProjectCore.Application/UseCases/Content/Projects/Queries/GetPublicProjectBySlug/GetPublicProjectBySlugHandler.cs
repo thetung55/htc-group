@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
@@ -10,7 +11,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetPublicProjectBySlug;
 
 public sealed class GetPublicProjectBySlugHandler(IProjectRepository projectRepository, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetPublicProjectBySlugQuery, ProjectDetailDto>
+    : IQueryHandler<GetPublicProjectBySlugQuery, ProjectDetailDto>
 {
     public async Task<ProjectDetailDto> Handle(GetPublicProjectBySlugQuery query, CancellationToken cancellationToken)
     {

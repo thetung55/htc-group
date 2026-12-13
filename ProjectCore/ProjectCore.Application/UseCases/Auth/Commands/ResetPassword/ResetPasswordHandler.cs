@@ -1,8 +1,11 @@
+using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Auth.Emails;
 using ProjectCore.Domain.Enums;
@@ -20,12 +23,13 @@ public sealed class ResetPasswordHandler(
     IUnitOfWork unitOfWork,
     IEmailSender emailSender,
     IAuthFlowConfig config,
+    IDateTimeProvider dateTimeProvider,
     ILogger<ResetPasswordHandler> logger,
-    IAuditLogger? auditLogger = null) : IRequestHandler<ResetPasswordCommand, Unit>
+    IAuditLogger? auditLogger = null) : ICommandHandler<ResetPasswordCommand>
 {
     public async Task<Unit> Handle(ResetPasswordCommand command, CancellationToken cancellationToken)
     {
-        var now = DateTime.UtcNow;
+        var now = dateTimeProvider.UtcNow;
         var token = await resetTokenRepository.GetByHashAsync(SecureToken.Hash(command.Token), cancellationToken);
         if (token is null || !token.IsUsable(now))
             throw new InvalidPasswordResetTokenException();

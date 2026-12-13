@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
@@ -8,7 +9,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Projects.Queries.GetProjectLegacySlugRedirect;
 
 public sealed class GetProjectLegacySlugRedirectHandler(IProjectRepository projectRepository)
-    : IRequestHandler<GetProjectLegacySlugRedirectQuery, ProjectLegacySlugRedirectDto>
+    : IQueryHandler<GetProjectLegacySlugRedirectQuery, ProjectLegacySlugRedirectDto>
 {
     public async Task<ProjectLegacySlugRedirectDto> Handle(GetProjectLegacySlugRedirectQuery query, CancellationToken cancellationToken)
     {

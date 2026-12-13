@@ -1,3 +1,4 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
@@ -9,7 +10,7 @@ using ProjectCore.Domain.Interfaces.Content;
 namespace ProjectCore.Application.UseCases.Content.Categories.Queries.GetCategories;
 
 public sealed class GetCategoriesHandler(CategoryRepositories repositories, IMediaUrlResolver mediaUrls)
-    : IRequestHandler<GetCategoriesQuery, IReadOnlyList<CategoryDto>>
+    : IQueryHandler<GetCategoriesQuery, IReadOnlyList<CategoryDto>>
 {
     public Task<IReadOnlyList<CategoryDto>> Handle(GetCategoriesQuery query, CancellationToken cancellationToken)
     {

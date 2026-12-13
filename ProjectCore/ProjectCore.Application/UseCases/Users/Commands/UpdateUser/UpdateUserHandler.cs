@@ -1,6 +1,8 @@
+using ProjectCore.Application.Abstractions.Messaging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.UserRepository;
@@ -8,7 +10,7 @@ using ProjectCore.Domain.ValueObjects.User;
 
 namespace ProjectCore.Application.UseCases.Users.Commands.UpdateUser;
 
-public sealed class UpdateUserHandler : IRequestHandler<UpdateUserCommand, Unit>
+public sealed class UpdateUserHandler : ICommandHandler<UpdateUserCommand>
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -33,7 +35,7 @@ public sealed class UpdateUserHandler : IRequestHandler<UpdateUserCommand, Unit>
         if (!string.IsNullOrEmpty(command.Gender) && Enum.TryParse<Gender>(command.Gender, out var g))
             gender = g;
 
-        // Entity is already tracked by EF — calling _userRepository.Update() here cascades
+        // Entity is already tracked by EF Ã¢â‚¬â€ calling _userRepository.Update() here cascades
         // Modified state to new child entities (UserRoles) causing DbUpdateConcurrencyException.
         // EF change tracker auto-detects mutation on SaveChanges.
         user.UpdateProfile(
