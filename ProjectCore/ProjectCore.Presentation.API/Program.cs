@@ -220,6 +220,8 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ProjectCore.Application.Interfaces.ICurrentUserContext, HttpCurrentUserContext>();
 
 // ========== Forwarded Headers (reverse proxy: Cloud Run / Render / Nginx / Azure) ==========
 builder.Services.Configure<ForwardedHeadersOptions>(options =>

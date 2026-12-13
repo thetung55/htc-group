@@ -6,6 +6,7 @@ using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Interfaces.AuditRepository;
 using ProjectCore.Domain.Interfaces.AuthRepository;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
@@ -15,6 +16,7 @@ using ProjectCore.Infrastructure.Configuration;
 using ProjectCore.Infrastructure.Mailing;
 using ProjectCore.Infrastructure.Repositories.Auth;
 using ProjectCore.Infrastructure.Persistence;
+using ProjectCore.Infrastructure.Persistence.Interceptors;
 using ProjectCore.Infrastructure.Repositories;
 using ProjectCore.Infrastructure.Repositories.Content;
 using ProjectCore.Infrastructure.Security;
@@ -29,16 +31,22 @@ namespace ProjectCore.Infrastructure
             IConfiguration configuration,
             string? contentRootPath = null)
         {
-            services.AddDbContext<ApplicationDbContext>(options =>
+            services.AddScoped<AuditSaveChangesInterceptor>(sp =>
+                new AuditSaveChangesInterceptor(sp.GetService<ICurrentUserContext>()));
+
+            services.AddDbContext<ApplicationDbContext>((sp, options) =>
                 options.UseNpgsql(
                     PostgresConnectionString.Resolve(configuration),
-                    b => b.MigrationsAssembly("ProjectCore.Infrastructure")
-                    ));
+                    b => b.MigrationsAssembly("ProjectCore.Infrastructure"))
+                .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IPermissionRepository, PermissionRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+            services.AddScoped<IAuditLogger>(sp =>
+                new AuditLogger(sp.GetRequiredService<ApplicationDbContext>(), sp.GetService<ICurrentUserContext>()));
             services.AddScoped<IPermissionQueryRepository, PermissionQueryRepository>();
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 

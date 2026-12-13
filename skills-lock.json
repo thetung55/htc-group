@@ -133,6 +133,13 @@
       "source": "obra/superpowers",
       "sourceType": "github"
     },
+    "dotnet-clean-architecture": {
+      "commit": "9075ef3b9b86e576a86d634b9c8e8cebf50cf1a0",
+      "computedHash": "6c4fc75810fb2c2f200fdee8ab0a886785620975b46c2cd6271f987608419708",
+      "skillPath": "skills/01-dotnet-clean-architecture/SKILL.md",
+      "source": "ronnythedev/dotnet-clean-architecture-skills",
+      "sourceType": "github"
+    },
     "executing-plans": {
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
       "computedHash": "58b364f6e3f64602c7cfd0b34ceaad9de95d41fe7e4b46b274843ba19fc01ccc",

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Auth.Commands.ChangePassword;
 using ProjectCore.Application.UseCases.Auth.Commands.ForgotPassword;
@@ -16,6 +17,7 @@ using ProjectCore.Application.UseCases.Users.Commands.Login;
 using ProjectCore.Application.UseCases.Users.Commands.UpdateUser;
 using ProjectCore.Application.UseCases.Users.Queries.GetAuthUser;
 using ProjectCore.Application.UseCases.Users.Queries.GetUserById;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Presentation.API.Authentication;
 using ProjectCore.Presentation.API.Models.Requests;
@@ -38,17 +40,20 @@ public class AuthController : ControllerBase
     private readonly IJwtTokenService _jwtTokenService;
     private readonly JwtSettings _jwtSettings;
     private readonly ILogger<AuthController> _logger;
+    private readonly IAuditLogger _auditLogger;
 
     public AuthController(
         IMediator mediator,
         IJwtTokenService jwtTokenService,
         IOptions<JwtSettings> jwtSettings,
-        ILogger<AuthController> logger)
+        ILogger<AuthController> logger,
+        IAuditLogger auditLogger)
     {
         _mediator = mediator;
         _jwtTokenService = jwtTokenService;
         _jwtSettings = jwtSettings.Value;
         _logger = logger;
+        _auditLogger = auditLogger;
     }
 
     private Guid CurrentUserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -131,6 +136,12 @@ public class AuthController : ControllerBase
             await _mediator.Send(new RevokeRefreshTokenCommand { RefreshToken = request.RefreshToken, UserId = CurrentUserId }, cancellationToken);
 
         _logger.LogInformation(LogEvents.AuthLogout, "User logged out. UserId={UserId}", CurrentUserId);
+        await _auditLogger.LogAuthEventAsync(
+            AuditAction.Logout,
+            CurrentUserId,
+            User.FindFirstValue(ClaimTypes.Name),
+            null,
+            cancellationToken);
         return Ok(ApiResponse.Ok(SuccessMessages.Auth.LoggedOut));
     }
 

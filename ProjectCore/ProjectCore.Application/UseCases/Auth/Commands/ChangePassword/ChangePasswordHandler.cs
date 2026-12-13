@@ -5,6 +5,7 @@ using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Auth.Emails;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.AuthRepository;
 using ProjectCore.Domain.Interfaces.UserRepository;
@@ -18,7 +19,8 @@ public sealed class ChangePasswordHandler(
     IUnitOfWork unitOfWork,
     IEmailSender emailSender,
     IAuthFlowConfig config,
-    ILogger<ChangePasswordHandler> logger) : IRequestHandler<ChangePasswordCommand, Unit>
+    ILogger<ChangePasswordHandler> logger,
+    IAuditLogger? auditLogger = null) : IRequestHandler<ChangePasswordCommand, Unit>
 {
     public async Task<Unit> Handle(ChangePasswordCommand command, CancellationToken cancellationToken)
     {
@@ -37,6 +39,16 @@ public sealed class ChangePasswordHandler(
 
         logger.LogInformation(LogEvents.AuthPasswordChanged,
             "Password changed. UserId={UserId} RevokedSessions={Revoked}", user.Id, revoked);
+
+        if (auditLogger is not null)
+        {
+            await auditLogger.LogAuthEventAsync(
+                AuditAction.ChangePassword,
+                user.Id,
+                user.UserName.ToString(),
+                new { revokedSessions = revoked },
+                cancellationToken);
+        }
 
         await emailSender.SendAsync(
             AuthEmailTemplates.PasswordChanged(user.Email.Value, user.FullName?.Value, config.AppName, now),

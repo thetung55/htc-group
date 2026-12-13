@@ -49,6 +49,7 @@ Mọi lỗi trả về cùng một dạng:
 | 2900–2999 | [Project](#project) | Dự án |
 | 3000–3099 | [HomeContent](#homecontent) | Trang chủ & Giao diện |
 | 3100–3199 | [Translation](#translation) | Dịch thuật |
+| 3200–3299 | [Audit](#audit) | Nhật ký hoạt động |
 
 ## Common
 
@@ -268,3 +269,11 @@ Dịch thuật — dải 3100–3199.
 | 3106 | `ErrorCodes.Translation.ProviderTimeout` | GatewayTimeout | 504 | Yêu cầu dịch đã quá thời gian chờ. Vui lòng thử lại hoặc nhập thủ công. |
 | 3107 | `ErrorCodes.Translation.ProviderFailed` | BadGateway | 502 | Không thể kết nối nhà cung cấp dịch tự động. Vui lòng thử lại hoặc nhập thủ công. |
 | 3108 | `ErrorCodes.Translation.IncompleteResult` | BadGateway | 502 | Kết quả dịch trả về chưa đầy đủ các trường yêu cầu. Vui lòng thử lại. |
+
+## Audit
+
+Nhật ký hoạt động — dải 3200–3299.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 3201 | `ErrorCodes.Audit.NotFound` | NotFound | 404 | Không tìm thấy bản ghi nhật ký hoạt động. |
