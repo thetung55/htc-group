@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { RootShell } from "@/components/layout/root-shell";
 import { BarAmbientBackdrop } from "@/components/site/bar-ambient-backdrop";
+import { CardSpotlightController } from "@/components/site/effects";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { FloatingContact } from "@/components/site/floating-contact";
@@ -62,6 +63,7 @@ export default async function SiteLocaleLayout({ children, params }: LayoutProps
         style={appearanceStyle}
       >
         <BarAmbientBackdrop locale={locale} />
+        <CardSpotlightController />
         <ScrollProgressBar />
         <a
           href="#main"

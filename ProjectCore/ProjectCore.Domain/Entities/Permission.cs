@@ -1,4 +1,4 @@
-﻿using ProjectCore.Domain.Abstractions;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.ValueObjects.Permission;
 
 namespace ProjectCore.Domain.Entities;

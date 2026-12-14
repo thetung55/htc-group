@@ -6,6 +6,7 @@ import { buildProjectListUrl, formatAreaRange, resolveProjectFilterParams } from
 import { buildLanguageAlternates, getDictionary, localizedHref, normalizeLocale } from "@/lib/i18n";
 import { Breadcrumb, ButtonLink, EmptyState, PageHero, ProjectCard } from "@/components/site/ui";
 import { RevealSection } from "@/components/site/motion-stage";
+import { SlidingPillNav } from "@/components/site/effects";
 
 const PAGE_SIZE = 12;
 
@@ -62,7 +63,7 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
   ];
 
   const pillClass = (active: boolean) =>
-    `site-btn inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium ${
+    `site-btn relative z-10 inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium ${
       active
         ? "border-site-accent bg-site-accent text-site-ink font-semibold shadow-[0_0_18px_-4px_rgb(var(--site-accent-rgb)/0.65)]"
         : "border-site-line bg-site-bg/70 text-site-text hover:border-site-accent hover:text-site-accent-text"
@@ -89,7 +90,7 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
           <div className="mb-10 space-y-5 rounded-2xl border border-site-line bg-site-surface/70 p-5 backdrop-blur-sm sm:p-6">
             <div>
               <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-site-muted">{d.projects.typeLabel}</p>
-              <nav aria-label={d.projects.typeFilterAria} className="flex flex-wrap gap-2">
+              <SlidingPillNav ariaLabel={d.projects.typeFilterAria}>
                 <Link
                   href={buildProjectListUrl({}, basePath)}
                   aria-current={!resolved.type ? "page" : undefined}
@@ -107,13 +108,13 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
                     {t.name}
                   </Link>
                 ))}
-              </nav>
+              </SlidingPillNav>
             </div>
 
             {resolved.selectedType && activeRanges.length > 0 && (
               <div className="border-t border-site-line pt-4">
                 <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-site-muted">{d.projects.areaRangeLabel}</p>
-                <nav aria-label={d.projects.areaFilterAria} className="flex flex-wrap gap-2">
+                <SlidingPillNav ariaLabel={d.projects.areaFilterAria}>
                   <Link
                     href={buildProjectListUrl({ type: resolved.selectedType.slug }, basePath)}
                     aria-current={!resolved.range ? "page" : undefined}
@@ -131,7 +132,7 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
                       {formatAreaRange(r.minSqm, r.maxSqm, locale)}
                     </Link>
                   ))}
-                </nav>
+                </SlidingPillNav>
               </div>
             )}
           </div>
@@ -145,7 +146,7 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
           </EmptyState>
         ) : (
           <RevealSection>
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
               {projects.items.map((p) => (
                 <li key={p.id} className="js-reveal-item">
                   <ProjectCard project={p} locale={locale} />

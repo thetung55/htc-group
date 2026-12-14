@@ -32,7 +32,7 @@ export async function PostListing({ categorySlug, page, locale = "vi" }: { categ
           {projects.items.length === 0 ? (
             <EmptyState title={d.projects.emptyLegacy} />
           ) : (
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
               {projects.items.map((p) => <li key={p.id}><ProjectCard project={p} locale={locale} /></li>)}
             </ul>
           )}

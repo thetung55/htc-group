@@ -19,7 +19,7 @@ export async function SearchResults({ query, page, locale = "vi" }: { query: str
       <Breadcrumb items={[{ label: d.search.breadcrumb }]} locale={locale} />
       <div className="site-container py-10">
         <SearchForm defaultValue={q} locale={locale} className="mx-auto mb-8 max-w-xl" />
-        <h1 className="text-2xl font-bold text-site-accent">{d.search.headingPrefix} “{q}”</h1>
+        <h1 className="break-words text-xl font-bold text-site-accent sm:text-2xl">{d.search.headingPrefix} “{q}”</h1>
         {result && <p className="mt-2 text-site-muted">{d.search.totalCount(result.totalCount)}</p>}
 
         {!result || visibleItems.length === 0 ? (
@@ -35,8 +35,8 @@ export async function SearchResults({ query, page, locale = "vi" }: { query: str
                 const isProject = it.type === "project";
                 const href = isProject ? projectHref(it.slug, locale) : postHref(it.slug, locale);
                 return (
-                  <li key={`${it.type}-${it.slug}`} className="flex gap-4 border-b border-site-line pb-6">
-                    <Link href={href} className="block w-28 shrink-0 overflow-hidden rounded bg-site-surface sm:w-40">
+                  <li key={`${it.type}-${it.slug}`} className="flex gap-3.5 border-b border-site-line pb-6 sm:gap-4">
+                    <Link href={href} className="block w-24 shrink-0 overflow-hidden rounded bg-site-surface sm:w-40">
                       <MediaImage src={it.coverUrl} alt={it.title} className="aspect-square h-full w-full object-cover" />
                     </Link>
                     <div className="min-w-0">
@@ -52,7 +52,7 @@ export async function SearchResults({ query, page, locale = "vi" }: { query: str
               })}
             </ul>
             {result.totalPages > 1 && (
-              <nav aria-label={d.pagination.aria} className="mt-10 flex justify-center gap-3">
+              <nav aria-label={d.pagination.aria} className="mt-10 flex flex-wrap justify-center gap-3">
                 {currentPage > 1 && <Link href={pageHref(currentPage - 1)} className="rounded bg-site-accent px-4 py-2 text-sm text-site-ink">{d.pagination.prev}</Link>}
                 <span className="px-2 py-2 text-sm text-site-muted">{d.search.pageOf(currentPage, result.totalPages)}</span>
                 {currentPage < result.totalPages && <Link href={pageHref(currentPage + 1)} className="rounded bg-site-accent px-4 py-2 text-sm text-site-ink">{d.pagination.next}</Link>}

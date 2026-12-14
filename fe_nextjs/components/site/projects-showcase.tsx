@@ -59,7 +59,7 @@ function ProjectGroupRow({
   return (
     <div
       data-testid={rowTestId}
-      className={`${parallaxClass} relative overflow-hidden rounded-2xl border border-site-line bg-site-surface/70 p-5 backdrop-blur-sm sm:p-7`}
+      className={`${parallaxClass} relative overflow-hidden rounded-2xl border border-site-line bg-site-surface/70 p-4 backdrop-blur-sm sm:p-6 lg:p-7`}
     >
       {/* Top luminous hairline accent */}
       <div
@@ -69,7 +69,7 @@ function ProjectGroupRow({
       />
 
       {/* Row header: group badge, title, subtitle, direct filter link */}
-      <div className="mb-6 flex flex-col gap-4 border-b border-site-line/80 pb-5 md:flex-row md:items-end md:justify-between">
+      <div className="mb-5 flex flex-col gap-4 border-b border-site-line/80 pb-4 sm:mb-6 sm:pb-5 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
@@ -103,9 +103,9 @@ function ProjectGroupRow({
         </Link>
       </div>
 
-      {/* Horizontal row track */}
+      {/* Horizontal row track — 2 featured projects per row on desktop */}
       {items.length > 0 ? (
-        <Carousel rows={1} autoplayMs={autoplayMs} label={title} locale={locale}>
+        <Carousel rows={1} desktopColumns={2} autoplayMs={autoplayMs} label={title} locale={locale}>
           {items.map((p) => (
             <ProjectCard key={p.id} project={p} variant="home" locale={locale} />
           ))}
@@ -189,7 +189,7 @@ export function ProjectsShowcase({
   );
 
   return (
-    <section ref={sectionRef} className="site-container relative z-10 py-16 md:py-20">
+    <section ref={sectionRef} className="site-container relative z-10 py-12 md:py-20">
       <SectionTitle eyebrow={d.home.projectsEyebrow}>{d.home.completedProjects}</SectionTitle>
 
       <div className="space-y-8 md:space-y-10">

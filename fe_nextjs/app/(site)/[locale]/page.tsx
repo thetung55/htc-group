@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Quote } from "lucide-react";
 import { siteApi } from "@/lib/site-api";
-import { isSafeHttpUrl } from "@/lib/site-theme";
 import { splitHomeProjects } from "@/lib/project-groups";
 import {
   buildLanguageAlternates,
@@ -14,6 +13,7 @@ import {
 } from "@/lib/i18n";
 import { BannerSlider } from "@/components/site/banner-slider";
 import { Carousel } from "@/components/site/carousel";
+import { OdometerNumber, PartnerLogoMarquee } from "@/components/site/effects";
 import { ParallaxMediaFrame, RevealSection } from "@/components/site/motion-stage";
 import { ProjectsShowcase } from "@/components/site/projects-showcase";
 import { VideoGallery } from "@/components/site/video-gallery";
@@ -84,27 +84,29 @@ export default async function HomePage({ params, searchParams }: Props) {
 
       <div className="site-neon-divider site-container" aria-hidden="true" />
 
-      <RevealSection className="site-container relative z-10 py-16 md:py-24">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <RevealSection className="site-container relative z-10 py-12 md:py-24">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="js-reveal-item lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-site-accent/35 bg-site-accent/10 px-3.5 py-1 text-xs font-semibold tracking-[0.14em] text-site-accent-text uppercase">
+            <span className="site-sheen inline-flex items-center gap-2 rounded-full border border-site-accent/35 bg-site-accent/10 px-3.5 py-1 text-xs font-semibold tracking-[0.14em] text-site-accent-text uppercase">
               {company.brand}
             </span>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-site-accent-text md:text-4xl">
-              {home.aboutTitle}
-            </h2>
-            <div className="mt-6 space-y-4">
+            <div className="overflow-hidden">
+              <h2 className="js-headline-mask mt-4 text-2xl font-bold tracking-tight text-site-accent-text sm:text-3xl md:text-4xl">
+                {home.aboutTitle}
+              </h2>
+            </div>
+            <div className="mt-5 space-y-4 sm:mt-6">
               {home.aboutParagraphs.map((p) => (
-                <p key={p} className="leading-relaxed text-site-muted">
+                <p key={p} className="text-sm leading-relaxed text-site-muted sm:text-base">
                   {p}
                 </p>
               ))}
             </div>
-            <div className="my-8 grid grid-cols-2 gap-6 border-y border-site-line py-6 sm:max-w-md">
+            <div className="my-7 grid grid-cols-2 gap-4 border-y border-site-line py-5 sm:my-8 sm:max-w-md sm:gap-6 sm:py-6">
               {home.aboutStats.map((st) => (
                 <div key={st.label}>
-                  <p className="font-mono text-4xl font-bold leading-none text-site-accent-text tabular-nums md:text-[44px]">
-                    {st.value}
+                  <p className="font-mono text-3xl font-bold leading-none text-site-accent-text tabular-nums sm:text-4xl md:text-[44px]">
+                    <OdometerNumber displayValue={st.value} />
                   </p>
                   <p className="mt-2 text-xs font-medium uppercase tracking-wider text-site-muted">
                     {st.label}
@@ -127,14 +129,14 @@ export default async function HomePage({ params, searchParams }: Props) {
         </div>
       </RevealSection>
 
-      <RevealSection className="site-container relative z-10 py-16 md:py-20">
+      <RevealSection className="site-container relative z-10 py-12 md:py-20">
         <SectionTitle>{d.home.whyChooseUs}</SectionTitle>
         <div className="js-reveal-item">
           <ReasonsFader reasons={home.whyChooseUs} />
         </div>
       </RevealSection>
 
-      <section className="relative z-10 border-y border-site-line bg-site-surface/55 py-16 backdrop-blur-sm md:py-20">
+      <section className="relative z-10 border-y border-site-line bg-site-surface/55 py-12 backdrop-blur-sm md:py-20">
         <RevealSection className="site-container">
           <StatsCounter stats={home.stats} locale={locale} />
         </RevealSection>
@@ -143,39 +145,7 @@ export default async function HomePage({ params, searchParams }: Props) {
       {partners.length > 0 && (
         <RevealSection className="site-container relative z-10 py-16 md:py-20">
           <SectionTitle>{d.home.partners}</SectionTitle>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {partners.map((partner) => {
-              const inner = (
-                <div className="site-card flex h-full flex-col items-center justify-center gap-3 rounded-xl p-5 text-center backdrop-blur-sm">
-                  <div className="flex h-16 w-full items-center justify-center">
-                    <MediaImage
-                      src={partner.logoUrl}
-                      alt={partner.name}
-                      className="max-h-14 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                  <span className="text-xs font-medium text-site-text">{partner.name}</span>
-                </div>
-              );
-              return (
-                <li key={partner.id} className="js-reveal-item group">
-                  {isSafeHttpUrl(partner.websiteUrl) ? (
-                    <a
-                      href={partner.websiteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={partner.name}
-                      className="block h-full"
-                    >
-                      {inner}
-                    </a>
-                  ) : (
-                    inner
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <PartnerLogoMarquee partners={partners} />
         </RevealSection>
       )}
 

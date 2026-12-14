@@ -75,10 +75,10 @@ export function Footer({
             {contactRows.map(({ icon: Icon, label, value, href }) => (
               <li key={label} className="flex gap-3">
                 <Icon size={16} className="mt-0.5 shrink-0 text-site-accent" aria-hidden />
-                <span>
+                <span className="min-w-0 break-words">
                   <span className="block font-medium text-site-text">{label}</span>
                   {href ? (
-                    <a href={href} className="transition-colors hover:text-site-accent-text">
+                    <a href={href} className="site-footer-link hover:text-site-accent-text">
                       {value}
                     </a>
                   ) : (
@@ -93,7 +93,7 @@ export function Footer({
           <ul className="space-y-2.5">
             {policyLinks.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-site-muted transition-colors hover:text-site-accent-text">
+                <Link href={l.href} className="site-footer-link text-site-muted hover:text-site-accent-text">
                   {l.label}
                 </Link>
               </li>
@@ -107,7 +107,7 @@ export function Footer({
                 <li key={t.id}>
                   <Link
                     href={`${projectsBase}?type=${encodeURIComponent(t.slug)}`}
-                    className="text-site-muted transition-colors hover:text-site-accent-text"
+                    className="site-footer-link text-site-muted hover:text-site-accent-text"
                   >
                     {t.name}
                   </Link>
@@ -115,7 +115,7 @@ export function Footer({
               ))
             ) : (
               <li>
-                <Link href={projectsBase} className="text-site-muted transition-colors hover:text-site-accent-text">
+                <Link href={projectsBase} className="site-footer-link text-site-muted hover:text-site-accent-text">
                   {d.footer.allProjects}
                 </Link>
               </li>
@@ -134,7 +134,7 @@ export function Footer({
       </div>
 
       <div className="border-t border-site-line/80">
-        <div className="site-container flex flex-col items-center gap-5 py-8 text-center">
+        <div className="site-container flex flex-col items-center gap-5 pb-24 pt-8 text-center md:py-8">
           <Logo size="lg" lightLogoUrl={lightLogoUrl} darkLogoUrl={darkLogoUrl} locale={locale} />
           <div className="flex gap-3">
             <a
@@ -165,7 +165,7 @@ export function Footer({
                       |
                     </span>
                   )}
-                  <Link href={l.href} className="px-1.5 transition-colors hover:text-site-accent-text">
+                  <Link href={l.href} className="site-footer-link px-1.5 hover:text-site-accent-text">
                     {l.label}
                   </Link>
                 </li>

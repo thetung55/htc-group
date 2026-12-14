@@ -37,7 +37,7 @@ function MarqueeStrip({
     >
       <div className="flex items-center">
         <div
-          className="site-marquee flex-1 py-3 md:py-3.5"
+          className="site-marquee flex-1 py-2.5 md:py-3.5"
           data-paused={tickerPaused ? "true" : "false"}
         >
           <div className="site-marquee-track items-center">
@@ -50,7 +50,7 @@ function MarqueeStrip({
                 {items.map((text, itemIdx) => (
                   <span
                     key={`${dupIndex}-${itemIdx}`}
-                    className="inline-flex items-center gap-4 px-5 text-xs font-semibold tracking-[0.18em] text-site-text uppercase md:text-[13px]"
+                    className="inline-flex items-center gap-3 px-3.5 text-[11px] font-semibold tracking-[0.14em] text-site-text uppercase md:gap-4 md:px-5 md:text-[13px] md:tracking-[0.18em]"
                   >
                     <span
                       className="inline-block h-1.5 w-1.5 rotate-45 bg-site-accent shadow-[0_0_10px_var(--site-accent)]"
@@ -201,7 +201,12 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
   const activeSlide = slides[safeIndex];
   const go = (i: number) => setIndex((i + count) % count);
   const arrow =
-    "site-btn absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md hover:border-site-accent hover:bg-site-accent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent md:h-12 md:w-12";
+    "site-btn site-glass-btn absolute top-[38%] z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md hover:border-site-accent hover:bg-site-accent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent sm:top-1/2 sm:h-11 sm:w-11 md:h-12 md:w-12";
+  const onGlassMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${(((e.clientX - r.left) / (r.width || 1)) * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--my", `${(((e.clientY - r.top) / (r.height || 1)) * 100).toFixed(1)}%`);
+  };
 
   return (
     <section
@@ -239,7 +244,7 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
                     alt={b.title ?? `Banner ${i + 1}`}
                     loading={i === 0 ? "eager" : "lazy"}
                     fetchPriority={i === 0 ? "high" : undefined}
-                    className="block aspect-[16/10] max-h-[78vh] w-full shrink-0 object-cover sm:aspect-[16/9] lg:aspect-[21/9]"
+                    className="block aspect-[4/3] min-h-[290px] max-h-[78vh] w-full shrink-0 object-cover sm:aspect-[16/9] sm:min-h-[360px] lg:aspect-[21/9]"
                   />
                 );
                 const trimmedLink = b.linkUrl?.trim() ?? "";
@@ -273,20 +278,22 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
         <BannerStageLights />
 
         {/* Editorial badge + active slide title aligned on equal container edges */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pb-12 md:pb-14">
-          <div className="site-container flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pb-10 sm:pb-12 md:pb-14">
+          <div className="site-container flex flex-col gap-2.5 md:flex-row md:items-end md:justify-between md:gap-3">
             <div className="js-hero-badge max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-site-accent/50 bg-black/60 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-white uppercase backdrop-blur-md">
-                <span className="h-1.5 w-1.5 rounded-full bg-site-accent shadow-[0_0_8px_var(--site-accent)]" aria-hidden />
-                {d.home.heroBadge}
+              <span className="site-sheen inline-flex max-w-full items-center gap-2 rounded-xl border border-site-accent/50 bg-black/65 px-3 py-1.5 text-[10px] font-semibold leading-snug tracking-[0.12em] text-white uppercase backdrop-blur-md sm:rounded-full sm:px-3.5 sm:py-1 sm:text-[11px] sm:tracking-[0.16em]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-site-accent shadow-[0_0_8px_var(--site-accent)]" aria-hidden />
+                <span>{d.home.heroBadge}</span>
               </span>
               {activeSlide?.title && (
-                <p
-                  key={activeSlide.id}
-                  className="site-fade mt-2.5 text-xl font-bold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:text-2xl md:text-3xl"
-                >
-                  {activeSlide.title}
-                </p>
+                <div className="overflow-hidden">
+                  <p
+                    key={activeSlide.id}
+                    className="site-fade mt-2 line-clamp-2 text-base font-bold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:mt-2.5 sm:text-2xl md:text-3xl"
+                  >
+                    {activeSlide.title}
+                  </p>
+                </div>
               )}
             </div>
 
@@ -306,19 +313,21 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
               type="button"
               aria-label={d.carousel.bannerPrev}
               onClick={() => go(safeIndex - 1)}
-              className={`${arrow} left-3 md:left-6`}
+              onPointerMove={onGlassMove}
+              className={`${arrow} left-2.5 sm:left-4 md:left-6`}
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={18} className="sm:h-5 sm:w-5" />
             </button>
             <button
               type="button"
               aria-label={d.carousel.bannerNext}
               onClick={() => go(safeIndex + 1)}
-              className={`${arrow} right-3 md:right-6`}
+              onPointerMove={onGlassMove}
+              className={`${arrow} right-2.5 sm:right-4 md:right-6`}
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={18} className="sm:h-5 sm:w-5" />
             </button>
-            <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 sm:bottom-4">
               {slides.map((b, i) => (
                 <button
                   key={b.id}

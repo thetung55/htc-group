@@ -90,13 +90,13 @@ export default async function ProjectDetailPage({ params }: Props) {
         {(project.previous || project.next) && (
           <nav aria-label={d.projects.adjacentAria} className="mt-12 grid gap-4 border-t border-site-line pt-6 sm:grid-cols-2">
             {project.previous ? (
-              <Link href={projectHref(project.previous.slug, locale)} className="site-card rounded-xl p-4 hover:text-site-accent-text">
+              <Link href={projectHref(project.previous.slug, locale)} className="site-card min-w-0 break-words rounded-xl p-4 hover:text-site-accent-text">
                 <span className="block text-xs uppercase text-site-muted">{d.projects.prevProject}</span>
                 <span className="mt-1 block font-semibold text-site-text">{project.previous.title}</span>
               </Link>
-            ) : <span />}
+            ) : <span className="hidden sm:block" />}
             {project.next && (
-              <Link href={projectHref(project.next.slug, locale)} className="site-card rounded-xl p-4 text-right hover:text-site-accent-text">
+              <Link href={projectHref(project.next.slug, locale)} className="site-card min-w-0 break-words rounded-xl p-4 hover:text-site-accent-text sm:text-right">
                 <span className="block text-xs uppercase text-site-muted">{d.projects.nextProject}</span>
                 <span className="mt-1 block font-semibold text-site-text">{project.next.title}</span>
               </Link>

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Mail, Phone } from "lucide-react";
 import { FacebookIcon, ZaloIcon } from "./icons";
+import { BackToTopRing } from "./effects";
 import { company } from "@/lib/site-config";
 import type { Locale } from "@/lib/i18n";
 
@@ -28,7 +29,8 @@ export function FloatingContact({ locale = "vi" }: { locale?: Locale }) {
   ];
 
   return (
-    <div className="fixed bottom-4 right-3 z-30 flex flex-col gap-3.5 md:bottom-[30px] md:right-[30px] md:gap-4">
+    <div className="fixed bottom-3 right-2.5 z-30 flex flex-col items-center gap-2.5 sm:bottom-5 sm:right-4 sm:gap-3 md:bottom-[30px] md:right-[30px] md:gap-4">
+      <BackToTopRing locale={locale} />
       {buttons.map((b, i) => (
         <a
           key={b.label}
@@ -36,7 +38,7 @@ export function FloatingContact({ locale = "vi" }: { locale?: Locale }) {
           aria-label={b.label}
           title={b.label}
           {...(b.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="floating-contact-btn flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform md:h-14 md:w-14"
+          className="floating-contact-btn flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform sm:h-11 sm:w-11 md:h-14 md:w-14"
           style={
             {
               backgroundColor: b.color,
@@ -45,7 +47,9 @@ export function FloatingContact({ locale = "vi" }: { locale?: Locale }) {
             } as CSSProperties
           }
         >
-          <span className={b.ring ? "floating-contact-ring" : "floating-contact-pop"}>{b.icon}</span>
+          <span className={`${b.ring ? "floating-contact-ring" : "floating-contact-pop"} scale-[0.78] sm:scale-90 md:scale-100`}>
+            {b.icon}
+          </span>
         </a>
       ))}
     </div>
