@@ -153,29 +153,37 @@ describe("Step 4 — Homepage content (Partners & Testimonials) and Light/Dark a
     expect(darkLogos.length).toBeGreaterThan(0);
   });
 
-  it("ignores invalid theme cookie values and falls back to system mode", async () => {
-    expect(parseThemeMode("invalid-value")).toBe("system");
-    expect(parseThemeMode("dark; evil=1")).toBe("system");
+  it("defaults to dark mode and falls back legacy system or invalid theme cookies to dark", async () => {
+    expect(parseThemeMode(undefined)).toBe("dark");
+    expect(parseThemeMode("system")).toBe("dark");
+    expect(parseThemeMode("invalid-value")).toBe("dark");
+    expect(parseThemeMode("dark; evil=1")).toBe("dark");
     expect(parseThemeMode("light")).toBe("light");
+    expect(parseThemeMode("dark")).toBe("dark");
 
     mocks.cookies.mockResolvedValue({ get: () => ({ value: "not-a-valid-theme" }) });
     const jsx = await SiteLayout({ children: <div>Noi dung</div>, params: Promise.resolve({ locale: "vi" }) });
     const { container } = render(jsx);
-    expect(container.querySelector(".site-theme")?.getAttribute("data-theme")).toBe("system");
+    expect(container.querySelector(".site-theme")?.getAttribute("data-theme")).toBe("dark");
   });
 
-  it("ThemeSwitcher switches data-theme live and stores only valid cookie values", () => {
+  it("ThemeSwitcher renders only Dark and Light modes horizontally and switches data-theme live", () => {
     const { container } = render(
-      <div className="site-theme" data-theme="system">
-        <ThemeSwitcher initialTheme="system" />
+      <div className="site-theme" data-theme="dark">
+        <ThemeSwitcher initialTheme="dark" />
       </div>
     );
 
+    const group = screen.getByRole("group", { name: "Chế độ giao diện" });
+    expect(group.className).toContain("grid-cols-2");
+    expect(group.className).not.toContain("inline-flex");
+
     const lightBtn = screen.getByRole("button", { name: "Sáng" });
     const darkBtn = screen.getByRole("button", { name: "Tối" });
-    const systemBtn = screen.getByRole("button", { name: "Theo hệ thống" });
+    expect(screen.queryByRole("button", { name: /Theo hệ thống|System/i })).not.toBeInTheDocument();
 
-    expect(systemBtn).toHaveAttribute("aria-pressed", "true");
+    expect(darkBtn).toHaveAttribute("aria-pressed", "true");
+    expect(lightBtn).toHaveAttribute("aria-pressed", "false");
 
     fireEvent.click(lightBtn);
     expect(lightBtn).toHaveAttribute("aria-pressed", "true");
@@ -188,10 +196,10 @@ describe("Step 4 — Homepage content (Partners & Testimonials) and Light/Dark a
     expect(document.cookie).toContain(`${THEME_COOKIE_NAME}=dark`);
   });
 
-  it("keeps desktop, mobile bar, and mobile menu ThemeSwitcher instances in sync", () => {
-    render(
-      <div className="site-theme" data-theme="system">
-        <Header initialTheme="system" locale="vi" />
+  it("keeps desktop, mobile bar, and mobile menu ThemeSwitcher instances in sync and renders mobile menu outside header", () => {
+    const { container } = render(
+      <div className="site-theme" data-theme="dark">
+        <Header initialTheme="dark" locale="vi" />
       </div>
     );
 
@@ -199,13 +207,25 @@ describe("Step 4 — Homepage content (Partners & Testimonials) and Light/Dark a
     const lightButtonsBefore = screen.getAllByRole("button", { name: "Sáng" });
     fireEvent.click(lightButtonsBefore[0]);
 
-    // Open mobile menu overlay and verify ALL 3 ThemeSwitcher instances show "Sáng" active
+    // Open mobile menu overlay and verify it renders outside <header> (not trapped by backdrop-blur/transform)
     fireEvent.click(screen.getByRole("button", { name: /Xem thêm/i }));
+    const headerEl = container.querySelector("header");
+    const mobileMenu = container.querySelector("#mobile-menu");
+    expect(headerEl).not.toBeNull();
+    expect(mobileMenu).not.toBeNull();
+    expect(headerEl?.contains(mobileMenu)).toBe(false);
+    expect(document.body.style.overflow).toBe("hidden");
+
+    // Verify ALL 3 ThemeSwitcher instances show "Sáng" active
     const lightButtonsAfter = screen.getAllByRole("button", { name: "Sáng" });
     expect(lightButtonsAfter.length).toBe(3);
     for (const btn of lightButtonsAfter) {
       expect(btn).toHaveAttribute("aria-pressed", "true");
     }
+
+    // Close mobile menu and verify body scroll lock is released
+    fireEvent.click(screen.getByRole("button", { name: /Đóng menu/i }));
+    expect(document.body.style.overflow).toBe("");
   });
 
   it("shows Partners, Testimonials, and Site Appearance in admin sidebar only when permitted", () => {

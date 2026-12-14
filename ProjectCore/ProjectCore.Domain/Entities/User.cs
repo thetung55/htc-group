@@ -1,4 +1,4 @@
-﻿using ProjectCore.Domain.Abstractions;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Events;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.ValueObjects.User;

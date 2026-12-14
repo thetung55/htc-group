@@ -81,13 +81,13 @@ export default async function PostDetailPage({ params }: Props) {
         {(post.previous || post.next) && (
           <nav aria-label={d.posts.adjacentAria} className="mt-12 grid gap-4 border-t border-site-line pt-6 sm:grid-cols-2">
             {post.previous ? (
-              <Link href={postHref(post.previous.slug, locale)} className="rounded-lg border border-site-line bg-site-surface p-4 hover:border-site-accent hover:text-site-accent">
+              <Link href={postHref(post.previous.slug, locale)} className="min-w-0 break-words rounded-lg border border-site-line bg-site-surface p-4 hover:border-site-accent hover:text-site-accent">
                 <span className="block text-xs uppercase text-site-muted">{d.posts.prevPost}</span>
                 <span className="mt-1 block font-medium text-site-text">{post.previous.title}</span>
               </Link>
-            ) : <span />}
+            ) : <span className="hidden sm:block" />}
             {post.next && (
-              <Link href={postHref(post.next.slug, locale)} className="rounded-lg border border-site-line bg-site-surface p-4 text-right hover:border-site-accent hover:text-site-accent">
+              <Link href={postHref(post.next.slug, locale)} className="min-w-0 break-words rounded-lg border border-site-line bg-site-surface p-4 hover:border-site-accent hover:text-site-accent sm:text-right">
                 <span className="block text-xs uppercase text-site-muted">{d.posts.nextPost}</span>
                 <span className="mt-1 block font-medium text-site-text">{post.next.title}</span>
               </Link>

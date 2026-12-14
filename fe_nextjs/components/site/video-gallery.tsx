@@ -33,45 +33,52 @@ export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; local
     <>
       <Carousel label={d.home.videos} locale={locale}>
         {playable.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            aria-label={d.video.watchAria(v.title)}
-            onClick={(e) => {
-              opener.current = e.currentTarget;
-              setOpen(v);
-            }}
-            className="site-card group flex h-full w-full flex-col overflow-hidden rounded-xl text-left"
-          >
-            <span className="relative block aspect-video w-full overflow-hidden bg-site-bg">
-              {v.thumbnailUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={v.thumbnailUrl}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                />
-              ) : (
-                // No thumbnail uploaded (Q-013): show the first frame of the video.
-                <video
-                  src={`${v.videoUrl}#t=0.5`}
-                  preload="metadata"
-                  muted
-                  playsInline
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                />
-              )}
-              <span className="absolute inset-0 flex items-center justify-center bg-black/35 transition-colors duration-300 group-hover:bg-black/15">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-site-accent text-site-ink shadow-[0_0_24px_rgb(var(--site-accent-rgb)/0.65)] transition-transform duration-300 group-hover:scale-110">
-                  <Play size={22} fill="currentColor" className="translate-x-0.5" aria-hidden />
+          <div key={v.id} className="video-backlit-wrap h-full">
+            <span aria-hidden="true" className="video-backlit-glow" />
+            <button
+              type="button"
+              aria-label={d.video.watchAria(v.title)}
+              onClick={(e) => {
+                opener.current = e.currentTarget;
+                setOpen(v);
+              }}
+              className="site-card group relative z-10 flex h-full w-full flex-col overflow-hidden rounded-xl text-left backdrop-blur-md"
+            >
+              <span className="relative block aspect-video w-full overflow-hidden bg-site-bg">
+                {v.thumbnailUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={v.thumbnailUrl}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                  />
+                ) : (
+                  // No thumbnail uploaded (Q-013): show the first frame of the video.
+                  <video
+                    src={`${v.videoUrl}#t=0.5`}
+                    preload="metadata"
+                    muted
+                    playsInline
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                  />
+                )}
+                <span className="absolute inset-0 flex items-center justify-center bg-black/35 transition-colors duration-300 group-hover:bg-black/15">
+                  <span className="site-glass-btn flex h-14 w-14 items-center justify-center rounded-full border border-white/35 bg-site-accent/95 text-site-ink shadow-[0_0_28px_rgb(var(--site-accent-rgb)/0.72)] backdrop-blur-md transition-transform duration-300 group-hover:scale-115">
+                    <Play
+                      size={22}
+                      fill="currentColor"
+                      className="translate-x-0.5 transition-transform duration-300 group-hover:scale-105"
+                      aria-hidden
+                    />
+                  </span>
                 </span>
               </span>
-            </span>
-            <span className="block p-4 text-sm font-semibold uppercase leading-snug text-site-text transition-colors group-hover:text-site-accent-text">
-              {v.title}
-            </span>
-          </button>
+              <span className="block p-4 text-sm font-semibold uppercase leading-snug text-site-text transition-colors group-hover:text-site-accent-text">
+                {v.title}
+              </span>
+            </button>
+          </div>
         ))}
       </Carousel>
 

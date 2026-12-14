@@ -3,9 +3,9 @@ import type { SiteAppearance } from "@/types/content";
 
 export const THEME_COOKIE_NAME = "htc-theme";
 
-export type ThemeMode = "light" | "dark" | "system";
+export type ThemeMode = "light" | "dark";
 
-export const VALID_THEME_MODES: readonly ThemeMode[] = ["light", "dark", "system"] as const;
+export const VALID_THEME_MODES: readonly ThemeMode[] = ["light", "dark"] as const;
 
 export const SUPPORTED_SITE_FONTS: Record<string, string> = {
   Roboto: "var(--font-roboto), Roboto, Arial, sans-serif",
@@ -82,8 +82,8 @@ export const SITE_THEME_PRESETS: readonly SiteThemePreset[] = [
 const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 export function parseThemeMode(raw: string | undefined | null): ThemeMode {
-  if (raw === "light" || raw === "dark" || raw === "system") return raw;
-  return "system";
+  if (raw === "light") return "light";
+  return "dark";
 }
 
 export function isValidHexColor(value: string | null | undefined): value is string {

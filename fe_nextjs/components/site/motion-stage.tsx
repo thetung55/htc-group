@@ -77,6 +77,25 @@ export function ParallaxMediaFrame({
           const { isDesktop, reduceMotion } = context.conditions ?? {};
           if (reduceMotion || !isDesktop || !frameRef.current) return;
 
+          // #282 Widening photo reveal when scrolling in below the initial fold
+          if (typeof window !== "undefined" && frameRef.current.getBoundingClientRect().top > window.innerHeight * 0.92) {
+            gsap.fromTo(
+              frameRef.current,
+              { clipPath: "inset(4% 6% 4% 6% round 16px)" },
+              {
+                clipPath: "inset(0% 0% 0% 0% round 16px)",
+                duration: 0.9,
+                ease: "power3.out",
+                clearProps: "clipPath",
+                scrollTrigger: {
+                  trigger: frameRef.current,
+                  start: "top 86%",
+                  once: true,
+                },
+              },
+            );
+          }
+
           gsap.fromTo(
             ".js-parallax-inner",
             { yPercent: -strength, scale: 1.12 },
@@ -134,6 +153,27 @@ export function RevealSection({
         // Keep already-visible sections crisp (handles SSR hydration, anchor jumps, and jsdom)
         const rect = el.getBoundingClientRect();
         if (rect.top <= window.innerHeight * 0.92) return;
+
+        // #237 Masked headline rise for section titles below fold
+        const masks = el.querySelectorAll(".js-headline-mask");
+        if (masks.length > 0) {
+          gsap.fromTo(
+            masks,
+            { yPercent: 105, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.72,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 88%",
+                once: true,
+              },
+            },
+          );
+        }
 
         const items = el.querySelectorAll(staggerSelector);
         if (items.length > 0) {

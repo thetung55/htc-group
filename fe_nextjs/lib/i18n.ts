@@ -211,7 +211,6 @@ const DICTIONARIES = {
       groupAria: "Chế độ giao diện",
       light: "Sáng",
       dark: "Tối",
-      system: "Theo hệ thống",
     },
     lang: {
       groupAria: "Chọn ngôn ngữ",
@@ -422,7 +421,6 @@ const DICTIONARIES = {
       groupAria: "Color theme",
       light: "Light",
       dark: "Dark",
-      system: "System",
     },
     lang: {
       groupAria: "Language selector",

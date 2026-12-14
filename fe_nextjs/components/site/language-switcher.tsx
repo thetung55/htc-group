@@ -15,9 +15,9 @@ function SwitcherLinks({ locale, className }: { locale: Locale; className: strin
   const enHref = switchLocaleHref(pathname, search, "en");
 
   const pill = (active: boolean) =>
-    `inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold transition-colors ${
+    `relative z-10 inline-flex items-center justify-center rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-200 ${
       active
-        ? "bg-site-accent text-site-ink"
+        ? "text-site-ink"
         : "text-site-muted hover:text-site-text"
     }`;
 
@@ -25,8 +25,17 @@ function SwitcherLinks({ locale, className }: { locale: Locale; className: strin
     <div
       role="group"
       aria-label={d.lang.groupAria}
-      className={`inline-flex items-center rounded-full border border-site-line bg-site-surface p-0.5 ${className}`}
+      className={`relative inline-grid grid-cols-2 items-center rounded-full border border-site-line bg-site-surface p-0.5 ${className}`}
     >
+      {/* Spring sliding language capsule */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0.5 left-0.5 z-0 w-[calc(50%-2px)] rounded-full bg-site-accent shadow-[0_0_12px_-3px_rgb(var(--site-accent-rgb)/0.65)] transition-transform duration-300"
+        style={{
+          transform: locale === "en" ? "translate3d(100%, 0, 0)" : "translate3d(0, 0, 0)",
+          transitionTimingFunction: "var(--site-spring, cubic-bezier(0.34, 1.45, 0.64, 1))",
+        }}
+      />
       <Link href={viHref} aria-label={d.lang.viLabel} aria-current={locale === "vi" ? "true" : undefined} className={pill(locale === "vi")}>
         VI
       </Link>

@@ -12,12 +12,14 @@ import { getDictionary, type Locale } from "@/lib/i18n";
 export function Carousel({
   children,
   rows = 1,
+  desktopColumns = 4,
   autoplayMs,
   label,
   locale = "vi",
 }: {
   children: React.ReactNode;
   rows?: 1 | 2;
+  desktopColumns?: 2 | 3 | 4;
   autoplayMs?: number;
   label: string;
   locale?: Locale;
@@ -66,6 +68,13 @@ export function Carousel({
     return () => window.clearInterval(id);
   }, [autoplayMs, paused, scroll]);
 
+  const trackColsClass =
+    desktopColumns === 2
+      ? "auto-cols-[88%] gap-4 sm:auto-cols-[calc((100%-16px)/2)] md:auto-cols-[calc((100%-24px)/2)] md:gap-6 lg:auto-cols-[calc((100%-28px)/2)] lg:gap-7"
+      : desktopColumns === 3
+        ? "auto-cols-[82%] gap-4 sm:auto-cols-[calc((100%-16px)/2)] md:auto-cols-[calc((100%-40px)/3)] md:gap-5"
+        : "auto-cols-[82%] gap-4 sm:auto-cols-[calc((100%-16px)/2)] md:auto-cols-[calc((100%-40px)/3)] md:gap-5 lg:auto-cols-[calc((100%-60px)/4)]";
+
   const arrow =
     "site-btn absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-site-line bg-site-bg/90 text-site-text shadow-lg backdrop-blur-md hover:border-site-accent hover:bg-site-accent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent disabled:pointer-events-none disabled:opacity-25 md:flex";
 
@@ -91,7 +100,8 @@ export function Carousel({
       </button>
       <div
         ref={track}
-        className="grid snap-x snap-mandatory auto-cols-[82%] grid-flow-col gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] sm:auto-cols-[calc((100%-16px)/2)] md:auto-cols-[calc((100%-40px)/3)] md:gap-5 lg:auto-cols-[calc((100%-60px)/4)] [&::-webkit-scrollbar]:hidden"
+        data-desktop-columns={desktopColumns}
+        className={`grid snap-x snap-mandatory grid-flow-col overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${trackColsClass}`}
       >
         {columns.map((col, i) => (
           <div

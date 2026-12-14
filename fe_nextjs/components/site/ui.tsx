@@ -4,6 +4,7 @@ import type { Category, PostListItem, ProjectListItem } from "@/types/content";
 import { stripProductLinksFromHtml } from "@/lib/public-product-guard";
 import { formatAreaSqm } from "@/lib/project-filter-url";
 import { getDictionary, localizedHref, type Locale } from "@/lib/i18n";
+import { InteractiveButtonLink } from "./effects";
 
 /* eslint-disable @next/next/no-img-element -- media are pre-sized WebP files served by the API under /uploads */
 
@@ -43,14 +44,16 @@ export function PageHero({ title, subtitle }: { title: string; subtitle?: string
           background: "linear-gradient(90deg, transparent 0%, rgb(var(--site-accent-rgb) / 0.55) 50%, transparent 100%)",
         }}
       />
-      <div className="site-container relative z-10 py-14 text-center md:py-20">
+      <div className="site-container relative z-10 py-10 text-center sm:py-14 md:py-20">
         <span
           aria-hidden="true"
-          className="mx-auto mb-4 block h-[2px] w-12 rounded-full bg-site-accent shadow-[0_0_12px_var(--site-accent)]"
+          className="mx-auto mb-4 block h-[2px] w-12 rounded-full bg-gradient-to-r from-site-accent via-site-warm to-site-accent shadow-[0_0_12px_var(--site-accent)]"
         />
-        <h1 className="text-3xl font-bold uppercase tracking-tight text-site-accent-text md:text-4xl lg:text-[42px]">
-          {title}
-        </h1>
+        <span className="block overflow-hidden">
+          <h1 className="site-fade text-2xl font-bold uppercase tracking-tight text-site-accent-text sm:text-3xl md:text-4xl lg:text-[42px]">
+            {title}
+          </h1>
+        </span>
         {subtitle && <p className="mx-auto mt-3 max-w-2xl text-sm text-site-muted md:text-base">{subtitle}</p>}
       </div>
     </div>
@@ -102,18 +105,21 @@ export function SectionTitle({
   as?: "h1" | "h2";
 }) {
   return (
-    <div className="mb-10 text-center">
+    <div className="mb-8 text-center md:mb-10">
       {eyebrow && (
-        <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-site-muted">
-          {eyebrow}
+        <p className="site-sheen mb-3 inline-flex max-w-full items-center gap-2 rounded-xl border border-site-accent/30 bg-site-surface/75 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-site-muted backdrop-blur-sm sm:rounded-full sm:px-3.5 sm:text-xs sm:tracking-[0.2em]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-site-accent shadow-[0_0_8px_var(--site-accent)]" aria-hidden="true" />
+          <span>{eyebrow}</span>
         </p>
       )}
-      <Tag className="text-[28px] font-bold tracking-tight text-site-accent-text md:text-[34px]">
-        {children}
-      </Tag>
+      <div className="overflow-hidden">
+        <Tag className="js-headline-mask text-2xl font-bold tracking-tight text-site-accent-text sm:text-[28px] md:text-[34px]">
+          {children}
+        </Tag>
+      </div>
       <span
         aria-hidden="true"
-        className="mx-auto mt-4 block h-[2px] w-16 rounded-full bg-gradient-to-r from-transparent via-site-accent to-transparent"
+        className="mx-auto mt-4 block h-[2px] w-20 rounded-full bg-gradient-to-r from-transparent via-site-accent to-transparent"
       />
     </div>
   );
@@ -124,23 +130,18 @@ export function ButtonLink({
   children,
   variant = "primary",
   className = "",
+  orbit = true,
 }: {
   href: string;
   children: React.ReactNode;
   variant?: "primary" | "light";
   className?: string;
+  orbit?: boolean;
 }) {
-  const style =
-    variant === "primary"
-      ? "bg-site-accent text-site-ink shadow-[0_0_22px_-6px_rgb(var(--site-accent-rgb)/0.65)] hover:bg-site-accent2 hover:shadow-[0_0_28px_-4px_rgb(var(--site-accent-rgb)/0.8)]"
-      : "border border-site-accent/55 bg-site-bg/75 text-site-accent-text hover:border-site-accent hover:bg-site-accent hover:text-site-ink";
   return (
-    <Link
-      href={href}
-      className={`site-btn inline-flex items-center justify-center gap-1.5 rounded-lg px-5 py-2.5 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent ${style} ${className}`}
-    >
+    <InteractiveButtonLink href={href} variant={variant} className={className} orbit={orbit}>
       {children}
-    </Link>
+    </InteractiveButtonLink>
   );
 }
 
@@ -161,7 +162,7 @@ export function ProjectCard({
   const d = getDictionary(locale);
   return (
     <article className="site-card group flex h-full flex-col overflow-hidden rounded-xl">
-      <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-site-bg">
+      <Link href={href} className="relative block aspect-[16/10] overflow-hidden bg-site-bg">
         <MediaImage
           src={project.coverUrl}
           alt={project.title}
@@ -172,7 +173,7 @@ export function ProjectCard({
           className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100"
         />
       </Link>
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
+      <div className="flex flex-1 flex-col p-4 sm:p-5 lg:p-6">
         {(project.projectType || project.areaSqm != null) && (
           <div className="mb-2.5 flex flex-wrap items-center gap-2 text-xs">
             {project.projectType && (
@@ -187,7 +188,7 @@ export function ProjectCard({
             )}
           </div>
         )}
-        <h3 className="text-base font-semibold leading-snug text-site-text">
+        <h3 className="text-base font-semibold leading-snug text-site-text sm:text-lg">
           <Link href={href} className="transition-colors hover:text-site-accent-text">
             {project.title}
           </Link>
@@ -196,9 +197,13 @@ export function ProjectCard({
           <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-site-muted">{project.excerpt}</p>
         )}
         <div className="mt-auto pt-4">
-          <ButtonLink href={href} variant={variant === "home" ? "light" : "primary"} className="w-full sm:w-auto">
+          <ButtonLink href={href} variant={variant === "home" ? "light" : "primary"} className="w-full sm:w-auto" orbit={variant !== "home"}>
             <span>{variant === "home" ? d.projects.readMore : d.projects.viewProject}</span>
-            <ArrowUpRight size={14} aria-hidden />
+            <ArrowUpRight
+              size={14}
+              aria-hidden
+              className="transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5"
+            />
           </ButtonLink>
         </div>
       </div>
@@ -228,7 +233,7 @@ export function PostCard({
             className="aspect-[4/3] h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
         </Link>
-        <div className="flex flex-col justify-center">
+        <div className="flex min-w-0 flex-col justify-center">
           <h3 className="text-base font-semibold uppercase leading-snug text-site-text">
             <Link href={href} className="transition-colors hover:text-site-accent-text">
               {post.title}

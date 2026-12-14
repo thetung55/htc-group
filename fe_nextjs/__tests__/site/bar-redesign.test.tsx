@@ -121,12 +121,14 @@ describe("Bar & Beer Garden public site redesign", () => {
     expect(within(barRow).getByText("Neon Bar Club")).toBeInTheDocument();
     expect(within(barRow).queryByText("River Beer Garden")).not.toBeInTheDocument();
     expect(within(barRow).getByRole("link", { name: /Xem dự án Bar/i }).getAttribute("href")).toMatch(/^\/du-an\/?\?type=bar$/);
+    expect(barRow.querySelector('[data-desktop-columns="2"]')).not.toBeNull();
 
     expect(within(beerRow).getByText("River Beer Garden")).toBeInTheDocument();
     expect(within(beerRow).queryByText("Neon Bar Club")).not.toBeInTheDocument();
     expect(within(beerRow).getByRole("link", { name: /Xem dự án Beer Garden/i }).getAttribute("href")).toMatch(
       /^\/du-an\/?\?type=beer-garden$/,
     );
+    expect(beerRow.querySelector('[data-desktop-columns="2"]')).not.toBeNull();
 
     expect(screen.getByRole("link", { name: "Xem tất cả" }).getAttribute("href")).toMatch(/^\/du-an\/?$/);
   });

@@ -21,15 +21,64 @@ const SPARKLE_LIGHTS = [
   { left: "49%", top: "84%", dur: "4.6s", delay: "1.9s", warm: false },
 ] as const;
 
+const GRID_PULSES = [
+  { axis: "h", pos: "216px", dur: "9.5s", delay: "0s" },
+  { axis: "h", pos: "504px", dur: "12s", delay: "3.4s" },
+  { axis: "v", pos: "216px", dur: "11s", delay: "1.6s" },
+  { axis: "v", pos: "72%", dur: "13.2s", delay: "4.8s" },
+] as const;
+
 /**
  * Ambient nightclub / cocktail-bar lighting backdrop + global Bar Lights ON/OFF switch.
  * Controls BOTH this page-wide ambient layer AND the BannerStageLights DMX rig via shared state.
+ * Includes #226 interactive pointer-lit architectural grid & subtle grid-rail light pulses.
  */
 export function BarAmbientBackdrop({ locale = "vi" }: { locale?: Locale }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const gridLitRef = useRef<HTMLDivElement>(null);
   const [lightsOn, setLightsOn] = useBarLightsEnabled();
   const paused = !lightsOn;
   const d = getDictionary(locale);
+
+  // #226 Pointer-illuminated architectural truss grid (desktop fine pointer only)
+  useEffect(() => {
+    if (!lightsOn || typeof window === "undefined") return;
+    const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const gridEl = gridLitRef.current;
+    if (!finePointer || reduceMotion || !gridEl) return;
+
+    let mx = -400;
+    let my = -400;
+    let raf = 0;
+
+    const flush = () => {
+      raf = 0;
+      gridEl.style.setProperty("--mx", `${mx.toFixed(0)}px`);
+      gridEl.style.setProperty("--my", `${my.toFixed(0)}px`);
+      gridEl.style.setProperty("--grid-lit-o", "1");
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mx = e.clientX;
+      my = e.clientY;
+      if (!raf) raf = window.requestAnimationFrame(flush);
+    };
+
+    const onLeave = () => {
+      gridEl.style.setProperty("--grid-lit-o", "0");
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerleave", onLeave, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerleave", onLeave);
+      if (raf) window.cancelAnimationFrame(raf);
+      gridEl.style.setProperty("--grid-lit-o", "0");
+    };
+  }, [lightsOn]);
 
   useEffect(() => {
     if (!lightsOn || !rootRef.current) return;
@@ -158,6 +207,25 @@ export function BarAmbientBackdrop({ locale = "vi" }: { locale?: Locale }) {
         <div className="js-ambient-parallax absolute -inset-y-[12%] inset-x-0">
           {/* Architectural lighting truss grid */}
           <div className="bar-ambient-grid absolute inset-0" />
+          {/* #226 Pointer-reactive architectural grid light reveal */}
+          <div ref={gridLitRef} className="bar-ambient-grid-lit absolute inset-0 hidden md:block" />
+          {/* #226 Subtle light pulses gliding along architectural grid rails */}
+          {GRID_PULSES.map((pulse, idx) => (
+            <span
+              key={`gp-${idx}`}
+              className={`bar-grid-pulse ${
+                pulse.axis === "h" ? "bar-grid-pulse--h left-0" : "bar-grid-pulse--v top-0"
+              }`}
+              style={
+                {
+                  top: pulse.axis === "h" ? pulse.pos : undefined,
+                  left: pulse.axis === "v" ? pulse.pos : undefined,
+                  "--pulse-dur": pulse.dur,
+                  "--pulse-delay": pulse.delay,
+                } as React.CSSProperties & Record<`--${string}`, string>
+              }
+            />
+          ))}
 
           {/* Moving-head ceiling bar beams */}
           <div className="bar-beam js-beam-left left-[6%] md:left-[12%]" />
@@ -194,7 +262,7 @@ export function BarAmbientBackdrop({ locale = "vi" }: { locale?: Locale }) {
         aria-pressed={lightsOn}
         aria-label={paused ? d.lighting.enableAria : d.lighting.pauseAria}
         title={paused ? d.lighting.enableAria : d.lighting.pauseAria}
-        className={`site-btn fixed bottom-4 left-3 z-30 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent md:bottom-6 md:left-6 motion-reduce:hidden ${
+        className={`site-btn fixed bottom-3 left-2.5 z-30 inline-flex items-center gap-2 rounded-full border px-2.5 py-2 text-xs font-semibold backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent sm:bottom-5 sm:left-4 sm:px-3.5 md:bottom-6 md:left-6 motion-reduce:hidden ${
           lightsOn
             ? "border-site-accent/60 bg-site-surface/90 text-site-text shadow-[0_0_18px_-4px_rgb(var(--site-accent-rgb)/0.5)] hover:border-site-accent"
             : "border-site-line bg-site-surface/80 text-site-muted hover:border-site-accent/60 hover:text-site-text"

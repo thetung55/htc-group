@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 export default function GlobalNotFound() {
   return (
     <RootShell lang="vi">
-      <div className="site-theme flex min-h-screen flex-col" data-theme="system">
-        <Header locale="vi" />
+      <div className="site-theme flex min-h-screen flex-col overflow-x-clip" data-theme="dark">
+        <Header initialTheme="dark" locale="vi" />
         <main className="flex-1">
           <NotFoundContent locale="vi" />
         </main>
