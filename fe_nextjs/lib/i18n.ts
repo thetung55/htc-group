@@ -198,7 +198,7 @@ const DICTIONARIES = {
       news: "Tin tức",
       download: "Download",
       contact: "Liên hệ",
-      homeMobile: "Home",
+      homeMobile: "Trang chủ",
       moreMobile: "Xem thêm",
       mainAria: "Menu chính",
       mobileAria: "Menu di động",
