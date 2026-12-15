@@ -1,0 +1,256 @@
+# =============================================================================
+# HTC Group / ProjectCore — Production Docker Compose for Ubuntu VPS
+#
+# Usage (from repository root):
+#   cp .env.vps.example .env && chmod 600 .env   # edit secrets & domain first
+#   docker compose -f docker-compose.vps.yml up -d --build
+#
+# Optional Observability Stack (Grafana + Loki + Tempo + Prometheus):
+#   Set LOKI_URI=http://loki:3100 and OTEL_ENDPOINT=http://tempo:4317 in .env, then:
+#   docker compose -f docker-compose.vps.yml --profile observability up -d --build
+# =============================================================================
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # ── PostgreSQL 16 (internal only — never exposed to public internet) ────────
+  postgres:
+    image: postgres:16
+    container_name: htc-postgres
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Uncomment only if you need local SSH-tunnel admin access:
+    # ports:
+    #   - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - app_net
+
+  # ── Backend: ASP.NET Core 9 API ─────────────────────────────────────────────
+  api:
+    build:
+      context: ./ProjectCore
+      dockerfile: Dockerfile
+    image: htc-api:latest
+    container_name: htc-api
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-5036}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PORT: "8080"
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+
+      # Database: if DATABASE_URL is non-empty (e.g. Neon), it takes precedence over DefaultConnection.
+      DATABASE_URL: ${DATABASE_URL:-}
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      DatabaseMigration__RunOnStartup: ${DATABASE_MIGRATION_RUN_ON_STARTUP:-true}
+
+      # JWT
+      JwtSettings__SecretKey: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required (min 32 chars)}
+      JwtSettings__Issuer: ${JWT_ISSUER:-ProjectCore.API}
+      JwtSettings__Audience: ${JWT_AUDIENCE:-ProjectCore.Client}
+      JwtSettings__AccessTokenExpirationMinutes: ${JWT_ACCESS_EXP_MINUTES:-15}
+      JwtSettings__RefreshTokenExpirationDays: ${JWT_REFRESH_EXP_DAYS:-7}
+
+      # Admin Seed
+      AdminSeed__UserName: ${ADMIN_USERNAME:?ADMIN_USERNAME is required}
+      AdminSeed__Email: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      AdminSeed__Password: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      AdminSeed__FullName: ${ADMIN_FULLNAME:-System Administrator}
+      AdminRole__Name: ${ADMIN_ROLE_NAME:-ADMIN}
+      AdminRole__Description: ${ADMIN_ROLE_DESCRIPTION:-System administrator role}
+
+      # CORS (no trailing slash)
+      Cors__AllowedOrigins__0: ${CORS_ORIGIN_0:?CORS_ORIGIN_0 is required}
+      Cors__AllowedOrigins__1: ${CORS_ORIGIN_1:-}
+
+      # Auth Flow (explicit because appsettings.json is gitignored & C# default RegistrationEnabled=true)
+      AuthFlow__AppName: ${AUTH_APP_NAME:-Raven Black}
+      AuthFlow__RegistrationEnabled: ${AUTH_REGISTRATION_ENABLED:-false}
+      AuthFlow__DefaultRoleName: ${AUTH_DEFAULT_ROLE_NAME:-USER}
+      AuthFlow__ResetPasswordUrl: ${AUTH_RESET_PASSWORD_URL:?AUTH_RESET_PASSWORD_URL is required}
+      AuthFlow__ResetTokenLifetimeMinutes: ${AUTH_RESET_TOKEN_LIFETIME_MINUTES:-30}
+      AuthFlow__ResetEmailCooldownSeconds: ${AUTH_RESET_EMAIL_COOLDOWN_SECONDS:-60}
+
+      # SMTP (leave SMTP_HOST blank to fall back to LogOnlyEmailTransport)
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Security: ${SMTP_SECURITY:-Auto}
+      Smtp__UserName: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__FromEmail: ${SMTP_FROM_EMAIL:-no-reply@localhost}
+      Smtp__FromName: ${SMTP_FROM_NAME:-Raven Black}
+      Smtp__TimeoutSeconds: ${SMTP_TIMEOUT_SECONDS:-30}
+
+      # Storage (Local volume or Cloudflare R2 / S3)
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-Local}
+      Storage__UploadsPath: "uploads"
+      Storage__MaxUploadSizeMB: ${STORAGE_MAX_UPLOAD_MB:-100}
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_BUCKET_NAME: ${R2_BUCKET_NAME:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_PUBLIC_BASE_URL: ${R2_PUBLIC_BASE_URL:-}
+
+      # AI Translation (optional: Gemini or OpenAI; leave TRANSLATION_API_KEY empty to disable)
+      Translation__Provider: ${TRANSLATION_PROVIDER:-Gemini}
+      Translation__Endpoint: ${TRANSLATION_ENDPOINT:-}
+      Translation__Model: ${TRANSLATION_MODEL:-}
+      Translation__ApiKey: ${TRANSLATION_API_KEY:-}
+      Translation__TimeoutSeconds: ${TRANSLATION_TIMEOUT_SECONDS:-30}
+      Translation__MaxInputChars: ${TRANSLATION_MAX_INPUT_CHARS:-25000}
+
+      # Observability (set only when running with --profile observability)
+      Loki__Uri: ${LOKI_URI:-}
+      Otel__Endpoint: ${OTEL_ENDPOINT:-}
+    volumes:
+      - api_uploads:/app/uploads
+      - api_logs:/app/Logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - app_net
+
+  # ── Frontend: Next.js 16 (Standalone) ───────────────────────────────────────
+  web:
+    build:
+      context: ./fe_nextjs
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?NEXT_PUBLIC_API_URL is required}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?NEXT_PUBLIC_SITE_URL is required}
+        API_URL: http://api:8080
+    image: htc-web:latest
+    container_name: htc-web
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      # SSR requests hit backend directly over Docker bridge network (no external TLS round-trip)
+      API_URL: http://api:8080
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/robots.txt >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - app_net
+
+  # ===========================================================================
+  # Optional Observability Stack (--profile observability)
+  # ===========================================================================
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: htc-loki
+    profiles: ["observability"]
+    restart: unless-stopped
+    logging: *default-logging
+    volumes:
+      - ./ProjectCore/docker/loki/loki-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - app_net
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    container_name: htc-tempo
+    profiles: ["observability"]
+    restart: unless-stopped
+    logging: *default-logging
+    volumes:
+      - ./ProjectCore/docker/tempo/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    command: -config.file=/etc/tempo.yaml
+    networks:
+      - app_net
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: htc-prometheus
+    profiles: ["observability"]
+    restart: unless-stopped
+    logging: *default-logging
+    volumes:
+      - ./ProjectCore/docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=15d"
+    networks:
+      - app_net
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: htc-grafana
+    profiles: ["observability"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      # Localhost-only: access via SSH tunnel (ssh -L 3001:127.0.0.1:3001 user@vps)
+      - "127.0.0.1:${GRAFANA_HOST_PORT:-3001}:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "false"
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-ChangeMeGrafana2026}
+      GF_FEATURE_TOGGLES_ENABLE: "traceqlEditor"
+    volumes:
+      - ./ProjectCore/docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - loki
+      - tempo
+      - prometheus
+    networks:
+      - app_net
+
+volumes:
+  postgres_data:
+  api_uploads:
+  api_logs:
+  loki_data:
+  tempo_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  app_net:
+    driver: bridge
