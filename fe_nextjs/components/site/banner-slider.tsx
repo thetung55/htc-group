@@ -36,6 +36,17 @@ function MarqueeStrip({
       className="relative z-20 border-y border-site-accent/35 bg-site-bg/92 backdrop-blur-md"
     >
       <div className="flex items-center">
+        <button
+          type="button"
+          onClick={() => setTickerPaused((p) => !p)}
+          aria-pressed={tickerPaused}
+          aria-label={tickerPaused ? playLabel : pauseLabel}
+          title={tickerPaused ? playLabel : pauseLabel}
+          className="site-btn ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-site-line bg-site-surface text-site-muted hover:border-site-accent hover:text-site-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent md:ml-6 motion-reduce:hidden"
+        >
+          {tickerPaused ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
+        </button>
+
         <div
           className="site-marquee flex-1 py-2.5 md:py-3.5"
           data-paused={tickerPaused ? "true" : "false"}
@@ -63,17 +74,6 @@ function MarqueeStrip({
             ))}
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setTickerPaused((p) => !p)}
-          aria-pressed={tickerPaused}
-          aria-label={tickerPaused ? playLabel : pauseLabel}
-          title={tickerPaused ? playLabel : pauseLabel}
-          className="site-btn mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-site-line bg-site-surface text-site-muted hover:border-site-accent hover:text-site-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent md:mr-5 motion-reduce:hidden"
-        >
-          {tickerPaused ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
-        </button>
       </div>
     </div>
   );
@@ -298,7 +298,7 @@ export function BannerSlider({ banners, locale = "vi" }: { banners: Banner[]; lo
             </div>
 
             {count > 1 && (
-              <div className="hidden items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 font-mono text-xs text-white/90 backdrop-blur-md md:inline-flex">
+              <div className="hidden items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 font-mono text-xs text-white/90 backdrop-blur-md md:mr-16 md:inline-flex 2xl:mr-0">
                 <span className="font-bold text-site-accent">{String(safeIndex + 1).padStart(2, "0")}</span>
                 <span className="opacity-50">/</span>
                 <span>{String(count).padStart(2, "0")}</span>

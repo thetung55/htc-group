@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+.git/
+.env
+.env.*
+*.log
+*.tsbuildinfo
+__tests__/
+vitest.*
+README.md
+CLAUDE.md
+AGENTS.md
+skill.md
