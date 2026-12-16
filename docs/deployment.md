@@ -173,29 +173,42 @@ dotnet run -- import-legacy --source "E:/Outsource/htc_group/dotNetCore_API/reve
 
 ---
 
-## 8. CI/CD (GitHub Actions + Auto-Deploy Render & Vercel)
+## 8. CI/CD (GitHub Actions: Staging trên Render & Vercel / Production trên Ubuntu VPS)
 
-### GitHub Actions (CI)
-Hai workflow nằm trong `.github/workflows/`, tự chạy khi **push** hoặc mở **Pull Request** vào nhánh `develop` (và hỗ trợ chạy tay qua `workflow_dispatch`):
+### Chiến lược tách nhánh
+| Nhánh | Môi trường | Nền tảng | Cơ chế CD |
+|---|---|---|---|
+| `staging` | **Staging** | **Vercel (FE) + Render (BE)** | Auto-Deploy theo Git branch trên Vercel & Render |
+| `develop` | **Production (VPS)** | **Ubuntu VPS (Docker Compose + Caddy)** | GitHub Actions (`.github/workflows/cd-vps.yml`) |
+
+### GitHub Actions (CI & CD)
+Các workflow nằm trong `.github/workflows/`:
 
 - **`.github/workflows/ci-backend.yml`** (`Build, Test & Docker (Backend)`):
+  - Tự chạy khi **push** hoặc mở **Pull Request** vào nhánh `develop` hoặc `staging` (và hỗ trợ chạy tay qua `workflow_dispatch`).
   - Tự phát hiện thay đổi trong `ProjectCore/**` bằng `dorny/paths-filter`. Nếu không sửa BE, job tự bỏ qua bước nặng và báo xanh sau vài giây (không làm treo Branch Protection).
   - Khi BE có thay đổi: `dotnet restore` → `dotnet build -c Release` → `dotnet test` → build thử Docker image từ `ProjectCore/Dockerfile`.
 - **`.github/workflows/ci-frontend.yml`** (`Lint, Typecheck & Build (Frontend)`):
+  - Tự chạy khi **push** hoặc mở **Pull Request** vào nhánh `develop` hoặc `staging` (và hỗ trợ `workflow_dispatch`).
   - Tự phát hiện thay đổi trong `fe_nextjs/**`.
-  - Khi FE có thay đổi: `npm ci` → `npm run lint` → `npx tsc --noEmit` → `npx next build --webpack`.
+  - Khi FE có thay đổi: `npm ci` → `npm run lint` → `npx tsc --noEmit` → `npm test` → `npx next build --webpack`.
+- **`.github/workflows/cd-vps.yml`** (`Deploy to VPS (CD)`):
+  - Chỉ tự chạy khi **push/merge** vào nhánh `develop` (và hỗ trợ chạy tay qua `workflow_dispatch` chọn `all` / `api` / `web`).
+  - Chỉ build & restart đúng service thay đổi (`api` khi sửa `ProjectCore/**`, `web` khi sửa `fe_nextjs/**`, cả hai khi sửa `docker-compose.vps.yml`), kiểm tra healthcheck `/health` & `/robots.txt`, rồi dọn dangling images.
+  - Cần cấu hình **Repository secrets** trên GitHub: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_APP_DIR` (và tuỳ chọn `VPS_PORT`, mặc định `22`).
 
 ### Cấu hình CD & Branch Protection (thiết lập 1 lần trên giao diện web)
-1. **GitHub** (`Settings → Branches → Add branch protection rule` cho nhánh `develop`):
+1. **GitHub** (`Settings → Branches → Add branch protection rule` cho cả `develop` và `staging`):
    - Tích **Require a pull request before merging**.
    - Tích **Require status checks to pass before merging** → chọn:
      - `Build, Test & Docker (Backend)`
      - `Lint, Typecheck & Build (Frontend)`
-2. **Render** (`Service → Settings → Build & Deploy`):
-   - **Branch:** `develop`
+2. **Render — Staging Backend** (`Service → Settings → Build & Deploy`):
+   - **Branch:** `staging`
    - **Auto-Deploy:** `Yes`
    - **Build Filters → Included Paths:** `ProjectCore/**`
-3. **Vercel** (`Project → Settings → Git`):
-   - **Production Branch:** `develop`
+3. **Vercel — Staging Frontend** (`Project → Settings → Git`):
+   - **Production Branch:** `staging`
    - **Root Directory:** `fe_nextjs` (Vercel tự bỏ qua deploy nếu commit không đụng `fe_nextjs/`).
+   - **Ignored Build Step → Custom:** `[ "$VERCEL_GIT_COMMIT_REF" != "staging" ]` (chặn Vercel tự build Preview khi push/merge vào `develop` hoặc `feature/*`).
 
