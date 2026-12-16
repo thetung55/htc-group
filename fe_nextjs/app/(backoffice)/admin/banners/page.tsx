@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
-import { NumberField, TextField, enField, nn } from "@/components/admin/content-fields";
+import { NumberField, TextField, enField, nextSortOrder, nn } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
@@ -80,7 +80,7 @@ function BannerList() {
         ))}
       />
       {editing && (
-        <BannerDialog initial={editing === "new" ? null : editing} onClose={() => setEditing(null)}
+        <BannerDialog initial={editing === "new" ? null : editing} defaultSortOrder={nextSortOrder(rows)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); reload(); }} />
       )}
       {dialog}
@@ -88,7 +88,7 @@ function BannerList() {
   );
 }
 
-function BannerDialog({ initial, onClose, onSaved }: { initial: AdminBanner | null; onClose: () => void; onSaved: () => void }) {
+function BannerDialog({ initial, defaultSortOrder, onClose, onSaved }: { initial: AdminBanner | null; defaultSortOrder: number; onClose: () => void; onSaved: () => void }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const [f, setF] = useState({
@@ -97,7 +97,7 @@ function BannerDialog({ initial, onClose, onSaved }: { initial: AdminBanner | nu
     title: initial?.title ?? "",
     titleEn: initial?.titleEn ?? "",
     linkUrl: initial?.linkUrl ?? "",
-    sortOrder: initial?.sortOrder ?? 0,
+    sortOrder: initial?.sortOrder ?? defaultSortOrder,
     isActive: initial?.isActive ?? true,
   });
 

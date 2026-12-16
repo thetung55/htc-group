@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
@@ -20,6 +20,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
   const [lang, setLang] = useState<"vi" | "en">("vi");
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sortOrderTouched, setSortOrderTouched] = useState(Boolean(initial));
   const [f, setF] = useState({
     name: initial?.name ?? "",
     nameEn: initial?.nameEn ?? "",
@@ -34,7 +35,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
     categoryIds: initial?.categories.map((c) => c.id) ?? [] as string[],
     specs: initial?.specs ?? [] as Spec[],
     showOnHome: initial?.showOnHome ?? false,
-    sortOrder: initial?.sortOrder ?? 0,
+    sortOrder: initial?.sortOrder ?? 1,
     publish: initial ? initial.publishStatus === "Published" : true,
     publishedAt: initial?.publishedAt ?? null as string | null,
     seoTitle: initial?.seoTitle ?? "",
@@ -42,6 +43,19 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
     seoDescription: initial?.seoDescription ?? "",
     seoDescriptionEn: initial?.seoDescriptionEn ?? "",
   });
+
+  useEffect(() => {
+    if (initial || sortOrderTouched || typeof productAdmin.list !== "function") return;
+    let alive = true;
+    productAdmin.list({ page: 1, pageSize: 1 })
+      .then((res) => {
+        if (alive && res.success) {
+          setF((s) => ({ ...s, sortOrder: (res.data.totalCount ?? 0) + 1 }));
+        }
+      })
+      .catch(() => { /* keep default */ });
+    return () => { alive = false; };
+  }, [initial, sortOrderTouched]);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setF((s) => ({ ...s, [k]: v }));
     setErrors((e) => (k in e ? Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)) : e));
@@ -285,7 +299,7 @@ export function ProductForm({ initial, onSaved }: { initial?: AdminProductDetail
         <Panel title="Xuất bản">
           <PublishFields status={initial?.publishStatus} publish={f.publish} publishedAt={f.publishedAt}
             onPublish={(v) => set("publish", v)} onPublishedAt={(v) => set("publishedAt", v)} />
-          <NumberField id="sortOrder" label="Thứ tự" value={f.sortOrder} onChange={(v) => set("sortOrder", v)} hint="Số nhỏ đứng trước." />
+          <NumberField id="sortOrder" label="Thứ tự" value={f.sortOrder} onChange={(v) => { setSortOrderTouched(true); set("sortOrder", v); }} hint="Số nhỏ đứng trước." />
           <FormActions saving={saving} onCancel={() => router.push("/admin/products/")} submitLabel={initial ? "Lưu thay đổi" : "Tạo sản phẩm"} />
         </Panel>
         <Panel title="Danh mục">

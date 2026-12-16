@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { ExternalLink, Layers, Pencil, Pin, Plus, Ruler, Trash2 } from "lucide-react";
+import { ExternalLink, Layers, Pencil, Pin, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AdminPage, DataTable, FilterSelect, IconButton, RequirePermission, SearchBox, StatusBadge, Thumb, Toolbar,
@@ -13,7 +13,7 @@ import { PROJECT_KINDS, projectKindLabel, useProjectTypes } from "@/components/a
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage } from "@/lib/error";
-import { formatAreaSqm } from "@/lib/project-filter-url";
+import { formatAreaRange, formatAreaSqm } from "@/lib/project-filter-url";
 import { projectAdmin } from "@/services/content-admin.service";
 import type { PublishStatus } from "@/types/admin-content";
 import type { ProjectKind } from "@/types/content";
@@ -62,9 +62,6 @@ function ProjectList() {
         <div className="flex flex-wrap items-center gap-2">
           {can(P.projectTypes.list) && (
             <Link href="/admin/projects/types/"><Button size="sm" variant="secondary"><Layers className="h-3.5 w-3.5" /> Loại dự án</Button></Link>
-          )}
-          {can(P.projectAreaRanges.list) && (
-            <Link href="/admin/projects/area-ranges/"><Button size="sm" variant="secondary"><Ruler className="h-3.5 w-3.5" /> Khoảng diện tích</Button></Link>
           )}
           {can(P.projects.create) && (
             <Link href="/admin/projects/new/"><Button size="sm"><Plus className="h-3.5 w-3.5" /> Thêm dự án</Button></Link>
@@ -124,6 +121,9 @@ function ProjectList() {
             <td className={`${td} text-xs text-mist`}>{projectKindLabel(p.kind)}</td>
             <td className={`${td} text-xs text-mist`}>
               <div>{p.projectType?.name ?? "—"}</div>
+              {p.projectAreaRange && (
+                <div className="text-gold">{formatAreaRange(p.projectAreaRange.minSqm, p.projectAreaRange.maxSqm)}</div>
+              )}
               {p.areaSqm != null && <div className="text-dim">{formatAreaSqm(p.areaSqm)}</div>}
             </td>
             <td className={td}><StatusBadge status={p.publishStatus} /></td>

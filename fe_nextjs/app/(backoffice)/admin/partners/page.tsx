@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
-import { NumberField, TextField, nn } from "@/components/admin/content-fields";
+import { NumberField, TextField, nextSortOrder, nn } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
@@ -83,7 +83,7 @@ function PartnerList() {
         ))}
       />
       {editing && (
-        <PartnerDialog initial={editing === "new" ? null : editing} onClose={() => setEditing(null)}
+        <PartnerDialog initial={editing === "new" ? null : editing} defaultSortOrder={nextSortOrder(rows)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); reload(); }} />
       )}
       {dialog}
@@ -91,7 +91,7 @@ function PartnerList() {
   );
 }
 
-function PartnerDialog({ initial, onClose, onSaved }: { initial: AdminPartner | null; onClose: () => void; onSaved: () => void }) {
+function PartnerDialog({ initial, defaultSortOrder, onClose, onSaved }: { initial: AdminPartner | null; defaultSortOrder: number; onClose: () => void; onSaved: () => void }) {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [f, setF] = useState({
@@ -99,7 +99,7 @@ function PartnerDialog({ initial, onClose, onSaved }: { initial: AdminPartner | 
     logoMediaId: initial?.logoMediaId ?? (null as string | null),
     logoUrl: initial?.logoUrl ?? (null as string | null),
     websiteUrl: initial?.websiteUrl ?? "",
-    sortOrder: initial?.sortOrder ?? 0,
+    sortOrder: initial?.sortOrder ?? defaultSortOrder,
     isActive: initial?.isActive ?? true,
   });
 

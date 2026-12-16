@@ -242,6 +242,7 @@ Dự án — dải 2900–2999.
 | 2910 | `ErrorCodes.Project.InvalidAreaRangeOrder` | Validation | 400 | Diện tích tối thiểu phải nhỏ hơn diện tích tối đa. |
 | 2911 | `ErrorCodes.Project.InvalidFilter` | Validation | 400 | Tổ hợp bộ lọc dự án không hợp lệ. |
 | 2912 | `ErrorCodes.Project.MigrationConflict` | Conflict | 409 | Phát hiện xung đột dữ liệu khi chuyển đổi dự án. |
+| 2913 | `ErrorCodes.Project.AreaRangeTypeMismatch` | Validation | 400 | Khoảng diện tích không thuộc loại dự án đã chọn. |
 
 ## HomeContent
 

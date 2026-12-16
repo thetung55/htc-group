@@ -7,6 +7,13 @@ import { categoryAdmin } from "@/services/content-admin.service";
 import type { AdminCategory, CategoryKind, PublishStatus, Spec } from "@/types/admin-content";
 import { Checkbox, FieldLabel, StatusBadge, boxInput, fromLocalInput, toLocalInput } from "./admin-ui";
 
+/** Returns the next sequential sort order (max + 1, starting from 1 when empty). */
+export function nextSortOrder(items: readonly { sortOrder: number }[] | null | undefined): number {
+  if (!items || items.length === 0) return 1;
+  const max = items.reduce((acc, item) => Math.max(acc, item.sortOrder), 0);
+  return max + 1;
+}
+
 /** Loads the categories of a kind once (used by lists, filters and checklists). */
 export function useCategories(kind: CategoryKind) {
   const [items, setItems] = useState<AdminCategory[]>([]);

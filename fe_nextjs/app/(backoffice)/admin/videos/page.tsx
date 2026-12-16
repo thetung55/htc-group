@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
-import { NumberField, TextField, enField } from "@/components/admin/content-fields";
+import { NumberField, TextField, enField, nextSortOrder } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
@@ -73,7 +73,7 @@ function VideoList() {
         ))}
       />
       {editing && (
-        <VideoDialog initial={editing === "new" ? null : editing} onClose={() => setEditing(null)}
+        <VideoDialog initial={editing === "new" ? null : editing} defaultSortOrder={nextSortOrder(rows)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); reload(); }} />
       )}
       {dialog}
@@ -81,7 +81,7 @@ function VideoList() {
   );
 }
 
-function VideoDialog({ initial, onClose, onSaved }: { initial: AdminVideo | null; onClose: () => void; onSaved: () => void }) {
+function VideoDialog({ initial, defaultSortOrder, onClose, onSaved }: { initial: AdminVideo | null; defaultSortOrder: number; onClose: () => void; onSaved: () => void }) {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [f, setF] = useState({
@@ -91,7 +91,7 @@ function VideoDialog({ initial, onClose, onSaved }: { initial: AdminVideo | null
     videoUrl: initial?.videoUrl ?? (null as string | null),
     thumbnailMediaId: initial?.thumbnailMediaId ?? (null as string | null),
     thumbnailUrl: initial?.thumbnailUrl ?? (null as string | null),
-    sortOrder: initial?.sortOrder ?? 0,
+    sortOrder: initial?.sortOrder ?? defaultSortOrder,
     isActive: initial?.isActive ?? true,
   });
 
