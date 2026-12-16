@@ -28,6 +28,7 @@ public sealed class GetPublicProjectsHandler(
             throw new DomainValidationException(ErrorCodes.Project.InvalidFilter);
 
         Guid? projectTypeId = null;
+        Guid? projectAreaRangeId = null;
         decimal? minSqm = null;
         decimal? maxSqm = null;
 
@@ -50,6 +51,7 @@ public sealed class GetPublicProjectsHandler(
                 var range = await areaRangeRepository.GetByIdAsync(rangeId, cancellationToken);
                 if (range is null || !range.IsActive || range.ProjectTypeId != projectType.Id)
                     throw new DomainValidationException(ErrorCodes.Project.InvalidFilter);
+                projectAreaRangeId = range.Id;
                 minSqm = range.MinSqm;
                 maxSqm = range.MaxSqm;
             }
@@ -60,6 +62,7 @@ public sealed class GetPublicProjectsHandler(
             PublishedOnly = true,
             Kind = query.Kind,
             ProjectTypeId = projectTypeId,
+            ProjectAreaRangeId = projectAreaRangeId,
             MinSqm = minSqm,
             MaxSqm = maxSqm,
             Keyword = query.Keyword,

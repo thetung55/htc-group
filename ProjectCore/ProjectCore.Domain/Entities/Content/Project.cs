@@ -118,6 +118,8 @@ public class Project : PublishableEntity
     public Media? CoverMedia { get; private set; }
     public Guid? ProjectTypeId { get; private set; }
     public ProjectType? ProjectType { get; private set; }
+    public Guid? ProjectAreaRangeId { get; private set; }
+    public ProjectAreaRange? ProjectAreaRange { get; private set; }
     public decimal? AreaSqm { get; private set; }
     public bool IsSticky { get; private set; }
     public long ViewCount { get; private set; }
@@ -155,7 +157,8 @@ public class Project : PublishableEntity
         Guid updatedBy,
         string? titleEn = null,
         string? excerptEn = null,
-        string? contentHtmlEn = null)
+        string? contentHtmlEn = null,
+        Guid? projectAreaRangeId = null)
     {
         if (!Enum.IsDefined(kind)) throw new DomainValidationException(ErrorCodes.Project.InvalidKind);
         if (areaSqm is <= 0) throw new DomainValidationException(ErrorCodes.Project.InvalidArea);
@@ -168,6 +171,7 @@ public class Project : PublishableEntity
         ContentHtml = string.IsNullOrWhiteSpace(contentHtml) ? null : contentHtml;
         ContentHtmlEn = LocalizedField.ResolveHtml(contentHtmlEn, ContentHtmlEn);
         ProjectTypeId = projectTypeId;
+        ProjectAreaRangeId = projectAreaRangeId;
         AreaSqm = areaSqm;
         IsSticky = isSticky;
         MarkUpdated(updatedBy);

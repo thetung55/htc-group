@@ -115,7 +115,7 @@ describe("Step 3 — Projects admin permissions, public nav, legacy redirects, s
     render(<Sidebar />);
     expect(screen.getByRole("link", { name: "Dự án" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Loại dự án" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Khoảng diện tích" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Khoảng diện tích" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Bài viết" })).not.toBeInTheDocument();
   });
 

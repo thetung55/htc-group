@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   AdminPage, DataTable, FieldLabel, FormActions, IconButton, Modal, boxInput, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
-import { NumberField, TextField, enField, flattenTree, nn } from "@/components/admin/content-fields";
+import { NumberField, TextField, enField, flattenTree, nextSortOrder, nn } from "@/components/admin/content-fields";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
@@ -153,6 +153,9 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
 }) {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sortOrderTouched, setSortOrderTouched] = useState(Boolean(initial));
+  const siblingNextOrder = (parentId: string) =>
+    nextSortOrder(all.filter((c) => (c.parentId ?? "") === parentId));
   const [f, setF] = useState({
     name: initial?.name ?? "",
     nameEn: initial?.nameEn ?? "",
@@ -160,7 +163,7 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
     description: initial?.description ?? "",
     descriptionEn: initial?.descriptionEn ?? "",
     parentId: initial?.parentId ?? "",
-    sortOrder: initial?.sortOrder ?? 0,
+    sortOrder: initial?.sortOrder ?? siblingNextOrder(initial?.parentId ?? ""),
   });
   const excluded = initial ? selfAndDescendants(all, initial.id) : new Set<string>();
   const parents = flattenTree(all).filter(({ cat }) => !excluded.has(cat.id));
@@ -233,7 +236,14 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
         <TextField id="cat-slug" label="Đường dẫn (slug)" value={f.slug} onChange={(v) => setF({ ...f, slug: v })} error={errors.slug} hint="Để trống để tạo tự động." maxLength={255} />
         <div>
           <FieldLabel htmlFor="cat-parent">Danh mục cha</FieldLabel>
-          <select id="cat-parent" className={`${boxInput} [&>option]:bg-surface`} value={f.parentId} onChange={(e) => setF({ ...f, parentId: e.target.value })}>
+          <select id="cat-parent" className={`${boxInput} [&>option]:bg-surface`} value={f.parentId} onChange={(e) => {
+            const nextParentId = e.target.value;
+            setF((s) => ({
+              ...s,
+              parentId: nextParentId,
+              sortOrder: !initial && !sortOrderTouched ? siblingNextOrder(nextParentId) : s.sortOrder,
+            }));
+          }}>
             <option value="">— Không có —</option>
             {parents.map(({ cat, depth }) => (
               <option key={cat.id} value={cat.id}>{"  ".repeat(depth)}{depth ? "— " : ""}{cat.name}</option>
@@ -257,7 +267,7 @@ function CategoryDialog({ kind, all, initial, onClose, onSaved }: {
             />
           }
         />
-        <NumberField id="cat-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} hint="Số nhỏ đứng trước." />
+        <NumberField id="cat-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => { setSortOrderTouched(true); setF({ ...f, sortOrder: v }); }} hint="Số nhỏ đứng trước." />
         <FormActions saving={saving} onCancel={onClose} submitLabel={initial ? "Lưu" : "Tạo danh mục"} />
       </form>
     </Modal>

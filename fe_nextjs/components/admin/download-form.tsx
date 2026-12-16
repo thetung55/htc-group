@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
 import { downloadAdmin } from "@/services/content-admin.service";
 import type { AdminDownloadFile, DownloadFileInput, DownloadFileType } from "@/types/admin-content";
 import { FieldLabel, FormActions, Panel, boxInput, formatBytes } from "./admin-ui";
-import { CategoryChecklist, NumberField, PublishFields, TextField, enField, nn, useCategories } from "./content-fields";
+import { CategoryChecklist, NumberField, PublishFields, TextField, enField, nextSortOrder, nn, useCategories } from "./content-fields";
 import { MediaField } from "./media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "./translation-tools";
 
@@ -18,6 +18,7 @@ export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile
   const { categories } = useCategories("download");
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sortOrderTouched, setSortOrderTouched] = useState(Boolean(initial));
   const [f, setF] = useState({
     title: initial?.title ?? "",
     titleEn: initial?.titleEn ?? "",
@@ -30,10 +31,23 @@ export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile
     externalUrl: initial?.externalUrl ?? "",
     fileType: (initial?.fileType ?? "") as DownloadFileType | "",
     categoryIds: initial?.categories.map((c) => c.id) ?? ([] as string[]),
-    sortOrder: initial?.sortOrder ?? 0,
+    sortOrder: initial?.sortOrder ?? 1,
     publish: initial ? initial.publishStatus === "Published" : true,
     publishedAt: initial?.publishedAt ?? (null as string | null),
   });
+
+  useEffect(() => {
+    if (initial || sortOrderTouched || typeof downloadAdmin.list !== "function") return;
+    let alive = true;
+    downloadAdmin.list({ page: 1, pageSize: 1, sortBy: "SortOrder", sortDescending: true })
+      .then((res) => {
+        if (alive && res.success) {
+          setF((s) => ({ ...s, sortOrder: nextSortOrder(res.data.items) }));
+        }
+      })
+      .catch(() => { /* keep default */ });
+    return () => { alive = false; };
+  }, [initial, sortOrderTouched]);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setF((s) => ({ ...s, [k]: v }));
     // editing a field clears its error message
@@ -159,7 +173,7 @@ export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile
         <Panel title="Xuất bản">
           <PublishFields status={initial?.publishStatus} publish={f.publish} publishedAt={f.publishedAt}
             onPublish={(v) => set("publish", v)} onPublishedAt={(v) => set("publishedAt", v)} />
-          <NumberField id="sortOrder" label="Thứ tự" value={f.sortOrder} onChange={(v) => set("sortOrder", v)} hint="Số nhỏ đứng trước." />
+          <NumberField id="sortOrder" label="Thứ tự" value={f.sortOrder} onChange={(v) => { setSortOrderTouched(true); set("sortOrder", v); }} hint="Số nhỏ đứng trước." />
           <FormActions saving={saving} onCancel={() => router.push("/admin/downloads/")} submitLabel={initial ? "Lưu thay đổi" : "Tạo tài liệu"} />
           {initial && <p className="text-xs text-dim">Lượt tải: {initial.downloadCount}</p>}
         </Panel>

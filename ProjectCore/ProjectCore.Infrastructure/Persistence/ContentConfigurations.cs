@@ -253,10 +253,12 @@ public sealed class ProjectConfiguration : BaseEntityConfiguration<Project, Guid
         builder.Property(x => x.AreaSqm).HasPrecision(12, 2);
         builder.HasIndex(x => x.Kind);
         builder.HasIndex(x => x.ProjectTypeId);
+        builder.HasIndex(x => x.ProjectAreaRangeId);
         builder.HasIndex(x => new { x.ProjectTypeId, x.AreaSqm });
         builder.HasIndex(x => x.SourcePostId).IsUnique().HasFilter("\"SourcePostId\" IS NOT NULL");
         builder.HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(x => x.ProjectType).WithMany().HasForeignKey(x => x.ProjectTypeId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne(x => x.ProjectAreaRange).WithMany().HasForeignKey(x => x.ProjectAreaRangeId).OnDelete(DeleteBehavior.SetNull);
         builder.Ignore(x => x.IsPublished);
 
         builder.HasMany(x => x.LegacySlugs).WithOne(x => x.Project).HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);

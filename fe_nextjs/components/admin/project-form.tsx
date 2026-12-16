@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { ExternalLink } from "lucide-react";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
-import { projectAdmin, projectTypeAdmin } from "@/services/content-admin.service";
-import type { AdminProjectDetail, AdminProjectType, ProjectInput } from "@/types/admin-content";
+import { formatAreaRange } from "@/lib/project-filter-url";
+import { projectAdmin, projectAreaRangeAdmin, projectTypeAdmin } from "@/services/content-admin.service";
+import type { AdminProjectAreaRange, AdminProjectDetail, AdminProjectType, ProjectInput } from "@/types/admin-content";
 import type { ProjectKind } from "@/types/content";
 import { Checkbox, FieldLabel, FormActions, Panel, boxInput } from "./admin-ui";
 import { LangTabs, PublishFields, SeoFields, TextField, enField, nn } from "./content-fields";
@@ -33,6 +34,32 @@ export function useProjectTypes() {
   return { types, reload: () => setVersion((v) => v + 1) };
 }
 
+export function useProjectAreaRanges(projectTypeId: string) {
+  const [state, setState] = useState<{ typeId: string; items: AdminProjectAreaRange[] }>({
+    typeId: "",
+    items: [],
+  });
+  useEffect(() => {
+    if (!projectTypeId) return;
+    let alive = true;
+    projectAreaRangeAdmin.list(projectTypeId)
+      .then((res) => {
+        if (!alive) return;
+        const items = res.success
+          ? res.data.slice().sort((a, b) => a.sortOrder - b.sortOrder || a.minSqm - b.minSqm)
+          : [];
+        setState({ typeId: projectTypeId, items });
+      })
+      .catch(() => {
+        if (alive) setState({ typeId: projectTypeId, items: [] });
+      });
+    return () => { alive = false; };
+  }, [projectTypeId]);
+  const ranges = projectTypeId && state.typeId === projectTypeId ? state.items : [];
+  const loading = Boolean(projectTypeId) && state.typeId !== projectTypeId;
+  return { ranges, loading };
+}
+
 export function ProjectForm({ initial, onSaved }: { initial?: AdminProjectDetail; onSaved?: () => void }) {
   const router = useRouter();
   const { types } = useProjectTypes();
@@ -45,6 +72,7 @@ export function ProjectForm({ initial, onSaved }: { initial?: AdminProjectDetail
     slug: initial?.slug ?? "",
     kind: initial?.kind ?? ("Project" as ProjectKind),
     projectTypeId: initial?.projectTypeId ?? "",
+    projectAreaRangeId: initial?.projectAreaRangeId ?? "",
     areaSqm: initial?.areaSqm != null ? String(initial.areaSqm) : "",
     excerpt: initial?.excerpt ?? "",
     excerptEn: initial?.excerptEn ?? "",
@@ -60,6 +88,8 @@ export function ProjectForm({ initial, onSaved }: { initial?: AdminProjectDetail
     seoDescription: initial?.seoDescription ?? "",
     seoDescriptionEn: initial?.seoDescriptionEn ?? "",
   });
+
+  const { ranges, loading: loadingRanges } = useProjectAreaRanges(f.projectTypeId);
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setF((s) => ({ ...s, [k]: v }));
@@ -102,6 +132,7 @@ export function ProjectForm({ initial, onSaved }: { initial?: AdminProjectDetail
       slug: nn(f.slug),
       kind: f.kind,
       projectTypeId: f.projectTypeId || null,
+      projectAreaRangeId: f.projectTypeId && f.projectAreaRangeId ? f.projectAreaRangeId : null,
       areaSqm: parsedArea,
       excerpt: nn(f.excerpt),
       excerptEn: enField(f.excerptEn),
@@ -284,7 +315,16 @@ export function ProjectForm({ initial, onSaved }: { initial?: AdminProjectDetail
           <div>
             <FieldLabel htmlFor="projectTypeId">Loại dự án</FieldLabel>
             <select id="projectTypeId" aria-label="Loại dự án" className={`${boxInput} [&>option]:bg-surface`} value={f.projectTypeId}
-              onChange={(e) => set("projectTypeId", e.target.value)}>
+              onChange={(e) => {
+                const nextTypeId = e.target.value;
+                setF((s) => ({ ...s, projectTypeId: nextTypeId, projectAreaRangeId: "" }));
+                setErrors((err) => {
+                  const copy = { ...err };
+                  delete copy.projectTypeId;
+                  delete copy.projectAreaRangeId;
+                  return copy;
+                });
+              }}>
               <option value="">— Chưa phân loại —</option>
               {types.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}{t.isActive ? "" : " (đang ẩn)"}</option>
@@ -292,13 +332,44 @@ export function ProjectForm({ initial, onSaved }: { initial?: AdminProjectDetail
             </select>
           </div>
           <div>
+            <FieldLabel htmlFor="projectAreaRangeId">Khoảng diện tích</FieldLabel>
+            <select
+              id="projectAreaRangeId"
+              aria-label="Khoảng diện tích"
+              disabled={!f.projectTypeId || loadingRanges}
+              className={`${boxInput} [&>option]:bg-surface disabled:opacity-60 ${errors.projectAreaRangeId ? "border-danger" : ""}`}
+              value={f.projectAreaRangeId}
+              onChange={(e) => set("projectAreaRangeId", e.target.value)}
+            >
+              {!f.projectTypeId ? (
+                <option value="">— Chọn loại dự án trước —</option>
+              ) : loadingRanges ? (
+                <option value="">Đang tải khoảng diện tích…</option>
+              ) : ranges.length === 0 ? (
+                <option value="">— Loại dự án này chưa có khoảng diện tích —</option>
+              ) : (
+                <>
+                  <option value="">— Chưa chọn khoảng diện tích —</option>
+                  {ranges.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {formatAreaRange(r.minSqm, r.maxSqm)}{r.isActive ? "" : " (đang ẩn)"}
+                    </option>
+                  ))}
+                </>
+              )}
+            </select>
+            {errors.projectAreaRangeId
+              ? <p className="mt-1 text-xs text-danger">{errors.projectAreaRangeId}</p>
+              : <p className="mt-1 text-xs text-dim">Dùng để người dùng lọc dự án theo khoảng diện tích tương ứng với loại dự án.</p>}
+          </div>
+          <div>
             <FieldLabel htmlFor="areaSqm">Diện tích (m²)</FieldLabel>
-            <input id="areaSqm" type="number" step="0.01" min="0" placeholder="Ví dụ: 110"
+            <input id="areaSqm" type="number" step="1" min="0" placeholder="Ví dụ: 110"
               className={`${boxInput} ${errors.areaSqm ? "border-danger" : ""}`}
               value={f.areaSqm} onChange={(e) => set("areaSqm", e.target.value)} />
             {errors.areaSqm
               ? <p className="mt-1 text-xs text-danger">{errors.areaSqm}</p>
-              : <p className="mt-1 text-xs text-dim">Dùng số dương (m²), để trống nếu chưa cập nhật.</p>}
+              : <p className="mt-1 text-xs text-dim">Diện tích thực tế (m²), tùy chọn.</p>}
           </div>
         </Panel>
 

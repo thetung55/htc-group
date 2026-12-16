@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import toast from "react-hot-toast";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AdminPage, Checkbox, DataTable, FieldLabel, FilterSelect, FormActions, IconButton, Modal,
   RequirePermission, Toolbar, boxInput, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
-import { NumberField } from "@/components/admin/content-fields";
+import { NumberField, nextSortOrder } from "@/components/admin/content-fields";
 import { useProjectTypes } from "@/components/admin/project-form";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
@@ -48,9 +49,18 @@ function AreaRangeList() {
     <AdminPage
       title="Khoảng diện tích"
       subtitle="Dự án"
-      actions={can(P.projectAreaRanges.create) && (
-        <Button size="sm" onClick={() => setEditing("new")}><Plus className="h-3.5 w-3.5" /> Thêm khoảng diện tích</Button>
-      )}
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          {can(P.projectTypes.list) && (
+            <Link href="/admin/projects/types/">
+              <Button size="sm" variant="secondary"><Layers className="h-3.5 w-3.5" /> Quản lý theo Loại dự án</Button>
+            </Link>
+          )}
+          {can(P.projectAreaRanges.create) && (
+            <Button size="sm" onClick={() => setEditing("new")}><Plus className="h-3.5 w-3.5" /> Thêm khoảng diện tích</Button>
+          )}
+        </div>
+      }
     >
       <Toolbar>
         <FilterSelect label="Loại dự án" value={projectTypeId} onChange={setProjectTypeId}>
@@ -112,13 +122,27 @@ function AreaRangeDialog({ types, defaultTypeId, initial, onClose, onSaved }: {
 }) {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sortOrderTouched, setSortOrderTouched] = useState(Boolean(initial));
   const [f, setF] = useState({
     projectTypeId: initial?.projectTypeId ?? defaultTypeId,
     minSqm: initial ? String(initial.minSqm) : "",
     maxSqm: initial ? String(initial.maxSqm) : "",
-    sortOrder: initial?.sortOrder ?? 0,
+    sortOrder: initial?.sortOrder ?? 1,
     isActive: initial?.isActive ?? true,
   });
+
+  useEffect(() => {
+    if (initial || sortOrderTouched || !f.projectTypeId) return;
+    let alive = true;
+    projectAreaRangeAdmin.list(f.projectTypeId)
+      .then((res) => {
+        if (alive && res.success) {
+          setF((s) => ({ ...s, sortOrder: nextSortOrder(res.data) }));
+        }
+      })
+      .catch(() => { /* keep current sortOrder */ });
+    return () => { alive = false; };
+  }, [initial, sortOrderTouched, f.projectTypeId]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,20 +192,26 @@ function AreaRangeDialog({ types, defaultTypeId, initial, onClose, onSaved }: {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <FieldLabel htmlFor="ar-min" required>Từ (m²)</FieldLabel>
-            <input id="ar-min" type="number" step="0.01" min="0" placeholder="100"
+            <input id="ar-min" type="number" step="1" min="0" placeholder="100"
               className={`${boxInput} ${errors.minSqm ? "border-danger" : ""}`}
               value={f.minSqm} onChange={(e) => setF({ ...f, minSqm: e.target.value })} />
             {errors.minSqm && <p className="mt-1 text-xs text-danger">{errors.minSqm}</p>}
           </div>
           <div>
             <FieldLabel htmlFor="ar-max" required>Đến (m²)</FieldLabel>
-            <input id="ar-max" type="number" step="0.01" min="0" placeholder="120"
+            <input id="ar-max" type="number" step="1" min="0" placeholder="120"
               className={`${boxInput} ${errors.maxSqm ? "border-danger" : ""}`}
               value={f.maxSqm} onChange={(e) => setF({ ...f, maxSqm: e.target.value })} />
             {errors.maxSqm && <p className="mt-1 text-xs text-danger">{errors.maxSqm}</p>}
           </div>
         </div>
-        <NumberField id="ar-sort" label="Thứ tự" value={f.sortOrder} onChange={(v) => setF({ ...f, sortOrder: v })} hint="Số nhỏ đứng trước." />
+        <NumberField
+          id="ar-sort"
+          label="Thứ tự"
+          value={f.sortOrder}
+          onChange={(v) => { setSortOrderTouched(true); setF({ ...f, sortOrder: v }); }}
+          hint="Tự động tăng theo loại dự án đã chọn. Số nhỏ đứng trước."
+        />
         <Checkbox label="Hiển thị trong bộ lọc công khai" checked={f.isActive} onChange={(v) => setF({ ...f, isActive: v })} />
         <FormActions saving={saving} onCancel={onClose} submitLabel={initial ? "Lưu" : "Tạo khoảng diện tích"} />
       </form>

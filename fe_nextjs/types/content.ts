@@ -77,6 +77,12 @@ export interface ProjectTypeRef {
   slug: string;
 }
 
+export interface ProjectAreaRangeRef {
+  id: string;
+  minSqm: number;
+  maxSqm: number;
+}
+
 export interface PublicProjectAreaRange {
   id: string;
   minSqm: number;
@@ -101,6 +107,8 @@ export interface ProjectListItem {
   coverUrl: string | null;
   projectTypeId: string | null;
   projectType: ProjectTypeRef | null;
+  projectAreaRangeId?: string | null;
+  projectAreaRange?: ProjectAreaRangeRef | null;
   areaSqm: number | null;
   isSticky: boolean;
   viewCount: number;

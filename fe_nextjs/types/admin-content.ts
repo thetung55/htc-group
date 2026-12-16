@@ -1,5 +1,5 @@
 // Admin content API shapes (ProjectCore /api/admin/*). Enums arrive as strings and are accepted as strings.
-import type { CategoryRef, PostType, ProjectKind, ProjectTypeRef } from "./content";
+import type { CategoryRef, PostType, ProjectAreaRangeRef, ProjectKind, ProjectTypeRef } from "./content";
 
 export type PublishStatus = "Draft" | "Published";
 export type ContactMessageStatus = "New" | "Read" | "Handled";
@@ -203,6 +203,8 @@ export interface AdminProjectListItem {
   coverUrl: string | null;
   projectTypeId: string | null;
   projectType: ProjectTypeRef | null;
+  projectAreaRangeId?: string | null;
+  projectAreaRange?: ProjectAreaRangeRef | null;
   areaSqm: number | null;
   isSticky: boolean;
   viewCount: number;
@@ -233,6 +235,7 @@ export interface ProjectInput {
   contentHtmlEn?: string | null;
   coverMediaId?: string | null;
   projectTypeId?: string | null;
+  projectAreaRangeId?: string | null;
   areaSqm?: number | null;
   isSticky: boolean;
   publish: boolean;

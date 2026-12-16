@@ -13,6 +13,7 @@ public sealed class ProjectRepository(ApplicationDbContext context, IDateTimePro
     private IQueryable<Project> Full => context.Projects
         .Include(x => x.CoverMedia)
         .Include(x => x.ProjectType)
+        .Include(x => x.ProjectAreaRange)
         .AsSplitQuery();
 
     public Task<Project?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -49,8 +50,20 @@ public sealed class ProjectRepository(ApplicationDbContext context, IDateTimePro
         var query = Full.AsNoTracking().ApplyPublishFilters(search);
         if (search.Kind is { } kind) query = query.Where(x => x.Kind == kind);
         if (search.ProjectTypeId is { } projectTypeId) query = query.Where(x => x.ProjectTypeId == projectTypeId);
-        if (search.MinSqm is { } minSqm && search.MaxSqm is { } maxSqm)
-            query = query.Where(x => x.AreaSqm.HasValue && x.AreaSqm.Value >= minSqm && x.AreaSqm.Value <= maxSqm);
+        if (search.ProjectAreaRangeId is { } areaRangeId && search.MinSqm is { } minSqm && search.MaxSqm is { } maxSqm)
+        {
+            query = query.Where(x =>
+                x.ProjectAreaRangeId == areaRangeId
+                || (x.ProjectAreaRangeId == null && x.AreaSqm.HasValue && x.AreaSqm.Value >= minSqm && x.AreaSqm.Value <= maxSqm));
+        }
+        else if (search.ProjectAreaRangeId is { } onlyRangeId)
+        {
+            query = query.Where(x => x.ProjectAreaRangeId == onlyRangeId);
+        }
+        else if (search.MinSqm is { } minOnly && search.MaxSqm is { } maxOnly)
+        {
+            query = query.Where(x => x.AreaSqm.HasValue && x.AreaSqm.Value >= minOnly && x.AreaSqm.Value <= maxOnly);
+        }
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var k = SearchPattern.Contains(search.Keyword.Trim());

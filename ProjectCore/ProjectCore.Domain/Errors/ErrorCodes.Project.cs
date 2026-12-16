@@ -19,5 +19,6 @@ public static partial class ErrorCodes
         public static readonly ErrorDefinition InvalidAreaRangeOrder = E(2910, ErrorKind.Validation, "Diện tích tối thiểu phải nhỏ hơn diện tích tối đa.");
         public static readonly ErrorDefinition InvalidFilter = E(2911, ErrorKind.Validation, "Tổ hợp bộ lọc dự án không hợp lệ.");
         public static readonly ErrorDefinition MigrationConflict = E(2912, ErrorKind.Conflict, "Phát hiện xung đột dữ liệu khi chuyển đổi dự án.");
+        public static readonly ErrorDefinition AreaRangeTypeMismatch = E(2913, ErrorKind.Validation, "Khoảng diện tích không thuộc loại dự án đã chọn.");
     }
 }

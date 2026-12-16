@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
-import { NumberField, TextField, enField, nn } from "@/components/admin/content-fields";
+import { NumberField, TextField, enField, nextSortOrder, nn } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
@@ -84,7 +84,7 @@ function TestimonialList() {
         ))}
       />
       {editing && (
-        <TestimonialDialog initial={editing === "new" ? null : editing} onClose={() => setEditing(null)}
+        <TestimonialDialog initial={editing === "new" ? null : editing} defaultSortOrder={nextSortOrder(rows)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); reload(); }} />
       )}
       {dialog}
@@ -92,7 +92,7 @@ function TestimonialList() {
   );
 }
 
-function TestimonialDialog({ initial, onClose, onSaved }: { initial: AdminTestimonial | null; onClose: () => void; onSaved: () => void }) {
+function TestimonialDialog({ initial, defaultSortOrder, onClose, onSaved }: { initial: AdminTestimonial | null; defaultSortOrder: number; onClose: () => void; onSaved: () => void }) {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [f, setF] = useState({
@@ -103,7 +103,7 @@ function TestimonialDialog({ initial, onClose, onSaved }: { initial: AdminTestim
     avatarUrl: initial?.avatarUrl ?? (null as string | null),
     quote: initial?.quote ?? "",
     quoteEn: initial?.quoteEn ?? "",
-    sortOrder: initial?.sortOrder ?? 0,
+    sortOrder: initial?.sortOrder ?? defaultSortOrder,
     isActive: initial?.isActive ?? true,
   });
 

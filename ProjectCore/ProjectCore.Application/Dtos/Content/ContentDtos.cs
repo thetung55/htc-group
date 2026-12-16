@@ -54,6 +54,8 @@ public sealed record PostDetailDto(
 
 public sealed record ProjectTypeRefDto(Guid Id, string Name, string Slug);
 
+public sealed record ProjectAreaRangeRefDto(Guid Id, decimal MinSqm, decimal MaxSqm);
+
 public sealed record ProjectTypeDto(
     Guid Id, string Name, string Slug, int SortOrder, bool IsActive, int ProjectCount, int AreaRangeCount,
     string? NameEn = null);
@@ -71,7 +73,8 @@ public sealed record ProjectListItemDto(
     Guid Id, string Title, string Slug, ProjectKind Kind, string? Excerpt, string? CoverUrl,
     Guid? ProjectTypeId, ProjectTypeRefDto? ProjectType, decimal? AreaSqm,
     bool IsSticky, long ViewCount, PublishStatus PublishStatus, DateTime? PublishedAt, DateTime? UpdatedDate,
-    string? TitleEn = null);
+    string? TitleEn = null,
+    Guid? ProjectAreaRangeId = null, ProjectAreaRangeRefDto? ProjectAreaRange = null);
 
 public sealed record ProjectLinkDto(string Title, string Slug);
 
@@ -82,7 +85,8 @@ public sealed record ProjectDetailDto(
     string? SeoTitle, string? SeoDescription, DateTime CreatedDate, DateTime? UpdatedDate,
     ProjectLinkDto? Previous = null, ProjectLinkDto? Next = null,
     string? TitleEn = null, string? ExcerptEn = null, string? ContentHtmlEn = null,
-    string? SeoTitleEn = null, string? SeoDescriptionEn = null);
+    string? SeoTitleEn = null, string? SeoDescriptionEn = null,
+    Guid? ProjectAreaRangeId = null, ProjectAreaRangeRefDto? ProjectAreaRange = null);
 
 public sealed record ProjectLegacySlugRedirectDto(string Slug);
 
