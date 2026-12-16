@@ -1036,6 +1036,9 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Property<int?>("LegacyId")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("ProjectAreaRangeId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("ProjectTypeId")
                         .HasColumnType("uuid");
 
@@ -1099,6 +1102,8 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.HasIndex("LegacyId")
                         .IsUnique()
                         .HasFilter("\"LegacyId\" IS NOT NULL");
+
+                    b.HasIndex("ProjectAreaRangeId");
 
                     b.HasIndex("ProjectTypeId");
 
@@ -1884,12 +1889,19 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasForeignKey("CoverMediaId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("ProjectCore.Domain.Entities.Content.ProjectAreaRange", "ProjectAreaRange")
+                        .WithMany()
+                        .HasForeignKey("ProjectAreaRangeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("ProjectCore.Domain.Entities.Content.ProjectType", "ProjectType")
                         .WithMany()
                         .HasForeignKey("ProjectTypeId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("CoverMedia");
+
+                    b.Navigation("ProjectAreaRange");
 
                     b.Navigation("ProjectType");
                 });

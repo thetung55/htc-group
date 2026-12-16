@@ -10,6 +10,7 @@ namespace ProjectCore.Application.UseCases.Content.Projects;
 public sealed class ProjectWriter(
     IProjectRepository projectRepository,
     IProjectTypeRepository projectTypeRepository,
+    IProjectAreaRangeRepository projectAreaRangeRepository,
     IMediaRepository mediaRepository,
     IHtmlSanitizer htmlSanitizer)
 {
@@ -33,6 +34,14 @@ public sealed class ProjectWriter(
                 throw new ContentNotFoundException(ErrorCodes.Project.TypeNotFound);
         }
 
+        if (input.ProjectAreaRangeId is { } areaRangeId)
+        {
+            var areaRange = await projectAreaRangeRepository.GetByIdAsync(areaRangeId, cancellationToken)
+                ?? throw new ContentNotFoundException(ErrorCodes.Project.AreaRangeNotFound);
+            if (input.ProjectTypeId is null || areaRange.ProjectTypeId != input.ProjectTypeId.Value)
+                throw new DomainValidationException(ErrorCodes.Project.AreaRangeTypeMismatch);
+        }
+
         await mediaRepository.EnsureMediaExistAsync([input.CoverMediaId], cancellationToken, imagesOnly: true);
 
         project.UpdateDetails(
@@ -47,7 +56,8 @@ public sealed class ProjectWriter(
             userId,
             input.TitleEn,
             input.ExcerptEn,
-            ContentLocale.SanitizeOptionalEnHtml(input.ContentHtmlEn, htmlSanitizer));
+            ContentLocale.SanitizeOptionalEnHtml(input.ContentHtmlEn, htmlSanitizer),
+            input.ProjectAreaRangeId);
         project.SetCover(input.CoverMediaId);
         project.SetSeo(input.SeoTitle, input.SeoDescription, input.SeoTitleEn, input.SeoDescriptionEn);
         project.ApplyPublishing(input.Publish, input.PublishedAt, userId);

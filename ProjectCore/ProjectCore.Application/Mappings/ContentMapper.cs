@@ -107,6 +107,9 @@ public static class ContentMapper
     private static ProjectTypeRefDto? Ref(ProjectType? t, bool isEn = false)
         => t is null ? null : new ProjectTypeRefDto(t.Id, ContentLocale.Pick(t.Name, t.NameEn, isEn), t.Slug.Value);
 
+    private static ProjectAreaRangeRefDto? Ref(ProjectAreaRange? r)
+        => r is null ? null : new ProjectAreaRangeRefDto(r.Id, r.MinSqm, r.MaxSqm);
+
     public static ProjectTypeDto ToDto(this ProjectType t, int projectCount = 0, int areaRangeCount = 0)
         => new(t.Id, t.Name, t.Slug.Value, t.SortOrder, t.IsActive, projectCount, areaRangeCount, t.NameEn);
 
@@ -129,7 +132,9 @@ public static class ContentMapper
         p.PublishStatus,
         p.PublishedAt,
         p.UpdatedDate,
-        p.TitleEn);
+        p.TitleEn,
+        p.ProjectAreaRangeId,
+        Ref(p.ProjectAreaRange));
 
     public static ProjectDetailDto ToDetail(this Project p, IMediaUrlResolver mediaUrls, Project? previous = null, Project? next = null, bool isEn = false)
     {
@@ -167,7 +172,9 @@ public static class ContentMapper
             p.ExcerptEn,
             p.ContentHtmlEn,
             p.SeoTitleEn,
-            p.SeoDescriptionEn);
+            p.SeoDescriptionEn,
+            p.ProjectAreaRangeId,
+            Ref(p.ProjectAreaRange));
     }
 
     public static string? FileUrl(this DownloadFile f, IMediaUrlResolver mediaUrls)

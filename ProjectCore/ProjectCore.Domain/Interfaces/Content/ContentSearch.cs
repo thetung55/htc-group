@@ -29,6 +29,7 @@ public sealed class ProjectSearch : PublishableSearch
 {
     public ProjectKind? Kind { get; set; }
     public Guid? ProjectTypeId { get; set; }
+    public Guid? ProjectAreaRangeId { get; set; }
     public decimal? MinSqm { get; set; }
     public decimal? MaxSqm { get; set; }
     /// <summary>When "en", keyword matches displayed English text or Vietnamese fallback where *En is null.</summary>

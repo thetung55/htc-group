@@ -29,6 +29,9 @@ public sealed class ProjectInput
     [Display(Name = "Loại dự án")]
     public Guid? ProjectTypeId { get; init; }
 
+    [Display(Name = "Khoảng diện tích")]
+    public Guid? ProjectAreaRangeId { get; init; }
+
     [Display(Name = "Diện tích (m²)")]
     public decimal? AreaSqm { get; init; }
 
