@@ -35,29 +35,28 @@ export function useProjectTypes() {
 }
 
 export function useProjectAreaRanges(projectTypeId: string) {
-  const [ranges, setRanges] = useState<AdminProjectAreaRange[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [state, setState] = useState<{ typeId: string; items: AdminProjectAreaRange[] }>({
+    typeId: "",
+    items: [],
+  });
   useEffect(() => {
-    if (!projectTypeId) {
-      setRanges([]);
-      setLoading(false);
-      return;
-    }
+    if (!projectTypeId) return;
     let alive = true;
-    setLoading(true);
     projectAreaRangeAdmin.list(projectTypeId)
       .then((res) => {
         if (!alive) return;
-        if (res.success) {
-          setRanges(res.data.slice().sort((a, b) => a.sortOrder - b.sortOrder || a.minSqm - b.minSqm));
-        } else {
-          setRanges([]);
-        }
+        const items = res.success
+          ? res.data.slice().sort((a, b) => a.sortOrder - b.sortOrder || a.minSqm - b.minSqm)
+          : [];
+        setState({ typeId: projectTypeId, items });
       })
-      .catch(() => { if (alive) setRanges([]); })
-      .finally(() => { if (alive) setLoading(false); });
+      .catch(() => {
+        if (alive) setState({ typeId: projectTypeId, items: [] });
+      });
     return () => { alive = false; };
   }, [projectTypeId]);
+  const ranges = projectTypeId && state.typeId === projectTypeId ? state.items : [];
+  const loading = Boolean(projectTypeId) && state.typeId !== projectTypeId;
   return { ranges, loading };
 }
 
