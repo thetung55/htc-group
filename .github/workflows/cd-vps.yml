@@ -1,0 +1,130 @@
+name: Deploy to VPS (CD)
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Service to deploy"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - api
+          - web
+
+# Never cancel an in-flight deployment mid-way
+concurrency:
+  group: deploy-vps-develop
+  cancel-in-progress: false
+
+jobs:
+  detect-changes:
+    name: Detect changed services
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.resolve.outputs.services }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changed paths
+        id: filter
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            api:
+              - 'ProjectCore/**'
+              - 'docker-compose.vps.yml'
+            web:
+              - 'fe_nextjs/**'
+              - 'docker-compose.vps.yml'
+
+      - name: Resolve target services
+        id: resolve
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET="${{ inputs.target }}"
+            if [ "$TARGET" = "all" ]; then
+              echo "services=api web" >> "$GITHUB_OUTPUT"
+            else
+              echo "services=$TARGET" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            SERVICES=""
+            [ "${{ steps.filter.outputs.api }}" = "true" ] && SERVICES="$SERVICES api"
+            [ "${{ steps.filter.outputs.web }}" = "true" ] && SERVICES="$SERVICES web"
+            echo "services=$(echo "$SERVICES" | xargs)" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Build & Deploy on Ubuntu VPS
+    needs: detect-changes
+    if: needs.detect-changes.outputs.services != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEPLOY_BRANCH: develop
+          DEPLOY_SERVICES: ${{ needs.detect-changes.outputs.services }}
+          APP_DIR: ${{ secrets.VPS_APP_DIR }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_BRANCH,DEPLOY_SERVICES,APP_DIR
+          command_timeout: 15m
+          script: |
+            set -euo pipefail
+
+            if [ -z "${APP_DIR:-}" ]; then
+              echo "Error: VPS_APP_DIR secret is not configured." >&2
+              exit 1
+            fi
+
+            cd "$APP_DIR"
+
+            if [ ! -f ".env" ]; then
+              echo "Error: .env file not found in $APP_DIR" >&2
+              exit 1
+            fi
+
+            echo "==> Pulling latest code on branch: $DEPLOY_BRANCH"
+            git fetch origin "$DEPLOY_BRANCH"
+            git checkout "$DEPLOY_BRANCH"
+            git pull --ff-only origin "$DEPLOY_BRANCH"
+
+            echo "==> Building & restarting services: $DEPLOY_SERVICES"
+            # shellcheck disable=SC2086
+            docker compose -f docker-compose.vps.yml up -d --build $DEPLOY_SERVICES
+
+            API_PORT="$(awk -F= '/^API_HOST_PORT=/{val=$2} END{gsub(/[ \t\r]+/, "", val); print (val != "" ? val : "5036")}' .env)"
+            WEB_PORT="$(awk -F= '/^WEB_HOST_PORT=/{val=$2} END{gsub(/[ \t\r]+/, "", val); print (val != "" ? val : "3000")}' .env)"
+
+            echo "==> Waiting for health checks (API :$API_PORT, Web :$WEB_PORT)..."
+            for i in $(seq 1 30); do
+              if curl -fsS "http://127.0.0.1:${API_PORT}/health" >/dev/null \
+                && curl -fsS "http://127.0.0.1:${WEB_PORT}/robots.txt" >/dev/null; then
+                echo "API & Web are healthy!"
+                break
+              fi
+              if [ "$i" -eq 30 ]; then
+                echo "Health check FAILED after 90s!" >&2
+                # shellcheck disable=SC2086
+                docker compose -f docker-compose.vps.yml logs --tail=50 $DEPLOY_SERVICES
+                exit 1
+              fi
+              sleep 3
+            done
+
+            echo "==> Pruning dangling images..."
+            docker image prune -f
+            docker compose -f docker-compose.vps.yml ps
