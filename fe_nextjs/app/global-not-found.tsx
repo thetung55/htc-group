@@ -4,9 +4,11 @@ import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { FloatingContact } from "@/components/site/floating-contact";
 import { NotFoundContent } from "@/components/site/not-found-content";
+import { buildSiteIcons } from "@/lib/site-theme";
 
 export const metadata: Metadata = {
   title: "404 – Không tìm thấy trang",
+  icons: buildSiteIcons(null),
   robots: { index: false },
 };
 
