@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { siteApi } from "@/lib/site-api";
 import { getDictionary, type Locale } from "@/lib/i18n";
-import { Breadcrumb, PageHero } from "./ui";
+import { PageHeader } from "./ui";
 import { DownloadBrowser } from "./download-browser";
 
 /** PAGE-012 — /download[?category=] and /danh-muc-download/{slug} (same page with the tab preselected). */
@@ -17,9 +17,8 @@ export async function DownloadPage({ category, strict, locale = "vi" }: { catego
 
   return (
     <>
-      <PageHero title={d.downloads.title} subtitle={d.downloads.subtitle} />
-      <Breadcrumb items={[{ label: d.downloads.title }]} locale={locale} />
-      <div className="site-container py-10">
+      <PageHeader title={d.downloads.title} subtitle={d.downloads.subtitle} locale={locale} />
+      <div className="site-container pb-10 pt-6 sm:pt-8">
         <DownloadBrowser categories={visibleCategories} files={files.items} initialCategory={known ? category : undefined} locale={locale} />
       </div>
     </>
