@@ -7,7 +7,7 @@ import {
   getLocalizedContactIntro,
   normalizeLocale,
 } from "@/lib/i18n";
-import { Breadcrumb, PageHero } from "@/components/site/ui";
+import { PageHeader } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/contact-form";
 
 type Props = { params?: Promise<{ locale?: string }> };
@@ -40,9 +40,8 @@ export default async function ContactPage({ params }: Props) {
 
   return (
     <>
-      <PageHero title={d.contact.title} />
-      <Breadcrumb items={[{ label: d.contact.title }]} locale={locale} />
-      <div className="site-container grid gap-10 py-14 lg:grid-cols-2 lg:gap-12">
+      <PageHeader title={d.contact.title} locale={locale} />
+      <div className="site-container grid gap-10 pb-14 pt-6 sm:pt-8 lg:grid-cols-2 lg:gap-12">
         <section aria-labelledby="contact-info" className="rounded-2xl border border-site-line bg-site-surface/70 p-6 backdrop-blur-sm sm:p-8">
           <h2 id="contact-info" className="sr-only">{d.contact.infoHeading}</h2>
           <ul className="space-y-6">

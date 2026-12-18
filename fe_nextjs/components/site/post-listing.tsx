@@ -3,7 +3,7 @@ import { siteApi } from "@/lib/site-api";
 import { hiddenPostCategorySlugs } from "@/lib/site-config";
 import { getDictionary, localizedHref, type Locale } from "@/lib/i18n";
 import type { ProjectKind } from "@/types/content";
-import { Breadcrumb, ButtonLink, CategorySidebar, EmptyState, PageHero, Pagination, PostCard, ProjectCard } from "./ui";
+import { ButtonLink, CategorySidebar, EmptyState, PageHeader, Pagination, PostCard, ProjectCard } from "./ui";
 
 const PAGE_SIZE = 12;
 
@@ -23,9 +23,8 @@ export async function PostListing({ categorySlug, page, locale = "vi" }: { categ
     const projectsHref = localizedHref("/du-an/", locale);
     return (
       <>
-        <PageHero title={legacyProject.title} />
-        <Breadcrumb items={[{ label: d.projects.title, href: projectsHref }, { label: legacyProject.breadcrumb }]} locale={locale} />
-        <div className="site-container py-10">
+        <PageHeader title={legacyProject.title} items={[{ label: d.projects.title, href: projectsHref }, { label: legacyProject.breadcrumb }]} locale={locale} />
+        <div className="site-container pb-10 pt-4 sm:pt-6">
           <div className="mb-6 flex justify-end">
             <ButtonLink href={projectsHref} variant="light">{d.projects.filterCta}</ButtonLink>
           </div>
@@ -55,9 +54,8 @@ export async function PostListing({ categorySlug, page, locale = "vi" }: { categ
 
   return (
     <>
-      <PageHero title={category.name} />
-      <Breadcrumb items={[{ label: category.name }]} locale={locale} />
-      <div className="site-container grid gap-10 py-10 lg:grid-cols-[257px_1fr]">
+      <PageHeader title={category.name} locale={locale} />
+      <div className="site-container grid gap-10 pb-10 pt-6 sm:pt-8 lg:grid-cols-[257px_1fr]">
         <CategorySidebar
           title={d.posts.categoriesTitle}
           categories={categories.filter((c) => !hiddenPostCategorySlugs.includes(c.slug) && !(c.slug in legacyProjectCategories))}

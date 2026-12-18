@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { siteApi } from "@/lib/site-api";
 import { buildProjectListUrl, formatAreaRange, resolveProjectFilterParams } from "@/lib/project-filter-url";
 import { buildLanguageAlternates, getDictionary, localizedHref, normalizeLocale } from "@/lib/i18n";
-import { Breadcrumb, ButtonLink, EmptyState, PageHero, ProjectCard } from "@/components/site/ui";
+import { ButtonLink, EmptyState, PageHeader, ProjectCard } from "@/components/site/ui";
 import { RevealSection } from "@/components/site/motion-stage";
 import { SlidingPillNav } from "@/components/site/effects";
 
@@ -63,7 +63,7 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
   ];
 
   const pillClass = (active: boolean) =>
-    `site-btn relative z-10 inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium ${
+    `site-btn relative z-10 inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-sm font-medium sm:min-h-10 ${
       active
         ? "border-site-accent bg-site-accent text-site-ink font-semibold shadow-[0_0_18px_-4px_rgb(var(--site-accent-rgb)/0.65)]"
         : "border-site-line bg-site-bg/70 text-site-text hover:border-site-accent hover:text-site-accent-text"
@@ -75,21 +75,21 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
 
   return (
     <>
-      <PageHero
+      <PageHeader
         title={resolved.selectedType ? d.projects.titleWithType(resolved.selectedType.name) : d.projects.title}
+        items={crumbs}
+        locale={locale}
         subtitle={
           resolved.selectedRange
             ? d.projects.areaSubtitle(formatAreaRange(resolved.selectedRange.minSqm, resolved.selectedRange.maxSqm, locale))
             : undefined
         }
       />
-      <Breadcrumb items={crumbs} locale={locale} />
-
-      <div className="site-container py-12">
+      <div className="site-container pb-12 pt-4 sm:pt-6">
         {filters.length > 0 && (
-          <div className="mb-10 space-y-5 rounded-2xl border border-site-line bg-site-surface/70 p-5 backdrop-blur-sm sm:p-6">
+          <div className="mb-6 space-y-4 rounded-2xl border border-site-line bg-site-surface/70 p-3.5 backdrop-blur-sm sm:p-4">
             <div>
-              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-site-muted">{d.projects.typeLabel}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-site-muted">{d.projects.typeLabel}</p>
               <SlidingPillNav ariaLabel={d.projects.typeFilterAria}>
                 <Link
                   href={buildProjectListUrl({}, basePath)}
@@ -112,8 +112,8 @@ export default async function ProjectsListingPage({ params, searchParams }: Prop
             </div>
 
             {resolved.selectedType && activeRanges.length > 0 && (
-              <div className="border-t border-site-line pt-4">
-                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-site-muted">{d.projects.areaRangeLabel}</p>
+              <div className="border-t border-site-line pt-3">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-site-muted">{d.projects.areaRangeLabel}</p>
                 <SlidingPillNav ariaLabel={d.projects.areaFilterAria}>
                   <Link
                     href={buildProjectListUrl({ type: resolved.selectedType.slug }, basePath)}

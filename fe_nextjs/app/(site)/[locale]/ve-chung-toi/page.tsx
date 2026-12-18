@@ -9,7 +9,7 @@ import {
   localizedHref,
   normalizeLocale,
 } from "@/lib/i18n";
-import { Breadcrumb, ButtonLink, PageHero, SectionTitle } from "@/components/site/ui";
+import { ButtonLink, PageHeader, SectionTitle } from "@/components/site/ui";
 import { OdometerNumber } from "@/components/site/effects";
 import { RevealSection } from "@/components/site/motion-stage";
 import { Timeline } from "@/components/site/widgets";
@@ -37,10 +37,9 @@ export default async function AboutPage({ params }: Props) {
 
   return (
     <>
-      <PageHero title={d.about.title} />
-      <Breadcrumb items={[{ label: d.about.title }]} locale={locale} />
+      <PageHeader title={d.about.title} locale={locale} />
 
-      <RevealSection className="site-container py-12 md:py-16">
+      <RevealSection className="site-container pb-12 pt-6 md:pb-16 md:pt-8">
         <SectionTitle>{home.aboutTitle}</SectionTitle>
         <div className="js-reveal-item mx-auto max-w-3xl space-y-4 text-center leading-relaxed text-site-muted">
           {about.intro.map((p) => <p key={p}>{p}</p>)}
