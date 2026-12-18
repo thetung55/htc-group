@@ -98,6 +98,12 @@ export function formatAreaSqm(value: number, locale: "vi" | "en" = "vi"): string
   return `${formatAreaNumber(value, locale)} m²`;
 }
 
+/** Upper bound the backend uses for an open-ended range (ProjectAreaRange.OpenEndedMaxSqm). */
+export const OPEN_ENDED_MAX_SQM = 100_000;
+
 export function formatAreaRange(minSqm: number, maxSqm: number, locale: "vi" | "en" = "vi"): string {
+  if (maxSqm >= OPEN_ENDED_MAX_SQM) {
+    return `${locale === "en" ? "Over" : "Trên"} ${formatAreaNumber(minSqm, locale)} m²`;
+  }
   return `${formatAreaNumber(minSqm, locale)}–${formatAreaNumber(maxSqm, locale)} m²`;
 }

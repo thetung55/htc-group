@@ -1163,6 +1163,296 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.HasIndex("ProjectTypeId", "IsActive", "SortOrder");
 
                     b.ToTable("ProjectAreaRanges", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000101"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 600m,
+                            MinSqm = 200m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000001"),
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000102"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 900m,
+                            MinSqm = 600m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000001"),
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000103"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 100000m,
+                            MinSqm = 900m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000001"),
+                            SortOrder = 30,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000201"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 600m,
+                            MinSqm = 200m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000002"),
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000202"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 900m,
+                            MinSqm = 600m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000002"),
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000203"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 100000m,
+                            MinSqm = 900m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000002"),
+                            SortOrder = 30,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000301"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 600m,
+                            MinSqm = 200m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000003"),
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000302"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 900m,
+                            MinSqm = 600m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000003"),
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000303"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 100000m,
+                            MinSqm = 900m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000003"),
+                            SortOrder = 30,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000401"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 600m,
+                            MinSqm = 200m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000004"),
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000402"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 900m,
+                            MinSqm = 600m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000004"),
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000403"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 100000m,
+                            MinSqm = 900m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000004"),
+                            SortOrder = 30,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000501"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 600m,
+                            MinSqm = 200m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000005"),
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000502"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 900m,
+                            MinSqm = 600m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000005"),
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000503"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 100000m,
+                            MinSqm = 900m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000005"),
+                            SortOrder = 30,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000601"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 600m,
+                            MinSqm = 200m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000006"),
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000602"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 900m,
+                            MinSqm = 600m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000006"),
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000603"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 100000m,
+                            MinSqm = 900m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000006"),
+                            SortOrder = 30,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000701"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 600m,
+                            MinSqm = 200m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000007"),
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000702"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 900m,
+                            MinSqm = 600m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000007"),
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000703"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 100000m,
+                            MinSqm = 900m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000007"),
+                            SortOrder = 30,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000801"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 600m,
+                            MinSqm = 200m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000008"),
+                            SortOrder = 10,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000802"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 900m,
+                            MinSqm = 600m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000008"),
+                            SortOrder = 20,
+                            Status = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a2000001-0000-4000-8000-000000000803"),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            MaxSqm = 100000m,
+                            MinSqm = 900m,
+                            ProjectTypeId = new Guid("a1000001-0000-4000-8000-000000000008"),
+                            SortOrder = 30,
+                            Status = 1
+                        });
                 });
 
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.ProjectLegacyCategoryLink", b =>
