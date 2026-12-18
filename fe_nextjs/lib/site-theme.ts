@@ -1,5 +1,10 @@
 import type { CSSProperties } from "react";
+import type { Metadata } from "next";
 import type { SiteAppearance } from "@/types/content";
+
+export const DEFAULT_FAVICON_ICO = "/favicon.ico";
+export const DEFAULT_FAVICON_PNG = "/brand/icon.png";
+export const DEFAULT_APPLE_ICON_PNG = "/brand/apple-icon.png";
 
 export const THEME_COOKIE_NAME = "htc-theme";
 
@@ -147,4 +152,36 @@ export function isSafeHttpUrl(url: string | null | undefined): url is string {
   } catch {
     return false;
   }
+}
+
+function isSafeIconUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  return isSafeHttpUrl(trimmed);
+}
+
+/**
+ * Resolves browser tab / touch icons: prefers the backend dark-mode logo (`darkLogoUrl`)
+ * and falls back to the bundled Raven Black default icons under `/public`.
+ */
+export function buildSiteIcons(darkLogoUrl?: string | null): Metadata["icons"] {
+  const custom = darkLogoUrl?.trim();
+  if (custom && isSafeIconUrl(custom)) {
+    return {
+      icon: [{ url: custom }],
+      shortcut: [custom],
+      apple: [{ url: custom }],
+    };
+  }
+
+  return {
+    icon: [
+      { url: DEFAULT_FAVICON_ICO, sizes: "any" },
+      { url: DEFAULT_FAVICON_PNG, type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: [DEFAULT_FAVICON_ICO],
+    apple: [{ url: DEFAULT_APPLE_ICON_PNG, type: "image/png", sizes: "180x180" }],
+  };
 }

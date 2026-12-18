@@ -77,6 +77,31 @@ public class ProjectAreaRange : DomainEntity<Guid>, IAggregateRoot
     public int SortOrder { get; private set; }
     public bool IsActive { get; private set; } = true;
 
+    /// <summary>Upper bound used for an open-ended range ("over N m²"); the UI shows such a range as "Trên N m²".</summary>
+    public const decimal OpenEndedMaxSqm = 100_000m;
+
+    /// <summary>Default bounds seeded for every built-in project type: 200–600, 600–900 and over 900 m².</summary>
+    public static readonly (decimal MinSqm, decimal MaxSqm, int SortOrder)[] DefaultBounds =
+    [
+        (200m, 600m, 10),
+        (600m, 900m, 20),
+        (900m, OpenEndedMaxSqm, 30),
+    ];
+
+    /// <summary>
+    /// DefaultBounds for each <see cref="ProjectType.SeededDefaults"/> type, with deterministic IDs
+    /// a2000001-0000-4000-8000-{type:D10}{range:D2} (type and range numbered from 1).
+    /// </summary>
+    public static readonly (Guid Id, Guid ProjectTypeId, decimal MinSqm, decimal MaxSqm, int SortOrder)[] SeededDefaults =
+        ProjectType.SeededDefaults
+            .SelectMany((type, t) => DefaultBounds.Select((b, r) => (
+                new Guid($"a2000001-0000-4000-8000-{t + 1:D10}{r + 1:D2}"),
+                type.Id,
+                b.MinSqm,
+                b.MaxSqm,
+                b.SortOrder)))
+            .ToArray();
+
     protected ProjectAreaRange() { }
 
     public ProjectAreaRange(Guid id, Guid projectTypeId, decimal minSqm, decimal maxSqm, int sortOrder, bool isActive, Guid createdBy)

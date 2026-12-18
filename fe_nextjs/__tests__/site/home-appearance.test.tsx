@@ -49,11 +49,19 @@ vi.mock("@/lib/site-api", () => ({
 }));
 
 import HomePage from "@/app/(site)/[locale]/page";
-import SiteLayout from "@/app/(site)/[locale]/layout";
+import SiteLayout, { generateMetadata as generateSiteMetadata } from "@/app/(site)/[locale]/layout";
+import { generateMetadata as generateBackofficeMetadata } from "@/app/(backoffice)/layout";
 import { ThemeSwitcher } from "@/components/site/theme-switcher";
 import { Header } from "@/components/site/header";
 import { Sidebar } from "@/components/layout/sidebar";
-import { parseThemeMode, THEME_COOKIE_NAME } from "@/lib/site-theme";
+import {
+  buildSiteIcons,
+  DEFAULT_APPLE_ICON_PNG,
+  DEFAULT_FAVICON_ICO,
+  DEFAULT_FAVICON_PNG,
+  parseThemeMode,
+  THEME_COOKIE_NAME,
+} from "@/lib/site-theme";
 
 const emptyPaged = {
   items: [],
@@ -235,5 +243,50 @@ describe("Step 4 — Homepage content (Partners & Testimonials) and Light/Dark a
     expect(screen.getByRole("link", { name: /Đối tác/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Giao diện/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Nhận xét/i })).not.toBeInTheDocument();
+  });
+
+  it("uses backend darkLogoUrl for favicon metadata on site and backoffice, falling back to default Raven Black icon", async () => {
+    // 1. Uploaded dark logo (relative /uploads/... path)
+    const siteMeta = await generateSiteMetadata({ params: Promise.resolve({ locale: "vi" }) });
+    expect(siteMeta.icons).toEqual({
+      icon: [{ url: "/uploads/logo-dark.png" }],
+      shortcut: ["/uploads/logo-dark.png"],
+      apple: [{ url: "/uploads/logo-dark.png" }],
+    });
+
+    // 2. Uploaded dark logo (R2 absolute HTTPS URL) on backoffice layout
+    mocks.siteAppearance.mockResolvedValueOnce({
+      ...customAppearance,
+      darkLogoUrl: "https://pub-example.r2.dev/2026/12/dark-logo.webp",
+    });
+    const adminMeta = await generateBackofficeMetadata();
+    expect(adminMeta.icons).toEqual({
+      icon: [{ url: "https://pub-example.r2.dev/2026/12/dark-logo.webp" }],
+      shortcut: ["https://pub-example.r2.dev/2026/12/dark-logo.webp"],
+      apple: [{ url: "https://pub-example.r2.dev/2026/12/dark-logo.webp" }],
+    });
+
+    const expectedFallback = {
+      icon: [
+        { url: DEFAULT_FAVICON_ICO, sizes: "any" },
+        { url: DEFAULT_FAVICON_PNG, type: "image/png", sizes: "512x512" },
+      ],
+      shortcut: [DEFAULT_FAVICON_ICO],
+      apple: [{ url: DEFAULT_APPLE_ICON_PNG, type: "image/png", sizes: "180x180" }],
+    };
+
+    // 3. No dark logo uploaded (even when light logo exists) -> falls back to default Raven Black icon
+    mocks.siteAppearance.mockResolvedValueOnce({ ...customAppearance, darkLogoUrl: null });
+    const fallbackMeta = await generateSiteMetadata({ params: Promise.resolve({ locale: "en" }) });
+    expect(fallbackMeta.icons).toEqual(expectedFallback);
+
+    // 4. API unreachable -> falls back safely without throwing
+    mocks.siteAppearance.mockRejectedValueOnce(new Error("API offline"));
+    const offlineMeta = await generateBackofficeMetadata();
+    expect(offlineMeta.icons).toEqual(expectedFallback);
+
+    // 5. Rejects unsafe icon URLs
+    expect(buildSiteIcons("javascript:alert(1)")).toEqual(expectedFallback);
+    expect(buildSiteIcons("//evil.example/icon.png")).toEqual(expectedFallback);
   });
 });

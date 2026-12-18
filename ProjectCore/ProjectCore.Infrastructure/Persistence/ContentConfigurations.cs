@@ -233,7 +233,24 @@ public sealed class ProjectAreaRangeConfiguration : BaseEntityConfiguration<Proj
         builder.Property(x => x.SortOrder).IsRequired();
         builder.Property(x => x.IsActive).IsRequired();
         builder.HasIndex(x => new { x.ProjectTypeId, x.IsActive, x.SortOrder });
+
+        builder.HasData(ProjectAreaRange.SeededDefaults.Select(s => new
+        {
+            s.Id,
+            s.ProjectTypeId,
+            s.MinSqm,
+            s.MaxSqm,
+            s.SortOrder,
+            IsActive = true,
+            CreatedDate = SeedDate,
+            CreatedBy = SystemAccount.Id,
+            UpdatedDate = (DateTime?)null,
+            UpdatedBy = (Guid?)null,
+            Status = EntityStatus.Active,
+        }));
     }
+
+    private static readonly DateTime SeedDate = new(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc);
 }
 
 public sealed class ProjectConfiguration : BaseEntityConfiguration<Project, Guid>

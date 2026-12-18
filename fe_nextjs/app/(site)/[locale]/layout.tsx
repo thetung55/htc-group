@@ -12,6 +12,7 @@ import { siteApi } from "@/lib/site-api";
 import { SITE_URL } from "@/lib/site-config";
 import {
   buildAppearanceStyle,
+  buildSiteIcons,
   DEFAULT_SITE_APPEARANCE,
   parseThemeMode,
   THEME_COOKIE_NAME,
@@ -28,11 +29,16 @@ type LayoutProps = {
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const locale = normalizeLocale((await params).locale);
+  const [{ locale: rawLocale }, appearance] = await Promise.all([
+    params,
+    siteApi.siteAppearance().catch(() => DEFAULT_SITE_APPEARANCE),
+  ]);
+  const locale = normalizeLocale(rawLocale);
   const company = getLocalizedCompany(locale);
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: company.name, template: `%s – ${company.name}` },
+    icons: buildSiteIcons(appearance.darkLogoUrl),
     openGraph: {
       siteName: company.name,
       locale: locale === "en" ? "en_US" : "vi_VN",
