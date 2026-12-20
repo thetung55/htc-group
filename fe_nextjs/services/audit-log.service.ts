@@ -9,12 +9,19 @@ export type AuditActionType =
   | "LoginFailed"
   | "Logout"
   | "ChangePassword"
-  | "ResetPassword";
+  | "ResetPassword"
+  | "ActionFailed"
+  | "ActionExecuted";
+
+export type AuditActorType = "User" | "System" | "Cli" | "Guest";
 
 export interface AuditLogSummary {
   id: string;
   userId: string | null;
   userName: string | null;
+  actorType: AuditActorType | string;
+  /** Job, webhook or command name; null for people. */
+  source: string | null;
   action: AuditActionType | string;
   entityName: string;
   entityId: string | null;
@@ -46,6 +53,7 @@ export interface AuditLogQuery {
   pageSize?: number;
   userId?: string;
   action?: string;
+  actorType?: string;
   entityName?: string;
   entityId?: string;
   traceId?: string;

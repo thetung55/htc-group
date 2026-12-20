@@ -1,3 +1,5 @@
+using ProjectCore.Application.Auditing;
+using ProjectCore.Domain.Enums;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Abstractions.Clock;
 using ProjectCore.Application.Abstractions.Messaging;
@@ -32,6 +34,7 @@ public sealed class ReceiveFacebookWebhookHandler(
         var newIds = postIds.Except(known).ToList();
         if (newIds.Count == 0) return 0;
 
+        using var audit = AuditScope.Begin(AuditActorType.System, "FacebookWebhook");
         foreach (var postId in newIds)
             await importRepository.AddAsync(new FacebookPostImport(Guid.NewGuid(), postId, dateTimeProvider.UtcNow), cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);

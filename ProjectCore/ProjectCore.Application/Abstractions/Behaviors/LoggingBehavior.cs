@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using ProjectCore.Application.Exceptions;
 using ProjectCore.Application.Logging;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Application.Abstractions.Behaviors;
 
@@ -34,6 +36,14 @@ public sealed class LoggingBehavior<TRequest, TResponse>(
                 requestName, sw.ElapsedMilliseconds);
 
             return response;
+        }
+        catch (Exception ex) when (ex is DomainException or RequestValidationException)
+        {
+            // Expected refusals (wrong password, duplicate slug…) are not faults; ExceptionMiddleware sets the final level.
+            logger.LogWarning(LogEvents.RequestRejected,
+                "[REJECTED] Request={Request} ElapsedMs={ElapsedMs} ExceptionType={ExceptionType} Error={ErrorMessage}",
+                requestName, sw.ElapsedMilliseconds, ex.GetType().Name, ex.Message);
+            throw;
         }
         catch (Exception ex)
         {

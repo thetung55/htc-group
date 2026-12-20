@@ -13,6 +13,11 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 
         builder.Property(x => x.UserId);
         builder.Property(x => x.UserName).HasMaxLength(AuditLog.MaxUserNameLength);
+        builder.Property(x => x.ActorType)
+            .HasConversion<string>()
+            .HasMaxLength(16)
+            .IsRequired();
+        builder.Property(x => x.Source).HasMaxLength(AuditLog.MaxSourceLength);
         builder.Property(x => x.Action)
             .HasConversion<string>()
             .HasMaxLength(32)

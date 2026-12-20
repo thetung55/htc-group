@@ -277,7 +277,7 @@ Mã nằm trong thông báo lỗi ("Mã tra cứu"), header `X-Trace-Id`, hoặc
 
 - **Log:** Grafana → Explore → Loki: `{app="projectcore-api"} |= "<traceId>"`
 - **Trace và SQL:** Grafana → Explore → Tempo → dán `traceId`
-- **Dữ liệu đã đổi:** `GET /api/admin/audit-logs?traceId=<traceId>`
+- **Dữ liệu đã đổi:** màn **Nhật ký hoạt động**, lọc theo Trace ID (hoặc `GET /api/admin/audit-logs?traceId=<traceId>`)
 
 Job nền, lệnh CLI và seed lúc khởi động cũng có `traceId` riêng cho mỗi lần chạy. Giá trị tham số SQL không được ghi lại.
 

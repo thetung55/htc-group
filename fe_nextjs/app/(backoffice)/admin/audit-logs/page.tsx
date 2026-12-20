@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Eye, RotateCcw } from "lucide-react";
 import {
   AdminPage,
@@ -15,8 +16,10 @@ import {
 } from "@/components/admin/admin-ui";
 import {
   AUDIT_ACTION_META,
+  AUDIT_ACTOR_LABELS,
   AuditActionBadge,
   AuditDiffModal,
+  auditActorText,
   formatAuditTime,
 } from "@/components/admin/audit-diff-drawer";
 import { useApi } from "@/components/admin/use-api";
@@ -25,25 +28,50 @@ import { auditLogService } from "@/services/audit-log.service";
 
 const ACTION_OPTIONS = Object.keys(AUDIT_ACTION_META);
 
+const EMPTY_FILTERS = {
+  keyword: "",
+  action: "",
+  actorType: "",
+  entityName: "",
+  entityId: "",
+  traceId: "",
+  fromDate: "",
+  toDate: "",
+};
+type Filters = typeof EMPTY_FILTERS;
+const FILTER_KEYS = Object.keys(EMPTY_FILTERS) as (keyof Filters)[];
+
+const GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export default function AuditLogsPage() {
   return (
     <RequirePermission code={P.auditLogs.list}>
-      <AuditLogsList />
+      {/* useSearchParams: filters live in the URL so a search can be shared */}
+      <Suspense>
+        <AuditLogsList />
+      </Suspense>
     </RequirePermission>
   );
 }
 
 function AuditLogsList() {
   const can = useCan();
-  const [keywordInput, setKeywordInput] = useState("");
-  const [query, setQuery] = useState({
-    keyword: "",
-    action: "",
-    entityName: "",
-    fromDate: "",
-    toDate: "",
-    page: 1,
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState<Filters & { page: number }>(() => {
+    const initial = { ...EMPTY_FILTERS, page: Math.max(1, Number.parseInt(searchParams.get("page") ?? "", 10) || 1) };
+    for (const key of FILTER_KEYS) initial[key] = searchParams.get(key) ?? "";
+    return initial;
   });
+  const [keywordInput, setKeywordInput] = useState(query.keyword);
+  const [traceInput, setTraceInput] = useState(query.traceId);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    for (const key of FILTER_KEYS) if (query[key]) params.set(key, query[key]);
+    if (query.page > 1) params.set("page", String(query.page));
+    const search = params.toString();
+    window.history.replaceState(null, "", search ? `?${search}` : window.location.pathname);
+  }, [query]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { data, loading, error } = useApi(JSON.stringify(query), () =>
@@ -52,6 +80,9 @@ function AuditLogsList() {
       pageSize: 20,
       keyword: query.keyword || undefined,
       action: query.action || undefined,
+      actorType: query.actorType || undefined,
+      entityId: query.entityId || undefined,
+      traceId: query.traceId || undefined,
       entityName: query.entityName || undefined,
       fromDate: query.fromDate ? new Date(`${query.fromDate}T00:00:00`).toISOString() : undefined,
       toDate: query.toDate ? new Date(`${query.toDate}T23:59:59.999`).toISOString() : undefined,
@@ -60,12 +91,11 @@ function AuditLogsList() {
 
   const resetFilters = () => {
     setKeywordInput("");
-    setQuery({ keyword: "", action: "", entityName: "", fromDate: "", toDate: "", page: 1 });
+    setTraceInput("");
+    setQuery({ ...EMPTY_FILTERS, page: 1 });
   };
 
-  const hasFilters = Boolean(
-    query.keyword || query.action || query.entityName || query.fromDate || query.toDate,
-  );
+  const hasFilters = FILTER_KEYS.some((key) => query[key]);
 
   const pagedData = data
     ? (() => {
@@ -91,6 +121,24 @@ function AuditLogsList() {
           onSubmit={() => setQuery((s) => ({ ...s, keyword: keywordInput.trim(), page: 1 }))}
           placeholder="Tìm theo user, đối tượng, ID, IP…"
         />
+        <SearchBox
+          value={traceInput}
+          onChange={setTraceInput}
+          onSubmit={() => setQuery((s) => ({ ...s, traceId: traceInput.trim().toLowerCase(), page: 1 }))}
+          placeholder="Trace ID / mã tra cứu"
+        />
+        <FilterSelect
+          label="Nguồn"
+          value={query.actorType}
+          onChange={(v) => setQuery((s) => ({ ...s, actorType: v, page: 1 }))}
+        >
+          <option value="">Mọi nguồn</option>
+          {Object.entries(AUDIT_ACTOR_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </FilterSelect>
         <FilterSelect
           label="Hành động"
           value={query.action}
@@ -141,6 +189,12 @@ function AuditLogsList() {
         )}
       </Toolbar>
 
+      {query.entityId && (
+        <p className="mb-4 text-xs text-mist">
+          Lịch sử của đối tượng <span className="font-mono text-chalk">{query.entityId}</span>
+        </p>
+      )}
+
       {error && <p className="mb-4 text-sm text-danger">{error}</p>}
 
       <DataTable
@@ -169,7 +223,7 @@ function AuditLogsList() {
                 {formatAuditTime(item.createdAt)}
               </td>
               <td className={td}>
-                <span className="font-medium text-chalk">{item.userName || "—"}</span>
+                <span className="font-medium text-chalk">{auditActorText(item)}</span>
               </td>
               <td className={td}>
                 <AuditActionBadge action={item.action} />
@@ -208,6 +262,18 @@ function AuditLogsList() {
         <AuditDiffModal
           logId={selectedId}
           onSelectId={setSelectedId}
+          onShowHistory={(log) => {
+            setSelectedId(null);
+            setKeywordInput("");
+            setTraceInput("");
+            // A failed action names the module ("Products") instead of the entity ("Product"): a GUID alone finds both.
+            setQuery({
+              ...EMPTY_FILTERS,
+              entityId: log.entityId ?? "",
+              entityName: GUID.test(log.entityId ?? "") ? "" : log.entityName,
+              page: 1,
+            });
+          }}
           onClose={() => setSelectedId(null)}
         />
       )}

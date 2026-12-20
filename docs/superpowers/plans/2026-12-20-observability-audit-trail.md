@@ -50,7 +50,7 @@ Làm đầu tiên vì các giai đoạn sau đều dựa vào nó.
 - Test: token Facebook, mật khẩu và JWT không xuất hiện trong log hay span, kể cả trong query string của lời gọi Graph API.
 - Chạy local: gây một lỗi, dán traceId vào Grafana, thấy log và span SQL, bấm qua lại được hai chiều.
 
-## Giai đoạn 2: Grafana dùng được ngay và chạy trên VPS
+## Giai đoạn 2: Grafana dùng được ngay và chạy trên VPS (đã làm, PR 2)
 
 **2.1. Cấu hình datasource**
 - Sửa `tracesToLogsV2` sang custom query theo label `app="projectcore-api"` và `TraceId`; mặc định Grafana lọc theo tag mà Loki không có.
@@ -81,7 +81,7 @@ Các mức RAM là điểm khởi đầu, cần đo lại bằng `docker stats` 
 
 **Nghiệm thu:** API vẫn phục vụ bình thường khi tắt Loki và Tempo; dashboard có dữ liệu thật; sửa một dashboard rồi deploy thì VPS nhận được.
 
-## Giai đoạn 3: Mở rộng audit trail
+## Giai đoạn 3: Mở rộng audit trail (đã làm, PR 3)
 
 **3.1. Nguồn thay đổi**
 - `AuditLog` thêm `ActorType` (`User`, `System`, `Cli`, `Guest`) và `Source` (ví dụ `FacebookImport`, `Seed`). Migration gán `User` cho bản ghi cũ; riêng `LoginFailed` không có `UserId` gán `Guest`.
@@ -101,8 +101,9 @@ Các mức RAM là điểm khởi đầu, cần đo lại bằng `docker stats` 
 
 **3.3. Mọi thao tác quản trị**
 
-Interceptor chỉ thấy thao tác lưu DB thành công. Thêm `AdminActionAuditMiddleware` sau `UseAuthentication`:
-- Áp dụng cho endpoint cần quyền (dùng lại `PermissionAuthorizationFilter.RequiresPermission`, nên gồm cả user và role), method khác GET.
+Interceptor chỉ thấy thao tác lưu DB thành công. Thêm `AdminActionAuditMiddleware` bọc ngoài `ExceptionMiddleware` để thấy status cuối cùng:
+- Áp dụng cho controller trong trang quản trị và endpoint cần quyền (dùng lại `PermissionAuthorizationFilter.RequiresPermission`, nên gồm cả user và role), method khác GET.
+- Chỉ ghi khi đã đăng nhập. Request không đăng nhập chỉ nằm trong Loki, để người ngoài không làm đầy bảng audit.
 - Thất bại hoặc bị từ chối: ghi `ActionFailed` kèm HTTP status và mã lỗi.
 - Thành công nhưng không đổi dữ liệu (ví dụ dịch thử): ghi `ActionExecuted`.
 - Thành công và đã có bản ghi CRUD: không ghi thêm.

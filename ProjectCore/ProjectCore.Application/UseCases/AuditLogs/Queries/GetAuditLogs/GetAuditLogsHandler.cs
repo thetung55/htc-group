@@ -16,26 +16,18 @@ public sealed class GetAuditLogsHandler(IAuditLogRepository repository)
         var page = Math.Max(1, request.Page);
         var pageSize = Math.Clamp(request.PageSize <= 0 ? 20 : request.PageSize, 1, 100);
 
-        AuditAction? parsedAction = null;
-        if (!string.IsNullOrWhiteSpace(request.Action))
+        // Unknown action or actor filter: return empty result cleanly instead of 500.
+        if (!TryParseFilter<AuditAction>(request.Action, out var parsedAction)
+            || !TryParseFilter<AuditActorType>(request.ActorType, out var parsedActorType))
         {
-            if (Enum.TryParse<AuditAction>(request.Action.Trim(), ignoreCase: true, out var act))
+            return new AuditLogListResultDto
             {
-                parsedAction = act;
-            }
-            else
-            {
-                // Unknown action filter: return empty result cleanly instead of 500.
-                var names = await repository.GetDistinctEntityNamesAsync(cancellationToken);
-                return new AuditLogListResultDto
-                {
-                    Items = [],
-                    TotalCount = 0,
-                    Page = page,
-                    PageSize = pageSize,
-                    EntityNames = names,
-                };
-            }
+                Items = [],
+                TotalCount = 0,
+                Page = page,
+                PageSize = pageSize,
+                EntityNames = await repository.GetDistinctEntityNamesAsync(cancellationToken),
+            };
         }
 
         var (items, totalCount) = await repository.GetPagedAsync(new AuditLogFilter
@@ -44,6 +36,7 @@ public sealed class GetAuditLogsHandler(IAuditLogRepository repository)
             PageSize = pageSize,
             UserId = request.UserId,
             Action = parsedAction,
+            ActorType = parsedActorType,
             EntityName = request.EntityName,
             EntityId = request.EntityId,
             TraceId = request.TraceId,
@@ -64,11 +57,23 @@ public sealed class GetAuditLogsHandler(IAuditLogRepository repository)
         };
     }
 
+    /// <summary>Blank means no filter; false when the text names no value of the enum.</summary>
+    private static bool TryParseFilter<TEnum>(string? text, out TEnum? value) where TEnum : struct, Enum
+    {
+        value = null;
+        if (string.IsNullOrWhiteSpace(text)) return true;
+        if (!Enum.TryParse<TEnum>(text.Trim(), ignoreCase: true, out var parsed)) return false;
+        value = parsed;
+        return true;
+    }
+
     internal static AuditLogSummaryDto MapSummary(AuditLog log) => new()
     {
         Id = log.Id,
         UserId = log.UserId,
         UserName = log.UserName,
+        ActorType = log.ActorType.ToString(),
+        Source = log.Source,
         Action = log.Action.ToString(),
         EntityName = log.EntityName,
         EntityId = log.EntityId,

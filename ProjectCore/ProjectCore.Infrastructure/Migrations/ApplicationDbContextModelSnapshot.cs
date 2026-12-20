@@ -34,6 +34,11 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
+                    b.Property<string>("ActorType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<string>("ChangedColumns")
                         .HasColumnType("jsonb");
 
@@ -66,6 +71,10 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Property<string>("RequestPath")
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("TraceId")
                         .HasMaxLength(128)

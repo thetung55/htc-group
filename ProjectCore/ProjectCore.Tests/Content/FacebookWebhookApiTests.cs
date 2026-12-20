@@ -137,6 +137,17 @@ public sealed class FacebookWebhookApiTests(AuthApiFactory factory)
             Assert.Contains("<img src=\"/uploads/", post.ContentHtml);
             Assert.Equal("tin-tuc", Assert.Single(post.Categories).Category!.Slug.Value);
         });
+
+        // Audited as the job and the webhook; the queue row's own status updates are left out.
+        var ids = imports.Select(x => x.Id.ToString()).Concat(posts.Select(x => x.Id.ToString())).ToList();
+        var audit = await db.AuditLogs.AsNoTracking().Where(x => ids.Contains(x.EntityId!)).ToListAsync();
+        Assert.Equal(4, audit.Count);
+        Assert.All(audit, x =>
+        {
+            Assert.Equal((AuditAction.Create, AuditActorType.System), (x.Action, x.ActorType));
+            Assert.Equal(x.EntityName == "Post" ? "FacebookImport" : "FacebookWebhook", x.Source);
+            Assert.NotNull(x.TraceId);
+        });
     }
 
     [Fact]

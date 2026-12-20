@@ -1,9 +1,11 @@
 "use client";
 
-import { ArrowRight, Clock, Globe, Hash, Layers, User } from "lucide-react";
+import { ArrowRight, Clock, Copy, ExternalLink, Globe, Hash, History, Layers, User } from "lucide-react";
+import toast from "react-hot-toast";
 import { Modal } from "@/components/admin/admin-ui";
 import { useApi } from "@/components/admin/use-api";
-import { auditLogService } from "@/services/audit-log.service";
+import { grafanaTraceUrl } from "@/lib/grafana";
+import { auditLogService, type AuditLogDetail, type AuditLogSummary } from "@/services/audit-log.service";
 
 export const AUDIT_ACTION_META: Record<string, { label: string; cls: string }> = {
   Create: { label: "Tạo mới", cls: "border-ok/40 bg-ok-dim text-ok" },
@@ -14,7 +16,36 @@ export const AUDIT_ACTION_META: Record<string, { label: string; cls: string }> =
   Logout: { label: "Đăng xuất", cls: "border-rim-hi bg-surface-hi text-mist" },
   ChangePassword: { label: "Đổi mật khẩu", cls: "border-amber-500/40 bg-amber-950/40 text-amber-300" },
   ResetPassword: { label: "Đặt lại mật khẩu", cls: "border-amber-500/40 bg-amber-950/40 text-amber-300" },
+  ActionFailed: { label: "Thao tác thất bại", cls: "border-danger/50 bg-danger-dim text-danger" },
+  ActionExecuted: { label: "Đã thực hiện", cls: "border-rim-hi bg-surface-hi text-mist" },
 };
+
+export const AUDIT_ACTOR_LABELS: Record<string, string> = {
+  User: "Người dùng",
+  System: "Hệ thống",
+  Cli: "Lệnh CLI",
+  Guest: "Khách",
+};
+
+/** "admin" for people, "Hệ thống · FacebookImport" for jobs and commands. */
+export function auditActorText(log: Pick<AuditLogSummary, "userName" | "actorType" | "source">): string {
+  if (log.userName) return log.userName;
+  if (log.actorType === "User") return "—";
+  const label = AUDIT_ACTOR_LABELS[log.actorType] ?? log.actorType;
+  return log.source ? `${label} · ${log.source}` : label;
+}
+
+async function copyTraceId(traceId: string) {
+  try {
+    await navigator.clipboard.writeText(traceId);
+    toast.success("Đã sao chép Trace ID.");
+  } catch {
+    toast.error("Không sao chép được. Hãy chọn và sao chép thủ công.");
+  }
+}
+
+const actionButton =
+  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-rim px-3 text-xs text-mist transition-colors hover:border-rim-hi hover:text-chalk";
 
 export function AuditActionBadge({ action }: { action: string }) {
   const meta = AUDIT_ACTION_META[action] ?? { label: action, cls: "border-rim-hi text-mist" };
@@ -55,10 +86,12 @@ function formatJsonValue(value: unknown): string {
 export function AuditDiffModal({
   logId,
   onSelectId,
+  onShowHistory,
   onClose,
 }: {
   logId: string;
   onSelectId: (id: string) => void;
+  onShowHistory: (log: AuditLogDetail) => void;
   onClose: () => void;
 }) {
   const { data: detail, loading, error } = useApi(logId, () => auditLogService.getById(logId));
@@ -74,6 +107,7 @@ export function AuditDiffModal({
   })();
 
   const isUpdate = detail?.action === "Update";
+  const grafanaUrl = detail ? grafanaTraceUrl(detail.traceId, detail.createdAt) : null;
 
   return (
     <Modal title="Chi tiết nhật ký hoạt động" onClose={onClose} wide>
@@ -88,7 +122,7 @@ export function AuditDiffModal({
               <User className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
               <div>
                 <p className="text-dim">Người thực hiện</p>
-                <p className="font-medium text-chalk">{detail.userName || "—"}</p>
+                <p className="font-medium text-chalk">{auditActorText(detail)}</p>
               </div>
             </div>
             <div className="flex items-start gap-2">
@@ -139,6 +173,29 @@ export function AuditDiffModal({
               </div>
             )}
           </div>
+
+          {(detail.traceId || detail.entityId) && (
+            <div className="flex flex-wrap gap-2">
+              {grafanaUrl && (
+                <a href={grafanaUrl} target="_blank" rel="noopener noreferrer" className={actionButton}>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Xem log
+                </a>
+              )}
+              {detail.traceId && (
+                <button type="button" className={actionButton} onClick={() => copyTraceId(detail.traceId!)}>
+                  <Copy className="h-3.5 w-3.5" />
+                  Sao chép Trace ID
+                </button>
+              )}
+              {detail.entityId && (
+                <button type="button" className={actionButton} onClick={() => onShowHistory(detail)}>
+                  <History className="h-3.5 w-3.5" />
+                  Lịch sử đối tượng
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Before / After Diff Viewer */}
           <div>

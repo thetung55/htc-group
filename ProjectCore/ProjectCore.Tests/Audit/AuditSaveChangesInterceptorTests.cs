@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Entities.Audit;
@@ -49,7 +51,7 @@ public sealed class AuditSaveChangesInterceptorTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Captures_Create_Update_SoftDelete_OwnedVOs_RedactsSecrets_And_SkipsAnonymous()
+    public async Task Captures_Create_Update_SoftDelete_OwnedVOs_RedactsSecrets_And_MarksGuests()
     {
         var anonUser = new FakeCurrentUserContext { IsAuthenticated = false };
         await using (var initDb = CreateContext(anonUser))
@@ -66,7 +68,7 @@ public sealed class AuditSaveChangesInterceptorTests : IAsyncLifetime
             TraceId = "trace-audit-1",
         };
 
-        // 1. Anonymous write must NOT produce audit logs
+        // 1. Guest: self-registration is audited, any other write (e.g. a category) is not
         var anonUserEntity = new User(
             Guid.NewGuid(),
             new UserName("anonseed"),
@@ -76,8 +78,12 @@ public sealed class AuditSaveChangesInterceptorTests : IAsyncLifetime
         await using (var db = CreateContext(anonUser))
         {
             db.Users.Add(anonUserEntity);
+            db.PostCategories.Add(new PostCategory(Guid.NewGuid(), "Khách", new Slug("khach"), actorId));
             await db.SaveChangesAsync();
-            Assert.Empty(await db.AuditLogs.ToListAsync());
+            var guestLog = Assert.Single(await db.AuditLogs.ToListAsync());
+            Assert.Equal((AuditActorType.Guest, "User"), (guestLog.ActorType, guestLog.EntityName));
+            Assert.DoesNotContain("secret_hash_value", guestLog.NewValues);
+            await db.AuditLogs.ExecuteDeleteAsync();
         }
 
         // 2. Authenticated Create User: Owned VOs flattened, PasswordHash redacted
@@ -168,5 +174,52 @@ public sealed class AuditSaveChangesInterceptorTests : IAsyncLifetime
             Assert.NotNull(postDeleteLog.OldValues);
             Assert.Null(postDeleteLog.NewValues);
         }
+    }
+
+    [Fact]
+    public async Task Counters_are_ignored_and_changes_outside_a_request_are_never_silent()
+    {
+        var user = new FakeCurrentUserContext();
+        await using (var db = CreateContext(user))
+            await db.Database.MigrateAsync();
+
+        var post = new Post(Guid.NewGuid(), "Bài", new Slug("bai"), PostType.News, Guid.NewGuid());
+        await using (var db = CreateContext(user))
+        {
+            db.Posts.Add(post);
+            await db.SaveChangesAsync();
+            post.IncrementViews();
+            await db.SaveChangesAsync();
+            Assert.Equal(AuditAction.Create, Assert.Single(await db.AuditLogs.ToListAsync()).Action);
+        }
+
+        var noRequest = new FakeCurrentUserContext { IsAuthenticated = false, UserId = null, UserName = null, RequestPath = null, HttpMethod = null };
+        await using (var db = CreateContext(noRequest))
+        {
+            db.PostCategories.Add(new PostCategory(Guid.NewGuid(), "Job mới", new Slug("job-moi"), Guid.NewGuid()));
+            await db.SaveChangesAsync();
+            var log = await db.AuditLogs.SingleAsync(x => x.EntityName == "PostCategory");
+            Assert.Equal((AuditActorType.System, "Unknown"), (log.ActorType, log.Source));
+        }
+    }
+
+    [Fact]
+    public async Task Migration_labels_existing_rows()
+    {
+        await using var db = CreateContext(new FakeCurrentUserContext());
+        var migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261220142008_AddExternalVideoLinks");
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO "AuditLogs" ("Id", "UserId", "Action", "EntityName", "CreatedAt") VALUES
+            (gen_random_uuid(), gen_random_uuid(), 'Create', 'known', now()),
+            (gen_random_uuid(), gen_random_uuid(), 'LoginFailed', 'known', now()),
+            (gen_random_uuid(), NULL, 'LoginFailed', 'unknown', now());
+            """);
+
+        await migrator.MigrateAsync();
+
+        var rows = await db.AuditLogs.AsNoTracking().ToListAsync();
+        Assert.Equal(3, rows.Count);
+        Assert.All(rows, x => Assert.Equal(x.EntityName == "known" ? AuditActorType.User : AuditActorType.Guest, x.ActorType));
     }
 }

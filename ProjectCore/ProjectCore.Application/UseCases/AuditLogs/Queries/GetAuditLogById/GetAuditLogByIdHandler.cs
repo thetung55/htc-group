@@ -26,6 +26,8 @@ public sealed class GetAuditLogByIdHandler(IAuditLogRepository repository)
             Id = log.Id,
             UserId = log.UserId,
             UserName = log.UserName,
+            ActorType = log.ActorType.ToString(),
+            Source = log.Source,
             Action = log.Action.ToString(),
             EntityName = log.EntityName,
             EntityId = log.EntityId,

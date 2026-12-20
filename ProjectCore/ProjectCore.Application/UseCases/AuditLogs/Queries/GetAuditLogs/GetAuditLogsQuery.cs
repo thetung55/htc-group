@@ -9,6 +9,7 @@ public sealed record GetAuditLogsQuery : IQuery<AuditLogListResultDto>
     public int PageSize { get; init; } = 20;
     public Guid? UserId { get; init; }
     public string? Action { get; init; }
+    public string? ActorType { get; init; }
     public string? EntityName { get; init; }
     public string? EntityId { get; init; }
     public string? TraceId { get; init; }

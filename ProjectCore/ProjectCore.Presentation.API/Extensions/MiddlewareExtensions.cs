@@ -35,6 +35,7 @@ public static class MiddlewareExtensions
         app.UseCors(PresentationServiceExtensions.NextJsCorsPolicy);
         // Outside ExceptionMiddleware, so a failed request is counted with its final status code.
         app.UseHttpMetrics();
+        app.UseMiddleware<AdminActionAuditMiddleware>();
         app.UseMiddleware<ExceptionMiddleware>();
 
         app.UseLocalMediaFiles();

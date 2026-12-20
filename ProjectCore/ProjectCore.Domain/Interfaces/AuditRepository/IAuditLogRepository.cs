@@ -9,6 +9,7 @@ public sealed record AuditLogFilter
     public int PageSize { get; init; } = 20;
     public Guid? UserId { get; init; }
     public AuditAction? Action { get; init; }
+    public AuditActorType? ActorType { get; init; }
     public string? EntityName { get; init; }
     public string? EntityId { get; init; }
     public string? TraceId { get; init; }

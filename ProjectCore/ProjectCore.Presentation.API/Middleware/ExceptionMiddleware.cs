@@ -14,6 +14,9 @@ namespace ProjectCore.Presentation.API.Middleware;
 /// </summary>
 public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
 {
+    /// <summary>Key in <see cref="HttpContext.Items"/> of the error code sent to the client.</summary>
+    public const string ErrorCodeItem = "ErrorCode";
+
     public async Task InvokeAsync(HttpContext context)
     {
         try
@@ -67,6 +70,8 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
                 status = ErrorHttp.StatusOf(error);
                 break;
         }
+
+        context.Items[ErrorCodeItem] = error.Code;
 
         if (status >= 500)
             logger.LogError(LogEvents.UnhandledException, exception,

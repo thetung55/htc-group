@@ -888,3 +888,42 @@ Ví dụ: `AuthController.Login` → `AUTH.LOGIN`, `UsersController.Create` → 
 5. GET  /api/users?keyword=...   → Tìm kiếm / lọc user
 6. DELETE /api/users/{id}        → Xóa user
 ```
+
+---
+
+# Audit Logs API
+
+## GET /api/admin/audit-logs
+
+Danh sách nhật ký, mới nhất trước. Quyền: `AUDITLOGS.GETALL`.
+
+### Query Parameters
+
+| Param | Type | Mô tả |
+|---|---|---|
+| `page`, `pageSize` | `int` | Mặc định 1 và 20 |
+| `userId` | `guid` | Người thực hiện |
+| `action` | `string` | Ví dụ `Create`, `Update`, `Delete`, `LoginFailed`, `ActionFailed`, `ActionExecuted` |
+| `actorType` | `string` | `User`, `System`, `Cli`, `Guest`. Giá trị khác trả danh sách rỗng |
+| `entityName`, `entityId` | `string` | Lịch sử của một đối tượng |
+| `traceId` | `string` | Mọi bản ghi của một request hoặc một lần chạy |
+| `fromDate`, `toDate` | `datetime` | Khoảng thời gian |
+| `keyword` | `string` | Tìm theo từ khóa, gồm cả `source` |
+
+### Nguồn ghi
+
+| `actorType` | `source` | Được ghi |
+|---|---|---|
+| `User` | `null` | Thay đổi dữ liệu và sự kiện đăng nhập của người dùng |
+| `System` | `FacebookWebhook`, `FacebookImport`, `Seed`, `Unknown` | Thay đổi từ webhook, job nền và seed. `Unknown`: job chưa khai báo nguồn |
+| `Cli` | Tên lệnh | Thay đổi từ lệnh CLI |
+| `Guest` | `null` | Gửi form liên hệ, tự đăng ký tài khoản, đăng nhập sai với tài khoản không tồn tại |
+
+- `ActionFailed`: thao tác quản trị (khác GET) bị lỗi hoặc bị từ chối. `newValues` gồm `Action`, `StatusCode`, `ErrorCode`; không lưu request body. Request chưa đăng nhập không được ghi.
+- `ActionExecuted`: thao tác quản trị thành công nhưng không đổi dữ liệu, ví dụ dịch thử.
+- Mỗi lần chạy seed hoặc CLI có một bản ghi tổng kết, `entityName` là `Command`, kèm số thay đổi theo loại. Lần chạy thành công mà không đổi gì thì không ghi.
+- Họ tên, email, điện thoại, công ty và nội dung của form liên hệ hiển thị là `[đã ẩn]`.
+
+## GET /api/admin/audit-logs/{id}
+
+Chi tiết một bản ghi: dữ liệu trước/sau và các bản ghi khác cùng request. Quyền: `AUDITLOGS.GETBYID`.

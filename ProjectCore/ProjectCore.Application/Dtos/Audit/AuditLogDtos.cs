@@ -7,6 +7,8 @@ public sealed record AuditLogSummaryDto
     public Guid Id { get; init; }
     public Guid? UserId { get; init; }
     public string? UserName { get; init; }
+    public string ActorType { get; init; } = string.Empty;
+    public string? Source { get; init; }
     public string Action { get; init; } = string.Empty;
     public string EntityName { get; init; } = string.Empty;
     public string? EntityId { get; init; }
@@ -32,6 +34,8 @@ public sealed record AuditLogDetailDto
     public Guid Id { get; init; }
     public Guid? UserId { get; init; }
     public string? UserName { get; init; }
+    public string ActorType { get; init; } = string.Empty;
+    public string? Source { get; init; }
     public string Action { get; init; } = string.Empty;
     public string EntityName { get; init; } = string.Empty;
     public string? EntityId { get; init; }

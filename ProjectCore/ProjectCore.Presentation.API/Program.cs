@@ -34,7 +34,7 @@ if (cli.HostCommand is not null)
 {
     int exitCode;
     using (AppTracing.Start($"Cli {args[0]}"))
-        exitCode = await cli.HostCommand.ExecuteAsync(app.Services);
+        exitCode = await cli.HostCommand.ExecuteAuditedAsync(app.Services, args[0]);
 
     tracing.ForceFlush(timeoutMilliseconds: 5000);
     return exitCode;

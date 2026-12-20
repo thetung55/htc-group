@@ -22,6 +22,9 @@ public sealed class AuditLogRepository(ApplicationDbContext context) : IAuditLog
         if (filter.Action.HasValue)
             query = query.Where(x => x.Action == filter.Action.Value);
 
+        if (filter.ActorType.HasValue)
+            query = query.Where(x => x.ActorType == filter.ActorType.Value);
+
         if (!string.IsNullOrWhiteSpace(filter.EntityName))
         {
             var entityName = filter.EntityName.Trim();
@@ -61,6 +64,7 @@ public sealed class AuditLogRepository(ApplicationDbContext context) : IAuditLog
             var pattern = SearchPattern.Contains(filter.Keyword);
             query = query.Where(x =>
                 (x.UserName != null && EF.Functions.ILike(x.UserName, pattern))
+                || (x.Source != null && EF.Functions.ILike(x.Source, pattern))
                 || EF.Functions.ILike(x.EntityName, pattern)
                 || (x.EntityId != null && EF.Functions.ILike(x.EntityId, pattern))
                 || (x.RequestPath != null && EF.Functions.ILike(x.RequestPath, pattern))

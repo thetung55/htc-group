@@ -4,7 +4,7 @@ using ProjectCore.Domain.Enums;
 namespace ProjectCore.Domain.Entities.Audit;
 
 /// <summary>
-/// Immutable append-only audit log entry recording authenticated user operations and auth events.
+/// Immutable append-only audit log entry recording data changes, admin actions and auth events.
 /// </summary>
 public sealed class AuditLog : IAggregateRoot
 {
@@ -16,10 +16,14 @@ public sealed class AuditLog : IAggregateRoot
     public const int MaxRequestPathLength = 512;
     public const int MaxHttpMethodLength = 16;
     public const int MaxTraceIdLength = 128;
+    public const int MaxSourceLength = 64;
 
     public Guid Id { get; private set; }
     public Guid? UserId { get; private set; }
     public string? UserName { get; private set; }
+    public AuditActorType ActorType { get; private set; }
+    /// <summary>Job, webhook or command that made the change; null for people.</summary>
+    public string? Source { get; private set; }
     public AuditAction Action { get; private set; }
     public string EntityName { get; private set; } = string.Empty;
     public string? EntityId { get; private set; }
@@ -49,7 +53,9 @@ public sealed class AuditLog : IAggregateRoot
         string? requestPath,
         string? httpMethod,
         string? traceId,
-        DateTime? createdAt = null)
+        DateTime? createdAt = null,
+        AuditActorType actorType = AuditActorType.User,
+        string? source = null)
     {
         return new AuditLog
         {
@@ -59,6 +65,8 @@ public sealed class AuditLog : IAggregateRoot
             EntityId = Truncate(entityId, MaxEntityIdLength),
             UserId = userId,
             UserName = Truncate(userName, MaxUserNameLength),
+            ActorType = actorType,
+            Source = Truncate(source, MaxSourceLength),
             OldValues = oldValues,
             NewValues = newValues,
             ChangedColumns = changedColumns,

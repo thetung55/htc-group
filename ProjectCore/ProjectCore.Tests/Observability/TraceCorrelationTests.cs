@@ -126,7 +126,8 @@ public sealed class TraceCorrelationTests(AuthApiFactory factory)
     [Fact]
     public void Startup_seed_is_traced_with_its_sql()
     {
-        var seed = Assert.Single(factory.Spans.All, s => s.OperationName == "StartupSeed");
+        // Other tests may start more hosts; the first seed is the one of this factory.
+        var seed = factory.Spans.All.First(s => s.OperationName == "StartupSeed");
         Assert.Contains(factory.Spans.OfTrace(seed.TraceId.ToString()), s => s.Source.Name == "Npgsql");
         Assert.NotEmpty(factory.Logs.OfTrace(seed.TraceId.ToString()));
     }

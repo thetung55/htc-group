@@ -3,19 +3,22 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using ProjectCore.Application.Auditing;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Entities.Audit;
+using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Entities.Auth;
+using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Enums;
 
 namespace ProjectCore.Infrastructure.Persistence.Interceptors;
 
 /// <summary>
-/// Captures Create / Update / Delete (including soft-delete) changes on authenticated requests
+/// Captures Create / Update / Delete (including soft-delete) changes made by users, jobs, commands and selected guest actions
 /// with Before/After JSON snapshots, Owned Value Object flattening, and secret redaction.
 /// </summary>
-public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser = null) : SaveChangesInterceptor
+public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser = null) : SaveChangesInterceptor, IAuditChangeState
 {
     public const int MaxFieldStringLength = 32_768;
 
@@ -40,6 +43,30 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
         "UpdatedBy",
         "CreatedDate",
         "CreatedBy",
+        // Visitor counters, also incremented when a logged-in user reads the public site.
+        "ViewCount",
+        "DownloadCount",
+    };
+
+    /// <summary>The only records a guest can create that are worth auditing: contact form and self-registration.</summary>
+    private static readonly HashSet<Type> GuestCreatedTypes = [typeof(ContactMessage), typeof(User)];
+
+    /// <summary>Visitors' personal data: the audit row keeps the id, the values stay in the record itself.</summary>
+    private static readonly HashSet<string> MaskedContactProperties = new(StringComparer.Ordinal)
+    {
+        nameof(ContactMessage.FullName),
+        nameof(ContactMessage.Email),
+        nameof(ContactMessage.Phone),
+        nameof(ContactMessage.Company),
+        nameof(ContactMessage.Message),
+    };
+
+    private const string MaskedValue = "[đã ẩn]";
+
+    /// <summary>Fields that name a record, kept for records created by a bulk run.</summary>
+    private static readonly HashSet<string> NameProperties = new(StringComparer.Ordinal)
+    {
+        "Name", "Title", "UserName", "FullName", "FileName", "Slug", "Module", "Action",
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -50,6 +77,9 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
 
     private readonly List<(EntityEntry Entry, AuditLog Log)> _pendingTemporaryKeyLogs = [];
     private bool _isSavingAuditLogs;
+    private bool _hasUnsavedLogs;
+
+    public bool HasRecordedChanges { get; private set; }
 
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,
@@ -72,6 +102,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
 
     public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
     {
+        MarkRecorded();
         if (eventData.Context is not null && _pendingTemporaryKeyLogs.Count > 0)
             PersistPendingTemporaryKeyLogs(eventData.Context);
         return base.SavedChanges(eventData, result);
@@ -82,6 +113,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
         int result,
         CancellationToken cancellationToken = default)
     {
+        MarkRecorded();
         if (eventData.Context is not null && _pendingTemporaryKeyLogs.Count > 0)
             await PersistPendingTemporaryKeyLogsAsync(eventData.Context, cancellationToken);
         return await base.SavedChangesAsync(eventData, result, cancellationToken);
@@ -101,10 +133,34 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
         return base.SaveChangesFailedAsync(eventData, cancellationToken);
     }
 
+    private void MarkRecorded()
+    {
+        HasRecordedChanges |= _hasUnsavedLogs;
+        _hasUnsavedLogs = false;
+    }
+
+    private (AuditActorType Type, string? Source) ResolveActor()
+    {
+        if (currentUser?.IsAuthenticated == true) return (AuditActorType.User, null);
+        if (AuditScope.Current is { } scope) return (scope.ActorType, scope.Source);
+        if (currentUser?.RequestPath is not null) return (AuditActorType.Guest, null);
+        // Not a request and no scope: still recorded, so a new job cannot change data unnoticed.
+        return (AuditActorType.System, "Unknown");
+    }
+
+    private static bool ShouldAudit(AuditActorType actorType, Type entityType, EntityState state) => actorType switch
+    {
+        AuditActorType.Guest => state == EntityState.Added && GuestCreatedTypes.Contains(entityType),
+        // The import job updates its own queue row on every attempt; the created post is what matters.
+        AuditActorType.System => entityType != typeof(FacebookPostImport) || state != EntityState.Modified,
+        _ => true,
+    };
+
     private void CaptureAuditEntries(DbContext context)
     {
         if (_isSavingAuditLogs) return;
-        if (currentUser?.IsAuthenticated != true) return;
+        _hasUnsavedLogs = false;
+        var (actorType, source) = ResolveActor();
 
         context.ChangeTracker.DetectChanges();
 
@@ -129,7 +185,9 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
                 ? EntityState.Modified
                 : entry.State;
 
-            var built = BuildAuditLog(entry, effectiveState, ownedList);
+            if (!ShouldAudit(actorType, entry.Metadata.ClrType, effectiveState)) continue;
+
+            var built = BuildAuditLog(entry, effectiveState, ownedList, actorType, source);
             if (built is null) continue;
 
             if (effectiveState == EntityState.Added && HasTemporaryKey(entry))
@@ -141,6 +199,8 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
                 immediateLogs.Add(built);
             }
         }
+
+        _hasUnsavedLogs = immediateLogs.Count > 0 || _pendingTemporaryKeyLogs.Count > 0;
 
         if (immediateLogs.Count > 0)
         {
@@ -156,7 +216,12 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
         }
     }
 
-    private AuditLog? BuildAuditLog(EntityEntry entry, EntityState state, List<EntityEntry>? ownedEntries)
+    private AuditLog? BuildAuditLog(
+        EntityEntry entry,
+        EntityState state,
+        List<EntityEntry>? ownedEntries,
+        AuditActorType actorType,
+        string? source)
     {
         var entityName = entry.Metadata.ClrType.Name;
         var entityId = FormatPrimaryKey(entry);
@@ -259,6 +324,18 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
             if (!hasMeaningfulChange) return null;
         }
 
+        if (entry.Metadata.ClrType == typeof(ContactMessage))
+        {
+            MaskContact(oldValues);
+            MaskContact(newValues);
+        }
+
+        if (action == AuditAction.Create && actorType != AuditActorType.User && AuditScope.Current?.Compact == true)
+        {
+            foreach (var key in newValues.Keys.Where(k => !NameProperties.Contains(k.Split('.')[0])).ToList())
+                newValues.Remove(key);
+        }
+
         return AuditLog.Create(
             action: action,
             entityName: entityName,
@@ -272,7 +349,16 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUserContext? currentUser
             userAgent: currentUser?.UserAgent,
             requestPath: currentUser?.RequestPath,
             httpMethod: currentUser?.HttpMethod,
-            traceId: currentUser?.TraceId);
+            traceId: currentUser?.TraceId,
+            actorType: actorType,
+            source: source);
+    }
+
+    private static void MaskContact(Dictionary<string, object?> values)
+    {
+        foreach (var name in MaskedContactProperties)
+            if (values.TryGetValue(name, out var value) && value is not null)
+                values[name] = MaskedValue;
     }
 
     private static Dictionary<EntityEntry, List<EntityEntry>> GroupOwnedEntriesByOwner(List<EntityEntry> allEntries)

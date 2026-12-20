@@ -271,6 +271,22 @@ ssh -L 3001:127.0.0.1:3001 <user>@<vps>
 
 Dashboard nằm trong `ProjectCore/docker/grafana/provisioning/dashboards/`. Sửa trên giao diện sẽ bị ghi đè khi file trong Git thay đổi; muốn giữ thì export JSON và commit.
 
+### Nút "Xem log" trong admin
+
+Nút nằm ở **Nhật ký hoạt động → Chi tiết**, mở dashboard **Tra cứu request** với `traceId` của bản ghi. Mặc định nút bị ẩn. Để bật, thêm vào `.env`:
+
+```env
+NEXT_PUBLIC_GRAFANA_URL=http://localhost:3001
+```
+
+Giá trị được đóng vào image lúc build nên phải build lại `web`:
+
+```bash
+docker compose -f docker-compose.vps.yml up -d --build web
+```
+
+Người bấm nút phải đang mở SSH tunnel ở trên và có tài khoản Grafana.
+
 ### Tắt
 
 ```bash

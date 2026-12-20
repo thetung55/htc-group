@@ -59,6 +59,7 @@ public static class DependencyInjection
     {
         services.AddScoped<AuditSaveChangesInterceptor>(sp =>
             new AuditSaveChangesInterceptor(sp.GetService<ICurrentUserContext>()));
+        services.AddScoped<IAuditChangeState>(sp => sp.GetRequiredService<AuditSaveChangesInterceptor>());
         services.AddScoped<DomainEventDispatchInterceptor>();
 
         services.AddDbContext<ApplicationDbContext>((sp, options) =>

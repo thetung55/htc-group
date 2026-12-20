@@ -3,10 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Auditing;
 using ProjectCore.Application.Diagnostics;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Content.FacebookPosts.Commands.ImportFacebookPost;
 using ProjectCore.Domain.Abstractions;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Infrastructure.Services;
@@ -47,6 +49,7 @@ public sealed class FacebookImportService(
         foreach (var id in dueIds)
         {
             using var activity = AppTracing.Start("FacebookImport");
+            using var audit = AuditScope.Begin(AuditActorType.System, "FacebookImport");
             try
             {
                 using var scope = scopeFactory.CreateScope();

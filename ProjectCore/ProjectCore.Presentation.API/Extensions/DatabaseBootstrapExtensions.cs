@@ -1,7 +1,9 @@
 using MediatR;
+using ProjectCore.Application.Auditing;
 using ProjectCore.Application.Diagnostics;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.UseCases.SeedData;
+using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Errors;
 using Serilog;
 
@@ -58,11 +60,13 @@ public static class DatabaseBootstrapExtensions
         CancellationToken cancellationToken = default)
     {
         using var activity = AppTracing.Start("StartupSeed");
+        using var audit = AuditScope.Begin(AuditActorType.System, "Seed", compact: true);
         using var scope = app.Services.CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         try
         {
             await mediator.Send(new SeedDataCommand(), cancellationToken);
+            await scope.ServiceProvider.GetRequiredService<IAuditLogger>().LogRunAsync(succeeded: true, cancellationToken);
             return true;
         }
         catch (Exception ex)

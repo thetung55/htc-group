@@ -66,6 +66,7 @@ public static class LogEvents
     public static readonly EventId RequestStarted     = new(6001, "REQUEST_STARTED");
     public static readonly EventId RequestCompleted   = new(6002, "REQUEST_COMPLETED");
     public static readonly EventId RequestFailed      = new(6003, "REQUEST_FAILED");
+    public static readonly EventId RequestRejected    = new(6004, "REQUEST_REJECTED");
 
     // ── Content Commands ──────────────────────────────────────── 7000-7099 ──
     public static readonly EventId ContentCreated     = new(7001, "CONTENT_CREATED");
