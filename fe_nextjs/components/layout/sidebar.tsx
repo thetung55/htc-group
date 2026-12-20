@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Briefcase, Download, ExternalLink, FileText, FolderTree, Handshake, History, Images, Layers, LayoutDashboard, LogOut, Mail,
-  MessageSquareQuote, Palette, Shield, SlidersHorizontal, UserCog, Users, Video, X, type LucideIcon,
+  MessageSquareQuote, Palette, Rss, Shield, SlidersHorizontal, UserCog, Users, Video, X, type LucideIcon,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
@@ -22,6 +22,7 @@ const groups: { title: string; items: NavItem[] }[] = [
       { href: "/admin/projects/", label: "Dự án", icon: Briefcase, perm: P.projects.list },
       { href: "/admin/projects/types/", label: "Loại dự án", icon: Layers, perm: P.projectTypes.list },
       { href: "/admin/posts/", label: "Bài viết", icon: FileText, perm: P.posts.list },
+      { href: "/admin/facebook-posts/", label: "Bài từ Facebook", icon: Rss, perm: P.facebookImports.list },
       {
         href: "/admin/categories/", label: "Danh mục", icon: FolderTree,
         perm: [P.postCategories.list, P.downloadCategories.list],

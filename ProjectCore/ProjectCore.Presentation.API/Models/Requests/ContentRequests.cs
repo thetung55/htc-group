@@ -337,6 +337,14 @@ public sealed class GetContactMessagesRequest : PagedRequest
     public ContactMessageStatus? MessageStatus { get; set; }
 }
 
+public sealed class GetFacebookPostImportsRequest : PagedRequest
+{
+    [Display(Name = "Trạng thái")]
+    public FacebookImportStatus? ImportStatus { get; set; }
+    [Display(Name = "Chỉ bài có lỗi")]
+    public bool OnlyErrors { get; set; }
+}
+
 public sealed class UpdateContactMessageStatusRequest
 {
     [Display(Name = "Trạng thái")]

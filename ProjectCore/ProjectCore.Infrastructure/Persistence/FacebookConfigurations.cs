@@ -18,6 +18,6 @@ public sealed class FacebookPostImportConfiguration : IEntityTypeConfiguration<F
         builder.Ignore(x => x.IsLastAttempt);
         // PostgreSQL system column: if two API instances import the same post, the second save fails instead of creating a duplicate.
         builder.Property<uint>("xmin").IsRowVersion();
-        builder.HasOne<Post>().WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(x => x.Post).WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.SetNull);
     }
 }

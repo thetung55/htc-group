@@ -1,6 +1,8 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +26,7 @@ namespace ProjectCore.Tests.Content;
 public sealed class FacebookWebhookApiTests(AuthApiFactory factory)
 {
     private const string Url = "/api/webhooks/facebook";
+    private const string AdminUrl = "/api/admin/facebook-post-imports";
     private const string PageId = "111";
     private const string AppSecret = "app-secret";
 
@@ -151,6 +154,46 @@ public sealed class FacebookWebhookApiTests(AuthApiFactory factory)
         Assert.Equal(1, import.FailedAttempts);
         Assert.Equal("Graph down", import.LastError);
         Assert.True(import.NextAttemptAt > DateTime.UtcNow);
+    }
+
+    [Fact]
+    public async Task Admin_sees_failing_import_and_retries_it()
+    {
+        var graph = new StubGraphClient { Fails = true };
+        using var app = Configured(graph);
+        var client = app.CreateClient();
+        var service = app.Services.GetRequiredService<FacebookImportService>();
+        var postId = NewPostId();
+        await SendAsync(client, postId);
+        await service.ProcessDueAsync(CancellationToken.None);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(AdminUrl)).StatusCode);
+        var login = await client.PostAsJsonAsync("/api/auth/login", new { userNameOrEmail = AuthApiFactory.AdminUser, password = AuthApiFactory.AdminPassword });
+        var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("accessToken").GetString();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", token);
+
+        var failing = await FindAsync(client, "onlyErrors=true", postId);
+        Assert.Equal("Pending", failing!.Value.GetProperty("importStatus").GetString());
+        Assert.Equal("Graph down", failing.Value.GetProperty("lastError").GetString());
+
+        graph.Fails = false;
+        var retryUrl = $"{AdminUrl}/{failing.Value.GetProperty("id").GetString()}/retry";
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsync(retryUrl, null)).StatusCode);
+        await service.ProcessDueAsync(CancellationToken.None);
+
+        Assert.Null(await FindAsync(client, "onlyErrors=true", postId));
+        var done = await FindAsync(client, "importStatus=Completed", postId);
+        Assert.Equal("Tiêu đề", done!.Value.GetProperty("postTitle").GetString());
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync(retryUrl, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync($"{AdminUrl}/{Guid.NewGuid()}/retry", null)).StatusCode);
+    }
+
+    private static async Task<JsonElement?> FindAsync(HttpClient client, string filter, string facebookPostId)
+    {
+        var json = await client.GetFromJsonAsync<JsonElement>($"{AdminUrl}?pageSize=100&{filter}");
+        foreach (var item in json.GetProperty("data").GetProperty("items").EnumerateArray())
+            if (item.GetProperty("facebookPostId").GetString() == facebookPostId) return item;
+        return null;
     }
 
     [Fact]

@@ -25,6 +25,15 @@ public sealed class FacebookPostImportRepository(ApplicationDbContext context) :
             .Take(take)
             .ToListAsync(cancellationToken);
 
+    public async Task<(IEnumerable<FacebookPostImport> Data, int TotalCount)> GetDataAsync(FacebookPostImportSearch search, CancellationToken cancellationToken = default)
+    {
+        var query = context.FacebookPostImports.AsNoTracking().Include(x => x.Post).AsQueryable();
+        if (search.ImportStatus is { } status) query = query.Where(x => x.Status == status);
+        if (search.OnlyErrors) query = query.Where(x => x.LastError != null);
+        var (data, total) = await query.OrderByDescending(x => x.ReceivedAt).ThenBy(x => x.Id).PageAsync(search, cancellationToken);
+        return (data, total);
+    }
+
     public async Task AddAsync(FacebookPostImport import, CancellationToken cancellationToken = default)
         => await context.FacebookPostImports.AddAsync(import, cancellationToken);
 }

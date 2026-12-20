@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Download, FileText, FolderTree, Handshake, Images, Layers, Mail, MessageSquareQuote, Palette, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Download, FileText, FolderTree, Handshake, Images, Layers, Mail, MessageSquareQuote, Palette, Rss, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { Header } from "@/components/layout/header";
 import { P, useCan } from "@/lib/permissions";
-import { contactAdmin, downloadAdmin, mediaAdmin, postAdmin, projectAdmin } from "@/services/content-admin.service";
+import { contactAdmin, downloadAdmin, facebookImportAdmin, mediaAdmin, postAdmin, projectAdmin } from "@/services/content-admin.service";
 
 interface Card {
   key: string;
@@ -31,6 +31,8 @@ const cards: Card[] = [
     icon: Layers, href: "/admin/projects/types/", perm: P.projectTypes.list },
   { key: "posts", title: "Bài viết", description: "Tin tức, chính sách và các bài viết biên tập.",
     icon: FileText, href: "/admin/posts/", perm: P.posts.list, count: () => total(postAdmin.list({ pageSize: 1 })), countLabel: "bài viết" },
+  { key: "facebookPosts", title: "Bài từ Facebook", description: "Bài đăng trên fanpage được tạo thành tin tức nháp.",
+    icon: Rss, href: "/admin/facebook-posts/", perm: P.facebookImports.list, count: () => total(facebookImportAdmin.list({ onlyErrors: true, pageSize: 1 })), countLabel: "bài lỗi" },
   { key: "categories", title: "Danh mục", description: "Danh mục bài viết và tài liệu tải về.",
     icon: FolderTree, href: "/admin/categories/", perm: [P.postCategories.list, P.downloadCategories.list] },
   { key: "downloads", title: "Tài liệu tải về", description: "Catalogue, bảng giá, phần mềm cho trang Download.",

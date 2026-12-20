@@ -389,6 +389,24 @@ export interface SaveSiteAppearance {
   darkTextColor: string;
 }
 
+export type FacebookImportStatus = "Pending" | "Completed" | "Failed";
+
+/** A fanpage post received by webhook; becomes a draft news post. */
+export interface FacebookPostImport {
+  id: string;
+  facebookPostId: string;
+  importStatus: FacebookImportStatus;
+  receivedAt: string;
+  failedAttempts: number;
+  /** Null when no further attempt is planned. */
+  nextAttemptAt: string | null;
+  lastError: string | null;
+  completedAt: string | null;
+  /** Null until the draft exists, or when it was deleted afterwards. */
+  postId: string | null;
+  postTitle: string | null;
+}
+
 export interface ContactMessage {
   id: string;
   fullName: string;

@@ -289,3 +289,5 @@ Facebook — dải 3300–3399.
 | 3301 | `ErrorCodes.Facebook.NotConfigured` | ServiceUnavailable | 503 | Kết nối fanpage Facebook chưa được cấu hình trên máy chủ. |
 | 3302 | `ErrorCodes.Facebook.InvalidVerifyToken` | Forbidden | 403 | Mã xác minh webhook Facebook không hợp lệ. |
 | 3303 | `ErrorCodes.Facebook.InvalidSignature` | Forbidden | 403 | Chữ ký webhook Facebook không hợp lệ. |
+| 3304 | `ErrorCodes.Facebook.ImportNotFound` | NotFound | 404 | Không tìm thấy bài viết Facebook. |
+| 3305 | `ErrorCodes.Facebook.AlreadyImported` | Conflict | 409 | Bài viết Facebook này đã được tạo thành tin tức. |

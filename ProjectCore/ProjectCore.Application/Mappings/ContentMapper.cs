@@ -2,6 +2,7 @@ using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Enums;
 
 namespace ProjectCore.Application.Mappings;
 
@@ -235,6 +236,10 @@ public static class ContentMapper
     public static ContactMessageDto ToDto(this ContactMessage m) => new(
         m.Id, m.FullName, m.Email, m.Phone, m.Company, m.Message, m.MessageStatus, m.SourcePage,
         m.CreatedDate, m.UpdatedDate, m.UpdatedBy);
+
+    public static FacebookPostImportDto ToDto(this FacebookPostImport x) => new(
+        x.Id, x.FacebookPostId, x.Status, x.ReceivedAt, x.FailedAttempts,
+        x.Status == FacebookImportStatus.Pending ? x.NextAttemptAt : null, x.LastError, x.CompletedAt, x.PostId, x.Post?.Title);
 
     private static string? FirstNonBlank(string? value)
         => string.IsNullOrWhiteSpace(value) ? null : value;

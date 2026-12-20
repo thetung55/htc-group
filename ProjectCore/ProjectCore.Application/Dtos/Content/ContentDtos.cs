@@ -135,4 +135,10 @@ public sealed record ContactMessageDto(
     Guid Id, string FullName, string Email, string? Phone, string? Company, string? Message,
     ContactMessageStatus MessageStatus, string? SourcePage, DateTime CreatedDate, DateTime? UpdatedDate, Guid? UpdatedBy);
 
+/// <param name="NextAttemptAt">Null when no further attempt is planned.</param>
+/// <param name="PostId">Null until the draft exists, or when it was deleted afterwards.</param>
+public sealed record FacebookPostImportDto(
+    Guid Id, string FacebookPostId, FacebookImportStatus ImportStatus, DateTime ReceivedAt, int FailedAttempts,
+    DateTime? NextAttemptAt, string? LastError, DateTime? CompletedAt, Guid? PostId, string? PostTitle);
+
 public sealed record SearchResultItemDto(string Type, string Title, string Slug, string? Excerpt, string? CoverUrl, DateTime? PublishedAt);
