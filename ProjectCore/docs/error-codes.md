@@ -205,6 +205,8 @@ Video — dải 2600–2699.
 | Mã | Hằng số | Loại | HTTP | Thông báo |
 |---|---|---|---|---|
 | 2601 | `ErrorCodes.Video.NotFound` | NotFound | 404 | Không tìm thấy video. |
+| 2602 | `ErrorCodes.Video.InvalidSource` | Validation | 400 | Vui lòng chọn một tệp video hoặc nhập một liên kết video. |
+| 2603 | `ErrorCodes.Video.InvalidExternalUrl` | Validation | 400 | Liên kết video YouTube hoặc Facebook không hợp lệ. |
 
 ## Contact
 

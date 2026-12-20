@@ -20,10 +20,13 @@ public sealed class SaveVideoHandler(
 {
     public async Task<Guid> Handle(SaveVideoCommand command, CancellationToken cancellationToken)
     {
-        var videoMedia = await mediaRepository.GetByIdAsync(command.VideoMediaId, cancellationToken)
-                         ?? throw new ContentNotFoundException(ErrorCodes.Media.NotFound);
-        if (!videoMedia.MimeType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidMediaException(ErrorCodes.Media.NotVideo, videoMedia.FileName);
+        if (command.VideoMediaId is { } mediaId)
+        {
+            var videoMedia = await mediaRepository.GetByIdAsync(mediaId, cancellationToken)
+                             ?? throw new ContentNotFoundException(ErrorCodes.Media.NotFound);
+            if (!videoMedia.MimeType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidMediaException(ErrorCodes.Media.NotVideo, videoMedia.FileName);
+        }
         await mediaRepository.EnsureMediaExistAsync([command.ThumbnailMediaId], cancellationToken, imagesOnly: true);
 
         Video video;
@@ -33,11 +36,11 @@ public sealed class SaveVideoHandler(
         }
         else
         {
-            video = new Video(Guid.NewGuid(), command.Title, command.VideoMediaId, command.SortOrder, command.UserId);
+            video = new Video(Guid.NewGuid(), command.Title, command.VideoMediaId, command.SortOrder, command.UserId, command.ExternalUrl);
             await videoRepository.AddAsync(video, cancellationToken);
         }
 
-        video.Update(command.Title, command.VideoMediaId, command.ThumbnailMediaId, command.SortOrder, command.IsActive, command.UserId, command.TitleEn);
+        video.Update(command.Title, command.VideoMediaId, command.ThumbnailMediaId, command.SortOrder, command.IsActive, command.UserId, command.TitleEn, command.ExternalUrl);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation(command.Id is null ? LogEvents.ContentCreated : LogEvents.ContentUpdated,
             "Video saved. Id={Id} By={UserId}", video.Id, command.UserId);

@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, td, th, useConfirm,
+  AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, boxInput, td, th, useConfirm,
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, nextSortOrder } from "@/components/admin/content-fields";
 import { MediaField } from "@/components/admin/media-picker";
@@ -13,6 +13,7 @@ import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage, extractFieldErrors } from "@/lib/error";
+import { getExternalVideo } from "@/lib/external-video";
 import { videoAdmin } from "@/services/content-admin.service";
 import type { AdminVideo } from "@/types/admin-content";
 
@@ -52,7 +53,7 @@ function VideoList() {
         empty="Chưa có video."
         head={<>
           <th className={th}>Video</th>
-          <th className={th}>Tệp</th>
+          <th className={th}>Nguồn video</th>
           <th className={`${th} text-right`}>Thứ tự</th>
           <th className={th}>Hiển thị</th>
           <th className={`${th} text-right`}>Thao tác</th>
@@ -60,7 +61,7 @@ function VideoList() {
         rows={(items) => items.map((v) => (
           <tr key={v.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
             <td className={td}><div className="flex items-center gap-3"><Thumb src={v.thumbnailUrl} /><span className="text-chalk">{v.title}</span></div></td>
-            <td className={`${td} text-xs text-dim`}>{v.videoUrl ? <a href={v.videoUrl} target="_blank" rel="noopener" className="hover:text-gold">{v.videoUrl.split("/").pop()}</a> : "—"}</td>
+            <td className={`${td} text-xs text-dim`}>{v.videoUrl ? <a href={v.videoUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">{getExternalVideo(v.videoUrl)?.provider ?? v.videoUrl.split("/").pop()}</a> : "—"}</td>
             <td className={`${td} text-right text-xs text-mist`}>{v.sortOrder}</td>
             <td className={`${td} text-xs`}>{v.isActive ? <span className="text-ok">Đang bật</span> : <span className="text-dim">Tắt</span>}</td>
             <td className={td}>
@@ -84,11 +85,13 @@ function VideoList() {
 function VideoDialog({ initial, defaultSortOrder, onClose, onSaved }: { initial: AdminVideo | null; defaultSortOrder: number; onClose: () => void; onSaved: () => void }) {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [source, setSource] = useState<"file" | "link">(initial && !initial.videoMediaId ? "link" : "file");
   const [f, setF] = useState({
     title: initial?.title ?? "",
     titleEn: initial?.titleEn ?? "",
     videoMediaId: initial?.videoMediaId ?? (null as string | null),
-    videoUrl: initial?.videoUrl ?? (null as string | null),
+    videoUrl: initial?.videoMediaId ? initial.videoUrl : null,
+    externalUrl: initial && !initial.videoMediaId ? initial.videoUrl ?? "" : "",
     thumbnailMediaId: initial?.thumbnailMediaId ?? (null as string | null),
     thumbnailUrl: initial?.thumbnailUrl ?? (null as string | null),
     sortOrder: initial?.sortOrder ?? defaultSortOrder,
@@ -108,17 +111,23 @@ function VideoDialog({ initial, defaultSortOrder, onClose, onSaved }: { initial:
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (!f.title.trim()) errs.title = "Vui lòng nhập tiêu đề";
-    if (!f.videoMediaId) errs.video = "Vui lòng chọn tệp video";
+    if (source === "file" && !f.videoMediaId) errs.video = "Vui lòng chọn tệp video";
+    if (source === "link" && !getExternalVideo(f.externalUrl)) errs.video = "Vui lòng nhập liên kết video YouTube hoặc Facebook hợp lệ";
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    const body = { title: f.title.trim(), titleEn: enField(f.titleEn), videoMediaId: f.videoMediaId!, thumbnailMediaId: f.thumbnailMediaId, sortOrder: f.sortOrder, isActive: f.isActive };
+    const body = {
+      title: f.title.trim(), titleEn: enField(f.titleEn),
+      videoMediaId: source === "file" ? f.videoMediaId : null,
+      externalUrl: source === "link" ? f.externalUrl.trim() : null,
+      thumbnailMediaId: f.thumbnailMediaId, sortOrder: f.sortOrder, isActive: f.isActive,
+    };
     setSaving(true);
     try {
       const r = initial ? await videoAdmin.update(initial.id, body) : await videoAdmin.create(body);
       if (!r.success) return toast.error(apiErrorText(r));
       toast.success(initial ? "Đã lưu video" : "Đã thêm video");
       onSaved();
-    } catch (err) { setErrors(extractFieldErrors(err, { videoMediaId: "video" })); toast.error(extractErrorMessage(err)); } finally { setSaving(false); }
+    } catch (err) { setErrors(extractFieldErrors(err, { videoMediaId: "video", externalUrl: "video" })); toast.error(extractErrorMessage(err)); } finally { setSaving(false); }
   };
 
   return (
@@ -144,11 +153,24 @@ function VideoDialog({ initial, defaultSortOrder, onClose, onSaved }: { initial:
           }
         />
         <div>
-          <FieldLabel required>Tệp video</FieldLabel>
-          <MediaField accept="video/" label="Chọn video" value={f.videoMediaId} url={f.videoUrl}
-            onChange={(id, m) => setF({ ...f, videoMediaId: id, videoUrl: m?.url ?? null })} />
-          {errors.video && <p className="mt-1 text-xs text-danger">{errors.video}</p>}
+          <FieldLabel htmlFor="v-source" required>Nguồn video</FieldLabel>
+          <select id="v-source" className={boxInput} value={source} onChange={(e) => { setSource(e.target.value === "link" ? "link" : "file"); setErrors((s) => ({ ...s, video: "" })); }}>
+            <option value="file">Tệp video trong thư viện</option>
+            <option value="link">Liên kết YouTube / Facebook</option>
+          </select>
         </div>
+        {source === "file" ? (
+          <div>
+            <FieldLabel required>Tệp video</FieldLabel>
+            <MediaField accept="video/" label="Chọn video" value={f.videoMediaId} url={f.videoUrl}
+              onChange={(id, m) => setF({ ...f, videoMediaId: id, videoUrl: m?.url ?? null })} />
+            {errors.video && <p className="mt-1 text-xs text-danger">{errors.video}</p>}
+          </div>
+        ) : (
+          <TextField id="v-link" label="Liên kết video" required value={f.externalUrl} onChange={(v) => setF({ ...f, externalUrl: v })}
+            placeholder="https://www.youtube.com/watch?v=…" maxLength={2048} error={errors.video}
+            hint="Dán link video công khai, Shorts hoặc Reel từ YouTube/Facebook." />
+        )}
         <div>
           <FieldLabel>Ảnh đại diện</FieldLabel>
           <MediaField value={f.thumbnailMediaId} url={f.thumbnailUrl}

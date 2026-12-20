@@ -201,7 +201,7 @@ public static class ContentMapper
         => new(b.Id, b.MediaId, Url(b.Media, mediaUrls), ContentLocale.PickOptional(b.Title, b.TitleEn, isEn), b.LinkUrl, b.SortOrder, b.IsActive, b.TitleEn);
 
     public static VideoDto ToDto(this Video v, IMediaUrlResolver mediaUrls, bool isEn = false)
-        => new(v.Id, ContentLocale.Pick(v.Title, v.TitleEn, isEn), v.VideoMediaId, Url(v.VideoMedia, mediaUrls), v.ThumbnailMediaId, Url(v.ThumbnailMedia, mediaUrls), v.SortOrder, v.IsActive, v.TitleEn);
+        => new(v.Id, ContentLocale.Pick(v.Title, v.TitleEn, isEn), v.VideoMediaId, v.ExternalUrl ?? Url(v.VideoMedia, mediaUrls), v.ThumbnailMediaId, Url(v.ThumbnailMedia, mediaUrls), v.SortOrder, v.IsActive, v.TitleEn);
 
     public static PartnerDto ToDto(this Partner p, IMediaUrlResolver mediaUrls)
         => new(p.Id, p.Name, p.LogoMediaId, Url(p.LogoMedia, mediaUrls), p.WebsiteUrl?.Value, p.SortOrder, p.IsActive);

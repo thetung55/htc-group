@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 /**
@@ -26,7 +26,11 @@ export function Carousel({
 }) {
   const d = getDictionary(locale);
   const track = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [touching, setTouching] = useState(false);
   const [paused, setPaused] = useState(false);
+  const autoplayDirection = useRef<1 | -1>(1);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
 
@@ -41,13 +45,24 @@ export function Carousel({
     setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
   }, []);
 
-  const scroll = useCallback((dir: 1 | -1, loop = false) => {
+  const scroll = useCallback((dir: 1 | -1, automatic = false) => {
     const el = track.current;
     if (!el) return;
+    if (el.scrollWidth <= el.clientWidth + 4) return;
     const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-    if (dir === 1 && atEnd && loop) el.scrollTo({ left: 0, behavior: "smooth" });
-    else el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
-  }, []);
+    const atStart = el.scrollLeft <= 4;
+    if (automatic) {
+      if (atEnd) autoplayDirection.current = -1;
+      else if (atStart) autoplayDirection.current = 1;
+      dir = autoplayDirection.current;
+    }
+
+    const first = el.children[0] as HTMLElement | undefined;
+    const second = el.children[1] as HTMLElement | undefined;
+    const step = autoplayMs && first && second ? second.offsetLeft - first.offsetLeft : el.clientWidth * 0.85;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    el.scrollBy({ left: dir * step, behavior });
+  }, [autoplayMs]);
 
   useEffect(() => {
     update();
@@ -59,14 +74,15 @@ export function Carousel({
       el.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [update]);
+  }, [update, columns.length]);
 
   useEffect(() => {
-    if (!autoplayMs || paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => scroll(1, true), autoplayMs);
+    if (!autoplayMs || paused || hovered || focused || touching || (!canPrev && !canNext)) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) scroll(1, true);
+    }, autoplayMs);
     return () => window.clearInterval(id);
-  }, [autoplayMs, paused, scroll]);
+  }, [autoplayMs, paused, hovered, focused, touching, canPrev, canNext, scroll]);
 
   const trackColsClass =
     desktopColumns === 2
@@ -84,10 +100,13 @@ export function Carousel({
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
+      onTouchStart={() => setTouching(true)}
+      onTouchEnd={() => setTouching(false)}
+      onTouchCancel={() => setTouching(false)}
     >
       <button
         type="button"
@@ -122,6 +141,15 @@ export function Carousel({
       >
         <ChevronRight size={20} />
       </button>
+      {autoplayMs && (canPrev || canNext) && (
+        <div className="mt-2 flex justify-end motion-reduce:hidden">
+          <button type="button" aria-label={paused ? d.carousel.playSlides : d.carousel.pauseSlides} onClick={() => setPaused((value) => !value)}
+            className="site-btn inline-flex min-h-10 items-center gap-2 rounded-full border border-site-line bg-site-bg/80 px-3 text-xs font-medium text-site-muted hover:text-site-accent-text focus-visible:outline-2 focus-visible:outline-site-accent">
+            {paused ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
+            {paused ? d.carousel.playSlides : d.carousel.pauseSlides}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,21 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { Sidebar } from "@/components/layout/sidebar";
 import { PageLoading } from "@/components/ui/loading";
 import { clearAuthCookie } from "@/lib/auth-cookie";
-
-/** True once the persisted auth state (localStorage) has been restored; false on the server. */
-function useAuthHydrated() {
-  return useSyncExternalStore(
-    (cb) => useAuthStore.persist.onFinishHydration(cb),
-    () => useAuthStore.persist.hasHydrated(),
-    () => false,
-  );
-}
+import { useAuthHydrated } from "@/hooks/use-auth-hydrated";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);

@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Play, X } from "lucide-react";
+import { ExternalLink, Play, X } from "lucide-react";
 import { Carousel } from "./carousel";
 import type { Video } from "@/types/content";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { getExternalVideo } from "@/lib/external-video";
 
-/** UI-020 — video showcase cards with glowing play trigger opening an MP4 modal player. */
+/** UI-020 — uploaded and external videos, with playback on demand. */
 export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; locale?: Locale }) {
   const d = getDictionary(locale);
   const playable = videos.filter((v) => v.videoUrl);
   const [open, setOpen] = useState<Video | null>(null);
+  const openExternal = getExternalVideo(open?.videoUrl);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
@@ -19,10 +21,11 @@ export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; local
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
     window.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
       opener.current?.focus();
     };
   }, [open]);
@@ -32,27 +35,25 @@ export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; local
   return (
     <>
       <Carousel label={d.home.videos} locale={locale}>
-        {playable.map((v) => (
-          <div key={v.id} className="video-backlit-wrap h-full">
-            <span aria-hidden="true" className="video-backlit-glow" />
-            <button
-              type="button"
-              aria-label={d.video.watchAria(v.title)}
-              onClick={(e) => {
-                opener.current = e.currentTarget;
-                setOpen(v);
-              }}
-              className="site-card group relative z-10 flex h-full w-full flex-col overflow-hidden rounded-xl text-left backdrop-blur-md"
-            >
+        {playable.map((v) => {
+          const external = getExternalVideo(v.videoUrl);
+          const thumbnail = v.thumbnailUrl || external?.thumbnailUrl;
+          const cardClass = "site-card group relative z-10 flex h-full w-full flex-col overflow-hidden rounded-xl text-left backdrop-blur-md";
+          const content = (
+            <>
               <span className="relative block aspect-video w-full overflow-hidden bg-site-bg">
-                {v.thumbnailUrl ? (
+                {thumbnail ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={v.thumbnailUrl}
+                    src={thumbnail}
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                   />
+                ) : external ? (
+                  <span className="absolute inset-0 flex items-end justify-center bg-site-surface2 pb-3 text-xs font-semibold text-site-muted">
+                    {external.provider}
+                  </span>
                 ) : (
                   // No thumbnail uploaded (Q-013): show the first frame of the video.
                   <video
@@ -77,9 +78,27 @@ export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; local
               <span className="block p-4 text-sm font-semibold uppercase leading-snug text-site-text transition-colors group-hover:text-site-accent-text">
                 {v.title}
               </span>
-            </button>
-          </div>
-        ))}
+            </>
+          );
+
+          return (
+            <div key={v.id} className="video-backlit-wrap h-full">
+              <span aria-hidden="true" className="video-backlit-glow" />
+              {external && !external.embedUrl ? (
+                <a href={external.url} target="_blank" rel="noopener noreferrer" aria-label={d.video.watchAria(v.title)} className={cardClass}>
+                  {content}
+                </a>
+              ) : (
+                <button type="button" aria-label={d.video.watchAria(v.title)} className={cardClass} onClick={(e) => {
+                  opener.current = e.currentTarget;
+                  setOpen(v);
+                }}>
+                  {content}
+                </button>
+              )}
+            </div>
+          );
+        })}
       </Carousel>
 
       {open && (
@@ -102,7 +121,23 @@ export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; local
                 <X size={16} aria-hidden /> {d.video.close}
               </button>
             </div>
-            <video src={open.videoUrl!} controls autoPlay playsInline className="max-h-[75vh] w-full rounded-xl bg-black" />
+            {openExternal?.embedUrl ? (
+              <>
+                <iframe
+                  src={openExternal.embedUrl}
+                  title={open.title}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  className="aspect-video max-h-[65vh] w-full rounded-xl border-0 bg-black"
+                />
+                <a href={openExternal.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-site-accent-text hover:underline">
+                  {d.video.openProvider(openExternal.provider)} <ExternalLink size={15} aria-hidden />
+                </a>
+              </>
+            ) : (
+              <video src={open.videoUrl!} controls autoPlay playsInline className="max-h-[75vh] w-full rounded-xl bg-black" />
+            )}
           </div>
         </div>
       )}

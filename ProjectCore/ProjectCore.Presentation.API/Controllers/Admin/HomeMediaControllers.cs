@@ -88,6 +88,7 @@ public sealed class VideosController(IMediator mediator) : AdminControllerBase(m
         Title = r.Title,
         TitleEn = r.TitleEn,
         VideoMediaId = r.VideoMediaId,
+        ExternalUrl = r.ExternalUrl,
         ThumbnailMediaId = r.ThumbnailMediaId,
         SortOrder = r.SortOrder,
         IsActive = r.IsActive,

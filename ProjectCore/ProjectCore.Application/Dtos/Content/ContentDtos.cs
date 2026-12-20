@@ -107,7 +107,7 @@ public sealed record DownloadLinkDto(string Url, long DownloadCount);
 public sealed record BannerDto(Guid Id, Guid MediaId, string? ImageUrl, string? Title, string? LinkUrl, int SortOrder, bool IsActive,
     string? TitleEn = null);
 
-public sealed record VideoDto(Guid Id, string Title, Guid VideoMediaId, string? VideoUrl, Guid? ThumbnailMediaId, string? ThumbnailUrl, int SortOrder, bool IsActive,
+public sealed record VideoDto(Guid Id, string Title, Guid? VideoMediaId, string? VideoUrl, Guid? ThumbnailMediaId, string? ThumbnailUrl, int SortOrder, bool IsActive,
     string? TitleEn = null);
 
 public sealed record PartnerDto(Guid Id, string Name, Guid LogoMediaId, string? LogoUrl, string? WebsiteUrl, int SortOrder, bool IsActive);

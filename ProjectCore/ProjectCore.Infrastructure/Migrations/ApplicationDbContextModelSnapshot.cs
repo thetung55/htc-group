@@ -1823,6 +1823,10 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ExternalUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -1850,7 +1854,7 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("VideoMediaId")
+                    b.Property<Guid?>("VideoMediaId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -1859,7 +1863,10 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.HasIndex("VideoMediaId");
 
-                    b.ToTable("Videos", (string)null);
+                    b.ToTable("Videos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Videos_Source", "(\"VideoMediaId\" IS NOT NULL) <> (\"ExternalUrl\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("ProjectCore.Domain.Entities.Permission", b =>
@@ -2110,10 +2117,12 @@ namespace ProjectCore.Infrastructure.Migrations
 
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.FacebookPostImport", b =>
                 {
-                    b.HasOne("ProjectCore.Domain.Entities.Content.Post", null)
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Post", "Post")
                         .WithMany()
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Post");
                 });
 
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Partner", b =>
@@ -2330,8 +2339,7 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.HasOne("ProjectCore.Domain.Entities.Content.Media", "VideoMedia")
                         .WithMany()
                         .HasForeignKey("VideoMediaId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("ThumbnailMedia");
 
