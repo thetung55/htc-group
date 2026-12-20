@@ -236,7 +236,7 @@ const DICTIONARIES = {
     },
     home: {
       heroBadge: "Thiết kế không gian Bar · Tiệc · Beer Garden",
-      heroHeadline: "Kiến tạo không gian Bar, Beer Garden & Tiệc đẳng cấp",
+      heroHeadline: "Thương Hiệu Thiết Kế và Thi Công Bar - Karaoke - Pub - Lounge - BarBeer - Sky Bar - Beer Garden - Hội Trường Tiệc Cưới.",
       heroLead: "Từ ý tưởng 3D đến thi công nội thất & hệ thống ánh sáng sân khấu đồng bộ, biến mỗi điểm đến thành tâm điểm giải trí về đêm.",
       marqueeAria: "Lĩnh vực thiết kế không gian",
       marqueeItems: [
@@ -264,6 +264,9 @@ const DICTIONARIES = {
       testimonials: "Khách hàng nói về chúng tôi",
       ourActivities: "Hoạt động của chúng tôi",
       videos: "Video Raven Black",
+      consultationTitle: "Đăng ký tư vấn",
+      consultationIntro: "Chia sẻ loại hình, quy mô và nhu cầu của bạn. Đội ngũ của chúng tôi sẽ liên hệ để tư vấn giải pháp thiết kế và thi công phù hợp.",
+      consultationSubmit: "Gửi yêu cầu tư vấn",
     },
     lighting: {
       onLabel: "Đèn Bar: Bật",
@@ -446,7 +449,7 @@ const DICTIONARIES = {
     },
     home: {
       heroBadge: "Bar · Party · Beer Garden Spatial Design",
-      heroHeadline: "Crafting Iconic Bar, Beer Garden & Party Spaces",
+      heroHeadline: "Design & Construction Brand for Bars, Karaoke Venues, Pubs, Lounges, BarBeer, Sky Bars, Beer Gardens & Wedding Halls.",
       heroLead: "From 3D architectural concepts to turnkey interior buildout and synchronized stage lighting engineered for unforgettable nightlife.",
       marqueeAria: "Spatial design specialties",
       marqueeItems: [
@@ -474,6 +477,9 @@ const DICTIONARIES = {
       testimonials: "What Our Clients Say",
       ourActivities: "Latest News & Activities",
       videos: "Raven Black Videos",
+      consultationTitle: "Request a Consultation",
+      consultationIntro: "Tell us about your venue, project scale and requirements. Our team will get in touch to discuss design and construction solutions tailored to your needs.",
+      consultationSubmit: "Send Consultation Request",
     },
     lighting: {
       onLabel: "Bar Lights: On",

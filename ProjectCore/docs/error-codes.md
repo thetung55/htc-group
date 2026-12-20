@@ -50,6 +50,7 @@ Mọi lỗi trả về cùng một dạng:
 | 3000–3099 | [HomeContent](#homecontent) | Trang chủ & Giao diện |
 | 3100–3199 | [Translation](#translation) | Dịch thuật |
 | 3200–3299 | [Audit](#audit) | Nhật ký hoạt động |
+| 3300–3399 | [Facebook](#facebook) | Facebook |
 
 ## Common
 
@@ -278,3 +279,13 @@ Nhật ký hoạt động — dải 3200–3299.
 | Mã | Hằng số | Loại | HTTP | Thông báo |
 |---|---|---|---|---|
 | 3201 | `ErrorCodes.Audit.NotFound` | NotFound | 404 | Không tìm thấy bản ghi nhật ký hoạt động. |
+
+## Facebook
+
+Facebook — dải 3300–3399.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 3301 | `ErrorCodes.Facebook.NotConfigured` | ServiceUnavailable | 503 | Kết nối fanpage Facebook chưa được cấu hình trên máy chủ. |
+| 3302 | `ErrorCodes.Facebook.InvalidVerifyToken` | Forbidden | 403 | Mã xác minh webhook Facebook không hợp lệ. |
+| 3303 | `ErrorCodes.Facebook.InvalidSignature` | Forbidden | 403 | Chữ ký webhook Facebook không hợp lệ. |

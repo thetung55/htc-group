@@ -33,30 +33,25 @@ export function MediaImage({
   return <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={className} />;
 }
 
-/** UI-004 replacement: architectural page title band with dynamic spotlight glow. */
-export function PageHero({ title, subtitle }: { title: string; subtitle?: string }) {
+export function PageHeader({
+  title,
+  subtitle,
+  items = [{ label: title }],
+  locale = "vi",
+}: {
+  title: string;
+  subtitle?: string;
+  items?: Crumb[];
+  locale?: Locale;
+}) {
   return (
-    <div className="relative overflow-hidden border-b border-site-line site-hero-bg">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px]"
-        style={{
-          background: "linear-gradient(90deg, transparent 0%, rgb(var(--site-accent-rgb) / 0.55) 50%, transparent 100%)",
-        }}
-      />
-      <div className="site-container relative z-10 py-10 text-center sm:py-14 md:py-20">
-        <span
-          aria-hidden="true"
-          className="mx-auto mb-4 block h-[2px] w-12 rounded-full bg-gradient-to-r from-site-accent via-site-warm to-site-accent shadow-[0_0_12px_var(--site-accent)]"
-        />
-        <span className="block overflow-hidden">
-          <h1 className="site-fade text-2xl font-bold uppercase tracking-tight text-site-accent-text sm:text-3xl md:text-4xl lg:text-[42px]">
-            {title}
-          </h1>
-        </span>
-        {subtitle && <p className="mx-auto mt-3 max-w-2xl text-sm text-site-muted md:text-base">{subtitle}</p>}
-      </div>
-    </div>
+    <header className="site-container pt-4 sm:pt-5">
+      <Breadcrumb items={items} locale={locale} compact />
+      <h1 className="mt-2 wrap-break-word text-2xl font-bold leading-tight tracking-tight text-site-accent-text sm:text-3xl">
+        {title}
+      </h1>
+      {subtitle && <p className="mt-1.5 max-w-2xl wrap-break-word text-sm leading-relaxed text-site-muted">{subtitle}</p>}
+    </header>
   );
 }
 
@@ -66,22 +61,22 @@ export interface Crumb {
 }
 
 /** UI-011 */
-export function Breadcrumb({ items, locale = "vi" }: { items: Crumb[]; locale?: Locale }) {
+export function Breadcrumb({ items, locale = "vi", compact = false }: { items: Crumb[]; locale?: Locale; compact?: boolean }) {
   const d = getDictionary(locale);
   const all: Crumb[] = [{ label: d.nav.home, href: localizedHref("/", locale) }, ...items];
   return (
-    <nav aria-label="Breadcrumb" className="border-b border-site-line/80 bg-site-surface/40 backdrop-blur-sm">
-      <ol className="site-container flex flex-wrap items-center gap-1.5 py-3.5 text-sm text-site-muted">
+    <nav aria-label="Breadcrumb" className={compact ? undefined : "border-b border-site-line/80 bg-site-surface/40 backdrop-blur-sm"}>
+      <ol className={`flex flex-wrap items-center gap-1.5 text-sm text-site-muted ${compact ? "" : "site-container py-3.5"}`}>
         {all.map((c, i) => (
-          <li key={`${c.label}-${i}`} className="flex items-center gap-1.5">
-            {i > 0 && <span aria-hidden className="text-site-line">/</span>}
+          <li key={`${c.label}-${i}`} className="flex min-w-0 max-w-full items-baseline gap-1.5">
+            {i > 0 && <span aria-hidden className="shrink-0 text-site-muted">/</span>}
             {c.href && i < all.length - 1 ? (
-              <Link href={c.href} className="transition-colors hover:text-site-accent-text">
+              <Link href={c.href} className="min-w-0 wrap-break-word transition-colors hover:text-site-accent-text">
                 {c.label}
               </Link>
             ) : (
               <span
-                className={i === all.length - 1 ? "font-medium text-site-text" : ""}
+                className={`min-w-0 wrap-break-word ${i === all.length - 1 ? "font-medium text-site-text" : ""}`}
                 aria-current={i === all.length - 1 ? "page" : undefined}
               >
                 {c.label}

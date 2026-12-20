@@ -467,6 +467,56 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.ToTable("DownloadFileCategoryLinks", (string)null);
                 });
 
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.FacebookPostImport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FacebookPostId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FacebookPostId")
+                        .IsUnique();
+
+                    b.HasIndex("PostId");
+
+                    b.HasIndex("Status", "NextAttemptAt");
+
+                    b.ToTable("FacebookPostImports", (string)null);
+                });
+
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Media", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2056,6 +2106,14 @@ namespace ProjectCore.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("ProjectCore.Domain.Entities.Content.FacebookPostImport", b =>
+                {
+                    b.HasOne("ProjectCore.Domain.Entities.Content.Post", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("ProjectCore.Domain.Entities.Content.Partner", b =>

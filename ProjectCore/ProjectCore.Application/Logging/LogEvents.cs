@@ -18,6 +18,7 @@ namespace ProjectCore.Application.Logging;
 ///   7000–7099  Content (CMS) commands
 ///   7100–7199  Public counters / contact form
 ///   7200–7299  Legacy import
+///   7300–7399  Facebook fanpage import
 ///   9000–9099  Errors / exceptions
 /// </summary>
 public static class LogEvents
@@ -82,6 +83,13 @@ public static class LogEvents
     public static readonly EventId ImportStarted      = new(7201, "IMPORT_STARTED");
     public static readonly EventId ImportCompleted    = new(7202, "IMPORT_COMPLETED");
     public static readonly EventId ImportWarning      = new(7203, "IMPORT_WARNING");
+
+    // ── Facebook fanpage import ───────────────────────────────── 7300-7399 ──
+    public static readonly EventId FacebookPostsQueued = new(7301, "FACEBOOK_POSTS_QUEUED");
+    public static readonly EventId FacebookPostImported = new(7302, "FACEBOOK_POST_IMPORTED");
+    public static readonly EventId FacebookImportFailed = new(7303, "FACEBOOK_IMPORT_FAILED");
+    public static readonly EventId FacebookImageSkipped = new(7304, "FACEBOOK_IMAGE_SKIPPED");
+    public static readonly EventId FacebookCategoryMissing = new(7305, "FACEBOOK_CATEGORY_MISSING");
 
     // ── Errors / Exceptions ───────────────────────────────────── 9000-9099 ──
     public static readonly EventId UnhandledException = new(9001, "UNHANDLED_EXCEPTION");
