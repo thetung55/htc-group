@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Quote } from "lucide-react";
+import { Mail, Phone, Quote } from "lucide-react";
 import { siteApi } from "@/lib/site-api";
 import { splitHomeProjects } from "@/lib/project-groups";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/lib/i18n";
 import { BannerSlider } from "@/components/site/banner-slider";
 import { Carousel } from "@/components/site/carousel";
+import { ContactForm } from "@/components/site/contact-form";
 import { OdometerNumber, PartnerLogoMarquee } from "@/components/site/effects";
 import { ParallaxMediaFrame, RevealSection } from "@/components/site/motion-stage";
 import { ProjectsShowcase } from "@/components/site/projects-showcase";
@@ -228,6 +229,42 @@ export default async function HomePage({ params, searchParams }: Props) {
           </div>
         </RevealSection>
       )}
+
+      <section id="consultation" aria-labelledby="consultation-title" className="site-container relative z-10 py-12 md:py-20">
+        <div className="grid overflow-hidden rounded-2xl border border-site-line bg-site-surface/70 backdrop-blur-sm lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="site-hero-bg flex flex-col justify-center border-b border-site-line p-6 sm:p-9 lg:border-b-0 lg:border-r lg:p-12">
+            <h2 id="consultation-title" className="text-2xl font-bold tracking-tight text-site-accent-text sm:text-3xl lg:text-4xl">
+              {d.home.consultationTitle}
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-site-muted sm:text-base">
+              {d.home.consultationIntro}
+            </p>
+            <div className="mt-8 space-y-5 border-t border-site-line pt-6">
+              <a href={`tel:${company.hotline.phone}`} className="flex items-center gap-3 text-site-text transition-colors hover:text-site-accent-text">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-site-accent/35 bg-site-accent/10 text-site-accent-text">
+                  <Phone size={20} aria-hidden />
+                </span>
+                <span>
+                  <span className="block text-xs text-site-muted">{d.contact.hotline}</span>
+                  <span className="block text-lg font-semibold">{company.hotline.phone}</span>
+                </span>
+              </a>
+              <a href={`mailto:${company.email}`} className="flex items-center gap-3 text-site-text transition-colors hover:text-site-accent-text">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-site-accent/35 bg-site-accent/10 text-site-accent-text">
+                  <Mail size={20} aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs text-site-muted">{d.contact.email}</span>
+                  <span className="block wrap-break-word text-sm font-semibold">{company.email}</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <div className="min-w-0 p-6 sm:p-9 lg:p-10">
+            <ContactForm locale={locale} submitLabel={d.home.consultationSubmit} />
+          </div>
+        </div>
+      </section>
     </>
   );
 }
