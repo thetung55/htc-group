@@ -193,8 +193,11 @@ public sealed class SaveVideoRequest
     public string? TitleEn { get; set; }
 
     [Display(Name = "Tệp video")]
-    [Required]
-    public Guid VideoMediaId { get; set; }
+    public Guid? VideoMediaId { get; set; }
+
+    [Display(Name = "Liên kết video")]
+    [StringLength(2048)]
+    public string? ExternalUrl { get; set; }
 
     [Display(Name = "Ảnh đại diện video")]
     public Guid? ThumbnailMediaId { get; set; }

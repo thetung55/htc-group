@@ -31,7 +31,8 @@ beforeEach(() => {
 
 describe("Login page", () => {
   it("links to forgot password", async () => {
-    render(<LoginPage />);
+    const { container } = render(<LoginPage />);
+    expect(container.querySelector("form")).toHaveAttribute("method", "post");
     expect(await screen.findByRole("link", { name: "Quên mật khẩu?" }))
       .toHaveAttribute("href", expect.stringMatching(/^\/forgot-password\/?$/));
   });

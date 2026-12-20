@@ -204,7 +204,7 @@ export function ProjectsShowcase({
           contactHref={contactHref}
           items={barProjects}
           accentTone="primary"
-          autoplayMs={5500}
+          autoplayMs={3500}
           locale={locale}
           rowTestId="projects-row-bar"
           parallaxClass="js-project-row-bar"
@@ -221,7 +221,7 @@ export function ProjectsShowcase({
           contactHref={contactHref}
           items={beerGardenProjects}
           accentTone="warm"
-          autoplayMs={6500}
+          autoplayMs={4200}
           locale={locale}
           rowTestId="projects-row-beer-garden"
           parallaxClass="js-project-row-beer"

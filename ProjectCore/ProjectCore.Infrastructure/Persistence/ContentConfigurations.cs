@@ -355,10 +355,11 @@ public sealed class VideoConfiguration : BaseEntityConfiguration<Video, Guid>
     public override void Configure(EntityTypeBuilder<Video> builder)
     {
         base.Configure(builder);
-        builder.ToTable("Videos");
+        builder.ToTable("Videos", table => table.HasCheckConstraint("CK_Videos_Source", "(\"VideoMediaId\" IS NOT NULL) <> (\"ExternalUrl\" IS NOT NULL)"));
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Title).HasMaxLength(255).IsRequired();
         builder.Property(x => x.TitleEn).HasMaxLength(255);
+        builder.Property(x => x.ExternalUrl).HasMaxLength(2048);
         builder.HasOne(x => x.VideoMedia).WithMany().HasForeignKey(x => x.VideoMediaId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(x => x.ThumbnailMedia).WithMany().HasForeignKey(x => x.ThumbnailMediaId).OnDelete(DeleteBehavior.NoAction);
     }

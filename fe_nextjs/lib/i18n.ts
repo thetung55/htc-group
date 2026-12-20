@@ -387,10 +387,13 @@ const DICTIONARIES = {
       bannerNext: "Banner sau",
       pauseTicker: "Tạm dừng chữ chạy",
       playTicker: "Tiếp tục chữ chạy",
+      pauseSlides: "Tạm dừng tự chuyển dự án",
+      playSlides: "Tiếp tục tự chuyển dự án",
     },
     video: {
       watchAria: (title: string) => `Xem video ${title}`,
       close: "Đóng",
+      openProvider: (provider: string) => `Xem trên ${provider}`,
     },
     notFound: {
       metaTitle: "Không tìm thấy trang này",
@@ -600,10 +603,13 @@ const DICTIONARIES = {
       bannerNext: "Next banner",
       pauseTicker: "Pause running ticker",
       playTicker: "Resume running ticker",
+      pauseSlides: "Pause automatic project slides",
+      playSlides: "Resume automatic project slides",
     },
     video: {
       watchAria: (title: string) => `Watch video ${title}`,
       close: "Close",
+      openProvider: (provider: string) => `Watch on ${provider}`,
     },
     notFound: {
       metaTitle: "Page not found",

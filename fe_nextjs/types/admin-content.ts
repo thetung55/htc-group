@@ -303,7 +303,7 @@ export interface AdminVideo {
   id: string;
   title: string;
   titleEn?: string | null;
-  videoMediaId: string;
+  videoMediaId: string | null;
   videoUrl: string | null;
   thumbnailMediaId: string | null;
   thumbnailUrl: string | null;
@@ -314,7 +314,8 @@ export interface AdminVideo {
 export interface SaveVideo {
   title: string;
   titleEn?: string | null;
-  videoMediaId: string;
+  videoMediaId: string | null;
+  externalUrl?: string | null;
   thumbnailMediaId?: string | null;
   sortOrder: number;
   isActive: boolean;

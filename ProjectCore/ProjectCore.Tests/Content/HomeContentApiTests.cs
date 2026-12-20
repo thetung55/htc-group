@@ -65,6 +65,58 @@ public sealed class HomeContentApiTests(AuthApiFactory factory)
     }
 
     [Fact]
+    public async Task Videos_accept_external_links_and_switch_back_to_uploaded_media()
+    {
+        var adminToken = await LoginAdminAsync();
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent([0, 0, 0, 12, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x6D]);
+        file.Headers.ContentType = new MediaTypeHeaderValue("video/mp4");
+        form.Add(file, "file", $"{Unique("video")}.mp4");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/media") { Content = form };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
+        using var upload = await _client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.OK, upload.StatusCode);
+        var mediaId = JsonNode.Parse(await upload.Content.ReadAsStringAsync())!["data"]!["id"]!.GetValue<Guid>();
+
+        var created = await _client.PostApiAsync("/api/admin/videos", new { title = "Uploaded", videoMediaId = mediaId }, adminToken);
+        Assert.Equal(HttpStatusCode.OK, created.Status);
+        var id = created.Data!["id"]!.GetValue<Guid>();
+        var adminUrl = $"/api/admin/videos/{id}";
+        const string youtube = "https://youtu.be/M7lc1UVf-VE";
+        const string facebook = "https://www.facebook.com/reel/12345/";
+
+        async Task<JsonNode> ReadPublicAsync()
+        {
+            var response = await _client.GetApiAsync("/api/public/videos");
+            Assert.Equal(HttpStatusCode.OK, response.Status);
+            return Assert.Single(response.Data!.AsArray(), v => v!["id"]!.GetValue<Guid>() == id)!;
+        }
+
+        try
+        {
+            Assert.Equal(mediaId, (await ReadPublicAsync())["videoMediaId"]!.GetValue<Guid>());
+            Assert.Equal(HttpStatusCode.OK, (await _client.PutApiAsync(adminUrl, new { title = "YouTube", externalUrl = youtube }, adminToken)).Status);
+            var linked = await ReadPublicAsync();
+            Assert.Null(linked["videoMediaId"]);
+            Assert.Equal(youtube, linked["videoUrl"]!.GetValue<string>());
+
+            Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutApiAsync(adminUrl, new { title = "Both", videoMediaId = mediaId, externalUrl = youtube }, adminToken)).Status);
+            Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutApiAsync(adminUrl, new { title = "Invalid", externalUrl = "https://example.com/video" }, adminToken)).Status);
+            Assert.Equal(youtube, (await ReadPublicAsync())["videoUrl"]!.GetValue<string>());
+
+            Assert.Equal(HttpStatusCode.OK, (await _client.PutApiAsync(adminUrl, new { title = "Facebook", externalUrl = facebook }, adminToken)).Status);
+            Assert.Equal(facebook, (await ReadPublicAsync())["videoUrl"]!.GetValue<string>());
+            Assert.Equal(HttpStatusCode.OK, (await _client.PutApiAsync(adminUrl, new { title = "Uploaded again", videoMediaId = mediaId }, adminToken)).Status);
+            Assert.Equal(mediaId, (await ReadPublicAsync())["videoMediaId"]!.GetValue<Guid>());
+        }
+        finally
+        {
+            await _client.DeleteApiAsync(adminUrl, adminToken);
+            await _client.DeleteApiAsync($"/api/admin/media/{mediaId}", adminToken);
+        }
+    }
+
+    [Fact]
     public async Task Partners_and_testimonials_enforce_permissions_active_filtering_deterministic_order_and_media_protection()
     {
         var adminToken = await LoginAdminAsync();
