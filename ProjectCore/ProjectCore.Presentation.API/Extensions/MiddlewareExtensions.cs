@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.FileProviders;
+using Prometheus;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Presentation.API.Middleware;
 
@@ -32,6 +33,8 @@ public static class MiddlewareExtensions
         // - preflight OPTIONS must receive CORS headers, not a 307 redirect
         // - error responses from ExceptionMiddleware retain the CORS headers already set here
         app.UseCors(PresentationServiceExtensions.NextJsCorsPolicy);
+        // Outside ExceptionMiddleware, so a failed request is counted with its final status code.
+        app.UseHttpMetrics();
         app.UseMiddleware<ExceptionMiddleware>();
 
         app.UseLocalMediaFiles();

@@ -14,6 +14,7 @@ on:
           - all
           - api
           - web
+          - observability
 
 # Never cancel an in-flight deployment mid-way
 concurrency:
@@ -39,10 +40,15 @@ jobs:
         with:
           filters: |
             api:
-              - 'ProjectCore/**'
+              - 'ProjectCore/ProjectCore.*/**'
+              - 'ProjectCore/Dockerfile'
+              - 'ProjectCore/.dockerignore'
               - 'docker-compose.vps.yml'
             web:
               - 'fe_nextjs/**'
+              - 'docker-compose.vps.yml'
+            observability:
+              - 'ProjectCore/docker/**'
               - 'docker-compose.vps.yml'
 
       - name: Resolve target services
@@ -52,7 +58,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TARGET="${{ inputs.target }}"
             if [ "$TARGET" = "all" ]; then
-              echo "services=api web" >> "$GITHUB_OUTPUT"
+              echo "services=api web observability" >> "$GITHUB_OUTPUT"
             else
               echo "services=$TARGET" >> "$GITHUB_OUTPUT"
             fi
@@ -60,6 +66,7 @@ jobs:
             SERVICES=""
             [ "${{ steps.filter.outputs.api }}" = "true" ] && SERVICES="$SERVICES api"
             [ "${{ steps.filter.outputs.web }}" = "true" ] && SERVICES="$SERVICES web"
+            [ "${{ steps.filter.outputs.observability }}" = "true" ] && SERVICES="$SERVICES observability"
             echo "services=$(echo "$SERVICES" | xargs)" >> "$GITHUB_OUTPUT"
           fi
 
@@ -102,9 +109,30 @@ jobs:
             git checkout "$DEPLOY_BRANCH"
             git pull --ff-only origin "$DEPLOY_BRANCH"
 
-            echo "==> Building & restarting services: $DEPLOY_SERVICES"
-            # shellcheck disable=SC2086
-            docker compose -f docker-compose.vps.yml up -d --build $DEPLOY_SERVICES
+            APP_SERVICES=""
+            OBSERVABILITY=false
+            for service in $DEPLOY_SERVICES; do
+              if [ "$service" = "observability" ]; then OBSERVABILITY=true; else APP_SERVICES="$APP_SERVICES $service"; fi
+            done
+
+            if [ -n "$APP_SERVICES" ]; then
+              echo "==> Building & restarting services:$APP_SERVICES"
+              # shellcheck disable=SC2086
+              docker compose -f docker-compose.vps.yml up -d --build $APP_SERVICES
+            fi
+
+            if [ "$OBSERVABILITY" = "true" ]; then
+              # Listed only when COMPOSE_PROFILES=observability is set in .env
+              if docker compose -f docker-compose.vps.yml config --services | grep -x grafana >/dev/null; then
+                echo "==> Recreating the observability stack"
+                # Recreate: config files are bind-mounted, so a changed file alone restarts nothing.
+                # A failure here must not fail the deploy of the website.
+                docker compose -f docker-compose.vps.yml up -d --force-recreate loki tempo prometheus grafana \
+                  || echo "::warning::Observability stack failed to start"
+              else
+                echo "==> Observability profile is off in .env, skipping"
+              fi
+            fi
 
             API_PORT="$(awk -F= '/^API_HOST_PORT=/{val=$2} END{gsub(/[ \t\r]+/, "", val); print (val != "" ? val : "5036")}' .env)"
             WEB_PORT="$(awk -F= '/^WEB_HOST_PORT=/{val=$2} END{gsub(/[ \t\r]+/, "", val); print (val != "" ? val : "3000")}' .env)"
@@ -119,7 +147,7 @@ jobs:
               if [ "$i" -eq 30 ]; then
                 echo "Health check FAILED after 90s!" >&2
                 # shellcheck disable=SC2086
-                docker compose -f docker-compose.vps.yml logs --tail=50 $DEPLOY_SERVICES
+                docker compose -f docker-compose.vps.yml logs --tail=50 $APP_SERVICES
                 exit 1
               fi
               sleep 3

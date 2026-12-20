@@ -16,6 +16,12 @@ datasources:
           matcherRegex:  '"TraceId":"(\w+)"'
           url:           "$${__value.raw}"
           datasourceUid: tempo
+        # Same link for queries that parse the line with "| json"
+        - name:          Trace
+          matcherType:   label
+          matcherRegex:  TraceId
+          url:           "$${__value.raw}"
+          datasourceUid: tempo
 
   # ── Tempo (traces) ───────────────────────────────────────────────────────────
   - name:      Tempo
@@ -29,12 +35,9 @@ datasources:
         datasourceUid:  loki
         spanStartTimeShift: "-1m"
         spanEndTimeShift:   "1m"
-        filterByTraceID: true
-        filterBySpanID:  false
-      serviceMap:
-        datasourceUid: prometheus
-      lokiSearch:
-        datasourceUid: loki
+        # Loki has no service.name label, so the default tag filter finds nothing.
+        customQuery: true
+        query: '{app="projectcore-api"} |= "$${__trace.traceId}"'
 
   # ── Prometheus (metrics) ─────────────────────────────────────────────────────
   - name:      Prometheus
@@ -45,6 +48,3 @@ datasources:
     isDefault: true
     jsonData:
       httpMethod:        POST
-      exemplarTraceIdDestinations:
-        - name:          traceID
-          datasourceUid: tempo

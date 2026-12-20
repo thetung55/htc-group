@@ -18,15 +18,7 @@ ingester:
 
 compactor:
   compaction:
-    block_retention: 48h   # 2 days
-
-metrics_generator:
-  registry:
-    external_labels:
-      source: tempo
-      cluster: projectcore
-  storage:
-    path: /var/tempo/generator/wal
+    block_retention: 168h   # 7 days
 
 storage:
   trace:
@@ -38,8 +30,3 @@ storage:
     pool:
       max_workers: 100
       queue_depth:  10000
-
-overrides:
-  defaults:
-    metrics_generator:
-      processors: [service-graphs, span-metrics]

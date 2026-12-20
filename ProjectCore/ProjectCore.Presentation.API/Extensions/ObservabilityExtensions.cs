@@ -63,7 +63,6 @@ public static class ObservabilityExtensions
     /// </summary>
     public static WebApplication UseObservabilityMetrics(this WebApplication app)
     {
-        app.UseHttpMetrics();
         app.MapMetrics();
         return app;
     }
@@ -108,7 +107,9 @@ public static class ObservabilityExtensions
                         new LokiLabel { Key = "app", Value = "projectcore-api" },
                         new LokiLabel { Key = "environment", Value = context.HostingEnvironment.EnvironmentName },
                     ],
-                    propertiesAsLabels: ["Level", "SourceContext"]);
+                    propertiesAsLabels: ["Level", "SourceContext"],
+                    // Drop logs instead of filling the memory when Loki is down.
+                    queueLimit: 10_000);
 
                 Log.Information("Loki sink registered. Uri={LokiUri}", lokiUri);
             }

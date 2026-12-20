@@ -193,8 +193,8 @@ Các workflow nằm trong `.github/workflows/`:
   - Tự phát hiện thay đổi trong `fe_nextjs/**`.
   - Khi FE có thay đổi: `npm ci` → `npm run lint` → `npx tsc --noEmit` → `npm test` → `npx next build --webpack`.
 - **`.github/workflows/cd-vps.yml`** (`Deploy to VPS (CD)`):
-  - Chỉ tự chạy khi **push/merge** vào nhánh `develop` (và hỗ trợ chạy tay qua `workflow_dispatch` chọn `all` / `api` / `web`).
-  - Chỉ build & restart đúng service thay đổi (`api` khi sửa `ProjectCore/**`, `web` khi sửa `fe_nextjs/**`, cả hai khi sửa `docker-compose.vps.yml`), kiểm tra healthcheck `/health` & `/robots.txt`, rồi dọn dangling images.
+  - Chỉ tự chạy khi **push/merge** vào nhánh `develop` (và hỗ trợ chạy tay qua `workflow_dispatch` chọn `all` / `api` / `web` / `observability`).
+  - Chỉ build & restart đúng service thay đổi (`api` khi sửa code trong `ProjectCore/ProjectCore.*/**` hoặc `Dockerfile`, `web` khi sửa `fe_nextjs/**`, `observability` khi sửa `ProjectCore/docker/**`, cả ba khi sửa `docker-compose.vps.yml`). `observability` tự bỏ qua nếu VPS chưa bật (mục 9); stack này lỗi thì website vẫn deploy bình thường, kiểm tra healthcheck `/health` & `/robots.txt`, rồi dọn dangling images.
   - Cần cấu hình **Repository secrets** trên GitHub: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_APP_DIR` (và tuỳ chọn `VPS_PORT`, mặc định `22`).
 
 ### Cấu hình CD & Branch Protection (thiết lập 1 lần trên giao diện web)
@@ -212,3 +212,77 @@ Các workflow nằm trong `.github/workflows/`:
    - **Root Directory:** `fe_nextjs` (Vercel tự bỏ qua deploy nếu commit không đụng `fe_nextjs/`).
    - **Ignored Build Step → Custom:** `[ "$VERCEL_GIT_COMMIT_REF" != "staging" ]` (chặn Vercel tự build Preview khi push/merge vào `develop` hoặc `feature/*`).
 
+---
+
+## 9. Xem log, trace và metric trên VPS (Grafana)
+
+| Thành phần | Dữ liệu | Thời gian lưu | Giới hạn RAM |
+|---|---|---|---|
+| Loki | Log | 30 ngày | 384 MB |
+| Tempo | Trace, câu SQL | 7 ngày | 384 MB |
+| Prometheus | Metric | 15 ngày hoặc 2 GB | 256 MB |
+| Grafana | Dashboard | - | 256 MB |
+
+### Bật lần đầu
+
+Chạy trong thư mục dự án trên VPS, sau khi code đã được deploy.
+
+1. Kiểm tra tài nguyên. Nên còn trống ít nhất 1,5 GB RAM (cột `available`) và 10 GB đĩa:
+   ```bash
+   free -h && df -h .
+   ```
+2. Tạo mật khẩu Grafana:
+   ```bash
+   openssl rand -hex 24
+   ```
+3. Sửa `.env`. Nếu các dòng này đã có thì sửa tại chỗ, không thêm dòng trùng:
+   ```env
+   COMPOSE_PROFILES=observability
+   LOKI_URI=http://loki:3100
+   OTEL_ENDPOINT=http://tempo:4317
+   GRAFANA_ADMIN_USER=admin
+   GRAFANA_ADMIN_PASSWORD=<mật khẩu ở bước 2>
+   ```
+4. Khởi động. Container `api` được tạo lại nên API gián đoạn trong lúc khởi động:
+   ```bash
+   docker compose -f docker-compose.vps.yml up -d
+   ```
+5. Kiểm tra trạng thái và RAM:
+   ```bash
+   docker compose -f docker-compose.vps.yml ps
+   docker stats --no-stream
+   ```
+
+`GRAFANA_ADMIN_PASSWORD` chỉ có tác dụng ở lần khởi động đầu tiên. Muốn đổi về sau, dùng **Profile → Change password** trong Grafana.
+
+### Mở Grafana
+
+Grafana chỉ nghe ở localhost của VPS. Trên máy cá nhân, mở tunnel rồi vào `http://localhost:3001`:
+
+```bash
+ssh -L 3001:127.0.0.1:3001 <user>@<vps>
+```
+
+| Dashboard | Dùng khi |
+|---|---|
+| Tra cứu request | Có `traceId`, hoặc muốn xem một người dùng đã gọi những gì |
+| Tổng quan lỗi | Xem lỗi 5xx, exception và job nền lỗi |
+| Hiệu năng | Tìm endpoint hoặc use case chậm |
+
+Dashboard nằm trong `ProjectCore/docker/grafana/provisioning/dashboards/`. Sửa trên giao diện sẽ bị ghi đè khi file trong Git thay đổi; muốn giữ thì export JSON và commit.
+
+### Tắt
+
+```bash
+docker compose -f docker-compose.vps.yml stop grafana prometheus tempo loki
+```
+
+Sau đó comment `COMPOSE_PROFILES`, `LOKI_URI`, `OTEL_ENDPOINT` trong `.env` và chạy `docker compose -f docker-compose.vps.yml up -d api`. Dữ liệu cũ vẫn nằm trong volume.
+
+### Sự cố thường gặp
+
+| Triệu chứng | Cách xử lý |
+|---|---|
+| `htc-grafana` khởi động lại liên tục | `docker logs htc-grafana`; thường do thiếu `GRAFANA_ADMIN_PASSWORD` |
+| Dashboard trống | Kiểm tra `LOKI_URI`, `OTEL_ENDPOINT` trong `.env`, rồi chạy lại `up -d api` |
+| Container bị dừng với mã 137 | Vượt giới hạn RAM: tăng `mem_limit` (và `GOMEMLIMIT`) trong `docker-compose.vps.yml` |

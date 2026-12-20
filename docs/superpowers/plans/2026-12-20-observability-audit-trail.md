@@ -74,7 +74,7 @@ Các mức RAM là điểm khởi đầu, cần đo lại bằng `docker stats` 
 
 **2.4. Triển khai**
 - `.env` trên VPS: `COMPOSE_PROFILES=observability`, `LOKI_URI`, `OTEL_ENDPOINT`, mật khẩu Grafana mạnh.
-- Bỏ mật khẩu mặc định `ChangeMeGrafana2026` trong `docker-compose.vps.yml`. Điền `.env` trên VPS **trước** khi merge, vì biến bắt buộc mà thiếu sẽ làm hỏng cả lần deploy `api` và `web`.
+- Bỏ mật khẩu mặc định `ChangeMeGrafana2026` trong `docker-compose.vps.yml`. Thiếu mật khẩu thì chỉ Grafana không khởi động, `api` và `web` vẫn deploy được.
 - `cd-vps.yml`: khi `ProjectCore/docker/**` đổi thì tạo lại các container observability, chỉ khi profile đang bật. Không để thay đổi này kéo theo build lại `api`.
 - Compose local: ghim version image giống VPS thay cho `latest`.
 - Grafana vẫn chỉ nghe ở localhost, truy cập bằng `ssh -L 3001:127.0.0.1:3001 user@vps`.

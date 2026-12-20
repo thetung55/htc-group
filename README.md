@@ -271,7 +271,9 @@ Khi chạy `docker compose` trong `ProjectCore`:
 
 ### Tra một lỗi theo `traceId`
 
-Lấy mã từ thông báo lỗi ("Mã tra cứu"), header `X-Trace-Id`, hoặc màn **Nhật ký hoạt động** trong admin, rồi:
+Nhanh nhất: Grafana → dashboard **Tra cứu request** → dán `traceId`. Cách bật trên VPS: [docs/deployment.md](./docs/deployment.md), mục 9.
+
+Mã nằm trong thông báo lỗi ("Mã tra cứu"), header `X-Trace-Id`, hoặc màn **Nhật ký hoạt động** trong admin. Cũng có thể tra thủ công:
 
 - **Log:** Grafana → Explore → Loki: `{app="projectcore-api"} |= "<traceId>"`
 - **Trace và SQL:** Grafana → Explore → Tempo → dán `traceId`
