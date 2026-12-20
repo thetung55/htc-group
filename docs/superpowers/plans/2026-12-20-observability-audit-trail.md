@@ -1,7 +1,7 @@
 # Plan: Xem log và audit trail phục vụ fix bug
 
 **Ngày:** 2026-12-20
-**Trạng thái:** Chờ duyệt, chưa sửa code
+**Trạng thái:** Đã duyệt 2026-12-20
 **Kế thừa:** `docs/superpowers/specs/2026-12-11-audit-log-design.md`. Plan này thay đổi hai điểm của bản đó: có ghi thao tác ngoài user đăng nhập, và có tự dọn log cũ.
 
 ## Mục tiêu
@@ -15,7 +15,8 @@ Từ một mã `traceId` (người dùng báo, hoặc lấy ở màn audit), tì
 | Nơi xem log | Grafana; màn audit trong admin có nút mở đúng trace |
 | VPS | Chưa bật stack, RAM từ 4GB: bật kèm giới hạn bộ nhớ |
 | Nguồn audit | User, job nền/webhook, CLI/seed, khách gửi form, mọi thao tác quản trị |
-| Mở rộng | Cảnh báo tự động, tự dọn audit cũ |
+| Mở rộng | Cảnh báo tự động qua Telegram, tự dọn audit cũ |
+| Lượt xem trong admin | Không ghi vào audit; chỉ có trong request log ở Loki |
 | Không làm đợt này | Thu lỗi frontend, màn xem log trong admin, xuất CSV, khôi phục dữ liệu từ audit |
 
 ## Việc cần xong trước
@@ -24,7 +25,7 @@ Working tree đang có migration `20261220142008_AddExternalVideoLinks` chưa co
 
 ---
 
-## Giai đoạn 1: Nối traceId xuyên suốt
+## Giai đoạn 1: Nối traceId xuyên suốt (đã làm, PR 1)
 
 Làm đầu tiên vì các giai đoạn sau đều dựa vào nó.
 
@@ -154,8 +155,3 @@ Kiểm tra mỗi PR: `dotnet test`; nếu chạm frontend thì thêm `npm test`,
 | Lộ dữ liệu nhạy cảm vào log | Test ở giai đoạn 1; không ghi body hay tham số SQL |
 | Import CLI làm phình bảng audit | Create chỉ lưu ID; có tự dọn |
 | Đĩa VPS đầy | Giới hạn thời gian lưu; kiểm tra dung lượng sau tuần đầu |
-
-## Còn chờ quyết định
-
-1. Kênh nhận cảnh báo: Telegram (đề xuất, vì không phụ thuộc SMTP) hay email. Chỉ chặn giai đoạn 4.
-2. "Toàn bộ thao tác quản trị" đang hiểu là mọi thao tác ghi, gồm cả thất bại và bị từ chối; lượt xem chỉ nằm ở Loki. Nếu cần lưu cả lượt xem vào audit thì phải chốt trước giai đoạn 3.

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ProjectCore.Application.Diagnostics;
 using ProjectCore.Application.Logging;
 
 namespace ProjectCore.Infrastructure.Mailing;
@@ -16,6 +17,7 @@ public sealed class EmailDispatcher(
     {
         await foreach (var message in queue.Reader.ReadAllAsync(stoppingToken))
         {
+            using var activity = AppTracing.Start("EmailDelivery");
             for (var attempt = 1; ; attempt++)
             {
                 try
@@ -35,6 +37,7 @@ public sealed class EmailDispatcher(
                 }
                 catch (Exception ex)
                 {
+                    activity.RecordFailure(ex);
                     logger.LogError(LogEvents.EmailFailed, ex, "Email delivery failed after {Attempts} attempts. To={To} Subject={Subject}",
                         attempt, message.To, message.Subject);
                     break;

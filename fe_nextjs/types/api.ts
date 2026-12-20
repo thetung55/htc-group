@@ -14,6 +14,8 @@ export interface ApiResponse<T = unknown> {
   /** Main error code on failure, null on success. */
   errorCode: number | null;
   errors: ApiError[];
+  /** On failure: id to find the request's logs in Grafana and its rows in the audit log. */
+  traceId?: string | null;
 }
 
 // ========== Pagination (khớp với BE PagedResult<T>) ==========

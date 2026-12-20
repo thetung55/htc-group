@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectCore.Application.Diagnostics;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.UseCases.SeedData;
 using ProjectCore.Domain.Errors;
@@ -56,6 +57,7 @@ public static class DatabaseBootstrapExtensions
         this WebApplication app,
         CancellationToken cancellationToken = default)
     {
+        using var activity = AppTracing.Start("StartupSeed");
         using var scope = app.Services.CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         try
@@ -65,6 +67,7 @@ public static class DatabaseBootstrapExtensions
         }
         catch (Exception ex)
         {
+            activity.RecordFailure(ex);
             Log.Fatal(ex, "Seed data FAILED on startup");
             await Log.CloseAndFlushAsync();
             return false;

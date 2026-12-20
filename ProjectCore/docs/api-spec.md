@@ -31,7 +31,11 @@ Mọi endpoint đều trả về envelope `ApiResponse<T>`:
 | `success` | `boolean` | `true` nếu thành công |
 | `data` | `T \| null` | Payload (null khi lỗi) |
 | `message` | `string` | Thông báo kết quả |
-| `errors` | `string[]` | Danh sách lỗi validation hoặc lỗi nghiệp vụ |
+| `errors` | `{ field, code, message }[]` | Danh sách lỗi validation hoặc lỗi nghiệp vụ |
+| `errorCode` | `number \| null` | Mã lỗi chính, xem [error-codes.md](./error-codes.md) |
+| `traceId` | `string \| null` | Chỉ có khi lỗi: mã để tra log, trace và audit của request |
+
+Mọi response (kể cả thành công) có header `X-Trace-Id` mang cùng mã này.
 
 ---
 

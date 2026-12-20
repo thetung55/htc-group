@@ -24,6 +24,12 @@ describe("account error codes", () => {
     expect(extractErrorMessage(err)).toBe("Liên kết không hợp lệ. (mã 1106)");
   });
 
+  it("shows the trace id of a server error only", () => {
+    const body = { success: false, message: "Lỗi hệ thống.", errorCode: 1099, errors: [], traceId: "abc123" };
+    expect(extractErrorMessage(apiError(500, body))).toBe("Lỗi hệ thống. (mã 1099) Mã tra cứu: abc123");
+    expect(extractErrorMessage(apiError(400, body))).toBe("Lỗi hệ thống. (mã 1099)");
+  });
+
   it("returns validation errors keyed by field", () => {
     const err = apiError(400, {
       success: false, message: "Dữ liệu không hợp lệ.", errorCode: 1001,

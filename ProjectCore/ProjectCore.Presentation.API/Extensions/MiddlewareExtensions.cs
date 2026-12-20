@@ -12,6 +12,7 @@ public static class MiddlewareExtensions
     {
         // Must run first so Request.Scheme and RemoteIpAddress reflect X-Forwarded-Proto/For behind a reverse proxy.
         app.UseForwardedHeaders();
+        app.UseMiddleware<TraceIdHeaderMiddleware>();
         app.UseObservabilityRequestLogging();
 
         // Swagger JSON spec available in all environments (internal tooling / CI).

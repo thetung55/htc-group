@@ -53,6 +53,7 @@ export function toErrorApiResponse<T = null>(error: unknown): ApiResponse<T | nu
         message: raw.message,
         errorCode: raw.errorCode ?? null,
         errors: Array.isArray(raw.errors) ? raw.errors : [],
+        traceId: raw.traceId ?? null,
       };
     }
     return {

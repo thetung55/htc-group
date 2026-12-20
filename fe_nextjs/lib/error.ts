@@ -37,11 +37,16 @@ export function apiErrorText(r: Pick<ApiResponse, "message" | "errorCode" | "err
 
 /**
  * User-facing message of any error, with the API error code when there is one:
- * ApiResponse body → its Vietnamese message; no response → network message; anything else → generic message.
+ * ApiResponse body → its Vietnamese message (plus the trace id on HTTP 5xx); no response → network message; anything else → generic message.
  */
 export function extractErrorMessage(error: unknown): string {
   const body = apiBody(error);
-  if (body) return apiErrorText(body);
+  if (body) {
+    const text = apiErrorText(body);
+    // Server faults only: the user can report this id; other errors are theirs to fix.
+    const isServerError = axios.isAxiosError(error) && (error.response?.status ?? 0) >= 500;
+    return isServerError && body.traceId ? `${text} Mã tra cứu: ${body.traceId}` : text;
+  }
   if (axios.isAxiosError(error)) return error.response ? UNKNOWN_ERROR : NETWORK_ERROR;
   return UNKNOWN_ERROR;
 }

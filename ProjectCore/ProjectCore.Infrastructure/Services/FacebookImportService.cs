@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Diagnostics;
 using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Content.FacebookPosts.Commands.ImportFacebookPost;
 using ProjectCore.Domain.Abstractions;
@@ -45,6 +46,7 @@ public sealed class FacebookImportService(
 
         foreach (var id in dueIds)
         {
+            using var activity = AppTracing.Start("FacebookImport");
             try
             {
                 using var scope = scopeFactory.CreateScope();
@@ -53,6 +55,7 @@ public sealed class FacebookImportService(
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
             {
+                activity.RecordFailure(ex);
                 await RecordFailureAsync(id, ex, cancellationToken);
             }
         }

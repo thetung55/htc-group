@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Abstractions.Clock;
+using ProjectCore.Application.Diagnostics;
 using ProjectCore.Domain.Interfaces.AuthRepository;
 
 namespace ProjectCore.Infrastructure.Services;
@@ -23,6 +24,7 @@ public sealed class AuthTokenCleanupService(
         using var timer = new PeriodicTimer(Interval);
         do
         {
+            using var activity = AppTracing.Start("AuthTokenCleanup");
             try
             {
                 using var scope = scopeFactory.CreateScope();
@@ -35,6 +37,7 @@ public sealed class AuthTokenCleanupService(
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
             catch (Exception ex)
             {
+                activity.RecordFailure(ex);
                 logger.LogError(ex, "Auth token cleanup failed.");
             }
         }

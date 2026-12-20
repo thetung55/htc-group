@@ -269,6 +269,16 @@ Khi chạy `docker compose` trong `ProjectCore`:
 | Prometheus | Metrics | 9090 |
 | Grafana | Dashboard | **3001** (tránh trùng Next.js :3000) |
 
+### Tra một lỗi theo `traceId`
+
+Lấy mã từ thông báo lỗi ("Mã tra cứu"), header `X-Trace-Id`, hoặc màn **Nhật ký hoạt động** trong admin, rồi:
+
+- **Log:** Grafana → Explore → Loki: `{app="projectcore-api"} |= "<traceId>"`
+- **Trace và SQL:** Grafana → Explore → Tempo → dán `traceId`
+- **Dữ liệu đã đổi:** `GET /api/admin/audit-logs?traceId=<traceId>`
+
+Job nền, lệnh CLI và seed lúc khởi động cũng có `traceId` riêng cho mỗi lần chạy. Giá trị tham số SQL không được ghi lại.
+
 Grafana Compose bật anonymous Admin để dev nhanh — **không dùng cấu hình này cho production**.
 
 ---

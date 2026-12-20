@@ -7,6 +7,7 @@ using Microsoft.OpenApi.Models;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.UseCases.Permissions.Scan;
 using ProjectCore.Domain.Errors;
+using ProjectCore.Presentation.API.Middleware;
 using ProjectCore.Presentation.API.Models.Responses;
 using ProjectCore.Presentation.API.Permissions;
 using ProjectCore.Presentation.API.Security;
@@ -165,6 +166,7 @@ public static class PresentationServiceExtensions
                 policy.WithOrigins(allowedOrigins)
                       .AllowAnyHeader()
                       .AllowAnyMethod()
+                      .WithExposedHeaders(TraceIdHeaderMiddleware.HeaderName)
                       .AllowCredentials());
         });
     }

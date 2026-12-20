@@ -5,7 +5,10 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using ProjectCore.Application.Interfaces;
+using OpenTelemetry.Trace;
 using ProjectCore.Infrastructure.Mailing;
+using ProjectCore.Tests.Observability;
+using Serilog.Core;
 using Testcontainers.PostgreSql;
 
 namespace ProjectCore.Tests.Auth.Integration;
@@ -29,6 +32,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>, IAsyncLifet
     private readonly string _uploads = Path.Combine(Path.GetTempPath(), "projectcore-tests-" + Guid.NewGuid().ToString("N"));
 
     public CapturingEmailTransport Emails { get; } = new();
+    public CapturedLogs Logs { get; } = new();
+    public CapturedSpans Spans { get; } = new();
 
     public async Task InitializeAsync()
     {
@@ -75,6 +80,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>, IAsyncLifet
         {
             services.RemoveAll<IEmailTransport>();
             services.AddSingleton<IEmailTransport>(Emails);
+            services.AddSingleton<ILogEventSink>(Logs);
+            services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(Spans));
         });
     }
 
