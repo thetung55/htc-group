@@ -44,17 +44,13 @@ curl -X POST "https://graph.facebook.com/v27.0/<PAGE_ID>/subscribed_apps" \
 
 Đăng một bài lên fanpage; bản nháp xuất hiện trong trang quản trị sau khoảng 15 giây cộng thời gian tải ảnh.
 
-Trạng thái từng bài nằm ở bảng `FacebookPostImports`: `Status` 1 = đang chờ, 2 = xong, 3 = thất bại; nguyên nhân ở `LastError`.
+Theo dõi ở **Quản trị → Bài từ Facebook** (`/admin/facebook-posts/`): trạng thái từng bài, nguyên nhân lỗi và nút **Thử lại ngay**.
 
 | Hiện tượng | Nguyên nhân thường gặp |
 |---|---|
 | Không lưu được Callback URL | Sai Verify Token (403) hoặc thiếu biến môi trường (503) |
 | Webhook trả 403 mã 3303 | Sai App Secret |
-| Không có dòng nào trong bảng | App chưa gắn vào fanpage, chưa bật Include Values, hoặc sai Page ID |
-| `LastError` có `code 190` | Token hết hạn: thay token rồi khởi động lại API |
+| Đăng bài nhưng không thấy trong danh sách | App chưa gắn vào fanpage, chưa bật Include Values, hoặc sai Page ID |
+| Lỗi có `code 190` | Token hết hạn: thay token rồi khởi động lại API |
 
-Bài lỗi được thử lại 7 lần trong khoảng 2,5 ngày. Để chạy lại một bài đã thất bại:
-
-```sql
-UPDATE "FacebookPostImports" SET "Status" = 1, "FailedAttempts" = 0, "NextAttemptAt" = now() WHERE "FacebookPostId" = '<id>';
-```
+Bài lỗi được tự thử lại 7 lần trong khoảng 2,5 ngày, sau đó phải bấm **Thử lại ngay**.

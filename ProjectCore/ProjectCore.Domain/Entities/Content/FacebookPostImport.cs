@@ -1,5 +1,7 @@
 using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Enums;
+using ProjectCore.Domain.Errors;
+using ProjectCore.Domain.Exceptions;
 
 namespace ProjectCore.Domain.Entities.Content;
 
@@ -30,6 +32,7 @@ public class FacebookPostImport : IAggregateRoot
     public DateTime? CompletedAt { get; private set; }
     /// <summary>The created post; null until completed, or when an admin deleted the post later.</summary>
     public Guid? PostId { get; private set; }
+    public Post? Post { get; private set; }
 
     protected FacebookPostImport() { }
 
@@ -50,6 +53,15 @@ public class FacebookPostImport : IAggregateRoot
         PostId = postId;
         CompletedAt = now;
         LastError = null;
+    }
+
+    /// <summary>Admin request: try again now, with all retries available.</summary>
+    public void Retry(DateTime now)
+    {
+        if (Status == FacebookImportStatus.Completed) throw new BusinessRuleException(ErrorCodes.Facebook.AlreadyImported);
+        Status = FacebookImportStatus.Pending;
+        FailedAttempts = 0;
+        NextAttemptAt = now;
     }
 
     /// <summary>Schedules the next retry, or gives up after the last one.</summary>
