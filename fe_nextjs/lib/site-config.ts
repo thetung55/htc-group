@@ -41,7 +41,7 @@ export const mainNav: NavItem[] = [
   { label: "Dự án", href: "/du-an/" },
   { label: "Thi công", href: "/category/du-an/", hidden: true },
   { label: "Thiết kế", href: "/category/du-an-thiet-ke/" },
-  { label: "Tin tức", href: "/category/tin-tuc/", hidden: true },
+  { label: "Tin tức", href: "/category/tin-tuc/" },
   { label: "Download", href: "/download/", hidden: true },
   { label: "Liên hệ", href: "/lien-he/" },
 ];

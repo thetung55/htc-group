@@ -33,7 +33,7 @@ function Field({ id, label, required, error, children }: {
 }
 
 /** UI-017 — stored in the database only (Q-002); 5 submissions / 10 minutes / IP on the API. */
-export function ContactForm({ locale = "vi" }: { locale?: Locale }) {
+export function ContactForm({ locale = "vi", submitLabel }: { locale?: Locale; submitLabel?: string }) {
   const f = getDictionary(locale).contact.form;
   const schema = useMemo(
     () =>
@@ -111,7 +111,7 @@ export function ContactForm({ locale = "vi" }: { locale?: Locale }) {
         className="site-btn site-cta-orbit site-sheen site-accent-glow flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-site-accent text-base font-semibold text-site-ink hover:bg-site-accent2 disabled:opacity-60"
       >
         {isSubmitting && <Loader2 size={18} className="animate-spin" aria-hidden />}
-        {f.submit}
+        {submitLabel ?? f.submit}
       </button>
     </form>
   );

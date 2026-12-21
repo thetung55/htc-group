@@ -2,6 +2,7 @@ using ProjectCore.Application.Common.Content;
 using ProjectCore.Application.Dtos.Content;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Entities.Content;
+using ProjectCore.Domain.Enums;
 
 namespace ProjectCore.Application.Mappings;
 
@@ -200,7 +201,7 @@ public static class ContentMapper
         => new(b.Id, b.MediaId, Url(b.Media, mediaUrls), ContentLocale.PickOptional(b.Title, b.TitleEn, isEn), b.LinkUrl, b.SortOrder, b.IsActive, b.TitleEn);
 
     public static VideoDto ToDto(this Video v, IMediaUrlResolver mediaUrls, bool isEn = false)
-        => new(v.Id, ContentLocale.Pick(v.Title, v.TitleEn, isEn), v.VideoMediaId, Url(v.VideoMedia, mediaUrls), v.ThumbnailMediaId, Url(v.ThumbnailMedia, mediaUrls), v.SortOrder, v.IsActive, v.TitleEn);
+        => new(v.Id, ContentLocale.Pick(v.Title, v.TitleEn, isEn), v.VideoMediaId, v.ExternalUrl ?? Url(v.VideoMedia, mediaUrls), v.ThumbnailMediaId, Url(v.ThumbnailMedia, mediaUrls), v.SortOrder, v.IsActive, v.TitleEn);
 
     public static PartnerDto ToDto(this Partner p, IMediaUrlResolver mediaUrls)
         => new(p.Id, p.Name, p.LogoMediaId, Url(p.LogoMedia, mediaUrls), p.WebsiteUrl?.Value, p.SortOrder, p.IsActive);
@@ -235,6 +236,10 @@ public static class ContentMapper
     public static ContactMessageDto ToDto(this ContactMessage m) => new(
         m.Id, m.FullName, m.Email, m.Phone, m.Company, m.Message, m.MessageStatus, m.SourcePage,
         m.CreatedDate, m.UpdatedDate, m.UpdatedBy);
+
+    public static FacebookPostImportDto ToDto(this FacebookPostImport x) => new(
+        x.Id, x.FacebookPostId, x.Status, x.ReceivedAt, x.FailedAttempts,
+        x.Status == FacebookImportStatus.Pending ? x.NextAttemptAt : null, x.LastError, x.CompletedAt, x.PostId, x.Post?.Title);
 
     private static string? FirstNonBlank(string? value)
         => string.IsNullOrWhiteSpace(value) ? null : value;

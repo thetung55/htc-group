@@ -4,6 +4,7 @@ import type {
   AdminBanner, AdminCategory, AdminDownloadFile, AdminPartner, AdminPostDetail, AdminPostListItem, AdminProductDetail,
   AdminProductListItem, AdminProjectAreaRange, AdminProjectDetail, AdminProjectListItem, AdminProjectType,
   AdminSiteAppearance, AdminTestimonial, AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
+  FacebookImportStatus, FacebookPostImport,
   MediaItem, PostInput, ProductInput, ProjectInput, PublishStatus, SaveBanner, SaveCategory, SavePartner,
   SaveProjectAreaRange, SaveProjectType, SaveSiteAppearance, SaveTestimonial, SaveVideo,
 } from "@/types/admin-content";
@@ -141,6 +142,12 @@ export const contactAdmin = {
   getById: (id: string) => get<ContactMessage>(`/api/admin/contact-messages/${id}`),
   setStatus: (id: string, messageStatus: ContactMessageStatus) =>
     patch(`/api/admin/contact-messages/${id}/status`, { messageStatus }),
+};
+
+export const facebookImportAdmin = {
+  list: (p: { importStatus?: FacebookImportStatus; onlyErrors?: boolean; page?: number; pageSize?: number }) =>
+    get<PagedResult<FacebookPostImport>>("/api/admin/facebook-post-imports", p),
+  retry: (id: string) => post<null>(`/api/admin/facebook-post-imports/${id}/retry`),
 };
 
 export type TranslationResource =

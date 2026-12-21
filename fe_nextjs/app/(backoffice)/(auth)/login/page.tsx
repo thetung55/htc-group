@@ -9,6 +9,7 @@ import { z } from "zod";
 import toast from "react-hot-toast";
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth-store";
+import { useAuthHydrated } from "@/hooks/use-auth-hydrated";
 import { extractErrorMessage } from "@/lib/error";
 import { setAuthCookie } from "@/lib/auth-cookie";
 import { AuthShell } from "@/components/layout/auth-shell";
@@ -30,6 +31,7 @@ function LoginForm_() {
   // Only return to admin pages on this site (no open redirect).
   const returnUrl = /^\/admin(\/|$)/.test(requested) ? requested : "/admin/";
   const { isAuthenticated, setAuth } = useAuthStore();
+  const hydrated = useAuthHydrated();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -66,10 +68,11 @@ function LoginForm_() {
 
   return (
     <AuthShell eyebrow="Xác thực" title="Đăng nhập" description="Nhập tài khoản để vào trang quản trị.">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
+      <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-7">
         <Input
           label="Tên đăng nhập hoặc email"
           autoComplete="username"
+          disabled={!hydrated}
           error={errors.userNameOrEmail?.message}
           {...register("userNameOrEmail")}
         />
@@ -77,6 +80,7 @@ function LoginForm_() {
         <Input
           label="Mật khẩu"
           autoComplete="current-password"
+          disabled={!hydrated}
           type="password"
           placeholder="••••••••"
           error={errors.password?.message}
@@ -93,6 +97,7 @@ function LoginForm_() {
           <Button
             type="submit"
             loading={loading}
+            disabled={!hydrated}
             className="w-full"
             size="lg"
           >

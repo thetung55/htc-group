@@ -128,6 +128,11 @@ public static class SuccessMessages
         public const string Updated = "Đã lưu cấu hình giao diện.";
     }
 
+    public static class Facebook
+    {
+        public const string RetryQueued = "Đã đưa bài viết vào hàng đợi để thử lại.";
+    }
+
     public static class Contact
     {
         public const string Submitted = "Cảm ơn bạn đã liên hệ. Chúng tôi sẽ phản hồi sớm nhất.";

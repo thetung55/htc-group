@@ -193,8 +193,11 @@ public sealed class SaveVideoRequest
     public string? TitleEn { get; set; }
 
     [Display(Name = "Tệp video")]
-    [Required]
-    public Guid VideoMediaId { get; set; }
+    public Guid? VideoMediaId { get; set; }
+
+    [Display(Name = "Liên kết video")]
+    [StringLength(2048)]
+    public string? ExternalUrl { get; set; }
 
     [Display(Name = "Ảnh đại diện video")]
     public Guid? ThumbnailMediaId { get; set; }
@@ -335,6 +338,14 @@ public sealed class GetContactMessagesRequest : PagedRequest
     public string? Keyword { get; set; }
     [Display(Name = "Trạng thái")]
     public ContactMessageStatus? MessageStatus { get; set; }
+}
+
+public sealed class GetFacebookPostImportsRequest : PagedRequest
+{
+    [Display(Name = "Trạng thái")]
+    public FacebookImportStatus? ImportStatus { get; set; }
+    [Display(Name = "Chỉ bài có lỗi")]
+    public bool OnlyErrors { get; set; }
 }
 
 public sealed class UpdateContactMessageStatusRequest

@@ -47,6 +47,7 @@ public static class DependencyInjection
         AddAuthorization(services);
         AddMailing(services, configuration);
         AddContentServices(services, configuration);
+        AddFacebookImport(services, configuration);
         AddFileStorage(services, configuration, contentRootPath);
         AddBootstrapOptions(services, configuration);
         AddHealthChecks(services, connectionString);
@@ -100,6 +101,7 @@ public static class DependencyInjection
         services.AddScoped<ITestimonialRepository, TestimonialRepository>();
         services.AddScoped<ISiteAppearanceRepository, SiteAppearanceRepository>();
         services.AddScoped<IContactMessageRepository, ContactMessageRepository>();
+        services.AddScoped<IFacebookPostImportRepository, FacebookPostImportRepository>();
     }
 
     private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)
@@ -177,6 +179,16 @@ public static class DependencyInjection
         {
             PooledConnectionLifetime = TimeSpan.FromMinutes(2),
         });
+    }
+
+    private static void AddFacebookImport(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(FacebookOptions.SectionName).Get<FacebookOptions>() ?? new FacebookOptions();
+        services.AddSingleton(options);
+        services.AddHttpClient<IFacebookGraphClient, FacebookGraphClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+
+        if (options.IsConfigured)
+            services.AddHostedService<FacebookImportService>();
     }
 
     private static void AddFileStorage(

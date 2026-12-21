@@ -46,6 +46,13 @@ public sealed class MediaSearch : SearchBase
     public string? MimeTypePrefix { get; set; }
 }
 
+public sealed class FacebookPostImportSearch : SearchBase
+{
+    public FacebookImportStatus? ImportStatus { get; set; }
+    /// <summary>Imports whose last attempt failed, whether or not they will be retried.</summary>
+    public bool OnlyErrors { get; set; }
+}
+
 public sealed class ContactMessageSearch : SearchBase
 {
     public ContactMessageStatus? MessageStatus { get; set; }

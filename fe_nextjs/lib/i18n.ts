@@ -236,7 +236,7 @@ const DICTIONARIES = {
     },
     home: {
       heroBadge: "Thiết kế không gian Bar · Tiệc · Beer Garden",
-      heroHeadline: "Kiến tạo không gian Bar, Beer Garden & Tiệc đẳng cấp",
+      heroHeadline: "Thương Hiệu Thiết Kế và Thi Công Bar - Karaoke - Pub - Lounge - BarBeer - Sky Bar - Beer Garden - Hội Trường Tiệc Cưới.",
       heroLead: "Từ ý tưởng 3D đến thi công nội thất & hệ thống ánh sáng sân khấu đồng bộ, biến mỗi điểm đến thành tâm điểm giải trí về đêm.",
       marqueeAria: "Lĩnh vực thiết kế không gian",
       marqueeItems: [
@@ -264,6 +264,9 @@ const DICTIONARIES = {
       testimonials: "Khách hàng nói về chúng tôi",
       ourActivities: "Hoạt động của chúng tôi",
       videos: "Video Raven Black",
+      consultationTitle: "Đăng ký tư vấn",
+      consultationIntro: "Chia sẻ loại hình, quy mô và nhu cầu của bạn. Đội ngũ của chúng tôi sẽ liên hệ để tư vấn giải pháp thiết kế và thi công phù hợp.",
+      consultationSubmit: "Gửi yêu cầu tư vấn",
     },
     lighting: {
       onLabel: "Đèn Bar: Bật",
@@ -384,10 +387,13 @@ const DICTIONARIES = {
       bannerNext: "Banner sau",
       pauseTicker: "Tạm dừng chữ chạy",
       playTicker: "Tiếp tục chữ chạy",
+      pauseSlides: "Tạm dừng tự chuyển dự án",
+      playSlides: "Tiếp tục tự chuyển dự án",
     },
     video: {
       watchAria: (title: string) => `Xem video ${title}`,
       close: "Đóng",
+      openProvider: (provider: string) => `Xem trên ${provider}`,
     },
     notFound: {
       metaTitle: "Không tìm thấy trang này",
@@ -446,7 +452,7 @@ const DICTIONARIES = {
     },
     home: {
       heroBadge: "Bar · Party · Beer Garden Spatial Design",
-      heroHeadline: "Crafting Iconic Bar, Beer Garden & Party Spaces",
+      heroHeadline: "Design & Construction Brand for Bars, Karaoke Venues, Pubs, Lounges, BarBeer, Sky Bars, Beer Gardens & Wedding Halls.",
       heroLead: "From 3D architectural concepts to turnkey interior buildout and synchronized stage lighting engineered for unforgettable nightlife.",
       marqueeAria: "Spatial design specialties",
       marqueeItems: [
@@ -474,6 +480,9 @@ const DICTIONARIES = {
       testimonials: "What Our Clients Say",
       ourActivities: "Latest News & Activities",
       videos: "Raven Black Videos",
+      consultationTitle: "Request a Consultation",
+      consultationIntro: "Tell us about your venue, project scale and requirements. Our team will get in touch to discuss design and construction solutions tailored to your needs.",
+      consultationSubmit: "Send Consultation Request",
     },
     lighting: {
       onLabel: "Bar Lights: On",
@@ -594,10 +603,13 @@ const DICTIONARIES = {
       bannerNext: "Next banner",
       pauseTicker: "Pause running ticker",
       playTicker: "Resume running ticker",
+      pauseSlides: "Pause automatic project slides",
+      playSlides: "Resume automatic project slides",
     },
     video: {
       watchAria: (title: string) => `Watch video ${title}`,
       close: "Close",
+      openProvider: (provider: string) => `Watch on ${provider}`,
     },
     notFound: {
       metaTitle: "Page not found",

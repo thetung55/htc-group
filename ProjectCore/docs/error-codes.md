@@ -50,6 +50,7 @@ Mọi lỗi trả về cùng một dạng:
 | 3000–3099 | [HomeContent](#homecontent) | Trang chủ & Giao diện |
 | 3100–3199 | [Translation](#translation) | Dịch thuật |
 | 3200–3299 | [Audit](#audit) | Nhật ký hoạt động |
+| 3300–3399 | [Facebook](#facebook) | Facebook |
 
 ## Common
 
@@ -204,6 +205,8 @@ Video — dải 2600–2699.
 | Mã | Hằng số | Loại | HTTP | Thông báo |
 |---|---|---|---|---|
 | 2601 | `ErrorCodes.Video.NotFound` | NotFound | 404 | Không tìm thấy video. |
+| 2602 | `ErrorCodes.Video.InvalidSource` | Validation | 400 | Vui lòng chọn một tệp video hoặc nhập một liên kết video. |
+| 2603 | `ErrorCodes.Video.InvalidExternalUrl` | Validation | 400 | Liên kết video YouTube hoặc Facebook không hợp lệ. |
 
 ## Contact
 
@@ -278,3 +281,15 @@ Nhật ký hoạt động — dải 3200–3299.
 | Mã | Hằng số | Loại | HTTP | Thông báo |
 |---|---|---|---|---|
 | 3201 | `ErrorCodes.Audit.NotFound` | NotFound | 404 | Không tìm thấy bản ghi nhật ký hoạt động. |
+
+## Facebook
+
+Facebook — dải 3300–3399.
+
+| Mã | Hằng số | Loại | HTTP | Thông báo |
+|---|---|---|---|---|
+| 3301 | `ErrorCodes.Facebook.NotConfigured` | ServiceUnavailable | 503 | Kết nối fanpage Facebook chưa được cấu hình trên máy chủ. |
+| 3302 | `ErrorCodes.Facebook.InvalidVerifyToken` | Forbidden | 403 | Mã xác minh webhook Facebook không hợp lệ. |
+| 3303 | `ErrorCodes.Facebook.InvalidSignature` | Forbidden | 403 | Chữ ký webhook Facebook không hợp lệ. |
+| 3304 | `ErrorCodes.Facebook.ImportNotFound` | NotFound | 404 | Không tìm thấy bài viết Facebook. |
+| 3305 | `ErrorCodes.Facebook.AlreadyImported` | Conflict | 409 | Bài viết Facebook này đã được tạo thành tin tức. |

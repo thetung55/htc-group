@@ -119,7 +119,7 @@ describe("Step 3 — Projects admin permissions, public nav, legacy redirects, s
     expect(screen.queryByRole("link", { name: "Bài viết" })).not.toBeInTheDocument();
   });
 
-  it("shows Dự án and Thiết kế while temporarily hiding Thi công, Tin tức, and Download from public navigation", () => {
+  it("shows Dự án, Thiết kế and Tin tức while temporarily hiding Thi công and Download from public navigation", () => {
     render(<Header />);
     const navLinks = screen.getAllByRole("link").map((a) => ({
       text: a.textContent?.trim(),
@@ -128,7 +128,7 @@ describe("Step 3 — Projects admin permissions, public nav, legacy redirects, s
     expect(navLinks).toContainEqual({ text: "Dự án", href: "/du-an" });
     expect(navLinks).toContainEqual({ text: "Thiết kế", href: "/category/du-an-thiet-ke" });
     expect(navLinks).not.toContainEqual({ text: "Thi công", href: "/category/du-an" });
-    expect(navLinks).not.toContainEqual({ text: "Tin tức", href: "/category/tin-tuc" });
+    expect(navLinks).toContainEqual({ text: "Tin tức", href: "/category/tin-tuc" });
     expect(navLinks).not.toContainEqual({ text: "Download", href: "/download" });
   });
 

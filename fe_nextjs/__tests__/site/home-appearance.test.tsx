@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import type { SiteAppearance, HomeContentData } from "@/types/content";
 
 const mocks = vi.hoisted(() => ({
@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   projectFilters: vi.fn(),
   homeContent: vi.fn(),
   siteAppearance: vi.fn(),
+  postPublic: vi.fn(),
   cookies: vi.fn(),
   pathname: "/",
   permissions: [] as string[],
@@ -48,12 +49,15 @@ vi.mock("@/lib/site-api", () => ({
   },
 }));
 
+vi.mock("@/lib/site-client", () => ({ postPublic: mocks.postPublic }));
+
 import HomePage from "@/app/(site)/[locale]/page";
 import SiteLayout, { generateMetadata as generateSiteMetadata } from "@/app/(site)/[locale]/layout";
 import { generateMetadata as generateBackofficeMetadata } from "@/app/(backoffice)/layout";
 import { ThemeSwitcher } from "@/components/site/theme-switcher";
 import { Header } from "@/components/site/header";
 import { Sidebar } from "@/components/layout/sidebar";
+import { getDictionary } from "@/lib/i18n";
 import {
   buildSiteIcons,
   DEFAULT_APPLE_ICON_PNG,
@@ -109,6 +113,34 @@ describe("Step 4 — Homepage content (Partners & Testimonials) and Light/Dark a
 
     expect(screen.queryByRole("heading", { name: /đối tác/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /khách hàng nói về chúng tôi/i })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { locale: "vi", title: "Đăng ký tư vấn", button: "Gửi yêu cầu tư vấn" },
+    { locale: "en", title: "Request a Consultation", button: "Send Consultation Request" },
+  ] as const)("accepts a consultation request on the $locale homepage", async ({ locale, title, button }) => {
+    mocks.postPublic.mockResolvedValue({ success: true, data: { id: "contact-1" }, message: "", errors: [] });
+    const jsx = await HomePage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) });
+    render(jsx);
+
+    const f = getDictionary(locale).contact.form;
+    const section = within(screen.getByRole("region", { name: title }));
+    fireEvent.change(section.getByLabelText(f.fullName, { exact: false }), { target: { value: "Nguyen Van A" } });
+    fireEvent.change(section.getByLabelText(f.email, { exact: false }), { target: { value: "guest@example.com" } });
+    fireEvent.change(section.getByLabelText(f.phone), { target: { value: "0901234567" } });
+    fireEvent.change(section.getByLabelText(f.company), { target: { value: "Example Venue" } });
+    fireEvent.change(section.getByLabelText(f.message, { exact: false }), { target: { value: "Beer Garden 200m2" } });
+    fireEvent.click(section.getByRole("button", { name: button }));
+
+    expect(await section.findByRole("status")).toHaveTextContent(f.ok);
+    expect(mocks.postPublic).toHaveBeenCalledWith("/contact-messages", {
+      fullName: "Nguyen Van A",
+      email: "guest@example.com",
+      phone: "0901234567",
+      company: "Example Venue",
+      message: "Beer Garden 200m2",
+      sourcePage: window.location.pathname,
+    });
   });
 
   it("renders Partners and Testimonials in saved order when active items exist", async () => {

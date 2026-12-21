@@ -119,6 +119,14 @@ services:
       Translation__TimeoutSeconds: ${TRANSLATION_TIMEOUT_SECONDS:-30}
       Translation__MaxInputChars: ${TRANSLATION_MAX_INPUT_CHARS:-25000}
 
+      # Facebook fanpage -> draft news (leave empty to disable)
+      Facebook__PageId: ${FACEBOOK_PAGE_ID:-}
+      Facebook__AppSecret: ${FACEBOOK_APP_SECRET:-}
+      Facebook__VerifyToken: ${FACEBOOK_VERIFY_TOKEN:-}
+      Facebook__PageAccessToken: ${FACEBOOK_PAGE_ACCESS_TOKEN:-}
+      Facebook__GraphApiVersion: ${FACEBOOK_GRAPH_API_VERSION:-}
+      Facebook__NewsCategorySlug: ${FACEBOOK_NEWS_CATEGORY_SLUG:-}
+
       # Observability (set only when running with --profile observability)
       Loki__Uri: ${LOKI_URI:-}
       Otel__Endpoint: ${OTEL_ENDPOINT:-}

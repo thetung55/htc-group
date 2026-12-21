@@ -1,6 +1,7 @@
 using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Errors;
 using ProjectCore.Domain.Exceptions;
+using ProjectCore.Domain.ValueObjects.Content;
 namespace ProjectCore.Domain.Entities.Content;
 
 /// <summary>Home-page hero banner (the original stores only an ordered list of images).</summary>
@@ -36,13 +37,14 @@ public class Banner : DomainEntity<Guid>, IAggregateRoot
     }
 }
 
-/// <summary>Home-page video library item: an uploaded MP4 + title.</summary>
+/// <summary>Home-page video library item with an uploaded file or an external video link.</summary>
 public class Video : DomainEntity<Guid>, IAggregateRoot
 {
     public string Title { get; private set; } = default!;
     public string? TitleEn { get; private set; }
-    public Guid VideoMediaId { get; private set; }
+    public Guid? VideoMediaId { get; private set; }
     public Media? VideoMedia { get; private set; }
+    public string? ExternalUrl { get; private set; }
     public Guid? ThumbnailMediaId { get; private set; }
     public Media? ThumbnailMedia { get; private set; }
     public int SortOrder { get; private set; }
@@ -50,22 +52,32 @@ public class Video : DomainEntity<Guid>, IAggregateRoot
 
     protected Video() { }
 
-    public Video(Guid id, string title, Guid videoMediaId, int sortOrder, Guid createdBy) : base(id, createdBy)
+    public Video(Guid id, string title, Guid? videoMediaId, int sortOrder, Guid createdBy, string? externalUrl = null) : base(id, createdBy)
     {
         SetTitle(title);
-        VideoMediaId = videoMediaId;
+        SetSource(videoMediaId, externalUrl);
         SortOrder = sortOrder;
     }
 
-    public void Update(string title, Guid videoMediaId, Guid? thumbnailMediaId, int sortOrder, bool isActive, Guid updatedBy, string? titleEn = null)
+    public void Update(string title, Guid? videoMediaId, Guid? thumbnailMediaId, int sortOrder, bool isActive, Guid updatedBy, string? titleEn = null, string? externalUrl = null)
     {
         SetTitle(title);
         TitleEn = LocalizedField.Resolve(titleEn, TitleEn, "Tiêu đề video (EN)", 255);
-        VideoMediaId = videoMediaId;
+        SetSource(videoMediaId, externalUrl);
         ThumbnailMediaId = thumbnailMediaId;
         SortOrder = sortOrder;
         IsActive = isActive;
         MarkUpdated(updatedBy);
+    }
+
+    private void SetSource(Guid? videoMediaId, string? externalUrl)
+    {
+        var url = ExternalVideoUrl.Normalize(externalUrl);
+        if (videoMediaId == Guid.Empty || (videoMediaId.HasValue == (url is not null)))
+            throw new DomainValidationException(ErrorCodes.Video.InvalidSource);
+
+        VideoMediaId = videoMediaId;
+        ExternalUrl = url;
     }
 
     private void SetTitle(string title)

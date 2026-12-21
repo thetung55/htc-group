@@ -9,7 +9,8 @@ public sealed class SaveVideoCommand : ICommand<Guid>
     public Guid? Id { get; init; }
     public string Title { get; init; } = default!;
     public string? TitleEn { get; init; }
-    public Guid VideoMediaId { get; init; }
+    public Guid? VideoMediaId { get; init; }
+    public string? ExternalUrl { get; init; }
     public Guid? ThumbnailMediaId { get; init; }
     public int SortOrder { get; init; }
     public bool IsActive { get; init; } = true;
