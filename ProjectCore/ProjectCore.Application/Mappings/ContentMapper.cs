@@ -184,7 +184,7 @@ public static class ContentMapper
     public static DownloadFileDto ToDto(this DownloadFile f, IMediaUrlResolver mediaUrls) => new(
         f.Id, f.Title, f.Slug.Value, f.CoverMediaId, Url(f.CoverMedia, mediaUrls), f.FileMediaId, f.ExternalUrl, f.FileUrl(mediaUrls),
         f.FileType, f.FileSizeBytes, f.DownloadCount, f.SortOrder, f.PublishStatus, f.PublishedAt,
-        f.Categories.Select(c => Ref(c.Category, c.CategoryId)).ToList(), f.TitleEn);
+        f.Categories.Select(c => Ref(c.Category, c.CategoryId)).ToList(), f.CreatedDate, f.UpdatedDate, f.TitleEn);
 
     public static PublicDownloadFileDto ToPublicDto(this DownloadFile f, IMediaUrlResolver mediaUrls, bool isEn = false) => new(
         f.Id,

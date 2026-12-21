@@ -11,9 +11,12 @@ import {
 import { MediaPreview, UploadProgress, isImage, useUploader } from "@/components/admin/media-picker";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
-import { apiErrorText, extractErrorMessage } from "@/lib/error";
+import { apiErrorText, extractErrorCode, extractErrorMessage } from "@/lib/error";
 import { mediaAdmin } from "@/services/content-admin.service";
 import type { MediaItem } from "@/types/admin-content";
+
+/** API error: the file is used by some content (see mediaAdmin.remove). */
+const MEDIA_IN_USE = 2303;
 
 export default function MediaPage() {
   return (
@@ -23,14 +26,72 @@ export default function MediaPage() {
   );
 }
 
+/** "3 tệp", or the name of the only file. */
+const describe = (items: MediaItem[]) => (items.length === 1 ? `tệp "${items[0].fileName}"` : `${items.length} tệp`);
+
+/** Deletes files one by one; a file that fails does not stop the others. */
+async function deleteAll(items: MediaItem[], force: boolean) {
+  const deleted: string[] = [];
+  const inUse: MediaItem[] = [];
+  const errors: string[] = [];
+  for (const m of items) {
+    try {
+      const r = await mediaAdmin.remove(m.id, force);
+      if (r.success) deleted.push(m.id);
+      else if (r.errorCode === MEDIA_IN_USE) inUse.push(m);
+      else errors.push(`${m.fileName}: ${apiErrorText(r)}`);
+    } catch (e) {
+      if (extractErrorCode(e) === MEDIA_IN_USE) inUse.push(m);
+      else errors.push(`${m.fileName}: ${extractErrorMessage(e)}`);
+    }
+  }
+  return { deleted, inUse, errors };
+}
+
 function MediaLibrary() {
   const can = useCan();
+  const canDelete = can(P.media.delete);
+  const [dialog, confirm] = useConfirm();
   const fileRef = useRef<HTMLInputElement>(null);
   const [keyword, setKeyword] = useState("");
   const [q, setQ] = useState({ keyword: "", mimeTypePrefix: "", page: 1 });
   const [selected, setSelected] = useState<MediaItem | null>(null);
+  const [checked, setChecked] = useState<string[]>([]);
+  const [deleting, setDeleting] = useState(false);
   const { data, loading, error, reload } = useApi(JSON.stringify(q), () => mediaAdmin.list({ ...q, pageSize: 36 }));
-  const { upload, progress, uploading } = useUploader(() => { setQ((s) => ({ ...s, page: 1 })); reload(); });
+  const { upload, progress, uploading } = useUploader(() => { setQ((s) => ({ ...s, page: 1 })); setChecked([]); reload(); });
+  const items = data?.items ?? [];
+  const checkedItems = items.filter((m) => checked.includes(m.id));
+
+  /** The selection only covers the files on screen. */
+  const show = (patch: Partial<typeof q>) => { setQ({ ...q, page: 1, ...patch }); setChecked([]); };
+  const toggle = (id: string) => setChecked((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  /** Asks first, and asks again before removing files that content still uses. */
+  const remove = async (targets: MediaItem[]) => {
+    if (!(await confirm(`Xóa ${describe(targets)} khỏi thư viện? Thao tác không thể hoàn tác.`))) return;
+    setDeleting(true);
+    const result = await deleteAll(targets, false);
+    if (result.inUse.length > 0) {
+      const force = await confirm(
+        `${describe(result.inUse).replace(/^t/, "T")} đang được dùng ở nội dung khác. Vẫn xóa? Nội dung đang dùng sẽ mất ảnh/video này; `
+        + "banner, video và đối tác bị mất tệp sẽ tự ẩn khỏi trang chủ.");
+      if (force) {
+        const forced = await deleteAll(result.inUse, true);
+        result.deleted.push(...forced.deleted);
+        result.errors.push(...forced.errors, ...forced.inUse.map((m) => `${m.fileName}: tệp đang được sử dụng`));
+      }
+    }
+    setDeleting(false);
+
+    if (result.errors.length > 0) toast.error(`Không xóa được ${result.errors.length} tệp. ${result.errors.slice(0, 3).join("; ")}`);
+    if (result.deleted.length === 0) return;
+    toast.success(`Đã xóa ${result.deleted.length} tệp`);
+    setSelected(null);
+    setChecked((s) => s.filter((id) => !result.deleted.includes(id)));
+    if (q.page > 1 && items.every((m) => result.deleted.includes(m.id))) setQ({ ...q, page: q.page - 1 });
+    else reload();
+  };
 
   return (
     <AdminPage title="Thư viện media" subtitle="Nội dung"
@@ -42,8 +103,8 @@ function MediaLibrary() {
         </>
       )}>
       <Toolbar>
-        <SearchBox value={keyword} onChange={setKeyword} onSubmit={() => setQ({ ...q, keyword: keyword.trim(), page: 1 })} placeholder="Tìm theo tên tệp…" />
-        <FilterSelect label="Loại tệp" value={q.mimeTypePrefix} onChange={(v) => setQ({ ...q, mimeTypePrefix: v, page: 1 })}>
+        <SearchBox value={keyword} onChange={setKeyword} onSubmit={() => show({ keyword: keyword.trim() })} placeholder="Tìm theo tên tệp…" />
+        <FilterSelect label="Loại tệp" value={q.mimeTypePrefix} onChange={(v) => show({ mimeTypePrefix: v })}>
           <option value="">Mọi loại tệp</option>
           <option value="image/">Ảnh</option>
           <option value="video/">Video</option>
@@ -54,39 +115,83 @@ function MediaLibrary() {
       <UploadProgress progress={progress} />
       {error && <p className="mb-4 text-sm text-danger">{error}</p>}
 
+      {canDelete && items.length > 0 && (
+        <div className="sticky top-0 z-20 mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-rim bg-surface px-4 py-2.5">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-mist">
+            <input type="checkbox" className="h-4 w-4 accent-[var(--gold)]" checked={checkedItems.length === items.length} disabled={deleting}
+              onChange={(e) => setChecked(e.target.checked ? items.map((m) => m.id) : [])} />
+            Chọn cả trang
+          </label>
+          <span className="text-xs text-dim" role="status">
+            {deleting ? "Đang xóa…" : checkedItems.length > 0 ? `Đã chọn ${checkedItems.length} tệp` : "Đánh dấu các tệp để xóa cùng lúc"}
+          </span>
+          {checkedItems.length > 0 && (
+            <div className="ml-auto flex gap-2">
+              <Button size="sm" variant="ghost" disabled={deleting} onClick={() => setChecked([])}>Bỏ chọn</Button>
+              <Button size="sm" variant="danger" disabled={deleting} onClick={() => remove(checkedItems)}>
+                <Trash2 className="h-3.5 w-3.5" /> Xóa {checkedItems.length} tệp
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
       {loading && !data ? (
         <p className="py-16 text-center text-sm text-dim">Đang tải…</p>
-      ) : !data || data.items.length === 0 ? (
+      ) : items.length === 0 ? (
         <p className="py-16 text-center text-sm text-dim">Không có tệp nào.</p>
       ) : (
-        <div className={`grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8 ${loading ? "opacity-50" : ""}`}>
-          {data.items.map((m) => (
-            <button key={m.id} type="button" title={m.fileName} onClick={() => setSelected(m)}
-              className="group relative aspect-square overflow-hidden border border-rim hover:border-gold-dim">
-              <MediaPreview item={m} />
-              <span className="absolute inset-x-0 bottom-0 truncate bg-black/75 px-1.5 py-0.5 text-left text-[10px] text-mist opacity-0 transition-opacity group-hover:opacity-100">
-                {m.fileName}
-              </span>
-            </button>
-          ))}
+        <div className={`grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8 ${loading || deleting ? "opacity-50" : ""}`}>
+          {items.map((m) => {
+            const isChecked = checked.includes(m.id);
+            return (
+              <div key={m.id} className={`group relative aspect-square overflow-hidden border ${isChecked ? "border-gold ring-2 ring-gold/40" : "border-rim hover:border-gold-dim"}`}>
+                <button type="button" title={m.fileName} onClick={() => setSelected(m)} className="block h-full w-full cursor-pointer">
+                  <MediaPreview item={m} />
+                  <span className="absolute inset-x-0 bottom-0 truncate bg-black/75 px-1.5 py-0.5 text-left text-[10px] text-mist opacity-0 transition-opacity group-hover:opacity-100">
+                    {m.fileName}
+                  </span>
+                </button>
+                {canDelete && <>
+                  <label className="absolute left-0 top-0 cursor-pointer p-1.5">
+                    <input type="checkbox" aria-label={`Chọn ${m.fileName}`} checked={isChecked} disabled={deleting} onChange={() => toggle(m.id)}
+                      className="block h-4 w-4 accent-[var(--gold)]" />
+                  </label>
+                  {/* Always visible where there is no hover (touch screens). */}
+                  <button type="button" title="Xóa tệp" aria-label={`Xóa ${m.fileName}`} disabled={deleting} onClick={() => remove([m])}
+                    className="absolute right-1 top-1 flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-black/75 text-white transition-opacity hover:bg-danger [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </>}
+              </div>
+            );
+          })}
         </div>
       )}
       {data && (
         <div className="mt-6 flex justify-end">
           <Pagination pageIndex={data.pageIndex} totalPages={data.totalPages} hasPreviousPage={data.pageIndex > 1}
-            hasNextPage={data.pageIndex < data.totalPages} onPageChange={(page) => setQ({ ...q, page })} />
+            hasNextPage={data.pageIndex < data.totalPages} onPageChange={(page) => show({ page })} />
         </div>
       )}
       {selected && (
-        <MediaDetail key={selected.id} item={selected} onClose={() => setSelected(null)} onChanged={() => { setSelected(null); reload(); }} />
+        <MediaDetail key={selected.id} item={selected} deleting={deleting} onClose={() => setSelected(null)}
+          onRemove={canDelete ? () => remove([selected]) : undefined} onSaved={() => { setSelected(null); reload(); }} />
       )}
+      {dialog}
     </AdminPage>
   );
 }
 
-function MediaDetail({ item, onClose, onChanged }: { item: MediaItem; onClose: () => void; onChanged: () => void }) {
+function MediaDetail({ item, deleting, onClose, onRemove, onSaved }: {
+  item: MediaItem;
+  deleting: boolean;
+  onClose: () => void;
+  /** Omitted without the delete permission. */
+  onRemove?: () => void;
+  onSaved: () => void;
+}) {
   const can = useCan();
-  const [dialog, confirm] = useConfirm();
   const [alt, setAlt] = useState(item.altText ?? "");
   const [saving, setSaving] = useState(false);
   const absoluteUrl = typeof window !== "undefined" ? new URL(item.url, window.location.origin).toString() : item.url;
@@ -97,18 +202,8 @@ function MediaDetail({ item, onClose, onChanged }: { item: MediaItem; onClose: (
       const r = await mediaAdmin.updateAlt(item.id, alt.trim() || null);
       if (!r.success) return toast.error(apiErrorText(r));
       toast.success("Đã lưu mô tả ảnh");
-      onChanged();
+      onSaved();
     } catch (e) { toast.error(extractErrorMessage(e)); } finally { setSaving(false); }
-  };
-
-  const remove = async () => {
-    if (!(await confirm(`Xóa tệp "${item.fileName}"? Tệp đang được dùng ở nội dung khác sẽ không xóa được.`))) return;
-    try {
-      const r = await mediaAdmin.remove(item.id);
-      if (!r.success) return toast.error(apiErrorText(r));
-      toast.success("Đã xóa tệp");
-      onChanged();
-    } catch (e) { toast.error(extractErrorMessage(e)); }
   };
 
   return (
@@ -150,11 +245,10 @@ function MediaDetail({ item, onClose, onChanged }: { item: MediaItem; onClose: (
           )}
           <div className="flex flex-wrap gap-2 pt-2">
             {isImage(item) && can(P.media.update) && <Button size="sm" loading={saving} onClick={save}>Lưu</Button>}
-            {can(P.media.delete) && <Button size="sm" variant="danger" onClick={remove}><Trash2 className="h-3.5 w-3.5" /> Xóa tệp</Button>}
+            {onRemove && <Button size="sm" variant="danger" loading={deleting} onClick={onRemove}><Trash2 className="h-3.5 w-3.5" /> Xóa tệp</Button>}
           </div>
         </div>
       </div>
-      {dialog}
     </Modal>
   );
 }

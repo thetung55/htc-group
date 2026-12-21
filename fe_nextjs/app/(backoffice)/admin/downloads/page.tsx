@@ -1,20 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AdminPage, DataTable, FilterSelect, IconButton, RequirePermission, SearchBox, StatusBadge, Thumb, Toolbar,
-  formatBytes, td, th, useConfirm,
+  AdminPage, IconButton, RequirePermission, StatusBadge, Thumb, formatBytes, useConfirm,
 } from "@/components/admin/admin-ui";
-import { CategoryOptions, useCategories } from "@/components/admin/content-fields";
+import { categoryOptions, useCategories } from "@/components/admin/content-fields";
+import { FILE_TYPES, fileTypeLabel } from "@/components/admin/download-form";
+import { IconLink, ListTable, PUBLISH_OPTIONS, toQuery, useListState, type Column } from "@/components/admin/list-table";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage } from "@/lib/error";
-import { downloadAdmin } from "@/services/content-admin.service";
-import type { PublishStatus } from "@/types/admin-content";
+import { downloadAdmin, type ContentListParams } from "@/services/content-admin.service";
+import type { AdminDownloadFile } from "@/types/admin-content";
 
 export default function DownloadsPage() {
   return (
@@ -24,16 +24,56 @@ export default function DownloadsPage() {
   );
 }
 
+const megabytes = (v: unknown) => (v === undefined ? undefined : Math.round(Number(v) * 1024 * 1024));
+
 function DownloadList() {
   const can = useCan();
+  const canView = can(P.downloads.get);
   const [dialog, confirm] = useConfirm();
   const { categories } = useCategories("download");
-  const [keyword, setKeyword] = useState("");
-  const [q, setQ] = useState({ keyword: "", categoryId: "", publishStatus: "", page: 1 });
-  const set = (patch: Partial<typeof q>) => setQ((s) => ({ ...s, page: 1, ...patch }));
-  const { data, loading, error, reload } = useApi(JSON.stringify(q), () =>
-    downloadAdmin.list({ ...q, publishStatus: (q.publishStatus || undefined) as PublishStatus | undefined, pageSize: 20 }));
-  const canEdit = can(P.downloads.get) && can(P.downloads.update);
+  const list = useListState();
+  // The size filter is entered in MB; the API takes bytes.
+  const { sizeMbFrom, sizeMbTo, ...rest } = toQuery<ContentListParams>(list);
+  const query: ContentListParams = { ...rest, sizeFrom: megabytes(sizeMbFrom), sizeTo: megabytes(sizeMbTo) };
+  const { data, loading, error, reload } = useApi(JSON.stringify(query), () => downloadAdmin.list(query));
+
+  const columns: Column<AdminDownloadFile>[] = [
+    {
+      key: "Title", header: "Tài liệu", sortable: true, className: "",
+      filters: [{ key: "title", label: "Tên tài liệu", type: "text" }],
+      cell: (d) => (
+        <div className="flex items-center gap-3">
+          <Thumb src={d.coverUrl} />
+          <div className="min-w-0">
+            {canView
+              ? <Link href={`/admin/downloads/${d.id}/view/`} className="font-medium text-chalk hover:text-gold">{d.title}</Link>
+              : <span className="font-medium text-chalk">{d.title}</span>}
+            <p className="truncate text-xs text-dim">{d.externalUrl ? "Đường dẫn ngoài" : d.fileUrl?.split("/").pop() ?? "Chưa có tệp"}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "categories", header: "Danh mục", cell: (d) => d.categories.map((c) => c.name).join(", ") || "—",
+      filters: [{ key: "categoryId", label: "Danh mục", type: "select", options: categoryOptions(categories) }],
+    },
+    {
+      key: "FileType", header: "Loại", sortable: true, cell: (d) => fileTypeLabel(d.fileType),
+      filters: [{ key: "fileType", label: "Loại tệp", type: "select", options: FILE_TYPES.map((t) => ({ value: t, label: fileTypeLabel(t) })) }],
+    },
+    {
+      key: "FileSizeBytes", header: "Dung lượng", align: "right", sortable: true, cell: (d) => formatBytes(d.fileSizeBytes),
+      filters: [{ key: "sizeMb", label: "Dung lượng (MB)", type: "number" }],
+    },
+    {
+      key: "DownloadCount", header: "Lượt tải", align: "right", sortable: true, cell: (d) => d.downloadCount.toLocaleString("vi-VN"),
+      filters: [{ key: "downloads", label: "Lượt tải", type: "number" }],
+    },
+    {
+      key: "PublishStatus", header: "Trạng thái", sortable: true, cell: (d) => <StatusBadge status={d.publishStatus} />,
+      filters: [{ key: "publishStatus", label: "Trạng thái", type: "select", options: PUBLISH_OPTIONS }],
+    },
+  ];
 
   const remove = async (id: string, title: string) => {
     if (!(await confirm(`Xóa tài liệu "${title}"?`))) return;
@@ -50,64 +90,23 @@ function DownloadList() {
       actions={can(P.downloads.create) && (
         <Link href="/admin/downloads/new/"><Button size="sm"><Plus className="h-3.5 w-3.5" /> Thêm tài liệu</Button></Link>
       )}>
-      <Toolbar>
-        <SearchBox value={keyword} onChange={setKeyword} onSubmit={() => set({ keyword: keyword.trim() })} placeholder="Tìm theo tên…" />
-        <FilterSelect label="Danh mục" value={q.categoryId} onChange={(v) => set({ categoryId: v })}>
-          <option value="">Tất cả danh mục</option>
-          <CategoryOptions categories={categories} />
-        </FilterSelect>
-        <FilterSelect label="Trạng thái" value={q.publishStatus} onChange={(v) => set({ publishStatus: v })}>
-          <option value="">Mọi trạng thái</option>
-          <option value="Published">Đã xuất bản</option>
-          <option value="Draft">Nháp</option>
-        </FilterSelect>
-      </Toolbar>
-      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
-      <DataTable
-        colSpan={7}
+      <ListTable
+        list={list}
+        columns={columns}
         data={data}
         loading={loading}
+        error={error}
         empty="Không có tài liệu nào."
-        onPage={(page) => setQ((s) => ({ ...s, page }))}
-        head={<>
-          <th className={th}>Tài liệu</th>
-          <th className={th}>Danh mục</th>
-          <th className={th}>Loại</th>
-          <th className={`${th} text-right`}>Dung lượng</th>
-          <th className={`${th} text-right`}>Lượt tải</th>
-          <th className={th}>Trạng thái</th>
-          <th className={`${th} text-right`}>Thao tác</th>
+        searchPlaceholder="Tìm theo tên…"
+        href={canView ? (d) => `/admin/downloads/${d.id}/view/` : undefined}
+        actions={(d) => <>
+          {canView && can(P.downloads.update) && (
+            <IconLink href={`/admin/downloads/${d.id}/`} title="Sửa"><Pencil className="h-3.5 w-3.5" /></IconLink>
+          )}
+          {can(P.downloads.delete) && (
+            <IconButton title="Xóa" danger onClick={() => remove(d.id, d.title)}><Trash2 className="h-3.5 w-3.5" /></IconButton>
+          )}
         </>}
-        rows={(items) => items.map((d) => (
-          <tr key={d.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
-            <td className={td}>
-              <div className="flex items-center gap-3">
-                <Thumb src={d.coverUrl} />
-                <div className="min-w-0">
-                  {canEdit ? <Link href={`/admin/downloads/${d.id}/`} className="font-medium text-chalk hover:text-gold">{d.title}</Link>
-                    : <span className="font-medium text-chalk">{d.title}</span>}
-                  <p className="truncate text-xs text-dim">{d.externalUrl ? "Đường dẫn ngoài" : d.fileUrl?.split("/").pop() ?? "—"}</p>
-                </div>
-              </div>
-            </td>
-            <td className={`${td} text-xs text-mist`}>{d.categories.map((c) => c.name).join(", ") || "—"}</td>
-            <td className={`${td} text-xs text-mist`}>{d.fileType === "Other" ? "Khác" : d.fileType.toUpperCase()}</td>
-            <td className={`${td} text-right text-xs text-mist`}>{formatBytes(d.fileSizeBytes)}</td>
-            <td className={`${td} text-right text-xs text-mist`}>{d.downloadCount.toLocaleString("vi-VN")}</td>
-            <td className={td}><StatusBadge status={d.publishStatus} /></td>
-            <td className={td}>
-              <div className="flex justify-end gap-1">
-                {canEdit && (
-                  <Link href={`/admin/downloads/${d.id}/`} title="Sửa" aria-label="Sửa"
-                    className="flex h-7 w-7 items-center justify-center border border-rim text-dim hover:border-rim-hi hover:text-chalk">
-                    <Pencil className="h-3 w-3" />
-                  </Link>
-                )}
-                {can(P.downloads.delete) && <IconButton title="Xóa" danger onClick={() => remove(d.id, d.title)}><Trash2 className="h-3 w-3" /></IconButton>}
-              </div>
-            </td>
-          </tr>
-        ))}
       />
       {dialog}
     </AdminPage>

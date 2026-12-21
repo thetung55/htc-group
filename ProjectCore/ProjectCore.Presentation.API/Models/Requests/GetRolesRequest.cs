@@ -8,6 +8,8 @@ public sealed class GetRolesRequest
     public string? Keyword { get; set; }
     [Display(Name = "Tên vai trò")]
     public string? Name { get; set; }
+    [Display(Name = "Mô tả")]
+    public string? Description { get; set; }
     [Display(Name = "Sắp xếp theo")]
     public string? SortBy { get; set; }
     [Display(Name = "Sắp xếp giảm dần")]

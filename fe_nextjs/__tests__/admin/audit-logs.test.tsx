@@ -100,7 +100,9 @@ describe("Admin Audit Logs page", () => {
 
     // Close modal and filter by action
     await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Lọc nâng cao" }));
     await user.selectOptions(screen.getByLabelText("Hành động"), "Login");
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
 
     await waitFor(() => {
       expect(auditLogService.list).toHaveBeenLastCalledWith(

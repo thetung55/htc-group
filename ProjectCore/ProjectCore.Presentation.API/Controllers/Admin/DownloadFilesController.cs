@@ -15,13 +15,19 @@ namespace ProjectCore.Presentation.API.Controllers.Admin;
 public sealed class DownloadFilesController(IMediator mediator) : AdminControllerBase(mediator)
 {
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] GetContentListRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll([FromQuery] GetDownloadFilesRequest request, CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(new GetDownloadFilesQuery
         {
             Keyword = request.Keyword,
             CategoryId = request.CategoryId,
             PublishStatus = request.PublishStatus,
+            Title = request.Title,
+            FileType = request.FileType,
+            SizeFrom = request.SizeFrom,
+            SizeTo = request.SizeTo,
+            DownloadsFrom = request.DownloadsFrom,
+            DownloadsTo = request.DownloadsTo,
             SortBy = request.SortBy,
             SortDescending = request.SortDescending,
             Page = request.Page,

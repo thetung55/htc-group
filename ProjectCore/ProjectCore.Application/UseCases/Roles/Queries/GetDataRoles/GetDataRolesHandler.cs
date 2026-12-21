@@ -21,6 +21,7 @@ public sealed class GetDataRolesHandler(
         {
             Keyword        = query.Keyword,
             Name           = query.Name,
+            Description    = query.Description,
             SortBy         = query.SortBy,
             SortDescending = query.SortDescending,
             Page           = query.Page,

@@ -12,6 +12,7 @@ import { MediaField } from "./media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "./translation-tools";
 
 export const FILE_TYPES: DownloadFileType[] = ["Pdf", "Doc", "Docx", "Xls", "Xlsx", "Ppt", "Pptx", "Zip", "Rar", "Exe", "Mp4", "Avi", "Other"];
+export const fileTypeLabel = (t: DownloadFileType) => (t === "Other" ? "Khác" : t.toUpperCase());
 
 export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile; onSaved?: () => void }) {
   const router = useRouter();
@@ -163,7 +164,7 @@ export function DownloadForm({ initial, onSaved }: { initial?: AdminDownloadFile
             <select id="fileType" className={`${boxInput} max-w-xs [&>option]:bg-surface`} value={f.fileType}
               onChange={(e) => set("fileType", e.target.value as DownloadFileType | "")}>
               <option value="">{f.source === "media" ? "Tự nhận theo đuôi tệp" : "— Chọn —"}</option>
-              {FILE_TYPES.map((t) => <option key={t} value={t}>{t === "Other" ? "Khác" : t.toUpperCase()}</option>)}
+              {FILE_TYPES.map((t) => <option key={t} value={t}>{fileTypeLabel(t)}</option>)}
             </select>
             {errors.fileType && <p className="mt-1 text-xs text-danger">{errors.fileType}</p>}
           </div>

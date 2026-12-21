@@ -45,6 +45,10 @@ export function flattenTree(items: AdminCategory[]) {
   return out;
 }
 
+/** Categories as options of a list filter, indented like the tree. */
+export const categoryOptions = (categories: AdminCategory[]) =>
+  flattenTree(categories).map(({ cat, depth }) => ({ value: cat.id, label: "\u00a0\u00a0".repeat(depth) + cat.name }));
+
 export function CategoryOptions({ categories }: { categories: AdminCategory[] }) {
   return (
     <>

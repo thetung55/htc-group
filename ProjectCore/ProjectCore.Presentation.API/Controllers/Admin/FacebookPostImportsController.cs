@@ -18,6 +18,14 @@ public sealed class FacebookPostImportsController(IMediator mediator) : AdminCon
         {
             ImportStatus = request.ImportStatus,
             OnlyErrors = request.OnlyErrors,
+            Keyword = request.Keyword,
+            PostTitle = request.PostTitle,
+            ReceivedFrom = request.ReceivedFrom,
+            ReceivedTo = request.ReceivedTo,
+            NextAttemptFrom = request.NextAttemptFrom,
+            NextAttemptTo = request.NextAttemptTo,
+            SortBy = request.SortBy,
+            SortDescending = request.SortDescending,
             Page = request.Page,
             PageSize = request.PageSize,
         }, cancellationToken);

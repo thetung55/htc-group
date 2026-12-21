@@ -35,10 +35,10 @@ function LoginForm_() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (hydrated && isAuthenticated) {
       router.replace(returnUrl);
     }
-  }, [isAuthenticated, returnUrl, router]);
+  }, [hydrated, isAuthenticated, returnUrl, router]);
 
   const {
     register,
@@ -52,10 +52,9 @@ function LoginForm_() {
       const response = await authService.login(data);
       if (response.success) {
         const { accessToken, refreshToken, user } = response.data;
-        setAuth(user, accessToken, refreshToken);
         setAuthCookie(accessToken);
+        setAuth(user, accessToken, refreshToken);
         toast.success("Đăng nhập thành công");
-        router.push(returnUrl);
       } else {
         toast.error(response.message || "Đăng nhập thất bại");
       }

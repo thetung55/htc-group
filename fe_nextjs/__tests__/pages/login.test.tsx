@@ -51,7 +51,7 @@ describe("Login page", () => {
     render(<LoginPage />);
     await submit("alice", "Secret123");
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/posts/"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/posts/"));
     expect(login).toHaveBeenCalledWith({ userNameOrEmail: "alice", password: "Secret123" });
     expect(useAuthStore.getState().accessToken).toBe("acc");
     expect(document.cookie).toContain("auth-token=acc");
@@ -62,7 +62,7 @@ describe("Login page", () => {
     login.mockResolvedValue({ success: true, data: { accessToken: "acc", refreshToken: "ref", user }, message: "", errorCode: null, errors: [] } as never);
     render(<LoginPage />);
     await submit("alice", "Secret123");
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/"));
   });
 
   it("failure shows a toast and stores nothing", async () => {
@@ -71,6 +71,6 @@ describe("Login page", () => {
     await submit("alice", "bad");
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Sai thông tin đăng nhập"));
     expect(useAuthStore.getState().accessToken).toBeFalsy();
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 });
