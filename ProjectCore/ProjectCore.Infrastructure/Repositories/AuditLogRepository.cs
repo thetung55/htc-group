@@ -108,4 +108,14 @@ public sealed class AuditLogRepository(ApplicationDbContext context) : IAuditLog
             .OrderBy(x => x)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<int> DeleteOlderThanAsync(DateTime cutoff, int batchSize, CancellationToken cancellationToken = default)
+    {
+        var batch = context.AuditLogs
+            .Where(x => x.CreatedAt < cutoff)
+            .OrderBy(x => x.CreatedAt)
+            .Select(x => x.Id)
+            .Take(batchSize);
+        return context.AuditLogs.Where(x => batch.Contains(x.Id)).ExecuteDeleteAsync(cancellationToken);
+    }
 }

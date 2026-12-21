@@ -48,6 +48,7 @@ public static class DependencyInjection
         AddMailing(services, configuration);
         AddContentServices(services, configuration);
         AddFacebookImport(services, configuration);
+        AddAuditLogCleanup(services, configuration);
         AddFileStorage(services, configuration, contentRootPath);
         AddBootstrapOptions(services, configuration);
         AddHealthChecks(services, connectionString);
@@ -190,6 +191,14 @@ public static class DependencyInjection
 
         if (options.IsConfigured)
             services.AddHostedService<FacebookImportService>();
+    }
+
+    private static void AddAuditLogCleanup(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(AuditLogCleanupOptions.SectionName).Get<AuditLogCleanupOptions>()
+            ?? new AuditLogCleanupOptions();
+        services.AddSingleton(options.EnsureValid());
+        services.AddHostedService<AuditLogCleanupService>();
     }
 
     private static void AddFileStorage(

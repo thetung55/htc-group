@@ -118,13 +118,15 @@ Interceptor chỉ thấy thao tác lưu DB thành công. Thêm `AdminActionAudit
 
 **Nghiệm thu:** test cho từng nguồn ở bảng trên; test 403, lỗi validation và lỗi 500 đều có đúng một bản ghi `ActionFailed`; test dữ liệu khách đã được che; test tăng lượt xem không sinh audit.
 
-## Giai đoạn 4: Cảnh báo và dọn dữ liệu
+## Giai đoạn 4: Cảnh báo và dọn dữ liệu (đã làm, PR 4)
 
 **4.1. Cảnh báo** (Grafana provisioning, ngưỡng ban đầu cần chỉnh theo lưu lượng thật)
 - API không scrape được trong 2 phút.
 - Từ 5 lỗi 5xx trong 5 phút.
 - p95 trên 2 giây trong 10 phút.
-- Job nền lỗi liên tiếp 3 lần trong 15 phút.
+- Từ 3 lỗi job nền trong 15 phút.
+- Job dọn dữ liệu có 1 lỗi: job này chạy mỗi 6 hoặc 24 giờ nên không bao giờ đạt ngưỡng trên.
+- Loki không phản hồi trong 5 phút: khi đó các cảnh báo dựa trên log không hoạt động.
 
 Grafana nằm cùng VPS nên VPS sập thì cảnh báo cũng sập. Cần thêm một dịch vụ kiểm tra uptime từ bên ngoài gọi vào website.
 

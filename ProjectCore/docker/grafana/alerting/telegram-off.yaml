@@ -1,0 +1,10 @@
+# Used when Telegram is not configured: removes what telegram-on.yaml stored in Grafana earlier.
+# Alerts are then visible in Grafana only.
+apiVersion: 1
+
+resetPolicies:
+  - 1
+
+deleteContactPoints:
+  - orgId: 1
+    uid: htc-telegram

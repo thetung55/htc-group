@@ -126,6 +126,9 @@ services:
       Facebook__GraphApiVersion: ${FACEBOOK_GRAPH_API_VERSION:-}
       Facebook__NewsCategorySlug: ${FACEBOOK_NEWS_CATEGORY_SLUG:-}
 
+      # Audit log: delete rows older than this many days (0 keeps everything)
+      AuditLog__RetentionDays: ${AUDIT_LOG_RETENTION_DAYS:-180}
+
       # Observability (set only when running with --profile observability)
       Loki__Uri: ${LOKI_URI:-}
       Otel__Endpoint: ${OTEL_ENDPOINT:-}
@@ -246,18 +249,35 @@ services:
       # Localhost-only: access via SSH tunnel (ssh -L 3001:127.0.0.1:3001 user@vps)
       - "127.0.0.1:${GRAFANA_HOST_PORT:-3001}:3000"
     # Stops Grafana only: a ":?" variable here would also block deploys of api and web.
+    # An empty Telegram token would stop Grafana too, so the contact point is added only when it is set.
     entrypoint:
       - sh
       - -c
-      - 'if [ -z "$$GF_SECURITY_ADMIN_PASSWORD" ]; then echo "GRAFANA_ADMIN_PASSWORD is required in .env" >&2; exit 1; fi; exec /run.sh'
+      - |
+        set -e
+        if [ -z "$$GF_SECURITY_ADMIN_PASSWORD" ]; then echo "GRAFANA_ADMIN_PASSWORD is required in .env" >&2; exit 1; fi
+        rm -rf "$$GF_PATHS_PROVISIONING"
+        cp -r /etc/grafana/provisioning "$$GF_PATHS_PROVISIONING"
+        mkdir -p "$$GF_PATHS_PROVISIONING/alerting"
+        cp /etc/grafana/alerting/rules.yaml "$$GF_PATHS_PROVISIONING/alerting/"
+        if [ -n "$$TELEGRAM_BOT_TOKEN" ] && [ -n "$$TELEGRAM_CHAT_ID" ]; then MODE=on; else MODE=off; fi
+        echo "Telegram alerts: $$MODE"
+        sed "s|__TELEGRAM_CHAT_ID__|$$TELEGRAM_CHAT_ID|" "/etc/grafana/alerting/telegram-$$MODE.yaml" > "$$GF_PATHS_PROVISIONING/alerting/telegram.yaml"
+        exec /run.sh
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_AUTH_DISABLE_LOGIN_FORM: "false"
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
       GF_FEATURE_TOGGLES_ENABLE: "traceqlEditor"
+      GF_PATHS_PROVISIONING: /tmp/provisioning
+      # Address used in the links of alert messages
+      GF_SERVER_ROOT_URL: ${NEXT_PUBLIC_GRAFANA_URL:-http://localhost:3001}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
     volumes:
       - ./ProjectCore/docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ProjectCore/docker/grafana/alerting:/etc/grafana/alerting:ro
       - grafana_data:/var/lib/grafana
     depends_on:
       - loki

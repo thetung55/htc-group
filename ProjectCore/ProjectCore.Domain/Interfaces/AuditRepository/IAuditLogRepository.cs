@@ -33,4 +33,7 @@ public interface IAuditLogRepository
 
     Task<IReadOnlyList<string>> GetDistinctEntityNamesAsync(
         CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes at most <paramref name="batchSize"/> of the oldest rows created before <paramref name="cutoff"/>.</summary>
+    Task<int> DeleteOlderThanAsync(DateTime cutoff, int batchSize, CancellationToken cancellationToken = default);
 }

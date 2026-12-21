@@ -1,0 +1,192 @@
+# Alert rules. Mounted on the VPS only (docker-compose.vps.yml), so a development stack sends nothing.
+# Annotations are Go templates; environment variables are not expanded in them.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: projectcore
+    folder: Cảnh báo
+    interval: 1m
+    rules:
+      - uid: htc-api-down
+        title: API không phản hồi
+        condition: B
+        for: 2m
+        noDataState: Alerting
+        execErrState: Alerting
+        labels:
+          severity: critical
+        annotations:
+          summary: Không đọc được /metrics của API hơn 2 phút. API có thể đã dừng, hoặc Prometheus đang lỗi.
+          action: docker logs --tail 100 htc-api
+          dashboard: errors-overview
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                up{job="projectcore-api"}
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+
+      # Counted from logs: Prometheus increase() misses the first errors of an endpoint.
+      - uid: htc-5xx
+        title: Nhiều lỗi 5xx
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ printf "%.0f" $values.A.Value }} request lỗi 5xx trong 5 phút gần nhất.'
+          action: Mở dashboard Tổng quan lỗi, xem endpoint và exception lỗi nhiều nhất.
+          dashboard: errors-overview
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: loki
+            model:
+              refId: A
+              queryType: instant
+              expr: >-
+                sum(count_over_time({app="projectcore-api"} |= `"Elapsed":` | json | StatusCode >= 500 [5m])) or vector(0)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [4] }
+
+      - uid: htc-slow
+        title: API phản hồi chậm
+        condition: B
+        for: 10m
+        noDataState: OK
+        execErrState: OK
+        labels:
+          severity: warning
+        annotations:
+          summary: 'p95 đang là {{ printf "%.1f" $values.A.Value }} giây, trên 2 giây suốt 10 phút.'
+          action: Mở dashboard Hiệu năng, xem endpoint và use case chậm nhất.
+          dashboard: performance
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{controller!=""}[5m])))
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
+
+      - uid: htc-job-errors
+        title: Job nền lỗi liên tục
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ printf "%.0f" $values.A.Value }} lỗi từ job nền (gửi email, import Facebook) trong 15 phút gần nhất.'
+          action: Mở dashboard Tổng quan lỗi, xem log lỗi của job.
+          dashboard: errors-overview
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: loki
+            model:
+              refId: A
+              queryType: instant
+              expr: >-
+                sum(count_over_time({app="projectcore-api", SourceContext=~"ProjectCore.Infrastructure.(Services|Mailing).*"} | level=~"error|critical|fatal" [15m])) or vector(0)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
+
+      # These jobs run every 6 or 24 hours, so they never reach the threshold above.
+      - uid: htc-cleanup-errors
+        title: Job dọn dữ liệu lỗi
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: Dọn token hết hạn hoặc audit cũ bị lỗi. Job tự chạy lại ở chu kỳ sau.
+          action: Nếu lặp lại, xem log lỗi trong dashboard Tổng quan lỗi.
+          dashboard: errors-overview
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: loki
+            model:
+              refId: A
+              queryType: instant
+              expr: >-
+                sum(count_over_time({app="projectcore-api", SourceContext=~"ProjectCore.Infrastructure.Services.*CleanupService"} | level=~"error|critical|fatal" [15m])) or vector(0)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      # Without Loki the log based rules above keep their last state and stay silent.
+      - uid: htc-loki-down
+        title: Loki không phản hồi
+        condition: B
+        for: 5m
+        noDataState: Alerting
+        execErrState: Alerting
+        labels:
+          severity: warning
+        annotations:
+          summary: Không đọc được log hơn 5 phút, nên cảnh báo lỗi 5xx và job nền tạm thời không hoạt động.
+          action: docker logs --tail 100 htc-loki
+          dashboard: errors-overview
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: loki
+            model:
+              refId: A
+              queryType: instant
+              expr: >-
+                vector(1)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }

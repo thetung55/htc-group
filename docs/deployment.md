@@ -271,6 +271,44 @@ ssh -L 3001:127.0.0.1:3001 <user>@<vps>
 
 Dashboard nằm trong `ProjectCore/docker/grafana/provisioning/dashboards/`. Sửa trên giao diện sẽ bị ghi đè khi file trong Git thay đổi; muốn giữ thì export JSON và commit.
 
+### Cảnh báo qua Telegram
+
+Làm sau khi đã bật stack ở trên.
+
+1. Trong Telegram, chat với **@BotFather**, gửi `/newbot` và lấy token của bot.
+2. Tạo nhóm nhận cảnh báo, thêm bot vào nhóm rồi gửi một tin bất kỳ có nhắc tên bot (`@ten_bot`).
+3. Lấy chat ID của nhóm (số âm ở trường `chat.id`). Chạy trên VPS; token không hiện ra và không lưu vào lịch sử lệnh:
+   ```bash
+   read -rs TOKEN && curl -s "https://api.telegram.org/bot$TOKEN/getUpdates"; unset TOKEN
+   ```
+4. Điền vào `.env` trên VPS. Không gửi token qua chat hay commit lên Git:
+   ```env
+   TELEGRAM_BOT_TOKEN=<token>
+   TELEGRAM_CHAT_ID=<chat ID>
+   ```
+5. Áp dụng:
+   ```bash
+   docker compose -f docker-compose.vps.yml up -d grafana
+   docker logs htc-grafana 2>&1 | grep "Telegram alerts"   # phải là: on
+   ```
+6. Gửi thử: trong Grafana, mở **Alerting → Contact points → Telegram → View → Test**.
+
+| Cảnh báo | Điều kiện |
+|---|---|
+| API không phản hồi | Không đọc được `/metrics` của API trong 2 phút |
+| Nhiều lỗi 5xx | Từ 5 request lỗi 5xx trong 5 phút |
+| API phản hồi chậm | p95 trên 2 giây suốt 10 phút |
+| Job nền lỗi liên tục | Từ 3 lỗi trong 15 phút |
+| Job dọn dữ liệu lỗi | Có 1 lỗi (job chỉ chạy mỗi 6 hoặc 24 giờ) |
+| Loki không phản hồi | Không đọc được log trong 5 phút |
+
+- Mỗi sự cố gửi một tin khi bắt đầu, nhắc lại sau mỗi 4 giờ nếu chưa hết, và một tin khi hết.
+- Tin nhắn chỉ có số đếm và hướng xử lý, không có nội dung log, đường dẫn hay thông tin người dùng.
+- Rule nằm trong `ProjectCore/docker/grafana/alerting/rules.yaml`. Sửa file rồi deploy, không sửa được trên giao diện.
+- Muốn tắt: để trống một trong hai biến rồi chạy lại bước 5. Cảnh báo khi đó chỉ hiện trong Grafana.
+
+**VPS sập thì Grafana cũng sập, nên sẽ không có tin nào.** Cần thêm một dịch vụ uptime bên ngoài (ví dụ UptimeRobot) gọi vào trang chủ và `/health` của API.
+
 ### Nút "Xem log" trong admin
 
 Nút nằm ở **Nhật ký hoạt động → Chi tiết**, mở dashboard **Tra cứu request** với `traceId` của bản ghi. Mặc định nút bị ẩn. Để bật, thêm vào `.env`:
@@ -300,5 +338,14 @@ Sau đó comment `COMPOSE_PROFILES`, `LOKI_URI`, `OTEL_ENDPOINT` trong `.env` v�
 | Triệu chứng | Cách xử lý |
 |---|---|
 | `htc-grafana` khởi động lại liên tục | `docker logs htc-grafana`; thường do thiếu `GRAFANA_ADMIN_PASSWORD` |
+| Không nhận được tin Telegram | `docker logs htc-grafana 2>&1 \| grep -i telegram`; `off` là thiếu biến trong `.env`, lỗi 400/403 thường do sai chat ID hoặc bot chưa ở trong nhóm |
 | Dashboard trống | Kiểm tra `LOKI_URI`, `OTEL_ENDPOINT` trong `.env`, rồi chạy lại `up -d api` |
 | Container bị dừng với mã 137 | Vượt giới hạn RAM: tăng `mem_limit` (và `GOMEMLIMIT`) trong `docker-compose.vps.yml` |
+
+---
+
+## 10. Dọn nhật ký hoạt động (audit)
+
+API tự xóa bản ghi audit cũ hơn 180 ngày: chạy 1 phút sau khi khởi động rồi mỗi 24 giờ. **Dữ liệu đã xóa chỉ lấy lại được từ bản sao lưu database.**
+
+Đổi thời hạn bằng `AUDIT_LOG_RETENTION_DAYS` trong `.env` (Render: `AuditLog__RetentionDays`), giá trị `0` là giữ mãi. Áp dụng bằng `docker compose -f docker-compose.vps.yml up -d api`. Giá trị âm hoặc trên 36500 làm API không khởi động.

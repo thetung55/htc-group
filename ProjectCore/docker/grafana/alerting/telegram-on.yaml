@@ -1,0 +1,31 @@
+# Used when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set.
+# Only counts and fixed texts are sent: no log lines, paths, user names or email addresses.
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Telegram
+    receivers:
+      - uid: htc-telegram
+        type: telegram
+        settings:
+          bottoken: ${TELEGRAM_BOT_TOKEN}
+          # Filled in by the entrypoint in docker-compose.vps.yml: Grafana turns a numeric
+          # environment variable into a number, then refuses to start because it wants a string.
+          chatid: "__TELEGRAM_CHAT_ID__"
+          parse_mode: None
+          message: |-
+            {{ range .Alerts }}{{ if eq .Status "firing" }}🔴 CẢNH BÁO{{ else }}✅ ĐÃ HẾT{{ end }}: {{ .Labels.alertname }}
+            {{ .Annotations.summary }}
+            {{ if eq .Status "firing" }}Xử lý: {{ .Annotations.action }}
+            Dashboard: ${GF_SERVER_ROOT_URL}/d/{{ .Annotations.dashboard }}
+            {{ end }}
+            {{ end }}
+
+policies:
+  - orgId: 1
+    receiver: Telegram
+    group_by: [alertname]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
