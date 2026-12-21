@@ -15,6 +15,14 @@ public sealed class GetFacebookPostImportsHandler(IFacebookPostImportRepository 
         {
             ImportStatus = query.ImportStatus,
             OnlyErrors = query.OnlyErrors,
+            Keyword = query.Keyword,
+            PostTitle = query.PostTitle,
+            ReceivedFrom = query.ReceivedFrom,
+            ReceivedTo = query.ReceivedTo,
+            NextAttemptFrom = query.NextAttemptFrom,
+            NextAttemptTo = query.NextAttemptTo,
+            SortBy = query.SortBy,
+            SortDescending = query.SortDescending,
             Page = query.Page,
             PageSize = query.PageSize,
         }, cancellationToken);

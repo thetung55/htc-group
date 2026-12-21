@@ -35,6 +35,7 @@ public class RolesController : ControllerBase
         {
             Keyword        = request.Keyword,
             Name           = request.Name,
+            Description    = request.Description,
             SortBy         = request.SortBy,
             SortDescending = request.SortDescending,
             Page           = request.Page,

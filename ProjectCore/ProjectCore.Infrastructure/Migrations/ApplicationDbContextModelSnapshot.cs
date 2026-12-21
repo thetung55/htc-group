@@ -194,7 +194,7 @@ namespace ProjectCore.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
-                    b.Property<Guid>("MediaId")
+                    b.Property<Guid?>("MediaId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("SortOrder")
@@ -585,7 +585,7 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid>("LogoMediaId")
+                    b.Property<Guid?>("LogoMediaId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Name")
@@ -1865,7 +1865,7 @@ namespace ProjectCore.Infrastructure.Migrations
 
                     b.ToTable("Videos", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Videos_Source", "(\"VideoMediaId\" IS NOT NULL) <> (\"ExternalUrl\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_Videos_Source", "NOT (\"VideoMediaId\" IS NOT NULL AND \"ExternalUrl\" IS NOT NULL)");
                         });
                 });
 
@@ -2067,8 +2067,7 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.HasOne("ProjectCore.Domain.Entities.Content.Media", "Media")
                         .WithMany()
                         .HasForeignKey("MediaId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Media");
                 });
@@ -2130,8 +2129,7 @@ namespace ProjectCore.Infrastructure.Migrations
                     b.HasOne("ProjectCore.Domain.Entities.Content.Media", "LogoMedia")
                         .WithMany()
                         .HasForeignKey("LogoMediaId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("LogoMedia");
                 });

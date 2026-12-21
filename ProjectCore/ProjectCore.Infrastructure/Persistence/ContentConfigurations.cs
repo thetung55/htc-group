@@ -355,7 +355,8 @@ public sealed class VideoConfiguration : BaseEntityConfiguration<Video, Guid>
     public override void Configure(EntityTypeBuilder<Video> builder)
     {
         base.Configure(builder);
-        builder.ToTable("Videos", table => table.HasCheckConstraint("CK_Videos_Source", "(\"VideoMediaId\" IS NOT NULL) <> (\"ExternalUrl\" IS NOT NULL)"));
+        // Both are empty only after the file was force-deleted from the media library (the video is then inactive).
+        builder.ToTable("Videos", table => table.HasCheckConstraint("CK_Videos_Source", "NOT (\"VideoMediaId\" IS NOT NULL AND \"ExternalUrl\" IS NOT NULL)"));
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Title).HasMaxLength(255).IsRequired();
         builder.Property(x => x.TitleEn).HasMaxLength(255);

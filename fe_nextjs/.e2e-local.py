@@ -170,6 +170,9 @@ def main():
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(headless=True, executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
                 admin = browser.new_page(viewport={"width":1440,"height":900})
+                admin.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
+                admin.on("pageerror", lambda error: print(f"Admin browser error: {error}", flush=True))
+                admin.on("console", lambda message: print(f"Admin console error: {message.text[:300]}", flush=True) if message.type == "error" else None)
                 media_bytes = record_mp4(admin)
                 assert media_bytes[4:8] == b"ftyp" and len(media_bytes) > 200
                 local_mp4 = work / "e2e-video.mp4"
@@ -183,7 +186,11 @@ def main():
                 admin.locator('input[autocomplete="username"]').fill("e2eadmin")
                 admin.locator('input[autocomplete="current-password"]').fill(PASSWORD)
                 admin.get_by_role("button", name="Đăng nhập", exact=True).click()
-                expect(admin.get_by_role("heading", name="Video trang chủ")).to_be_visible(timeout=60000)
+                try:
+                    expect(admin.get_by_role("heading", name="Video trang chủ")).to_be_visible(timeout=60000)
+                except Exception:
+                    print("Admin navigation state:", admin.evaluate("""() => ({ path: location.pathname, hasCookie: document.cookie.includes('auth-token='), signedIn: JSON.parse(localStorage.getItem('auth-storage') || '{}').state?.isAuthenticated === true })"""), flush=True)
+                    raise
                 passed("Browser protected route redirect, login and return to video admin")
 
                 def new_video(title, url=None, active=True, invalid=False):
@@ -203,7 +210,12 @@ def main():
                         picker = admin.get_by_role("dialog",name="Chọn một tệp từ thư viện")
                         picker.locator('input[type="file"]').set_input_files(str(local_mp4))
                         picker.locator('button[title="e2e-video.mp4"]').wait_for(timeout=30000)
-                        picker.locator('button[title="e2e-video.mp4"]').click()
+                        expect(picker.get_by_role("button",name="Chọn",exact=True)).to_be_enabled()
+                        search = picker.get_by_placeholder("Tìm theo tên tệp…")
+                        search.fill("e2e-video")
+                        search.press("Enter")
+                        expect(picker.locator('button[title="e2e-video.mp4"]')).to_be_visible()
+                        expect(dialog).to_be_visible()
                         picker.get_by_role("button",name="Chọn",exact=True).click()
                         expect(dialog.locator("video")).to_be_visible()
                     if not active:
@@ -222,7 +234,7 @@ def main():
                 hidden_id = new_video("E2E Hidden", YT, active=False)
                 rows = adm("GET", "videos")
                 by_id = {v["id"]:v for v in rows}
-                assert by_id[uploaded_id]["videoMediaId"] and by_id[yt_id]["videoMediaId"] is None
+                assert by_id[uploaded_id]["videoMediaId"] and by_id[yt_id].get("videoMediaId") is None
                 assert by_id[yt_id]["videoUrl"]==YT and by_id[fb_id]["videoUrl"]==FB
                 assert not by_id[hidden_id]["isActive"]
                 assert hidden_id not in {v["id"] for v in public("videos")}
@@ -253,6 +265,7 @@ def main():
                 passed("Edit file → link → original file, and API rejects conflicting sources")
 
                 site=browser.new_page(viewport={"width":1440,"height":900})
+                site.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
                 site.goto(front+"/",wait_until="domcontentloaded",timeout=90000)
                 bar=site.get_by_test_id("projects-row-bar"); beer=site.get_by_test_id("projects-row-beer-garden")
                 expect(bar).to_be_visible(timeout=30000); expect(beer).to_be_visible()
@@ -363,6 +376,7 @@ def main():
                 expect(site.locator("main article")).to_have_count(12)
                 passed("English project listing and localized data")
                 mobile=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,reduced_motion="reduce")
+                mobile.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
                 mobile.goto(front+"/",wait_until="domcontentloaded",timeout=60000)
                 expect(mobile.get_by_test_id("projects-row-bar")).to_be_visible()
                 assert mobile.evaluate("document.documentElement.scrollWidth")==390

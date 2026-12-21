@@ -55,11 +55,11 @@ public sealed class MediaController(IMediator mediator) : AdminControllerBase(me
         return Ok(ApiResponse.Ok(SuccessMessages.Media.Updated));
     }
 
-    /// <summary>Refused while the file is used by any content.</summary>
+    /// <summary>Refused while the file is used by any content (error 2303), unless force=true.</summary>
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, [FromQuery] bool force, CancellationToken cancellationToken)
     {
-        await Mediator.Send(new DeleteMediaCommand { Id = id, DeletedBy = CurrentUserId }, cancellationToken);
+        await Mediator.Send(new DeleteMediaCommand { Id = id, Force = force, DeletedBy = CurrentUserId }, cancellationToken);
         return Ok(ApiResponse.Ok(SuccessMessages.Media.Deleted));
     }
 }

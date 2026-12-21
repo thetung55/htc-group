@@ -16,6 +16,15 @@ public sealed class GetContactMessagesHandler(IContactMessageRepository reposito
         {
             Keyword = query.Keyword,
             MessageStatus = query.MessageStatus,
+            FullName = query.FullName,
+            Company = query.Company,
+            Email = query.Email,
+            Phone = query.Phone,
+            Message = query.Message,
+            CreatedFrom = query.CreatedFrom,
+            CreatedTo = query.CreatedTo,
+            SortBy = query.SortBy,
+            SortDescending = query.SortDescending,
             Page = query.Page,
             PageSize = query.PageSize,
         }, cancellationToken);

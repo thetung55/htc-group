@@ -42,6 +42,13 @@ public sealed class PostRepository(ApplicationDbContext context) : IPostReposito
             if (slug is null) return ([], 0);
             query = query.Where(x => x.Categories.Any(c => c.Category!.Slug == slug));
         }
+        if (!string.IsNullOrWhiteSpace(search.Title))
+        {
+            var title = SearchPattern.Contains(search.Title.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.Title, title));
+        }
+        if (search.ViewsFrom is { } viewsFrom) query = query.Where(x => x.ViewCount >= viewsFrom);
+        if (search.ViewsTo is { } viewsTo) query = query.Where(x => x.ViewCount <= viewsTo);
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var k = SearchPattern.Contains(search.Keyword.Trim());
@@ -59,9 +66,14 @@ public sealed class PostRepository(ApplicationDbContext context) : IPostReposito
             }
         }
 
-        IQueryable<Post> sorted = search.SortBy == "Title"
-            ? (search.SortDescending ? query.OrderByDescending(x => x.Title) : query.OrderBy(x => x.Title)).ThenBy(x => x.Id)
-            : query.SortPublishable(search);
+        var desc = search.SortDescending;
+        IQueryable<Post> sorted = search.SortBy switch
+        {
+            "Title" => query.OrderByKey(x => x.Title, desc).ThenBy(x => x.Id),
+            "Type" => query.OrderByKey(x => x.Type, desc).ThenBy(x => x.Id),
+            "ViewCount" => query.OrderByKey(x => x.ViewCount, desc).ThenBy(x => x.Id),
+            _ => query.SortPublishable(search),
+        };
         var (data, total) = await sorted.PageAsync(search, cancellationToken);
         return (data, total);
     }

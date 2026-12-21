@@ -5,9 +5,11 @@ import toast from "react-hot-toast";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, boxInput, td, th, useConfirm,
+  AdminPage, Checkbox, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, boxInput, useConfirm,
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, nextSortOrder } from "@/components/admin/content-fields";
+import { DetailFields, DetailImage, DetailVideo, Drawer, EditButton, externalLink } from "@/components/admin/detail-view";
+import { ActiveTag, ListTable, orderAndActiveColumns, useListState, type Column } from "@/components/admin/list-table";
 import { MediaField } from "@/components/admin/media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
@@ -25,11 +27,36 @@ export default function VideosPage() {
   );
 }
 
+const MEDIA_FILE = "Tệp trong thư viện";
+/** YouTube, Facebook or a file of the media library; null after that file was force-deleted. */
+const providerOf = (v: AdminVideo) => (v.videoUrl ? getExternalVideo(v.videoUrl)?.provider ?? MEDIA_FILE : null);
+
+const COLUMNS: Column<AdminVideo>[] = [
+  {
+    key: "title", header: "Video", className: "", sortValue: (v) => v.title,
+    cell: (v) => <div className="flex items-center gap-3"><Thumb src={v.thumbnailUrl} /><span className="text-chalk">{v.title}</span></div>,
+    filters: [{ key: "title", label: "Tiêu đề", type: "text", value: (v) => `${v.title} ${v.titleEn ?? ""}` }],
+  },
+  {
+    key: "source", header: "Nguồn video", className: "text-xs text-dim", sortValue: providerOf,
+    cell: (v) => v.videoUrl
+      ? <a href={v.videoUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">{getExternalVideo(v.videoUrl)?.provider ?? v.videoUrl.split("/").pop()}</a>
+      : <span className="text-danger">Chưa có video</span>,
+    filters: [{
+      key: "source", label: "Nguồn video", type: "select", value: providerOf,
+      options: [MEDIA_FILE, "YouTube", "Facebook"].map((s) => ({ value: s, label: s })),
+    }],
+  },
+  ...orderAndActiveColumns<AdminVideo>(),
+];
+
 function VideoList() {
   const can = useCan();
   const [dialog, confirm] = useConfirm();
+  const list = useListState();
   const { data, loading, error, reload } = useApi("videos", () => videoAdmin.list());
   const [editing, setEditing] = useState<AdminVideo | "new" | null>(null);
+  const [viewing, setViewing] = useState<AdminVideo | null>(null);
   const rows = (data ?? []).slice().sort((a, b) => a.sortOrder - b.sortOrder);
 
   const remove = async (v: AdminVideo) => {
@@ -45,34 +72,38 @@ function VideoList() {
   return (
     <AdminPage title="Video trang chủ" subtitle="Trang chủ"
       actions={can(P.videos.create) && <Button size="sm" onClick={() => setEditing("new")}><Plus className="h-3.5 w-3.5" /> Thêm video</Button>}>
-      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
-      <DataTable
-        colSpan={5}
+      <ListTable
+        list={list}
+        columns={COLUMNS}
         data={rows}
         loading={loading}
+        error={error}
         empty="Chưa có video."
-        head={<>
-          <th className={th}>Video</th>
-          <th className={th}>Nguồn video</th>
-          <th className={`${th} text-right`}>Thứ tự</th>
-          <th className={th}>Hiển thị</th>
-          <th className={`${th} text-right`}>Thao tác</th>
+        searchPlaceholder="Tìm theo tiêu đề…"
+        onOpen={setViewing}
+        actions={(v) => <>
+          {can(P.videos.update) && <IconButton title="Sửa" onClick={() => setEditing(v)}><Pencil className="h-3.5 w-3.5" /></IconButton>}
+          {can(P.videos.delete) && <IconButton title="Xóa" danger onClick={() => remove(v)}><Trash2 className="h-3.5 w-3.5" /></IconButton>}
         </>}
-        rows={(items) => items.map((v) => (
-          <tr key={v.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
-            <td className={td}><div className="flex items-center gap-3"><Thumb src={v.thumbnailUrl} /><span className="text-chalk">{v.title}</span></div></td>
-            <td className={`${td} text-xs text-dim`}>{v.videoUrl ? <a href={v.videoUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">{getExternalVideo(v.videoUrl)?.provider ?? v.videoUrl.split("/").pop()}</a> : "—"}</td>
-            <td className={`${td} text-right text-xs text-mist`}>{v.sortOrder}</td>
-            <td className={`${td} text-xs`}>{v.isActive ? <span className="text-ok">Đang bật</span> : <span className="text-dim">Tắt</span>}</td>
-            <td className={td}>
-              <div className="flex justify-end gap-1">
-                {can(P.videos.update) && <IconButton title="Sửa" onClick={() => setEditing(v)}><Pencil className="h-3 w-3" /></IconButton>}
-                {can(P.videos.delete) && <IconButton title="Xóa" danger onClick={() => remove(v)}><Trash2 className="h-3 w-3" /></IconButton>}
-              </div>
-            </td>
-          </tr>
-        ))}
       />
+      {viewing && (
+        <Drawer title={viewing.title} onClose={() => setViewing(null)}
+          footer={can(P.videos.update) && <EditButton onClick={() => { setEditing(viewing); setViewing(null); }} />}>
+          <DetailVideo src={viewing.videoUrl} />
+          <DetailFields fields={[
+            ["Tiêu đề", viewing.title],
+            ["Tiêu đề (EN)", viewing.titleEn],
+            ["Nguồn video", providerOf(viewing)],
+            ["Đường dẫn", externalLink(viewing.videoUrl)],
+            ["Thứ tự", viewing.sortOrder],
+            ["Hiển thị", <ActiveTag key="active" active={viewing.isActive} />],
+          ]} />
+          <div>
+            <p className="mb-2 text-sm text-dim">Ảnh đại diện</p>
+            <DetailImage src={viewing.thumbnailUrl} alt={viewing.title} />
+          </div>
+        </Drawer>
+      )}
       {editing && (
         <VideoDialog initial={editing === "new" ? null : editing} defaultSortOrder={nextSortOrder(rows)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); reload(); }} />

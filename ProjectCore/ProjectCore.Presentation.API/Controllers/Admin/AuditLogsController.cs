@@ -10,7 +10,7 @@ namespace ProjectCore.Presentation.API.Controllers.Admin;
 [Route("api/admin/audit-logs")]
 public sealed class AuditLogsController(IMediator mediator) : AdminControllerBase(mediator)
 {
-    /// <summary>Paginated, filterable list of audit logs (newest first). Permission: AUDITLOGS.GETALL.</summary>
+    /// <summary>Paginated, filterable list of audit logs (newest first by default). Permission: AUDITLOGS.GETALL.</summary>
     [HttpGet]
     public async Task<IActionResult> GetAll(
         [FromQuery] int page = 1,
@@ -23,6 +23,10 @@ public sealed class AuditLogsController(IMediator mediator) : AdminControllerBas
         [FromQuery] DateTime? fromDate = null,
         [FromQuery] DateTime? toDate = null,
         [FromQuery] string? keyword = null,
+        [FromQuery] string? userName = null,
+        [FromQuery] string? ipAddress = null,
+        [FromQuery] string? sortBy = null,
+        [FromQuery] bool sortDescending = true,
         CancellationToken ct = default)
     {
         var result = await Mediator.Send(new GetAuditLogsQuery
@@ -37,6 +41,10 @@ public sealed class AuditLogsController(IMediator mediator) : AdminControllerBas
             FromDate = fromDate,
             ToDate = toDate,
             Keyword = keyword,
+            UserName = userName,
+            IpAddress = ipAddress,
+            SortBy = sortBy,
+            SortDescending = sortDescending,
         }, ct);
 
         return Ok(ApiResponse<AuditLogListResultDto>.Ok(result));

@@ -197,12 +197,12 @@ namespace ProjectCore.Infrastructure.Repositories
                          : query.OrderBy(x => x.Email.Value),
 
                 "FullName" =>
-                    desc ? query.OrderByDescending(x => x.FullName!.Value)
-                         : query.OrderBy(x => x.FullName!.Value),
+                    (desc ? query.OrderByDescending(x => x.FullName!.Value)
+                          : query.OrderBy(x => x.FullName!.Value)).ThenBy(x => x.Id),
 
                 "Gender" =>
-                    desc ? query.OrderByDescending(x => x.Gender)
-                         : query.OrderBy(x => x.Gender),
+                    (desc ? query.OrderByDescending(x => x.Gender)
+                          : query.OrderBy(x => x.Gender)).ThenBy(x => x.Id),
 
                 _ => query.OrderBy(x => x.UserName.Value)
             };

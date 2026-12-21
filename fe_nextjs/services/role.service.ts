@@ -5,6 +5,7 @@ import type { Role, CreateRoleRequest, UpdateRoleRequest, PermissionModule } fro
 export interface RoleSearchParams {
   keyword?: string;
   name?: string;
+  description?: string;
   sortBy?: string;
   sortDescending?: boolean;
   page?: number;

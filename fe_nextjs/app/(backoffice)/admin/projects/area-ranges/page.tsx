@@ -6,10 +6,11 @@ import toast from "react-hot-toast";
 import { Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AdminPage, Checkbox, DataTable, FieldLabel, FilterSelect, FormActions, IconButton, Modal,
-  RequirePermission, Toolbar, boxInput, td, th, useConfirm,
+  AdminPage, Checkbox, FieldLabel, FormActions, IconButton, Modal, RequirePermission, boxInput, useConfirm,
 } from "@/components/admin/admin-ui";
 import { NumberField, nextSortOrder } from "@/components/admin/content-fields";
+import { DetailFields, Drawer, EditButton } from "@/components/admin/detail-view";
+import { AREA_RANGE_COLUMNS, ActiveTag, ListTable, useListState, type Column } from "@/components/admin/list-table";
 import { useProjectTypes } from "@/components/admin/project-form";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
@@ -30,10 +31,21 @@ function AreaRangeList() {
   const can = useCan();
   const [dialog, confirm] = useConfirm();
   const { types } = useProjectTypes();
-  const [projectTypeId, setProjectTypeId] = useState("");
-  const { data, loading, error, reload } = useApi(`area-ranges:${projectTypeId}`, () =>
-    projectAreaRangeAdmin.list(projectTypeId || undefined));
+  const list = useListState();
+  const { data, loading, error, reload } = useApi("area-ranges", () => projectAreaRangeAdmin.list());
   const [editing, setEditing] = useState<AdminProjectAreaRange | "new" | null>(null);
+  const [viewing, setViewing] = useState<AdminProjectAreaRange | null>(null);
+
+  const columns: Column<AdminProjectAreaRange>[] = [
+    {
+      key: "projectType", header: "Loại dự án", className: "font-medium text-chalk", cell: (r) => r.projectTypeName, sortValue: (r) => r.projectTypeName,
+      filters: [{
+        key: "projectTypeId", label: "Loại dự án", type: "select", value: (r) => r.projectTypeId,
+        options: types.map((t) => ({ value: t.id, label: t.name })),
+      }],
+    },
+    ...AREA_RANGE_COLUMNS,
+  ];
 
   const remove = async (r: AdminProjectAreaRange) => {
     if (!(await confirm(`Xóa khoảng diện tích "${formatAreaRange(r.minSqm, r.maxSqm)}" của ${r.projectTypeName}?`))) return;
@@ -62,47 +74,36 @@ function AreaRangeList() {
         </div>
       }
     >
-      <Toolbar>
-        <FilterSelect label="Loại dự án" value={projectTypeId} onChange={setProjectTypeId}>
-          <option value="">Tất cả loại dự án</option>
-          {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </FilterSelect>
-      </Toolbar>
-      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
-
-      <DataTable
-        colSpan={5}
+      <ListTable
+        list={list}
+        columns={columns}
         data={data ?? []}
         loading={loading}
+        error={error}
         empty="Chưa có khoảng diện tích nào."
-        head={<>
-          <th className={th}>Loại dự án</th>
-          <th className={th}>Khoảng diện tích</th>
-          <th className={`${th} text-right`}>Thứ tự</th>
-          <th className={th}>Bộ lọc</th>
-          <th className={`${th} text-right`}>Thao tác</th>
+        onOpen={setViewing}
+        actions={(r) => <>
+          {can(P.projectAreaRanges.update) && <IconButton title="Sửa" onClick={() => setEditing(r)}><Pencil className="h-3.5 w-3.5" /></IconButton>}
+          {can(P.projectAreaRanges.delete) && <IconButton title="Xóa" danger onClick={() => remove(r)}><Trash2 className="h-3.5 w-3.5" /></IconButton>}
         </>}
-        rows={(items) => items.map((r) => (
-          <tr key={r.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
-            <td className={`${td} font-medium text-chalk`}>{r.projectTypeName}</td>
-            <td className={`${td} text-sm text-mist`}>{formatAreaRange(r.minSqm, r.maxSqm)}</td>
-            <td className={`${td} text-right text-xs text-mist`}>{r.sortOrder}</td>
-            <td className={`${td} text-xs`}>
-              {r.isActive ? <span className="text-ok">Đang bật</span> : <span className="text-dim">Đã ẩn</span>}
-            </td>
-            <td className={td}>
-              <div className="flex justify-end gap-1">
-                {can(P.projectAreaRanges.update) && <IconButton title="Sửa" onClick={() => setEditing(r)}><Pencil className="h-3 w-3" /></IconButton>}
-                {can(P.projectAreaRanges.delete) && <IconButton title="Xóa" danger onClick={() => remove(r)}><Trash2 className="h-3 w-3" /></IconButton>}
-              </div>
-            </td>
-          </tr>
-        ))}
       />
+      {viewing && (
+        <Drawer title={formatAreaRange(viewing.minSqm, viewing.maxSqm)} onClose={() => setViewing(null)}
+          footer={can(P.projectAreaRanges.update) && <EditButton onClick={() => { setEditing(viewing); setViewing(null); }} />}>
+          <DetailFields fields={[
+            ["Loại dự án", viewing.projectTypeName],
+            ["Hiển thị trên web", formatAreaRange(viewing.minSqm, viewing.maxSqm)],
+            ["Từ (m²)", viewing.minSqm.toLocaleString("vi-VN")],
+            ["Đến (m²)", viewing.maxSqm.toLocaleString("vi-VN")],
+            ["Thứ tự", viewing.sortOrder],
+            ["Bộ lọc", <ActiveTag key="active" active={viewing.isActive} offLabel="Đã ẩn" />],
+          ]} />
+        </Drawer>
+      )}
       {editing && (
         <AreaRangeDialog
           types={types}
-          defaultTypeId={projectTypeId || types[0]?.id || ""}
+          defaultTypeId={list.filters.projectTypeId || types[0]?.id || ""}
           initial={editing === "new" ? null : editing}
           onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); reload(); }}

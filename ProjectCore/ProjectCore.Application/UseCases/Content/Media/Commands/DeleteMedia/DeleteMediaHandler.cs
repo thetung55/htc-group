@@ -22,14 +22,17 @@ public sealed class DeleteMediaHandler(
                     ?? throw new ContentNotFoundException(ErrorCodes.Media.NotFound);
 
         if (await mediaRepository.IsInUseAsync(media, cancellationToken))
-            throw new ContentInUseException(ErrorCodes.Media.InUse, media.FileName);
+        {
+            if (!command.Force) throw new ContentInUseException(ErrorCodes.Media.InUse, media.FileName);
+            await mediaRepository.DetachUsagesAsync(media.Id, command.DeletedBy, cancellationToken);
+        }
 
         mediaRepository.Remove(media);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await fileStorage.DeleteAsync(media.StoragePath, cancellationToken);
 
-        logger.LogInformation(LogEvents.MediaDeleted, "Media deleted. MediaId={MediaId} Path={Path} By={UserId}",
-            media.Id, media.StoragePath, command.DeletedBy);
+        logger.LogInformation(LogEvents.MediaDeleted, "Media deleted. MediaId={MediaId} Path={Path} Force={Force} By={UserId}",
+            media.Id, media.StoragePath, command.Force, command.DeletedBy);
         return Unit.Value;
     }
 }

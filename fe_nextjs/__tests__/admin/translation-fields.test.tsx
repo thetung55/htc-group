@@ -91,6 +91,7 @@ const sampleProject: AdminProjectDetail = {
   seoTitleEn: "",
   seoDescription: "Hệ thống ánh sáng bar chuyên nghiệp.",
   seoDescriptionEn: "",
+  createdDate: "2026-12-01T00:00:00Z",
   updatedDate: "2026-12-01T00:00:00Z",
 };
 

@@ -5,13 +5,13 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { ExternalLink, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  AdminPage, DataTable, FilterSelect, IconButton, RequirePermission, Toolbar, formatDate, td, th,
-} from "@/components/admin/admin-ui";
+import { AdminPage, IconButton, RequirePermission, formatDate } from "@/components/admin/admin-ui";
+import { DetailFields, Drawer, externalLink } from "@/components/admin/detail-view";
+import { ExternalIconLink, ListTable, toQuery, useListState, type Column } from "@/components/admin/list-table";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage } from "@/lib/error";
-import { facebookImportAdmin } from "@/services/content-admin.service";
+import { facebookImportAdmin, type ContentListParams } from "@/services/content-admin.service";
 import type { FacebookImportStatus, FacebookPostImport } from "@/types/admin-content";
 
 const badge = {
@@ -20,11 +20,24 @@ const badge = {
   error: "border-danger/50 bg-danger-dim/80 text-danger",
 };
 
-function statusOf(item: FacebookPostImport): { label: string; cls: string } {
-  if (item.importStatus === "Completed") return { label: "Đã tạo tin", cls: badge.ok };
-  if (item.importStatus === "Failed") return { label: "Thất bại", cls: badge.error };
-  return item.lastError ? { label: "Lỗi, sẽ thử lại", cls: badge.error } : { label: "Đang chờ", cls: badge.wait };
+function StatusTag({ item }: { item: FacebookPostImport }) {
+  const { label, cls } = item.importStatus === "Completed" ? { label: "Đã tạo tin", cls: badge.ok }
+    : item.importStatus === "Failed" ? { label: "Thất bại", cls: badge.error }
+    : item.lastError ? { label: "Lỗi, sẽ thử lại", cls: badge.error }
+    : { label: "Đang chờ", cls: badge.wait };
+  return <span className={`whitespace-nowrap border px-2 py-0.5 text-[10px] uppercase tracking-widest ${cls}`}>{label}</span>;
 }
+
+/** "Đang có lỗi" is not a status of the API: it is sent as `onlyErrors`. */
+const ERRORS = "errors";
+const STATUS_OPTIONS = [
+  { value: ERRORS, label: "Đang có lỗi" },
+  { value: "Pending", label: "Đang chờ hoặc sẽ thử lại" },
+  { value: "Completed", label: "Đã tạo tin" },
+  { value: "Failed", label: "Thất bại" },
+];
+
+const facebookUrl = (item: FacebookPostImport) => `https://www.facebook.com/${item.facebookPostId}`;
 
 /** Graph API error 190 = expired or revoked access token: the one error an admin has to act on. */
 const isTokenError = (error: string | null) => /\bcode 190\b/.test(error ?? "");
@@ -39,15 +52,42 @@ export default function FacebookPostsPage() {
 
 function FacebookPostList() {
   const can = useCan();
-  const [q, setQ] = useState({ filter: "", page: 1 });
+  const list = useListState();
   const [retrying, setRetrying] = useState<string | null>(null);
-  const { data, loading, error, reload } = useApi(JSON.stringify(q), () =>
-    facebookImportAdmin.list({
-      onlyErrors: q.filter === "errors" || undefined,
-      importStatus: q.filter && q.filter !== "errors" ? (q.filter as FacebookImportStatus) : undefined,
-      page: q.page,
-      pageSize: 20,
-    }));
+  const [viewingId, setViewingId] = useState<string | null>(null);
+  const { importStatus, ...rest } = toQuery<ContentListParams & { importStatus?: FacebookImportStatus | typeof ERRORS }>(list);
+  const query = importStatus === ERRORS ? { ...rest, onlyErrors: true } : { ...rest, importStatus };
+  const { data, loading, error, reload } = useApi(JSON.stringify(query), () => facebookImportAdmin.list(query));
+  const viewing = data?.items.find((x) => x.id === viewingId);
+  const canRetry = (x: FacebookPostImport) => x.importStatus !== "Completed" && can(P.facebookImports.retry);
+
+  const newsLink = (x: FacebookPostImport) => x.postId && can(P.posts.get)
+    ? <Link href={`/admin/posts/${x.postId}/view/`} className="font-medium text-chalk hover:text-gold">{x.postTitle}</Link>
+    : <span className="text-mist">{x.postTitle ?? (x.importStatus === "Completed" ? "Tin đã bị xóa" : "Chưa tạo")}</span>;
+
+  const columns: Column<FacebookPostImport>[] = [
+    {
+      key: "PostTitle", header: "Tin tức", sortable: true, className: "",
+      cell: (x) => <>
+        {newsLink(x)}
+        <p className="font-mono text-xs text-dim">{x.facebookPostId}</p>
+        {x.lastError && <p className="mt-1 line-clamp-2 max-w-xl break-words text-xs text-danger">{x.lastError}</p>}
+      </>,
+      filters: [{ key: "postTitle", label: "Tiêu đề tin", type: "text" }],
+    },
+    {
+      key: "ImportStatus", header: "Trạng thái", sortable: true, cell: (x) => <StatusTag item={x} />,
+      filters: [{ key: "importStatus", label: "Trạng thái", type: "select", options: STATUS_OPTIONS }],
+    },
+    {
+      key: "ReceivedAt", header: "Nhận lúc", sortable: true, className: "text-xs text-dim", cell: (x) => formatDate(x.receivedAt),
+      filters: [{ key: "received", label: "Nhận lúc", type: "date" }],
+    },
+    {
+      key: "NextAttemptAt", header: "Lần thử tiếp", sortable: true, className: "text-xs text-dim", cell: (x) => formatDate(x.nextAttemptAt),
+      filters: [{ key: "nextAttempt", label: "Lần thử tiếp", type: "date" }],
+    },
+  ];
 
   const retry = async (id: string) => {
     setRetrying(id);
@@ -62,68 +102,45 @@ function FacebookPostList() {
   return (
     <AdminPage title="Bài từ Facebook" subtitle="Nội dung"
       actions={<Button size="sm" variant="secondary" onClick={reload}>Tải lại</Button>}>
-      <Toolbar>
-        <FilterSelect label="Trạng thái" value={q.filter} onChange={(filter) => setQ({ filter, page: 1 })}>
-          <option value="">Mọi trạng thái</option>
-          <option value="errors">Đang có lỗi</option>
-          <option value="Pending">Đang chờ hoặc sẽ thử lại</option>
-          <option value="Completed">Đã tạo tin</option>
-          <option value="Failed">Thất bại</option>
-        </FilterSelect>
-      </Toolbar>
-      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
       {data?.items.some((x) => isTokenError(x.lastError)) && (
         <p role="alert" className="mb-4 rounded-lg border border-danger/50 bg-danger-dim/80 px-4 py-3 text-sm text-danger">
           Page Access Token của fanpage đã hết hạn hoặc bị thu hồi. Cần thay token mới trên máy chủ rồi bấm “Thử lại ngay”.
         </p>
       )}
-      <DataTable
-        colSpan={5}
+      <ListTable
+        list={list}
+        columns={columns}
         data={data}
         loading={loading}
+        error={error}
         empty="Không có bài viết nào."
-        onPage={(page) => setQ((s) => ({ ...s, page }))}
-        head={<>
-          <th className={th}>Tin tức</th>
-          <th className={th}>Trạng thái</th>
-          <th className={th}>Nhận lúc</th>
-          <th className={th}>Lần thử tiếp</th>
-          <th className={`${th} text-right`}>Thao tác</th>
+        searchPlaceholder="Tìm theo tiêu đề, mã bài, lỗi…"
+        onOpen={(x) => setViewingId(x.id)}
+        actions={(x) => <>
+          <ExternalIconLink href={facebookUrl(x)} title="Xem trên Facebook"><ExternalLink className="h-3.5 w-3.5" /></ExternalIconLink>
+          {canRetry(x) && (
+            <IconButton title="Thử lại ngay" disabled={retrying === x.id} onClick={() => retry(x.id)}><RotateCw className="h-3.5 w-3.5" /></IconButton>
+          )}
         </>}
-        rows={(items) => items.map((x) => {
-          const status = statusOf(x);
-          return (
-            <tr key={x.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
-              <td className={td}>
-                {x.postId && can(P.posts.get) && can(P.posts.update)
-                  ? <Link href={`/admin/posts/${x.postId}/`} className="font-medium text-chalk hover:text-gold">{x.postTitle}</Link>
-                  : <span className="text-mist">{x.postTitle ?? (x.importStatus === "Completed" ? "Tin đã bị xóa" : "Chưa tạo")}</span>}
-                <p className="font-mono text-xs text-dim">{x.facebookPostId}</p>
-                {x.lastError && <p className="mt-1 max-w-xl break-words text-xs text-danger">{x.lastError}</p>}
-              </td>
-              <td className={td}>
-                <span className={`whitespace-nowrap border px-2 py-0.5 text-[10px] uppercase tracking-widest ${status.cls}`}>{status.label}</span>
-              </td>
-              <td className={`${td} text-xs text-dim`}>{formatDate(x.receivedAt)}</td>
-              <td className={`${td} text-xs text-dim`}>{formatDate(x.nextAttemptAt)}</td>
-              <td className={td}>
-                <div className="flex justify-end gap-1">
-                  <a href={`https://www.facebook.com/${x.facebookPostId}`} target="_blank" rel="noopener noreferrer"
-                    title="Xem trên Facebook" aria-label="Xem trên Facebook"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-rim bg-void/60 text-mist hover:border-gold/50 hover:bg-surface-hi hover:text-gold">
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                  {x.importStatus !== "Completed" && can(P.facebookImports.retry) && (
-                    <IconButton title="Thử lại ngay" disabled={retrying === x.id} onClick={() => retry(x.id)}>
-                      <RotateCw className="h-3 w-3" />
-                    </IconButton>
-                  )}
-                </div>
-              </td>
-            </tr>
-          );
-        })}
       />
+      {viewing && (
+        <Drawer title="Chi tiết bài từ Facebook" onClose={() => setViewingId(null)}
+          footer={canRetry(viewing) && (
+            <Button size="sm" loading={retrying === viewing.id} onClick={() => retry(viewing.id)}><RotateCw className="h-3.5 w-3.5" /> Thử lại ngay</Button>
+          )}>
+          <DetailFields fields={[
+            ["Trạng thái", <StatusTag key="status" item={viewing} />],
+            ["Tin tức", newsLink(viewing)],
+            ["Mã bài Facebook", viewing.facebookPostId],
+            ["Bài gốc", externalLink(facebookUrl(viewing))],
+            ["Nhận lúc", formatDate(viewing.receivedAt)],
+            ["Hoàn thành lúc", formatDate(viewing.completedAt)],
+            ["Số lần lỗi", viewing.failedAttempts],
+            ["Lần thử tiếp", formatDate(viewing.nextAttemptAt)],
+            ["Lỗi gần nhất", viewing.lastError && <span className="text-danger">{viewing.lastError}</span>],
+          ]} />
+        </Drawer>
+      )}
     </AdminPage>
   );
 }

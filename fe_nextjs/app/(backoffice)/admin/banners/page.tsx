@@ -5,9 +5,11 @@ import toast from "react-hot-toast";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, td, th, useConfirm,
+  AdminPage, Checkbox, FieldLabel, FormActions, IconButton, Modal, RequirePermission, useConfirm,
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, nextSortOrder, nn } from "@/components/admin/content-fields";
+import { DetailFields, DetailImage, Drawer, EditButton } from "@/components/admin/detail-view";
+import { ActiveTag, ListTable, orderAndActiveColumns, useListState, type Column } from "@/components/admin/list-table";
 import { MediaField } from "@/components/admin/media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
@@ -24,11 +26,35 @@ export default function BannersPage() {
   );
 }
 
+const COLUMNS: Column<AdminBanner>[] = [
+  {
+    key: "image", header: "Ảnh",
+    cell: (b) => b.imageUrl
+      // eslint-disable-next-line @next/next/no-img-element
+      ? <img src={b.imageUrl} alt={b.title ?? ""} className="h-14 w-36 border border-rim object-cover" />
+      : <span className="text-danger">Chưa có ảnh</span>,
+  },
+  {
+    key: "title", header: "Tiêu đề / liên kết", className: "", sortValue: (b) => b.title,
+    cell: (b) => <>
+      <p className="text-chalk">{b.title || <span className="text-ash">(không tiêu đề)</span>}</p>
+      {b.linkUrl && <p className="max-w-md truncate text-xs text-dim">{b.linkUrl}</p>}
+    </>,
+    filters: [
+      { key: "title", label: "Tiêu đề", type: "text", value: (b) => `${b.title ?? ""} ${b.titleEn ?? ""}` },
+      { key: "linkUrl", label: "Liên kết", type: "text", value: (b) => b.linkUrl },
+    ],
+  },
+  ...orderAndActiveColumns<AdminBanner>(),
+];
+
 function BannerList() {
   const can = useCan();
   const [dialog, confirm] = useConfirm();
+  const list = useListState();
   const { data, loading, error, reload } = useApi("banners", () => bannerAdmin.list());
   const [editing, setEditing] = useState<AdminBanner | "new" | null>(null);
+  const [viewing, setViewing] = useState<AdminBanner | null>(null);
   const rows = (data ?? []).slice().sort((a, b) => a.sortOrder - b.sortOrder);
 
   const remove = async (b: AdminBanner) => {
@@ -45,40 +71,33 @@ function BannerList() {
     <AdminPage title="Banner trang chủ" subtitle="Trang chủ"
       actions={can(P.banners.create) && <Button size="sm" onClick={() => setEditing("new")}><Plus className="h-3.5 w-3.5" /> Thêm banner</Button>}>
       <p className="mb-4 text-xs text-dim">Các banner đang bật được trình chiếu đầu trang chủ theo thứ tự tăng dần.</p>
-      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
-      <DataTable
-        colSpan={5}
+      <ListTable
+        list={list}
+        columns={COLUMNS}
         data={rows}
         loading={loading}
+        error={error}
         empty="Chưa có banner."
-        head={<>
-          <th className={th}>Ảnh</th>
-          <th className={th}>Tiêu đề / liên kết</th>
-          <th className={`${th} text-right`}>Thứ tự</th>
-          <th className={th}>Hiển thị</th>
-          <th className={`${th} text-right`}>Thao tác</th>
+        searchPlaceholder="Tìm theo tiêu đề, liên kết…"
+        onOpen={setViewing}
+        actions={(b) => <>
+          {can(P.banners.update) && <IconButton title="Sửa" onClick={() => setEditing(b)}><Pencil className="h-3.5 w-3.5" /></IconButton>}
+          {can(P.banners.delete) && <IconButton title="Xóa" danger onClick={() => remove(b)}><Trash2 className="h-3.5 w-3.5" /></IconButton>}
         </>}
-        rows={(items) => items.map((b) => (
-          <tr key={b.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
-            <td className={td}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {b.imageUrl ? <img src={b.imageUrl} alt={b.title ?? ""} className="h-14 w-36 border border-rim object-cover" /> : "—"}
-            </td>
-            <td className={td}>
-              <p className="text-chalk">{b.title || <span className="text-ash">(không tiêu đề)</span>}</p>
-              {b.linkUrl && <p className="truncate text-xs text-dim">{b.linkUrl}</p>}
-            </td>
-            <td className={`${td} text-right text-xs text-mist`}>{b.sortOrder}</td>
-            <td className={`${td} text-xs`}>{b.isActive ? <span className="text-ok">Đang bật</span> : <span className="text-dim">Tắt</span>}</td>
-            <td className={td}>
-              <div className="flex justify-end gap-1">
-                {can(P.banners.update) && <IconButton title="Sửa" onClick={() => setEditing(b)}><Pencil className="h-3 w-3" /></IconButton>}
-                {can(P.banners.delete) && <IconButton title="Xóa" danger onClick={() => remove(b)}><Trash2 className="h-3 w-3" /></IconButton>}
-              </div>
-            </td>
-          </tr>
-        ))}
       />
+      {viewing && (
+        <Drawer title="Chi tiết banner" onClose={() => setViewing(null)}
+          footer={can(P.banners.update) && <EditButton onClick={() => { setEditing(viewing); setViewing(null); }} />}>
+          <DetailImage src={viewing.imageUrl} alt={viewing.title ?? ""} />
+          <DetailFields fields={[
+            ["Tiêu đề", viewing.title],
+            ["Tiêu đề (EN)", viewing.titleEn],
+            ["Liên kết khi bấm", viewing.linkUrl],
+            ["Thứ tự", viewing.sortOrder],
+            ["Hiển thị", <ActiveTag key="active" active={viewing.isActive} />],
+          ]} />
+        </Drawer>
+      )}
       {editing && (
         <BannerDialog initial={editing === "new" ? null : editing} defaultSortOrder={nextSortOrder(rows)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); reload(); }} />
