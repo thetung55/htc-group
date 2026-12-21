@@ -13,6 +13,11 @@ public sealed class GetPostsQuery : IQuery<PagedResult<PostListItemDto>>
     public PostType? Type { get; init; }
     public Guid? CategoryId { get; init; }
     public PublishStatus? PublishStatus { get; init; }
+    public string? Title { get; init; }
+    public long? ViewsFrom { get; init; }
+    public long? ViewsTo { get; init; }
+    public DateTime? PublishedFrom { get; init; }
+    public DateTime? PublishedTo { get; init; }
     public string? SortBy { get; init; }
     public bool SortDescending { get; init; } = true;
     public int Page { get; init; } = 1;

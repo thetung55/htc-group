@@ -94,7 +94,7 @@ public sealed record DownloadFileDto(
     Guid Id, string Title, string Slug, Guid? CoverMediaId, string? CoverUrl,
     Guid? FileMediaId, string? ExternalUrl, string? FileUrl, DownloadFileType FileType, long? FileSizeBytes,
     long DownloadCount, int SortOrder, PublishStatus PublishStatus, DateTime? PublishedAt,
-    IReadOnlyList<CategoryRefDto> Categories,
+    IReadOnlyList<CategoryRefDto> Categories, DateTime CreatedDate, DateTime? UpdatedDate,
     string? TitleEn = null);
 
 /// <summary>Public list item: the file URL is only returned by the "download" call, which counts the download.</summary>
@@ -104,13 +104,13 @@ public sealed record PublicDownloadFileDto(
 
 public sealed record DownloadLinkDto(string Url, long DownloadCount);
 
-public sealed record BannerDto(Guid Id, Guid MediaId, string? ImageUrl, string? Title, string? LinkUrl, int SortOrder, bool IsActive,
+public sealed record BannerDto(Guid Id, Guid? MediaId, string? ImageUrl, string? Title, string? LinkUrl, int SortOrder, bool IsActive,
     string? TitleEn = null);
 
 public sealed record VideoDto(Guid Id, string Title, Guid? VideoMediaId, string? VideoUrl, Guid? ThumbnailMediaId, string? ThumbnailUrl, int SortOrder, bool IsActive,
     string? TitleEn = null);
 
-public sealed record PartnerDto(Guid Id, string Name, Guid LogoMediaId, string? LogoUrl, string? WebsiteUrl, int SortOrder, bool IsActive);
+public sealed record PartnerDto(Guid Id, string Name, Guid? LogoMediaId, string? LogoUrl, string? WebsiteUrl, int SortOrder, bool IsActive);
 
 public sealed record TestimonialDto(Guid Id, string AuthorName, string? RoleOrCompany, Guid? AvatarMediaId, string? AvatarUrl, string Quote, int SortOrder, bool IsActive,
     string? RoleOrCompanyEn = null, string? QuoteEn = null);

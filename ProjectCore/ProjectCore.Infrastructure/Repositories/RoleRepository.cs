@@ -73,6 +73,12 @@ namespace ProjectCore.Infrastructure.Repositories
                     EF.Functions.ILike(x.Name.Value, name));
             }
 
+            if (!string.IsNullOrWhiteSpace(search.Description))
+            {
+                var description = SearchPattern.Contains(search.Description);
+                query = query.Where(x => x.Description != null && EF.Functions.ILike(x.Description, description));
+            }
+
             if (!string.IsNullOrWhiteSpace(search.Keyword))
             {
                 var keyword = SearchPattern.Contains(search.Keyword);
@@ -95,7 +101,7 @@ namespace ProjectCore.Infrastructure.Repositories
             return (data, totalCount);
         }
 
-        private static IQueryable<Role> ApplySorting(
+        private IQueryable<Role> ApplySorting(
             IQueryable<Role> query,
             SearchBase search)
         {
@@ -113,6 +119,15 @@ namespace ProjectCore.Infrastructure.Repositories
                 "Description" =>
                     desc ? query.OrderByDescending(x => x.Description ?? string.Empty)
                          : query.OrderBy(x => x.Description ?? string.Empty),
+
+                "PermissionCount" =>
+                    (desc ? query.OrderByDescending(x => x.RolePermissions.Count)
+                          : query.OrderBy(x => x.RolePermissions.Count)).ThenBy(x => x.Id),
+
+                // Users has a global filter (active only), same as the displayed count.
+                "UserCount" =>
+                    (desc ? query.OrderByDescending(x => _context.Users.Count(u => u.UserRoles.Any(r => r.RoleId == x.Id)))
+                          : query.OrderBy(x => _context.Users.Count(u => u.UserRoles.Any(r => r.RoleId == x.Id)))).ThenBy(x => x.Id),
 
                 "CreatedDate" =>
                     desc ? query.OrderByDescending(x => x.CreatedDate)

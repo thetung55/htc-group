@@ -100,7 +100,8 @@ export const mediaAdmin = {
     return res.data;
   },
   updateAlt: (id: string, altText: string | null) => put(`/api/admin/media/${id}`, { altText }),
-  remove: (id: string) => del(`/api/admin/media/${id}`),
+  /** Refused with error 2303 while content uses the file, unless `force`. */
+  remove: (id: string, force = false) => del(`/api/admin/media/${id}${force ? "?force=true" : ""}`),
 };
 
 export const bannerAdmin = {
@@ -137,7 +138,7 @@ export const siteAppearanceAdmin = {
 };
 
 export const contactAdmin = {
-  list: (p: { keyword?: string; messageStatus?: ContactMessageStatus; page?: number; pageSize?: number }) =>
+  list: (p: Params & { messageStatus?: ContactMessageStatus }) =>
     get<PagedResult<ContactMessage>>("/api/admin/contact-messages", p),
   getById: (id: string) => get<ContactMessage>(`/api/admin/contact-messages/${id}`),
   setStatus: (id: string, messageStatus: ContactMessageStatus) =>
@@ -145,7 +146,7 @@ export const contactAdmin = {
 };
 
 export const facebookImportAdmin = {
-  list: (p: { importStatus?: FacebookImportStatus; onlyErrors?: boolean; page?: number; pageSize?: number }) =>
+  list: (p: Params & { importStatus?: FacebookImportStatus; onlyErrors?: boolean }) =>
     get<PagedResult<FacebookPostImport>>("/api/admin/facebook-post-imports", p),
   retry: (id: string) => post<null>(`/api/admin/facebook-post-imports/${id}/retry`),
 };

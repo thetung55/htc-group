@@ -11,7 +11,8 @@ public class Partner : DomainEntity<Guid>, IAggregateRoot
     public const int NameMaxLength = 200;
 
     public string Name { get; private set; } = default!;
-    public Guid LogoMediaId { get; private set; }
+    /// <summary>Null only after the logo was force-deleted from the media library; the partner is then inactive.</summary>
+    public Guid? LogoMediaId { get; private set; }
     public Media? LogoMedia { get; private set; }
     public WebsiteUrl? WebsiteUrl { get; private set; }
     public int SortOrder { get; private set; }
@@ -28,6 +29,14 @@ public class Partner : DomainEntity<Guid>, IAggregateRoot
     public void Update(string name, Guid logoMediaId, string? websiteUrl, int sortOrder, bool isActive, Guid updatedBy)
     {
         Apply(name, logoMediaId, websiteUrl, sortOrder, isActive);
+        MarkUpdated(updatedBy);
+    }
+
+    /// <summary>The logo is being force-deleted: keep the partner but hide it until another logo is chosen.</summary>
+    public void DetachLogo(Guid updatedBy)
+    {
+        LogoMediaId = null;
+        IsActive = false;
         MarkUpdated(updatedBy);
     }
 
@@ -77,6 +86,12 @@ public class Testimonial : DomainEntity<Guid>, IAggregateRoot
         string? roleOrCompanyEn = null, string? quoteEn = null)
     {
         Apply(authorName, roleOrCompany, avatarMediaId, quote, sortOrder, isActive, roleOrCompanyEn, quoteEn);
+        MarkUpdated(updatedBy);
+    }
+
+    public void DetachAvatar(Guid updatedBy)
+    {
+        AvatarMediaId = null;
         MarkUpdated(updatedBy);
     }
 
@@ -175,6 +190,14 @@ public class SiteAppearance : DomainEntity<Guid>, IAggregateRoot
         DarkPrimaryColor = new HexColor(darkPrimaryColor);
         DarkBackgroundColor = new HexColor(darkBackgroundColor);
         DarkTextColor = new HexColor(darkTextColor);
+        MarkUpdated(updatedBy);
+    }
+
+    /// <summary>Clears the logo(s) using a force-deleted file.</summary>
+    public void DetachLogo(Guid mediaId, Guid updatedBy)
+    {
+        if (LightLogoMediaId == mediaId) LightLogoMediaId = null;
+        if (DarkLogoMediaId == mediaId) DarkLogoMediaId = null;
         MarkUpdated(updatedBy);
     }
 

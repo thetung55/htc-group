@@ -52,11 +52,15 @@ export interface AuditLogQuery {
   fromDate?: string;
   toDate?: string;
   keyword?: string;
+  userName?: string;
+  ipAddress?: string;
+  sortBy?: string;
+  sortDescending?: boolean;
 }
 
 export const auditLogService = {
   list: async (params: AuditLogQuery = {}): Promise<ApiResponse<AuditLogListResult>> => {
-    const cleanParams: Record<string, string | number> = {};
+    const cleanParams: Record<string, string | number | boolean> = {};
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== null && v !== "") cleanParams[k] = v;
     }

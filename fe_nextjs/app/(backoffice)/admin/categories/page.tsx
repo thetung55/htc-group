@@ -5,9 +5,11 @@ import toast from "react-hot-toast";
 import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AdminPage, DataTable, FieldLabel, FormActions, IconButton, Modal, boxInput, td, th, useConfirm,
+  AdminPage, FieldLabel, FormActions, IconButton, Modal, boxInput, useConfirm,
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, flattenTree, nextSortOrder, nn } from "@/components/admin/content-fields";
+import { DetailFields, Drawer, EditButton, externalLink } from "@/components/admin/detail-view";
+import { ListTable, useListState, type Column } from "@/components/admin/list-table";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
 import { P, useCan } from "@/lib/permissions";
@@ -62,10 +64,48 @@ export default function CategoriesPage() {
 function CategoryTab({ tab }: { tab: (typeof TABS)[number] }) {
   const can = useCan();
   const [dialog, confirm] = useConfirm();
+  const list = useListState({ syncUrl: false });
   const api = categoryAdmin(tab.kind);
   const { data, loading, error, reload } = useApi(`cats:${tab.kind}`, () => api.list());
   const [editing, setEditing] = useState<AdminCategory | "new" | null>(null);
-  const rows = flattenTree(data ?? []);
+  const [viewing, setViewing] = useState<AdminCategory | null>(null);
+  const rows = flattenTree(data ?? []).map(({ cat, depth }) => ({ ...cat, depth }));
+  const parentName = (c: AdminCategory) => rows.find((x) => x.id === c.parentId)?.name;
+  // Indentation only makes sense in tree order.
+  const isTree = !list.sortBy && !list.keyword && Object.keys(list.filters).length === 0;
+  const publicUrl = (c: AdminCategory) => `${tab.publicPrefix}${c.slug}/`;
+
+  const columns: Column<(typeof rows)[number]>[] = [
+    {
+      key: "name", header: "Tên", className: "", sortValue: (c) => c.name,
+      cell: (c) => (
+        <span className="font-medium text-chalk" style={{ paddingLeft: isTree ? c.depth * 20 : 0 }}>
+          {isTree && c.depth > 0 && <span className="text-ash">— </span>}{c.name}
+        </span>
+      ),
+      filters: [{ key: "name", label: "Tên", type: "text", value: (c) => `${c.name} ${c.nameEn ?? ""}` }],
+    },
+    {
+      key: "parent", header: "Danh mục cha", cell: (c) => parentName(c) ?? "—", sortValue: parentName,
+      filters: [{
+        key: "parentId", label: "Danh mục cha", type: "select", value: (c) => c.parentId,
+        options: rows.filter((x) => rows.some((c) => c.parentId === x.id)).map((x) => ({ value: x.id, label: x.name })),
+      }],
+    },
+    {
+      key: "slug", header: "Đường dẫn", className: "text-xs text-dim", sortValue: (c) => c.slug,
+      cell: (c) => <a href={publicUrl(c)} target="_blank" rel="noopener" className="hover:text-gold">{publicUrl(c)}</a>,
+      filters: [{ key: "slug", label: "Đường dẫn", type: "text", value: publicUrl }],
+    },
+    {
+      key: "itemCount", header: "Số mục", align: "right", cell: (c) => c.itemCount, sortValue: (c) => c.itemCount,
+      filters: [{ key: "itemCount", label: "Số mục", type: "number", value: (c) => c.itemCount }],
+    },
+    {
+      key: "sortOrder", header: "Thứ tự", align: "right", cell: (c) => c.sortOrder, sortValue: (c) => c.sortOrder,
+      filters: [{ key: "sortOrder", label: "Thứ tự", type: "number", value: (c) => c.sortOrder }],
+    },
+  ];
 
   const remove = async (c: AdminCategory) => {
     if (!(await confirm(`Xóa danh mục "${c.name}"?`))) return;
@@ -85,40 +125,35 @@ function CategoryTab({ tab }: { tab: (typeof TABS)[number] }) {
           <Button size="sm" onClick={() => setEditing("new")}><Plus className="h-3.5 w-3.5" /> Thêm danh mục</Button>
         )}
       </div>
-      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
-      <DataTable
-        colSpan={5}
+      <ListTable
+        list={list}
+        columns={columns}
         data={rows}
         loading={loading}
+        error={error}
         empty="Chưa có danh mục."
-        head={<>
-          <th className={th}>Tên</th>
-          <th className={th}>Đường dẫn</th>
-          <th className={`${th} text-right`}>Số mục</th>
-          <th className={`${th} text-right`}>Thứ tự</th>
-          <th className={`${th} text-right`}>Thao tác</th>
+        searchPlaceholder="Tìm theo tên, đường dẫn…"
+        onOpen={setViewing}
+        actions={(c) => <>
+          {can(tab.perm.update) && <IconButton title="Sửa" onClick={() => setEditing(c)}><Pencil className="h-3.5 w-3.5" /></IconButton>}
+          {can(tab.perm.delete) && <IconButton title="Xóa" danger onClick={() => remove(c)}><Trash2 className="h-3.5 w-3.5" /></IconButton>}
         </>}
-        rows={(items) => items.map(({ cat: c, depth }) => (
-          <tr key={c.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
-            <td className={td}>
-              <div className="flex items-center gap-3" style={{ paddingLeft: depth * 20 }}>
-                <span className="font-medium text-chalk">{depth > 0 && <span className="text-ash">— </span>}{c.name}</span>
-              </div>
-            </td>
-            <td className={`${td} text-xs text-dim`}>
-              <a href={`${tab.publicPrefix}${c.slug}/`} target="_blank" rel="noopener" className="hover:text-gold">{tab.publicPrefix}{c.slug}/</a>
-            </td>
-            <td className={`${td} text-right text-xs text-mist`}>{c.itemCount}</td>
-            <td className={`${td} text-right text-xs text-mist`}>{c.sortOrder}</td>
-            <td className={td}>
-              <div className="flex justify-end gap-1">
-                {can(tab.perm.update) && <IconButton title="Sửa" onClick={() => setEditing(c)}><Pencil className="h-3 w-3" /></IconButton>}
-                {can(tab.perm.delete) && <IconButton title="Xóa" danger onClick={() => remove(c)}><Trash2 className="h-3 w-3" /></IconButton>}
-              </div>
-            </td>
-          </tr>
-        ))}
       />
+      {viewing && (
+        <Drawer title={viewing.name} onClose={() => setViewing(null)}
+          footer={can(tab.perm.update) && <EditButton onClick={() => { setEditing(viewing); setViewing(null); }} />}>
+          <DetailFields fields={[
+            ["Tên danh mục", viewing.name],
+            ["Tên danh mục (EN)", viewing.nameEn],
+            ["Danh mục cha", parentName(viewing)],
+            ["Đường dẫn", externalLink(publicUrl(viewing))],
+            ["Mô tả", viewing.description],
+            ["Mô tả (EN)", viewing.descriptionEn],
+            ["Số mục", viewing.itemCount],
+            ["Thứ tự", viewing.sortOrder],
+          ]} />
+        </Drawer>
+      )}
       {editing && (
         <CategoryDialog
           kind={tab.kind}

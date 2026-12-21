@@ -19,6 +19,15 @@ public sealed class ContactMessagesController(IMediator mediator) : AdminControl
         {
             Keyword = request.Keyword,
             MessageStatus = request.MessageStatus,
+            FullName = request.FullName,
+            Company = request.Company,
+            Email = request.Email,
+            Phone = request.Phone,
+            Message = request.Message,
+            CreatedFrom = request.CreatedFrom,
+            CreatedTo = request.CreatedTo,
+            SortBy = request.SortBy,
+            SortDescending = request.SortDescending,
             Page = request.Page,
             PageSize = request.PageSize,
         }, cancellationToken);

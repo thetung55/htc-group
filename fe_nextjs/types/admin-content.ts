@@ -125,6 +125,7 @@ export interface AdminPostListItem {
 }
 
 export interface AdminPostDetail extends AdminPostListItem {
+  createdDate: string;
   excerptEn?: string | null;
   contentHtml: string | null;
   contentHtmlEn?: string | null;
@@ -214,6 +215,7 @@ export interface AdminProjectListItem {
 }
 
 export interface AdminProjectDetail extends AdminProjectListItem {
+  createdDate: string;
   excerptEn?: string | null;
   contentHtml: string | null;
   contentHtmlEn?: string | null;
@@ -263,6 +265,8 @@ export interface AdminDownloadFile {
   publishStatus: PublishStatus;
   publishedAt: string | null;
   categories: CategoryRef[];
+  createdDate: string;
+  updatedDate: string | null;
 }
 
 export interface DownloadFileInput {
@@ -281,7 +285,8 @@ export interface DownloadFileInput {
 
 export interface AdminBanner {
   id: string;
-  mediaId: string;
+  /** Null after its image was force-deleted from the media library. */
+  mediaId: string | null;
   imageUrl: string | null;
   title: string | null;
   titleEn?: string | null;
@@ -324,7 +329,8 @@ export interface SaveVideo {
 export interface AdminPartner {
   id: string;
   name: string;
-  logoMediaId: string;
+  /** Null after its logo was force-deleted from the media library. */
+  logoMediaId: string | null;
   logoUrl: string | null;
   websiteUrl: string | null;
   sortOrder: number;

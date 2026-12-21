@@ -14,7 +14,7 @@ public class PagedRequest
     public int PageSize { get; set; } = 20;
 }
 
-public sealed class GetContentListRequest : PagedRequest
+public sealed class GetDownloadFilesRequest : PagedRequest
 {
     [Display(Name = "Từ khóa")]
     public string? Keyword { get; set; }
@@ -22,11 +22,23 @@ public sealed class GetContentListRequest : PagedRequest
     public Guid? CategoryId { get; set; }
     [Display(Name = "Trạng thái xuất bản")]
     public PublishStatus? PublishStatus { get; set; }
-    /// <summary>PublishedAt, CreatedDate, UpdatedDate, Name/Title, SortOrder. Default: newest created first.</summary>
+    /// <summary>Title, FileType, FileSizeBytes, DownloadCount, PublishStatus, PublishedAt, CreatedDate, UpdatedDate, SortOrder. Default: newest created first.</summary>
     [Display(Name = "Sắp xếp theo")]
     public string? SortBy { get; set; }
     [Display(Name = "Sắp xếp giảm dần")]
     public bool SortDescending { get; set; } = true;
+    [Display(Name = "Tiêu đề")]
+    public string? Title { get; set; }
+    [Display(Name = "Loại tệp")]
+    public DownloadFileType? FileType { get; set; }
+    [Display(Name = "Dung lượng từ")]
+    public long? SizeFrom { get; set; }
+    [Display(Name = "Dung lượng đến")]
+    public long? SizeTo { get; set; }
+    [Display(Name = "Lượt tải từ")]
+    public long? DownloadsFrom { get; set; }
+    [Display(Name = "Lượt tải đến")]
+    public long? DownloadsTo { get; set; }
 }
 
 public sealed class GetProductsRequest : PagedRequest
@@ -59,6 +71,16 @@ public sealed class GetPostsRequest : PagedRequest
     public string? SortBy { get; set; }
     [Display(Name = "Sắp xếp giảm dần")]
     public bool SortDescending { get; set; } = true;
+    [Display(Name = "Tiêu đề")]
+    public string? Title { get; set; }
+    [Display(Name = "Lượt xem từ")]
+    public long? ViewsFrom { get; set; }
+    [Display(Name = "Lượt xem đến")]
+    public long? ViewsTo { get; set; }
+    [Display(Name = "Ngày đăng từ")]
+    public DateTime? PublishedFrom { get; set; }
+    [Display(Name = "Ngày đăng đến")]
+    public DateTime? PublishedTo { get; set; }
 }
 
 public sealed class GetProjectsRequest : PagedRequest
@@ -75,6 +97,20 @@ public sealed class GetProjectsRequest : PagedRequest
     public string? SortBy { get; set; }
     [Display(Name = "Sắp xếp giảm dần")]
     public bool SortDescending { get; set; } = true;
+    [Display(Name = "Tiêu đề")]
+    public string? Title { get; set; }
+    [Display(Name = "Diện tích từ")]
+    public decimal? AreaFrom { get; set; }
+    [Display(Name = "Diện tích đến")]
+    public decimal? AreaTo { get; set; }
+    [Display(Name = "Lượt xem từ")]
+    public long? ViewsFrom { get; set; }
+    [Display(Name = "Lượt xem đến")]
+    public long? ViewsTo { get; set; }
+    [Display(Name = "Ngày đăng từ")]
+    public DateTime? PublishedFrom { get; set; }
+    [Display(Name = "Ngày đăng đến")]
+    public DateTime? PublishedTo { get; set; }
 }
 
 public sealed class SaveProjectTypeRequest
@@ -338,6 +374,24 @@ public sealed class GetContactMessagesRequest : PagedRequest
     public string? Keyword { get; set; }
     [Display(Name = "Trạng thái")]
     public ContactMessageStatus? MessageStatus { get; set; }
+    [Display(Name = "Họ và tên")]
+    public string? FullName { get; set; }
+    [Display(Name = "Công ty")]
+    public string? Company { get; set; }
+    [Display(Name = "Email")]
+    public string? Email { get; set; }
+    [Display(Name = "Số điện thoại")]
+    public string? Phone { get; set; }
+    [Display(Name = "Nội dung")]
+    public string? Message { get; set; }
+    [Display(Name = "Ngày gửi từ")]
+    public DateTime? CreatedFrom { get; set; }
+    [Display(Name = "Ngày gửi đến")]
+    public DateTime? CreatedTo { get; set; }
+    [Display(Name = "Sắp xếp theo")]
+    public string? SortBy { get; set; }
+    [Display(Name = "Sắp xếp giảm dần")]
+    public bool SortDescending { get; set; } = true;
 }
 
 public sealed class GetFacebookPostImportsRequest : PagedRequest
@@ -346,6 +400,22 @@ public sealed class GetFacebookPostImportsRequest : PagedRequest
     public FacebookImportStatus? ImportStatus { get; set; }
     [Display(Name = "Chỉ bài có lỗi")]
     public bool OnlyErrors { get; set; }
+    [Display(Name = "Từ khóa")]
+    public string? Keyword { get; set; }
+    [Display(Name = "Tin tức")]
+    public string? PostTitle { get; set; }
+    [Display(Name = "Nhận từ")]
+    public DateTime? ReceivedFrom { get; set; }
+    [Display(Name = "Nhận đến")]
+    public DateTime? ReceivedTo { get; set; }
+    [Display(Name = "Lần thử tiếp từ")]
+    public DateTime? NextAttemptFrom { get; set; }
+    [Display(Name = "Lần thử tiếp đến")]
+    public DateTime? NextAttemptTo { get; set; }
+    [Display(Name = "Sắp xếp theo")]
+    public string? SortBy { get; set; }
+    [Display(Name = "Sắp xếp giảm dần")]
+    public bool SortDescending { get; set; } = true;
 }
 
 public sealed class UpdateContactMessageStatusRequest

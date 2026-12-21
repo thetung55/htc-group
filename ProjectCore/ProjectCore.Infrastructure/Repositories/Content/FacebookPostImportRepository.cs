@@ -30,7 +30,47 @@ public sealed class FacebookPostImportRepository(ApplicationDbContext context) :
         var query = context.FacebookPostImports.AsNoTracking().Include(x => x.Post).AsQueryable();
         if (search.ImportStatus is { } status) query = query.Where(x => x.Status == status);
         if (search.OnlyErrors) query = query.Where(x => x.LastError != null);
-        var (data, total) = await query.OrderByDescending(x => x.ReceivedAt).ThenBy(x => x.Id).PageAsync(search, cancellationToken);
+        if (!string.IsNullOrWhiteSpace(search.Keyword))
+        {
+            var k = SearchPattern.Contains(search.Keyword.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.FacebookPostId, k) || (x.Post != null && EF.Functions.ILike(x.Post.Title, k)));
+        }
+        if (!string.IsNullOrWhiteSpace(search.PostTitle))
+        {
+            var title = SearchPattern.Contains(search.PostTitle.Trim());
+            query = query.Where(x => x.Post != null && EF.Functions.ILike(x.Post.Title, title));
+        }
+        if (search.ReceivedFrom is { } receivedFrom)
+        {
+            var fromUtc = receivedFrom.AsUtc();
+            query = query.Where(x => x.ReceivedAt >= fromUtc);
+        }
+        if (search.ReceivedTo is { } receivedTo)
+        {
+            var toUtc = receivedTo.AsUtc();
+            query = query.Where(x => x.ReceivedAt <= toUtc);
+        }
+        if (search.NextAttemptFrom is { } nextAttemptFrom)
+        {
+            var fromUtc = nextAttemptFrom.AsUtc();
+            query = query.Where(x => x.NextAttemptAt >= fromUtc);
+        }
+        if (search.NextAttemptTo is { } nextAttemptTo)
+        {
+            var toUtc = nextAttemptTo.AsUtc();
+            query = query.Where(x => x.NextAttemptAt <= toUtc);
+        }
+
+        var desc = search.SortDescending;
+        var sorted = search.SortBy switch
+        {
+            "PostTitle" => query.OrderByKey(x => x.Post!.Title, desc, x => x.PostId == null),
+            "ImportStatus" => query.OrderByKey(x => x.Status, desc),
+            "ReceivedAt" => query.OrderByKey(x => x.ReceivedAt, desc),
+            "NextAttemptAt" => query.OrderByKey(x => x.NextAttemptAt, desc, x => x.NextAttemptAt == null),
+            _ => query.OrderByDescending(x => x.ReceivedAt),
+        };
+        var (data, total) = await sorted.ThenBy(x => x.Id).PageAsync(search, cancellationToken);
         return (data, total);
     }
 

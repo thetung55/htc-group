@@ -15,4 +15,8 @@ public sealed record GetAuditLogsQuery : IQuery<AuditLogListResultDto>
     public DateTime? FromDate { get; init; }
     public DateTime? ToDate { get; init; }
     public string? Keyword { get; init; }
+    public string? UserName { get; init; }
+    public string? IpAddress { get; init; }
+    public string? SortBy { get; init; }
+    public bool SortDescending { get; init; } = true;
 }

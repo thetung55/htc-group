@@ -50,6 +50,10 @@ public sealed class GetAuditLogsHandler(IAuditLogRepository repository)
             FromDate = request.FromDate,
             ToDate = request.ToDate,
             Keyword = request.Keyword,
+            UserName = request.UserName,
+            IpAddress = request.IpAddress,
+            SortBy = request.SortBy,
+            SortDescending = request.SortDescending,
         }, cancellationToken);
 
         var entityNames = await repository.GetDistinctEntityNamesAsync(cancellationToken);

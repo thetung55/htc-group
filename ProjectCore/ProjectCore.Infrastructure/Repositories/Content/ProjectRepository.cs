@@ -64,6 +64,15 @@ public sealed class ProjectRepository(ApplicationDbContext context, IDateTimePro
         {
             query = query.Where(x => x.AreaSqm.HasValue && x.AreaSqm.Value >= minOnly && x.AreaSqm.Value <= maxOnly);
         }
+        if (!string.IsNullOrWhiteSpace(search.Title))
+        {
+            var title = SearchPattern.Contains(search.Title.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.Title, title));
+        }
+        if (search.ViewsFrom is { } viewsFrom) query = query.Where(x => x.ViewCount >= viewsFrom);
+        if (search.ViewsTo is { } viewsTo) query = query.Where(x => x.ViewCount <= viewsTo);
+        if (search.AreaFrom is { } areaFrom) query = query.Where(x => x.AreaSqm >= areaFrom);
+        if (search.AreaTo is { } areaTo) query = query.Where(x => x.AreaSqm <= areaTo);
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var k = SearchPattern.Contains(search.Keyword.Trim());
@@ -81,11 +90,16 @@ public sealed class ProjectRepository(ApplicationDbContext context, IDateTimePro
             }
         }
 
-        IQueryable<Project> sorted = search.SortBy == "Title"
-            ? (search.SortDescending ? query.OrderByDescending(x => x.Title) : query.OrderBy(x => x.Title)).ThenBy(x => x.Id)
-            : search.SortBy == "AreaSqm"
-                ? (search.SortDescending ? query.OrderByDescending(x => x.AreaSqm) : query.OrderBy(x => x.AreaSqm)).ThenBy(x => x.Id)
-                : query.SortPublishable(search);
+        var desc = search.SortDescending;
+        IQueryable<Project> sorted = search.SortBy switch
+        {
+            "Title" => query.OrderByKey(x => x.Title, desc).ThenBy(x => x.Id),
+            "Kind" => query.OrderByKey(x => x.Kind, desc).ThenBy(x => x.Id),
+            "ProjectType" => query.OrderByKey(x => x.ProjectType!.Name, desc, x => x.ProjectTypeId == null).ThenBy(x => x.Id),
+            "AreaSqm" => query.OrderByKey(x => x.AreaSqm, desc, x => x.AreaSqm == null).ThenBy(x => x.Id),
+            "ViewCount" => query.OrderByKey(x => x.ViewCount, desc).ThenBy(x => x.Id),
+            _ => query.SortPublishable(search),
+        };
 
         var (data, total) = await sorted.PageAsync(search, cancellationToken);
         return (data, total);

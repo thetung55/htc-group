@@ -39,7 +39,7 @@ describe("Admin Facebook posts page", () => {
     render(<FacebookPostsPage />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Page Access Token");
-    expect(screen.getByRole("link", { name: "Khai trương" })).toHaveAttribute("href", expect.stringMatching(/^\/admin\/posts\/p-1\/?$/));
+    expect(screen.getByRole("link", { name: "Khai trương" })).toHaveAttribute("href", expect.stringMatching(/^\/admin\/posts\/p-1\/view\/?$/));
 
     // Only the unfinished import can be retried.
     await userEvent.click(screen.getByRole("button", { name: "Thử lại ngay" }));
@@ -53,9 +53,14 @@ describe("Admin Facebook posts page", () => {
     await screen.findByText("Khai trương");
     expect(screen.queryByRole("button", { name: "Thử lại ngay" })).not.toBeInTheDocument();
 
-    await userEvent.selectOptions(screen.getByLabelText("Trạng thái"), "errors");
-    await waitFor(() => expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ onlyErrors: true, importStatus: undefined })));
-    await userEvent.selectOptions(screen.getByLabelText("Trạng thái"), "Failed");
-    await waitFor(() => expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ onlyErrors: undefined, importStatus: "Failed" })));
+    const filterBy = async (status: string) => {
+      await userEvent.selectOptions(screen.getByLabelText("Trạng thái"), status);
+      await userEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    };
+    await userEvent.click(screen.getByRole("button", { name: "Lọc nâng cao" }));
+    await filterBy("errors");
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({ onlyErrors: true, page: 1, pageSize: 20 }));
+    await filterBy("Failed");
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({ importStatus: "Failed", page: 1, pageSize: 20 }));
   });
 });

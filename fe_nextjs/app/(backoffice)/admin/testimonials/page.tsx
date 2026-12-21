@@ -5,9 +5,11 @@ import toast from "react-hot-toast";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AdminPage, Checkbox, DataTable, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, td, th, useConfirm,
+  AdminPage, Checkbox, FieldLabel, FormActions, IconButton, Modal, RequirePermission, Thumb, useConfirm,
 } from "@/components/admin/admin-ui";
 import { NumberField, TextField, enField, nextSortOrder, nn } from "@/components/admin/content-fields";
+import { DetailFields, DetailImage, Drawer, EditButton } from "@/components/admin/detail-view";
+import { ActiveTag, ListTable, orderAndActiveColumns, useListState, type Column } from "@/components/admin/list-table";
 import { MediaField } from "@/components/admin/media-picker";
 import { RetranslateFieldButton, TranslateAllButton, useQuickTranslate } from "@/components/admin/translation-tools";
 import { useApi } from "@/components/admin/use-api";
@@ -24,11 +26,38 @@ export default function TestimonialsPage() {
   );
 }
 
+const COLUMNS: Column<AdminTestimonial>[] = [
+  {
+    key: "authorName", header: "Khách hàng", className: "", sortValue: (t) => t.authorName,
+    cell: (t) => (
+      <div className="flex items-center gap-3">
+        <Thumb src={t.avatarUrl} />
+        <div>
+          <p className="text-chalk">{t.authorName}</p>
+          {t.roleOrCompany && <p className="text-xs text-dim">{t.roleOrCompany}</p>}
+        </div>
+      </div>
+    ),
+    filters: [
+      { key: "authorName", label: "Khách hàng", type: "text", value: (t) => t.authorName },
+      { key: "roleOrCompany", label: "Chức vụ / công ty", type: "text", value: (t) => `${t.roleOrCompany ?? ""} ${t.roleOrCompanyEn ?? ""}` },
+    ],
+  },
+  {
+    key: "quote", header: "Nội dung nhận xét", className: "max-w-md", sortValue: (t) => t.quote,
+    cell: (t) => <p className="line-clamp-3 text-xs text-mist">{t.quote}</p>,
+    filters: [{ key: "quote", label: "Nội dung nhận xét", type: "text", value: (t) => `${t.quote} ${t.quoteEn ?? ""}` }],
+  },
+  ...orderAndActiveColumns<AdminTestimonial>(),
+];
+
 function TestimonialList() {
   const can = useCan();
   const [dialog, confirm] = useConfirm();
+  const list = useListState();
   const { data, loading, error, reload } = useApi("testimonials", () => testimonialAdmin.list());
   const [editing, setEditing] = useState<AdminTestimonial | "new" | null>(null);
+  const [viewing, setViewing] = useState<AdminTestimonial | null>(null);
   const rows = (data ?? []).slice().sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
 
   const remove = async (t: AdminTestimonial) => {
@@ -45,44 +74,35 @@ function TestimonialList() {
     <AdminPage title="Khách hàng nói về chúng tôi" subtitle="Trang chủ"
       actions={can(P.testimonials.create) && <Button size="sm" onClick={() => setEditing("new")}><Plus className="h-3.5 w-3.5" /> Thêm nhận xét</Button>}>
       <p className="mb-4 text-xs text-dim">Các nhận xét đang bật hiển thị theo thứ tự tăng dần trên trang chủ. Khối tự ẩn khi không có mục nào bật.</p>
-      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
-      <DataTable
-        colSpan={5}
+      <ListTable
+        list={list}
+        columns={COLUMNS}
         data={rows}
         loading={loading}
+        error={error}
         empty="Chưa có nhận xét khách hàng."
-        head={<>
-          <th className={th}>Khách hàng</th>
-          <th className={th}>Nội dung nhận xét</th>
-          <th className={`${th} text-right`}>Thứ tự</th>
-          <th className={th}>Hiển thị</th>
-          <th className={`${th} text-right`}>Thao tác</th>
+        searchPlaceholder="Tìm theo tên, nội dung…"
+        onOpen={setViewing}
+        actions={(t) => <>
+          {can(P.testimonials.update) && <IconButton title="Sửa" onClick={() => setEditing(t)}><Pencil className="h-3.5 w-3.5" /></IconButton>}
+          {can(P.testimonials.delete) && <IconButton title="Xóa" danger onClick={() => remove(t)}><Trash2 className="h-3.5 w-3.5" /></IconButton>}
         </>}
-        rows={(items) => items.map((t) => (
-          <tr key={t.id} className="border-b border-rim/50 transition-colors hover:bg-surface-hi">
-            <td className={td}>
-              <div className="flex items-center gap-3">
-                <Thumb src={t.avatarUrl} />
-                <div>
-                  <p className="text-chalk">{t.authorName}</p>
-                  {t.roleOrCompany && <p className="text-xs text-dim">{t.roleOrCompany}</p>}
-                </div>
-              </div>
-            </td>
-            <td className={`${td} max-w-md`}>
-              <p className="line-clamp-3 text-xs text-mist">{t.quote}</p>
-            </td>
-            <td className={`${td} text-right text-xs text-mist`}>{t.sortOrder}</td>
-            <td className={`${td} text-xs`}>{t.isActive ? <span className="text-ok">Đang bật</span> : <span className="text-dim">Tắt</span>}</td>
-            <td className={td}>
-              <div className="flex justify-end gap-1">
-                {can(P.testimonials.update) && <IconButton title="Sửa" onClick={() => setEditing(t)}><Pencil className="h-3 w-3" /></IconButton>}
-                {can(P.testimonials.delete) && <IconButton title="Xóa" danger onClick={() => remove(t)}><Trash2 className="h-3 w-3" /></IconButton>}
-              </div>
-            </td>
-          </tr>
-        ))}
       />
+      {viewing && (
+        <Drawer title={viewing.authorName} onClose={() => setViewing(null)}
+          footer={can(P.testimonials.update) && <EditButton onClick={() => { setEditing(viewing); setViewing(null); }} />}>
+          <DetailImage src={viewing.avatarUrl} alt={viewing.authorName} />
+          <DetailFields fields={[
+            ["Khách hàng", viewing.authorName],
+            ["Chức vụ / công ty", viewing.roleOrCompany],
+            ["Chức vụ / công ty (EN)", viewing.roleOrCompanyEn],
+            ["Nhận xét", viewing.quote],
+            ["Nhận xét (EN)", viewing.quoteEn],
+            ["Thứ tự", viewing.sortOrder],
+            ["Hiển thị", <ActiveTag key="active" active={viewing.isActive} />],
+          ]} />
+        </Drawer>
+      )}
       {editing && (
         <TestimonialDialog initial={editing === "new" ? null : editing} defaultSortOrder={nextSortOrder(rows)} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); reload(); }} />

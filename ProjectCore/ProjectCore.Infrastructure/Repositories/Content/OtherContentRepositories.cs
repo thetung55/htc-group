@@ -39,11 +39,25 @@ public sealed class DownloadFileRepository(ApplicationDbContext context) : IDown
             var k = SearchPattern.Contains(search.Keyword.Trim());
             query = query.Where(x => EF.Functions.ILike(x.Title, k));
         }
+        if (!string.IsNullOrWhiteSpace(search.Title))
+        {
+            var title = SearchPattern.Contains(search.Title.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.Title, title));
+        }
+        if (search.FileType is { } fileType) query = query.Where(x => x.FileType == fileType);
+        if (search.SizeFrom is { } sizeFrom) query = query.Where(x => x.FileSizeBytes >= sizeFrom);
+        if (search.SizeTo is { } sizeTo) query = query.Where(x => x.FileSizeBytes <= sizeTo);
+        if (search.DownloadsFrom is { } downloadsFrom) query = query.Where(x => x.DownloadCount >= downloadsFrom);
+        if (search.DownloadsTo is { } downloadsTo) query = query.Where(x => x.DownloadCount <= downloadsTo);
 
+        var desc = search.SortDescending;
         IQueryable<DownloadFile> sorted = search.SortBy switch
         {
-            "Title" => (search.SortDescending ? query.OrderByDescending(x => x.Title) : query.OrderBy(x => x.Title)).ThenBy(x => x.Id),
-            "SortOrder" => (search.SortDescending ? query.OrderByDescending(x => x.SortOrder) : query.OrderBy(x => x.SortOrder)).ThenBy(x => x.Id),
+            "Title" => query.OrderByKey(x => x.Title, desc).ThenBy(x => x.Id),
+            "SortOrder" => query.OrderByKey(x => x.SortOrder, desc).ThenBy(x => x.Id),
+            "FileType" => query.OrderByKey(x => x.FileType, desc).ThenBy(x => x.Id),
+            "FileSizeBytes" => query.OrderByKey(x => x.FileSizeBytes, desc, x => x.FileSizeBytes == null).ThenBy(x => x.Id),
+            "DownloadCount" => query.OrderByKey(x => x.DownloadCount, desc).ThenBy(x => x.Id),
             _ => query.SortPublishable(search),
         };
         var (data, total) = await sorted.PageAsync(search, cancellationToken);
@@ -146,6 +160,41 @@ public sealed class ContactMessageRepository(ApplicationDbContext context) : ICo
     {
         var query = context.ContactMessages.AsNoTracking();
         if (search.MessageStatus is { } status) query = query.Where(x => x.MessageStatus == status);
+        if (!string.IsNullOrWhiteSpace(search.FullName))
+        {
+            var fullName = SearchPattern.Contains(search.FullName.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.FullName, fullName));
+        }
+        if (!string.IsNullOrWhiteSpace(search.Company))
+        {
+            var company = SearchPattern.Contains(search.Company.Trim());
+            query = query.Where(x => x.Company != null && EF.Functions.ILike(x.Company, company));
+        }
+        if (!string.IsNullOrWhiteSpace(search.Email))
+        {
+            var email = SearchPattern.Contains(search.Email.Trim());
+            query = query.Where(x => EF.Functions.ILike(x.Email, email));
+        }
+        if (!string.IsNullOrWhiteSpace(search.Phone))
+        {
+            var phone = SearchPattern.Contains(search.Phone.Trim());
+            query = query.Where(x => x.Phone != null && EF.Functions.ILike(x.Phone, phone));
+        }
+        if (!string.IsNullOrWhiteSpace(search.Message))
+        {
+            var message = SearchPattern.Contains(search.Message.Trim());
+            query = query.Where(x => x.Message != null && EF.Functions.ILike(x.Message, message));
+        }
+        if (search.CreatedFrom is { } createdFrom)
+        {
+            var fromUtc = createdFrom.AsUtc();
+            query = query.Where(x => x.CreatedDate >= fromUtc);
+        }
+        if (search.CreatedTo is { } createdTo)
+        {
+            var toUtc = createdTo.AsUtc();
+            query = query.Where(x => x.CreatedDate <= toUtc);
+        }
         if (!string.IsNullOrWhiteSpace(search.Keyword))
         {
             var k = SearchPattern.Contains(search.Keyword.Trim());
@@ -153,7 +202,16 @@ public sealed class ContactMessageRepository(ApplicationDbContext context) : ICo
                                      || (x.Phone != null && EF.Functions.ILike(x.Phone, k))
                                      || (x.Company != null && EF.Functions.ILike(x.Company, k)));
         }
-        var (data, total) = await query.OrderByDescending(x => x.CreatedDate).ThenBy(x => x.Id).PageAsync(search, cancellationToken);
+        var desc = search.SortDescending;
+        var sorted = search.SortBy switch
+        {
+            "FullName" => query.OrderByKey(x => x.FullName, desc),
+            "Email" => query.OrderByKey(x => x.Email, desc),
+            "MessageStatus" => query.OrderByKey(x => x.MessageStatus, desc),
+            "CreatedDate" => query.OrderByKey(x => x.CreatedDate, desc),
+            _ => query.OrderByDescending(x => x.CreatedDate),
+        };
+        var (data, total) = await sorted.ThenBy(x => x.Id).PageAsync(search, cancellationToken);
         return (data, total);
     }
 

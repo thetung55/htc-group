@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProjectCore.Domain.Entities.Audit;
 using ProjectCore.Domain.Interfaces.AuditRepository;
 using ProjectCore.Infrastructure.Persistence;
+using ProjectCore.Infrastructure.Repositories.Content;
 
 namespace ProjectCore.Infrastructure.Repositories;
 
@@ -40,6 +41,18 @@ public sealed class AuditLogRepository(ApplicationDbContext context) : IAuditLog
             query = query.Where(x => x.TraceId == traceId);
         }
 
+        if (!string.IsNullOrWhiteSpace(filter.UserName))
+        {
+            var userName = SearchPattern.Contains(filter.UserName.Trim());
+            query = query.Where(x => x.UserName != null && EF.Functions.ILike(x.UserName, userName));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.IpAddress))
+        {
+            var ipAddress = SearchPattern.Contains(filter.IpAddress.Trim());
+            query = query.Where(x => x.IpAddress != null && EF.Functions.ILike(x.IpAddress, ipAddress));
+        }
+
         if (filter.FromDate.HasValue)
         {
             var from = filter.FromDate.Value.Kind == DateTimeKind.Utc
@@ -69,8 +82,17 @@ public sealed class AuditLogRepository(ApplicationDbContext context) : IAuditLog
 
         var totalCount = await query.CountAsync(cancellationToken);
 
-        var items = await query
-            .OrderByDescending(x => x.CreatedAt)
+        var desc = filter.SortDescending;
+        var sorted = filter.SortBy switch
+        {
+            "CreatedAt" => query.OrderByKey(x => x.CreatedAt, desc),
+            "UserName" => query.OrderByKey(x => x.UserName, desc, x => x.UserName == null),
+            "Action" => query.OrderByKey(x => x.Action, desc),
+            "EntityName" => query.OrderByKey(x => x.EntityName, desc),
+            "IpAddress" => query.OrderByKey(x => x.IpAddress, desc, x => x.IpAddress == null),
+            _ => query.OrderByDescending(x => x.CreatedAt),
+        };
+        var items = await sorted
             .ThenByDescending(x => x.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)

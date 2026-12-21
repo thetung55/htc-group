@@ -7,7 +7,8 @@ namespace ProjectCore.Domain.Entities.Content;
 /// <summary>Home-page hero banner (the original stores only an ordered list of images).</summary>
 public class Banner : DomainEntity<Guid>, IAggregateRoot
 {
-    public Guid MediaId { get; private set; }
+    /// <summary>Null only after the image was force-deleted from the media library; the banner is then inactive.</summary>
+    public Guid? MediaId { get; private set; }
     public Media? Media { get; private set; }
     public string? Title { get; private set; }
     public string? TitleEn { get; private set; }
@@ -33,6 +34,14 @@ public class Banner : DomainEntity<Guid>, IAggregateRoot
         LinkUrl = string.IsNullOrWhiteSpace(linkUrl) ? null : linkUrl.Trim();
         SortOrder = sortOrder;
         IsActive = isActive;
+        MarkUpdated(updatedBy);
+    }
+
+    /// <summary>The image is being force-deleted: keep the banner but hide it until another image is chosen.</summary>
+    public void DetachMedia(Guid updatedBy)
+    {
+        MediaId = null;
+        IsActive = false;
         MarkUpdated(updatedBy);
     }
 }
@@ -67,6 +76,18 @@ public class Video : DomainEntity<Guid>, IAggregateRoot
         ThumbnailMediaId = thumbnailMediaId;
         SortOrder = sortOrder;
         IsActive = isActive;
+        MarkUpdated(updatedBy);
+    }
+
+    /// <summary>The file is being force-deleted: a video without its source is hidden until another source is chosen.</summary>
+    public void DetachMedia(Guid mediaId, Guid updatedBy)
+    {
+        if (ThumbnailMediaId == mediaId) ThumbnailMediaId = null;
+        if (VideoMediaId == mediaId)
+        {
+            VideoMediaId = null;
+            IsActive = false;
+        }
         MarkUpdated(updatedBy);
     }
 
