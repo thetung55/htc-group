@@ -262,7 +262,6 @@ const DICTIONARIES = {
       whyChooseUs: "Vì Sao Lựa Chọn Chúng Tôi",
       partners: "Đối tác",
       testimonials: "Khách hàng nói về chúng tôi",
-      ourActivities: "Hoạt động của chúng tôi",
       videos: "Video Raven Black",
       consultationTitle: "Đăng ký tư vấn",
       consultationIntro: "Chia sẻ loại hình, quy mô và nhu cầu của bạn. Đội ngũ của chúng tôi sẽ liên hệ để tư vấn giải pháp thiết kế và thi công phù hợp.",
@@ -394,6 +393,7 @@ const DICTIONARIES = {
       watchAria: (title: string) => `Xem video ${title}`,
       close: "Đóng",
       openProvider: (provider: string) => `Xem trên ${provider}`,
+      externalAria: (title: string, provider: string) => `Xem video ${title} trên ${provider} (mở tab mới)`,
     },
     notFound: {
       metaTitle: "Không tìm thấy trang này",
@@ -478,7 +478,6 @@ const DICTIONARIES = {
       whyChooseUs: "Why Choose Us",
       partners: "Our Partners",
       testimonials: "What Our Clients Say",
-      ourActivities: "Latest News & Activities",
       videos: "Raven Black Videos",
       consultationTitle: "Request a Consultation",
       consultationIntro: "Tell us about your venue, project scale and requirements. Our team will get in touch to discuss design and construction solutions tailored to your needs.",
@@ -610,6 +609,7 @@ const DICTIONARIES = {
       watchAria: (title: string) => `Watch video ${title}`,
       close: "Close",
       openProvider: (provider: string) => `Watch on ${provider}`,
+      externalAria: (title: string, provider: string) => `Watch video ${title} on ${provider} (opens in a new tab)`,
     },
     notFound: {
       metaTitle: "Page not found",

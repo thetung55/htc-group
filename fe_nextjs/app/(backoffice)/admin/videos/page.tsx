@@ -200,7 +200,7 @@ function VideoDialog({ initial, defaultSortOrder, onClose, onSaved }: { initial:
         ) : (
           <TextField id="v-link" label="Liên kết video" required value={f.externalUrl} onChange={(v) => setF({ ...f, externalUrl: v })}
             placeholder="https://www.youtube.com/watch?v=…" maxLength={2048} error={errors.video}
-            hint="Dán link video công khai, Shorts hoặc Reel từ YouTube/Facebook." />
+            hint="Dán link video công khai, Shorts hoặc Reel. Video YouTube phát trên website, video Facebook mở tại Facebook." />
         )}
         <div>
           <FieldLabel>Ảnh đại diện</FieldLabel>
