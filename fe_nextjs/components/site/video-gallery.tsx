@@ -38,7 +38,8 @@ export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; local
         {playable.map((v) => {
           const external = getExternalVideo(v.videoUrl);
           const thumbnail = v.thumbnailUrl || external?.thumbnailUrl;
-          const cardClass = "site-card group relative z-10 flex h-full w-full flex-col overflow-hidden rounded-xl text-left backdrop-blur-md";
+          const cardClass = "site-card group relative z-10 flex h-full w-full flex-col overflow-hidden rounded-xl text-left backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent";
+          const opensExternally = external && !external.embedUrl;
           const content = (
             <>
               <span className="relative block aspect-video w-full overflow-hidden bg-site-bg">
@@ -77,6 +78,11 @@ export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; local
               </span>
               <span className="block p-4 text-sm font-semibold uppercase leading-snug text-site-text transition-colors group-hover:text-site-accent-text">
                 {v.title}
+                {opensExternally && (
+                  <span className="mt-2 flex items-center gap-1.5 text-xs font-medium normal-case text-site-accent-text">
+                    {d.video.openProvider(external.provider)} <ExternalLink size={14} aria-hidden />
+                  </span>
+                )}
               </span>
             </>
           );
@@ -84,8 +90,8 @@ export function VideoGallery({ videos, locale = "vi" }: { videos: Video[]; local
           return (
             <div key={v.id} className="video-backlit-wrap h-full">
               <span aria-hidden="true" className="video-backlit-glow" />
-              {external && !external.embedUrl ? (
-                <a href={external.url} target="_blank" rel="noopener noreferrer" aria-label={d.video.watchAria(v.title)} className={cardClass}>
+              {opensExternally ? (
+                <a href={external.url} target="_blank" rel="noopener noreferrer" aria-label={d.video.externalAria(v.title, external.provider)} className={cardClass}>
                   {content}
                 </a>
               ) : (

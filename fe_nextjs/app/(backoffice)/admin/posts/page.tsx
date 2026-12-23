@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/list-table";
 import { POST_TYPES, postTypeLabel } from "@/components/admin/post-form";
 import { useApi } from "@/components/admin/use-api";
+import { PostNavigation } from "@/components/admin/post-navigation";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage } from "@/lib/error";
 import { postAdmin, type ContentListParams } from "@/services/content-admin.service";
@@ -91,6 +92,7 @@ function PostList() {
       actions={can(P.posts.create) && (
         <Link href="/admin/posts/new/"><Button size="sm"><Plus className="h-3.5 w-3.5" /> Thêm bài viết</Button></Link>
       )}>
+      <PostNavigation active="posts" />
       <ListTable
         list={list}
         columns={columns}

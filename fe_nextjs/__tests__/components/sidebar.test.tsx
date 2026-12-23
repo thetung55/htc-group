@@ -42,6 +42,18 @@ describe("Sidebar", () => {
     expect(screen.queryByRole("link", { name: "Người dùng" })).not.toBeInTheDocument();
   });
 
+  it.each([
+    { permissions: ["POSTS.GETALL", "FACEBOOKPOSTIMPORTS.GETALL"], href: "/admin/posts/" },
+    { permissions: ["FACEBOOKPOSTIMPORTS.GETALL"], href: "/admin/facebook-posts/" },
+  ])("groups Facebook imports under Bài viết for permitted users", ({ permissions, href }) => {
+    resetNavigation("", "/admin/facebook-posts/");
+    useAuthStore.getState().setAuth({ id: "u1", userName: "alice", email: "alice@example.com", permissions }, "acc", "ref");
+    render(<Sidebar />);
+    expect(screen.getByRole("link", { name: "Bài viết" }).getAttribute("href")?.replace(/\/$/, "")).toBe(href.replace(/\/$/, ""));
+    expect(screen.getByRole("link", { name: "Bài viết" })).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("link", { name: "Bài từ Facebook" })).not.toBeInTheDocument();
+  });
+
   it("logout signs out locally even when the API call fails", async () => {
     logout.mockRejectedValue(new Error("network"));
     render(<Sidebar />);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Briefcase, Download, ExternalLink, FileText, FolderTree, Handshake, History, Images, Layers, LayoutDashboard, LogOut, Mail,
-  MessageSquareQuote, Palette, Rss, Settings, Shield, SlidersHorizontal, UserCog, Users, Video, X, type LucideIcon,
+  MessageSquareQuote, Palette, Settings, Shield, SlidersHorizontal, UserCog, Users, Video, X, type LucideIcon,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
@@ -21,8 +21,7 @@ const groups: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/projects/", label: "Dự án", icon: Briefcase, perm: P.projects.list },
       { href: "/admin/projects/types/", label: "Loại dự án", icon: Layers, perm: P.projectTypes.list },
-      { href: "/admin/posts/", label: "Bài viết", icon: FileText, perm: P.posts.list },
-      { href: "/admin/facebook-posts/", label: "Bài từ Facebook", icon: Rss, perm: P.facebookImports.list },
+      { href: "/admin/posts/", label: "Bài viết", icon: FileText, perm: [P.posts.list, P.facebookImports.list] },
       {
         href: "/admin/categories/", label: "Danh mục", icon: FolderTree,
         perm: [P.postCategories.list, P.downloadCategories.list],
@@ -137,8 +136,12 @@ export function Sidebar({
                 </p>
                 <ul className="space-y-1">
                   {items.map((item) => {
+                    const isPosts = item.href === "/admin/posts/";
+                    const href = isPosts && !can(P.posts.list) ? "/admin/facebook-posts/" : item.href;
                     const isActive = item.href === "/admin/"
                       ? pathname === "/admin" || pathname === "/admin/"
+                      : isPosts
+                        ? /^\/admin\/(posts|facebook-posts)(\/|$)/.test(pathname)
                       : item.href === "/admin/projects/"
                         ? pathname.startsWith("/admin/projects")
                           && !pathname.startsWith("/admin/projects/types")
@@ -147,7 +150,7 @@ export function Sidebar({
                     return (
                       <li key={item.href}>
                         <Link
-                          href={item.href}
+                          href={href}
                           onClick={onClose}
                           aria-current={isActive ? "page" : undefined}
                           className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-all duration-150 ${

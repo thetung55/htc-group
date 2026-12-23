@@ -220,49 +220,50 @@ export function PostCard({
   const d = getDictionary(locale);
   if (variant === "list") {
     return (
-      <article className="site-card group flex flex-col gap-4 rounded-xl p-4 sm:flex-row">
-        <Link href={href} className="block w-full shrink-0 overflow-hidden rounded-lg bg-site-bg sm:w-48">
-          <MediaImage
-            src={post.coverUrl}
-            alt={post.title}
-            className="aspect-[4/3] h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          />
-        </Link>
-        <div className="flex min-w-0 flex-col justify-center">
-          <h3 className="text-base font-semibold uppercase leading-snug text-site-text">
-            <Link href={href} className="transition-colors hover:text-site-accent-text">
+      <article>
+        <Link href={href} aria-label={post.title} className="site-card group flex flex-col gap-4 rounded-xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent sm:flex-row">
+          <div className="block w-full shrink-0 overflow-hidden rounded-lg bg-site-bg sm:w-48">
+            <MediaImage
+              src={post.coverUrl}
+              alt=""
+              className="aspect-[4/3] h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            />
+          </div>
+          <div className="flex min-w-0 flex-col justify-center">
+            <h3 className="text-base font-semibold uppercase leading-snug text-site-text transition-colors group-hover:text-site-accent-text">
               {post.title}
-            </Link>
-          </h3>
-          {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-site-muted">{post.excerpt}</p>}
-        </div>
+            </h3>
+            {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-site-muted">{post.excerpt}</p>}
+          </div>
+        </Link>
       </article>
     );
   }
   return (
-    <article className="site-card group flex h-full flex-col overflow-hidden rounded-xl">
-      <Link href={href} className="block aspect-[4/3] overflow-hidden bg-site-bg">
-        <MediaImage
-          src={post.coverUrl}
-          alt={post.title}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-        />
-      </Link>
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <h3 className="text-base font-semibold leading-snug text-site-text">
-          <Link href={href} className="transition-colors hover:text-site-accent-text">
-            {post.title}
-          </Link>
-        </h3>
-        {variant === "home" && post.excerpt && (
-          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-site-muted">{post.excerpt}</p>
-        )}
-        <div className="mt-auto pt-4">
-          <ButtonLink href={href} variant={variant === "home" ? "light" : "primary"}>
-            {variant === "home" ? d.projects.readMore : d.projects.viewProject}
-          </ButtonLink>
+    <article className="h-full">
+      <Link href={href} aria-label={post.title} className="site-card group flex h-full flex-col overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent">
+        <div className="block aspect-[4/3] overflow-hidden bg-site-bg">
+          <MediaImage
+            src={post.coverUrl}
+            alt=""
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          />
         </div>
-      </div>
+        <div className="flex flex-1 flex-col p-4 sm:p-5">
+          <h3 className="text-base font-semibold leading-snug text-site-text transition-colors group-hover:text-site-accent-text">
+            {post.title}
+          </h3>
+          {variant === "home" && post.excerpt && (
+            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-site-muted">{post.excerpt}</p>
+          )}
+          <div className="mt-auto pt-4">
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-site-accent-text group-hover:underline">
+              {variant === "home" ? d.projects.readMore : d.projects.viewProject}
+              <ArrowUpRight size={14} aria-hidden />
+            </span>
+          </div>
+        </div>
+      </Link>
     </article>
   );
 }
