@@ -248,19 +248,21 @@ export function FieldLabel({ children, htmlFor, required }: { children: React.Re
   );
 }
 
-export function Checkbox({ label, checked, onChange, hint }: {
+export function Checkbox({ label, checked, onChange, hint, disabled }: {
   label: string;
   checked: boolean;
   onChange: (v: boolean) => void;
   hint?: string;
+  disabled?: boolean;
 }) {
   const hintId = useId();
   return (
     <div>
-      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-chalk">
+      <label className={`flex items-start gap-2.5 text-sm text-chalk ${disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}>
         <input
           type="checkbox"
           checked={checked}
+          disabled={disabled}
           onChange={(e) => onChange(e.target.checked)}
           aria-describedby={hint ? hintId : undefined}
           className="mt-0.5 h-4 w-4 rounded accent-[var(--gold)]"

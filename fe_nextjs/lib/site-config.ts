@@ -40,7 +40,6 @@ export const mainNav: NavItem[] = [
   { label: "Về chúng tôi", href: "/ve-chung-toi/" },
   { label: "Dự án", href: "/du-an/" },
   { label: "Thi công", href: "/category/du-an/", hidden: true },
-  { label: "Thiết kế", href: "/category/du-an-thiet-ke/" },
   { label: "Tin tức", href: "/category/tin-tuc/" },
   { label: "Download", href: "/download/", hidden: true },
   { label: "Liên hệ", href: "/lien-he/" },
@@ -54,7 +53,7 @@ export const footerPolicyLinks: NavItem[] = [
   { label: "Chính sách bảo mật", href: "/chinh-sach-bao-mat/" },
 ];
 
-/** Post categories shown as a card grid ("Xem dự án"); the others use the list + sidebar layout. */
+/** Legacy project categories excluded from the editorial sidebar. */
 export const projectCategorySlugs = ["du-an", "du-an-thiet-ke"];
 
 /** Post categories hidden from the public sidebar (WordPress leftovers). */

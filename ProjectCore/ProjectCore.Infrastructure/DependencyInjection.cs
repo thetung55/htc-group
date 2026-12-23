@@ -11,6 +11,7 @@ using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
 using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Interfaces.AuditRepository;
+using ProjectCore.Domain.Interfaces.SystemSettingsRepository;
 using ProjectCore.Domain.Interfaces.AuthRepository;
 using ProjectCore.Domain.Interfaces.Content;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
@@ -102,6 +103,7 @@ public static class DependencyInjection
         services.AddScoped<ISiteAppearanceRepository, SiteAppearanceRepository>();
         services.AddScoped<IContactMessageRepository, ContactMessageRepository>();
         services.AddScoped<IFacebookPostImportRepository, FacebookPostImportRepository>();
+        services.AddScoped<ISystemSettingsRepository, SystemSettingsRepository>();
     }
 
     private static void AddAuthentication(IServiceCollection services, IConfiguration configuration)

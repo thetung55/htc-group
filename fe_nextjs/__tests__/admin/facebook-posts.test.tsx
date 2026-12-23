@@ -35,10 +35,12 @@ beforeEach(() => {
 
 describe("Admin Facebook posts page", () => {
   it("shows the token warning, links created news and retries an unfinished import", async () => {
-    login(["FACEBOOKPOSTIMPORTS.GETALL", "FACEBOOKPOSTIMPORTS.RETRY", "POSTS.GETBYID", "POSTS.UPDATE"]);
+    login(["FACEBOOKPOSTIMPORTS.GETALL", "FACEBOOKPOSTIMPORTS.RETRY", "POSTS.GETALL", "POSTS.GETBYID", "POSTS.UPDATE"]);
     render(<FacebookPostsPage />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Page Access Token");
+    expect(screen.getByRole("link", { name: "Danh sách bài viết" })).toHaveAttribute("href", expect.stringMatching(/^\/admin\/posts\/?$/));
+    expect(screen.getByRole("link", { name: "Bài từ Facebook" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Khai trương" })).toHaveAttribute("href", expect.stringMatching(/^\/admin\/posts\/p-1\/view\/?$/));
 
     // Only the unfinished import can be retried.
@@ -51,6 +53,7 @@ describe("Admin Facebook posts page", () => {
     login(["FACEBOOKPOSTIMPORTS.GETALL"]);
     render(<FacebookPostsPage />);
     await screen.findByText("Khai trương");
+    expect(screen.queryByRole("link", { name: "Danh sách bài viết" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Thử lại ngay" })).not.toBeInTheDocument();
 
     const filterBy = async (status: string) => {

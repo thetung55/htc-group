@@ -9,6 +9,7 @@ import { AdminPage, IconButton, RequirePermission, formatDate } from "@/componen
 import { DetailFields, Drawer, externalLink } from "@/components/admin/detail-view";
 import { ExternalIconLink, ListTable, toQuery, useListState, type Column } from "@/components/admin/list-table";
 import { useApi } from "@/components/admin/use-api";
+import { PostNavigation } from "@/components/admin/post-navigation";
 import { P, useCan } from "@/lib/permissions";
 import { apiErrorText, extractErrorMessage } from "@/lib/error";
 import { facebookImportAdmin, type ContentListParams } from "@/services/content-admin.service";
@@ -100,8 +101,9 @@ function FacebookPostList() {
   };
 
   return (
-    <AdminPage title="Bài từ Facebook" subtitle="Nội dung"
+    <AdminPage title="Bài từ Facebook" subtitle="Nội dung / Bài viết"
       actions={<Button size="sm" variant="secondary" onClick={reload}>Tải lại</Button>}>
+      <PostNavigation active="facebook" />
       {data?.items.some((x) => isTokenError(x.lastError)) && (
         <p role="alert" className="mb-4 rounded-lg border border-danger/50 bg-danger-dim/80 px-4 py-3 text-sm text-danger">
           Page Access Token của fanpage đã hết hạn hoặc bị thu hồi. Cần thay token mới trên máy chủ rồi bấm “Thử lại ngay”.

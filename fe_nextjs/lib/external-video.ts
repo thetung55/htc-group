@@ -46,7 +46,8 @@ export function getExternalVideo(value: string | null | undefined): ExternalVide
   return {
     provider: "Facebook",
     url: url.href,
-    embedUrl: directLink ? `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url.href)}&show_text=false&autoplay=true&width=800` : null,
+    // Facebook may restrict embedded playback even when the original video is playable.
+    embedUrl: null,
     thumbnailUrl: null,
   };
 }

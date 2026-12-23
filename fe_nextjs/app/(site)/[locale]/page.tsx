@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Mail, Phone, Quote } from "lucide-react";
 import { siteApi } from "@/lib/site-api";
 import { splitHomeProjects } from "@/lib/project-groups";
@@ -12,14 +11,13 @@ import {
   normalizeLocale,
 } from "@/lib/i18n";
 import { BannerSlider } from "@/components/site/banner-slider";
-import { Carousel } from "@/components/site/carousel";
 import { ContactForm } from "@/components/site/contact-form";
 import { OdometerNumber, PartnerLogoMarquee } from "@/components/site/effects";
 import { ParallaxMediaFrame, RevealSection } from "@/components/site/motion-stage";
 import { ProjectsShowcase } from "@/components/site/projects-showcase";
 import { VideoGallery } from "@/components/site/video-gallery";
 import { ReasonsFader, StatsCounter } from "@/components/site/widgets";
-import { ButtonLink, MediaImage, SectionTitle, postHref } from "@/components/site/ui";
+import { ButtonLink, MediaImage, SectionTitle } from "@/components/site/ui";
 import { SearchResults } from "./search-results";
 
 type Props = {
@@ -56,10 +54,9 @@ export default async function HomePage({ params, searchParams }: Props) {
   const company = getLocalizedCompany(locale);
   const home = getLocalizedHomeContent(locale);
 
-  const [banners, projects, news, videos, homeBlocks] = await Promise.all([
+  const [banners, projects, videos, homeBlocks] = await Promise.all([
     siteApi.banners(locale),
     siteApi.projects({ pageSize: 48, locale }),
-    siteApi.posts({ category: "tin-tuc", pageSize: 12, locale }),
     siteApi.videos(locale),
     siteApi.homeContent
       ? siteApi.homeContent(locale).catch(() => ({ partners: [], testimonials: [] }))
@@ -191,34 +188,6 @@ export default async function HomePage({ params, searchParams }: Props) {
             </ul>
           </RevealSection>
         </section>
-      )}
-
-      {news.items.length > 0 && (
-        <RevealSection className="site-container relative z-10 py-16 md:py-20">
-          <SectionTitle>{d.home.ourActivities}</SectionTitle>
-          <div className="js-reveal-item">
-            <Carousel label={d.home.ourActivities} locale={locale}>
-              {news.items.map((p) => (
-                <Link
-                  key={p.id}
-                  href={postHref(p.slug, locale)}
-                  className="site-card group flex h-full flex-col overflow-hidden rounded-xl"
-                >
-                  <span className="block aspect-square overflow-hidden bg-site-bg">
-                    <MediaImage
-                      src={p.coverUrl}
-                      alt={p.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                  </span>
-                  <span className="block p-4 text-sm font-semibold uppercase leading-snug text-site-text transition-colors group-hover:text-site-accent-text">
-                    {p.title}
-                  </span>
-                </Link>
-              ))}
-            </Carousel>
-          </div>
-        </RevealSection>
       )}
 
       {videos.length > 0 && (
