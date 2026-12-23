@@ -42,6 +42,8 @@ import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { SearchResults } from "@/app/(site)/[locale]/search-results";
 import PostDetailPage from "@/app/(site)/[locale]/[slug]/page";
+import PostCategoryPage from "@/app/(site)/[locale]/category/[slug]/page";
+import PostCategoryPagedPage from "@/app/(site)/[locale]/category/[slug]/page/[n]/page";
 import ProjectsListingPage from "@/app/(site)/[locale]/du-an/page";
 import ProjectDetailPage from "@/app/(site)/[locale]/du-an/[slug]/page";
 import { PostListing } from "@/components/site/post-listing";
@@ -134,17 +136,23 @@ describe("Step 3 — Projects admin permissions, public nav, legacy redirects, s
     expect(screen.queryByRole("link", { name: "Tin mới" })).not.toBeInTheDocument();
   });
 
-  it("shows Dự án, Thiết kế and Tin tức while temporarily hiding Thi công and Download from public navigation", () => {
-    render(<Header />);
+  it("shows Dự án and Tin tức and omits Thiết kế, Thi công and Download from public navigation", () => {
+    render(<><Header /><Footer /></>);
     const navLinks = screen.getAllByRole("link").map((a) => ({
       text: a.textContent?.trim(),
       href: (a.getAttribute("href") ?? "").replace(/\/$/, "") || "/",
     }));
     expect(navLinks).toContainEqual({ text: "Dự án", href: "/du-an" });
-    expect(navLinks).toContainEqual({ text: "Thiết kế", href: "/category/du-an-thiet-ke" });
+    expect(navLinks.some((link) => link.href === "/category/du-an-thiet-ke")).toBe(false);
     expect(navLinks).not.toContainEqual({ text: "Thi công", href: "/category/du-an" });
     expect(navLinks).toContainEqual({ text: "Tin tức", href: "/category/tin-tuc" });
     expect(navLinks).not.toContainEqual({ text: "Download", href: "/download" });
+  });
+
+  it("omits the separate Design link from English header and footer", () => {
+    render(<><Header locale="en" /><Footer locale="en" /></>);
+    expect(screen.queryByRole("link", { name: "Design" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Projects" }).length).toBeGreaterThan(0);
   });
 
   it("renders HomePage projects section from siteApi.projects and links Xem tất cả to /du-an/", async () => {
@@ -175,15 +183,18 @@ describe("Step 3 — Projects admin permissions, public nav, legacy redirects, s
     expect(permanentRedirectMock).toHaveBeenCalledTimes(1);
   });
 
-  it("serves legacy /category/du-an/ and /category/du-an-thiet-ke/ from projects API by Kind", async () => {
+  it("serves the legacy construction category from projects API by Kind", async () => {
     const jsx1 = await PostListing({ categorySlug: "du-an", page: 1 });
     render(jsx1);
     expect(mockSiteApi.projects).toHaveBeenCalledWith(expect.objectContaining({ kind: "Project", page: 1 }));
+  });
 
-    mockSiteApi.projects.mockClear();
-    const jsx2 = await PostListing({ categorySlug: "du-an-thiet-ke", page: 1 });
-    render(jsx2);
-    expect(mockSiteApi.projects).toHaveBeenCalledWith(expect.objectContaining({ kind: "Design", page: 1 }));
+  it.each(["vi", "en"] as const)("redirects legacy Design category and pagination to Projects in %s", async (locale) => {
+    const target = locale === "en" ? "/en/du-an/" : "/du-an/";
+    const params = { locale, slug: "du-an-thiet-ke" };
+    await expect(PostCategoryPage({ params: Promise.resolve(params) })).rejects.toThrow(`NEXT_PERMANENT_REDIRECT:${target}`);
+    await expect(PostCategoryPagedPage({ params: Promise.resolve({ ...params, n: "2" }) })).rejects.toThrow(`NEXT_PERMANENT_REDIRECT:${target}`);
+    expect(mockSiteApi.projects).not.toHaveBeenCalled();
   });
 
   it("links search results of type project to /du-an/{slug}/ and includes projects in sitemap", async () => {
