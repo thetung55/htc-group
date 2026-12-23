@@ -58,6 +58,14 @@ public sealed class FacebookPostTests
     public void Title_is_the_first_line_with_text(string? message, string expected)
         => Assert.Equal(expected, FacebookPostFormatter.Title(Post(message)));
 
+    [Theory]
+    [InlineData("🔥🔥\nKhai trương", true)]
+    [InlineData("𝐊𝐡𝐚𝐢", true)]
+    [InlineData("🔥 🎉\n  ", false)]
+    [InlineData(null, false)]
+    public void Post_has_text_only_when_its_title_is_not_made_up(string? message, bool expected)
+        => Assert.Equal(expected, FacebookPostFormatter.HasText(Post(message)));
+
     [Fact]
     public void Long_title_is_cut_between_words()
     {

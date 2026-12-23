@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Download, FileText, FolderTree, Handshake, Images, Layers, Mail, MessageSquareQuote, Palette, Rss, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Download, FileText, FolderTree, Handshake, Images, Layers, Mail, MessageSquareQuote, Palette, Rss, Settings, Shield, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { Header } from "@/components/layout/header";
 import { P, useCan } from "@/lib/permissions";
@@ -31,7 +31,7 @@ const cards: Card[] = [
     icon: Layers, href: "/admin/projects/types/", perm: P.projectTypes.list },
   { key: "posts", title: "Bài viết", description: "Tin tức, chính sách và các bài viết biên tập.",
     icon: FileText, href: "/admin/posts/", perm: P.posts.list, count: () => total(postAdmin.list({ pageSize: 1 })), countLabel: "bài viết" },
-  { key: "facebookPosts", title: "Bài từ Facebook", description: "Bài đăng trên fanpage được tạo thành tin tức nháp.",
+  { key: "facebookPosts", title: "Bài từ Facebook", description: "Bài đăng trên fanpage được tạo thành tin tức (nháp hoặc phát hành ngay, theo Cấu hình hệ thống).",
     icon: Rss, href: "/admin/facebook-posts/", perm: P.facebookImports.list, count: () => total(facebookImportAdmin.list({ onlyErrors: true, pageSize: 1 })), countLabel: "bài lỗi" },
   { key: "categories", title: "Danh mục", description: "Danh mục bài viết và tài liệu tải về.",
     icon: FolderTree, href: "/admin/categories/", perm: [P.postCategories.list, P.downloadCategories.list] },
@@ -48,6 +48,7 @@ const cards: Card[] = [
     icon: Mail, href: "/admin/contacts/", perm: P.contacts.list, count: () => total(contactAdmin.list({ messageStatus: "New", pageSize: 1 })), countLabel: "tin mới" },
   { key: "users", title: "Người dùng", description: "Tài khoản quản trị và vai trò của từng người.", icon: Users, href: "/admin/users/", perm: P.users.list },
   { key: "roles", title: "Vai trò", description: "Danh sách vai trò trong hệ thống.", icon: Shield, href: "/admin/roles/", perm: P.roles.list },
+  { key: "settings", title: "Cấu hình hệ thống", description: "Bật/tắt tự động phát hành tin tức tạo từ bài đăng Facebook.", icon: Settings, href: "/admin/settings/", perm: P.systemSettings.get },
 ];
 
 export default function DashboardPage() {

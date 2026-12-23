@@ -10,7 +10,7 @@ using ProjectCore.Domain.Interfaces.Content;
 
 namespace ProjectCore.Infrastructure.Services;
 
-/// <summary>Turns queued Facebook posts into draft news posts; failed ones are retried later.</summary>
+/// <summary>Turns queued Facebook posts into news posts (draft or published, see SystemSettings); failed ones are retried later.</summary>
 public sealed class FacebookImportService(
     IServiceScopeFactory scopeFactory,
     IDateTimeProvider dateTimeProvider,

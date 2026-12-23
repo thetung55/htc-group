@@ -15,6 +15,7 @@ using ProjectCore.Domain.Entities.Content;
 using ProjectCore.Domain.Enums;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.Content;
+using ProjectCore.Domain.Interfaces.SystemSettingsRepository;
 using ProjectCore.Domain.ValueObjects.Content;
 
 namespace ProjectCore.Application.UseCases.Content.FacebookPosts.Commands.ImportFacebookPost;
@@ -26,6 +27,7 @@ public sealed class ImportFacebookPostHandler(
     IPostRepository postRepository,
     IProjectRepository projectRepository,
     IPostCategoryRepository categoryRepository,
+    ISystemSettingsRepository settingsRepository,
     PostWriter postWriter,
     IMediator mediator,
     IUnitOfWork unitOfWork,
@@ -43,6 +45,10 @@ public sealed class ImportFacebookPostHandler(
         var media = await StoreImagesAsync(import, images, cancellationToken);
 
         var title = FacebookPostFormatter.Title(source);
+        // Read now, not when the webhook came: queued posts follow the setting of the moment they are created.
+        // A post without text keeps its made-up title and stays a draft for an editor to name it.
+        var publish = FacebookPostFormatter.HasText(source)
+                      && (await settingsRepository.GetAsync(cancellationToken))?.FacebookAutoPublish == true;
         var slug = await FindFreeSlugAsync(title, import.FacebookPostId, cancellationToken);
         var input = new PostInput
         {
@@ -52,7 +58,7 @@ public sealed class ImportFacebookPostHandler(
             ContentHtml = FacebookPostFormatter.Html(source, media.Select(m => m.Url)),
             CoverMediaId = media.FirstOrDefault()?.Id,
             CategoryIds = await FindNewsCategoryAsync(cancellationToken),
-            Publish = false,
+            Publish = publish,
         };
 
         var post = new Post(Guid.NewGuid(), title, slug, PostType.News, SystemAccount.Id);
@@ -63,8 +69,8 @@ public sealed class ImportFacebookPostHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(LogEvents.FacebookPostImported,
-            "Facebook post imported as draft. FacebookPostId={FacebookPostId} PostId={PostId} Slug={Slug} Images={Images}",
-            import.FacebookPostId, post.Id, slug.Value, media.Count);
+            "Facebook post imported. FacebookPostId={FacebookPostId} PostId={PostId} Slug={Slug} Images={Images} Published={Published}",
+            import.FacebookPostId, post.Id, slug.Value, media.Count, publish);
         return Unit.Value;
     }
 
