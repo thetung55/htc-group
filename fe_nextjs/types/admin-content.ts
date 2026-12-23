@@ -396,6 +396,18 @@ export interface SaveSiteAppearance {
   darkTextColor: string;
 }
 
+/** System-wide settings (Cấu hình hệ thống). */
+export interface AdminSystemSettings {
+  /** Publish the news created from a fanpage post right away; posts without text stay drafts anyway. */
+  facebookAutoPublish: boolean;
+  updatedDate: string | null;
+  updatedBy: string | null;
+}
+
+export interface SaveSystemSettings {
+  facebookAutoPublish: boolean;
+}
+
 export type FacebookImportStatus = "Pending" | "Completed" | "Failed";
 
 /** A fanpage post received by webhook; becomes a draft news post. */

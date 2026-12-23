@@ -36,6 +36,7 @@ public static class PermissionCatalog
         new("Roles", "Vai trò", SystemGroup, 120),
         new("Permissions", "Quyền", SystemGroup, 130),
         new("AuditLogs", "Nhật ký hoạt động", SystemGroup, 140),
+        new("SystemSettings", "Cấu hình hệ thống", SystemGroup, 150),
     ];
 
     /// <summary>Action names, in display order.</summary>
@@ -82,6 +83,7 @@ public static class PermissionCatalog
         ["Testimonials.Create"] = ["Media.GetAll", "Media.Upload"],
         ["Testimonials.Update"] = ["Media.GetAll", "Media.Upload"],
         ["SiteAppearance.Update"] = ["SiteAppearance.Get", "Media.GetAll", "Media.Upload"],
+        ["SystemSettings.Update"] = ["SystemSettings.Get"],
         // Role / user administration.
         ["Users.SetRoles"] = ["Users.GetRoles", "Roles.GetAll"],
         ["Roles.Create"] = ["Permissions.GetAll"],

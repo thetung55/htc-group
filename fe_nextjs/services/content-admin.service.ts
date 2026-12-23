@@ -6,7 +6,7 @@ import type {
   AdminSiteAppearance, AdminTestimonial, AdminVideo, CategoryKind, ContactMessage, ContactMessageStatus, DownloadFileInput,
   FacebookImportStatus, FacebookPostImport,
   MediaItem, PostInput, ProductInput, ProjectInput, PublishStatus, SaveBanner, SaveCategory, SavePartner,
-  SaveProjectAreaRange, SaveProjectType, SaveSiteAppearance, SaveTestimonial, SaveVideo,
+  AdminSystemSettings, SaveProjectAreaRange, SaveProjectType, SaveSiteAppearance, SaveSystemSettings, SaveTestimonial, SaveVideo,
 } from "@/types/admin-content";
 import type { PostType, ProjectKind } from "@/types/content";
 
@@ -135,6 +135,11 @@ export const testimonialAdmin = {
 export const siteAppearanceAdmin = {
   get: () => get<AdminSiteAppearance>("/api/admin/site-appearance"),
   update: (a: SaveSiteAppearance) => put("/api/admin/site-appearance", a),
+};
+
+export const systemSettingsAdmin = {
+  get: () => get<AdminSystemSettings>("/api/admin/system-settings"),
+  update: (s: SaveSystemSettings) => put("/api/admin/system-settings", s),
 };
 
 export const contactAdmin = {
