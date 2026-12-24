@@ -188,6 +188,60 @@ public sealed class FacebookWebhookApiTests(AuthApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync($"{AdminUrl}/{Guid.NewGuid()}/retry", null)).StatusCode);
     }
 
+    private static async Task<HttpClient> AdminClientAsync(WebApplicationFactory<Program> app)
+    {
+        var client = app.CreateClient();
+        var login = await client.PostAsJsonAsync("/api/auth/login", new { userNameOrEmail = AuthApiFactory.AdminUser, password = AuthApiFactory.AdminPassword });
+        var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("accessToken").GetString();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", token);
+        return client;
+    }
+
+    private static async Task<Post> ImportAsync(WebApplicationFactory<Program> app, HttpClient client, ApplicationDbContext db)
+    {
+        var postId = NewPostId();
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(client, postId)).StatusCode);
+        await app.Services.GetRequiredService<FacebookImportService>().ProcessDueAsync(CancellationToken.None);
+        var import = await db.FacebookPostImports.AsNoTracking().SingleAsync(x => x.FacebookPostId == postId);
+        Assert.Equal(FacebookImportStatus.Completed, import.Status);
+        return await db.Posts.AsNoTracking().SingleAsync(x => x.Id == import.PostId);
+    }
+
+    [Fact]
+    public async Task Auto_publish_setting_publishes_posts_with_text_and_keeps_the_others_as_drafts()
+    {
+        var graph = new StubGraphClient();
+        using var app = Configured(graph);
+        var client = await AdminClientAsync(app);
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        const string settingsUrl = "/api/admin/system-settings";
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(settingsUrl, new { })).StatusCode);
+        try
+        {
+            Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(settingsUrl, new { facebookAutoPublish = true })).StatusCode);
+            var settings = await client.GetFromJsonAsync<JsonElement>(settingsUrl);
+            Assert.True(settings.GetProperty("data").GetProperty("facebookAutoPublish").GetBoolean());
+
+            var withText = await ImportAsync(app, client, db);
+            Assert.True(withText.IsPublished);
+            Assert.NotNull(withText.PublishedAt);
+
+            graph.Post = graph.Post with { Message = "🎉🎉" };
+            Assert.False((await ImportAsync(app, client, db)).IsPublished);
+
+            Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(settingsUrl, new { facebookAutoPublish = false })).StatusCode);
+            graph.Post = graph.Post with { Message = "Tiêu đề\nNội dung" };
+            Assert.False((await ImportAsync(app, client, db)).IsPublished);
+        }
+        finally
+        {
+            // The database is shared by the whole collection: leave the default behind.
+            await client.PutAsJsonAsync(settingsUrl, new { facebookAutoPublish = false });
+        }
+    }
+
     private static async Task<JsonElement?> FindAsync(HttpClient client, string filter, string facebookPostId)
     {
         var json = await client.GetFromJsonAsync<JsonElement>($"{AdminUrl}?pageSize=100&{filter}");

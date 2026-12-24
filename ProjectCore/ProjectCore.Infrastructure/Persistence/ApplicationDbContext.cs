@@ -54,6 +54,7 @@ namespace ProjectCore.Infrastructure.Persistence
         public DbSet<SiteAppearance> SiteAppearances => Set<SiteAppearance>();
         public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
         public DbSet<FacebookPostImport> FacebookPostImports => Set<FacebookPostImport>();
+        public DbSet<SystemSettings> SystemSettings => Set<SystemSettings>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

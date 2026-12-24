@@ -20,9 +20,10 @@ describe("Homepage external video support", () => {
     "https://www.facebook.com/watch/?v=12345",
     "https://www.facebook.com/company/videos/12345/",
     "https://www.facebook.com/reel/12345/",
-  ])("supports Facebook video URL %s", (url) => {
-    expect(getExternalVideo(url)?.embedUrl).toContain("https://www.facebook.com/plugins/video.php?href=");
-    expect(getExternalVideo(url)?.provider).toBe("Facebook");
+    "https://m.facebook.com/video.php?v=12345",
+    "https://www.facebook.com/company/posts/pfbid123/",
+  ])("opens Facebook video URL %s at the source", (url) => {
+    expect(getExternalVideo(url)).toMatchObject({ provider: "Facebook", url, embedUrl: null });
   });
 
   it.each([
@@ -44,7 +45,7 @@ describe("Homepage external video support", () => {
     expect(getExternalVideo(url)).toBeNull();
   });
 
-  it("preserves uploaded playback, embeds linked videos only after click and links short Facebook URLs", () => {
+  it("preserves uploaded playback, embeds YouTube on click and opens Facebook links at the source", () => {
     const { container } = render(<VideoGallery locale="en" videos={[
       { id: "file", title: "Uploaded", videoUrl: "/uploads/video.mp4", thumbnailUrl: null, sortOrder: 1 },
       { id: "yt", title: "YouTube", videoUrl: "https://youtu.be/M7lc1UVf-VE", thumbnailUrl: null, sortOrder: 2 },
@@ -53,17 +54,18 @@ describe("Homepage external video support", () => {
     ]} />);
     expect(container.querySelectorAll("iframe")).toHaveLength(0);
     expect(container.querySelectorAll("video")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Watch video Shared" })).toHaveAttribute("href", "https://fb.watch/abc123/");
+    expect(screen.getByRole("link", { name: "Watch video Shared on Facebook (opens in a new tab)" })).toHaveAttribute("href", "https://fb.watch/abc123/");
 
     fireEvent.click(screen.getByRole("button", { name: "Watch video YouTube" }));
     expect(screen.getByTitle("YouTube")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?autoplay=1&playsinline=1");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(container.querySelectorAll("iframe")).toHaveLength(0);
 
-    fireEvent.click(screen.getByRole("button", { name: "Watch video Facebook" }));
-    expect(screen.getByTitle("Facebook").getAttribute("src")).toContain("https://www.facebook.com/plugins/video.php");
-    expect(screen.getByRole("link", { name: "Watch on Facebook" })).toHaveAttribute("href", "https://www.facebook.com/reel/12345/");
-    fireEvent.keyDown(window, { key: "Escape" });
+    const facebook = screen.getByRole("link", { name: "Watch video Facebook on Facebook (opens in a new tab)" });
+    expect(facebook).toHaveAttribute("href", "https://www.facebook.com/reel/12345/");
+    expect(facebook).toHaveAttribute("target", "_blank");
+    expect(facebook).toHaveTextContent("Watch on Facebook");
+    expect(container.querySelectorAll("iframe")).toHaveLength(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Watch video Uploaded" }));
     expect(screen.getByRole("dialog").querySelector("video")).toHaveAttribute("src", "/uploads/video.mp4");

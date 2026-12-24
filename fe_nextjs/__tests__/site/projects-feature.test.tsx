@@ -119,6 +119,21 @@ describe("Step 3 — Projects admin permissions, public nav, legacy redirects, s
     expect(screen.queryByRole("link", { name: "Bài viết" })).not.toBeInTheDocument();
   });
 
+  it.each(["vi", "en"] as const)("makes the entire news card a single link in %s", async (locale) => {
+    render(await PostListing({ categorySlug: "tin-tuc", page: 1, locale }));
+    const card = screen.getByRole("link", { name: "Tin mới" });
+    expect(card).toHaveAttribute("href", expect.stringMatching(locale === "en" ? /^\/en\/tin-moi\/?$/ : /^\/tin-moi\/?$/));
+    expect(card).toContainElement(screen.getByText("Ex"));
+    expect(card.closest("article")?.querySelectorAll("a")).toHaveLength(1);
+  });
+
+  it("does not fetch or render news for the removed homepage activities section", async () => {
+    render(await HomePage({ searchParams: Promise.resolve({}) }));
+    expect(mockSiteApi.posts).not.toHaveBeenCalled();
+    expect(screen.queryByRole("heading", { name: "Hoạt động của chúng tôi" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Tin mới" })).not.toBeInTheDocument();
+  });
+
   it("shows Dự án, Thiết kế and Tin tức while temporarily hiding Thi công and Download from public navigation", () => {
     render(<Header />);
     const navLinks = screen.getAllByRole("link").map((a) => ({

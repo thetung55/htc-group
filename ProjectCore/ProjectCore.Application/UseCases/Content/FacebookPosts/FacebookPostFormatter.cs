@@ -15,14 +15,20 @@ public static partial class FacebookPostFormatter
     /// <summary>First line that has a letter or digit; "Bài viết Facebook dd/MM/yyyy" when the post has no text.</summary>
     public static string Title(FacebookPost post)
     {
-        var line = (post.Message ?? string.Empty)
-            .Split('\n')
-            .Select(l => ReplaceStyledLetters(l).Trim())
-            .FirstOrDefault(l => l.EnumerateRunes().Any(Rune.IsLetterOrDigit));
+        var line = FirstTextLine(post);
         if (line is null)
             return "Bài viết Facebook " + (post.CreatedAtUtc + VietnamOffset).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
         return Shorten(line, Post.TitleMaxLength);
     }
+
+    /// <summary>False when the title had to be made up (the post has no letter or digit, e.g. photos only).</summary>
+    public static bool HasText(FacebookPost post) => FirstTextLine(post) is not null;
+
+    private static string? FirstTextLine(FacebookPost post)
+        => (post.Message ?? string.Empty)
+            .Split('\n')
+            .Select(l => ReplaceStyledLetters(l).Trim())
+            .FirstOrDefault(l => l.EnumerateRunes().Any(Rune.IsLetterOrDigit));
 
     /// <summary>Full text (blank line = new paragraph), then the images, then a link to the video on Facebook.</summary>
     public static string Html(FacebookPost post, IEnumerable<string> imageUrls)
